@@ -1,0 +1,126 @@
+/* Les couleurs du site, définies une seule fois */
+:root {
+    --couleur-fond: #faf7f2;
+    --couleur-texte: #2f2a26;
+    --couleur-accent: #820b0b;
+}
+
+body {
+    margin: 0;
+    padding: 16px;
+    font-family: -apple-system, sans-serif;
+    background-color: var(--couleur-fond);
+    color: var(--couleur-texte);
+    line-height: 1.5;
+}
+
+h1 {
+    color: var(--couleur-accent);
+    text-align: center;
+}
+
+/* Les cartes se rangent toutes seules selon la largeur de l'écran */
+.grille-postures {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+}
+
+.carte-posture {
+    background-color: white;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.carte-posture h3 {
+    margin: 0;
+}
+
+.traduction {
+    margin: 0 0 8px;
+    font-style: italic;
+    opacity: 0.7;
+}
+
+.badge {
+    display: inline-block;
+    background-color: var(--couleur-accent);
+    color: white;
+    border-radius: 999px;
+    padding: 2px 10px;
+    margin-right: 4px;
+    font-size: 0.8rem;
+}
+
+/* ----- Ajouts de l'étape 3 ----- */
+
+/* Le menu en haut de chaque page */
+.menu {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.menu a {
+    padding: 8px 16px;
+    border-radius: 999px;
+    color: var(--couleur-texte);
+    text-decoration: none;
+}
+
+.menu a.actif {
+    background-color: var(--couleur-accent);
+    color: white;
+}
+
+/* Les boutons A / B */
+.choix-salutation {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.bouton-salutation {
+    padding: 8px 20px;
+    border: 2px solid var(--couleur-accent);
+    border-radius: 999px;
+    background-color: white;
+    color: var(--couleur-accent);
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.bouton-salutation.actif {
+    background-color: var(--couleur-accent);
+    color: white;
+}
+
+/* La liste des étapes */
+.liste-etapes {
+    max-width: 600px;
+    margin: 0 auto;
+    padding-left: 24px;
+}
+
+.etape {
+    background-color: white;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.details-etape {
+    display: block;
+    font-style: italic;
+    opacity: 0.7;
+}
+
+.respiration {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 0.85rem;
+    color: var(--couleur-accent);
+}

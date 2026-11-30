@@ -5,15 +5,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>IA Yoga</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+    <nav class="menu">
+        <a href="index.html" class="actif">Postures</a>
+        <a href="flow.html">Enchaînements</a>
+    </nav>
+
     <h1>Ma bibliothèque de postures</h1>
-    <ul>
-        <li><strong>Montagne</strong> : debout, les pieds ancrés, le dos long.</li>
-        <li><strong>Chien tête en bas</strong> : en V inversé, les talons vers le sol.</li>
-        <li><strong>Guerrier II</strong> : jambes écartées, genou avant plié au-dessus de la cheville.</li>
-    </ul>
+
+    <!-- Les cartes sont ajoutées ici par bibliotheque.js -->
+    <main id="grille-postures" class="grille-postures"></main>
+
+    <script src="donnees.js"></script>
+    <script src="bibliotheque.js"></script>
 </body>
 
 </html>

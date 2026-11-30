@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IA Yoga : enchaînements</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav class="menu">
+        <a href="index.html">Postures</a>
+        <a href="flow.html" class="actif">Enchaînements</a>
+    </nav>
+
+    <h1 id="titre-flow">Enchaînements</h1>
+
+    <div class="choix-salutation">
+        <button class="bouton-salutation" data-salutation="A">Salutation A</button>
+        <button class="bouton-salutation" data-salutation="B">Salutation B</button>
+    </div>
+
+    <!-- Les étapes sont ajoutées ici par flow.js -->
+    <ol id="liste-etapes" class="liste-etapes"></ol>
+
+    <script src="donnees.js"></script>
+    <script src="flow.js"></script>
+</body>
+
+</html>
