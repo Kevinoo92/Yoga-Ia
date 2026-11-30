@@ -1,7 +1,7 @@
 // Le lecteur de séance : une posture à la fois, avec un minuteur.
 
 // Réglage : la durée d'une respiration, en secondes.
-const DUREE_RESPIRATION = 2;
+const DUREE_RESPIRATION = 2.5;
 
 // Les éléments de la page qu'on va modifier.
 const titreSeance = document.getElementById("titre-seance");

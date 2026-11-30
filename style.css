@@ -231,3 +231,36 @@ h1 {
     font-size: 1.1rem;
     cursor: pointer;
 }
+
+/* ----- Ajouts de l'étape 6 : la caméra ----- */
+
+/* La vidéo et le calque sont superposés au même endroit */
+.cadre-camera {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    margin: 16px 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: var(--couleur-texte);
+}
+
+.cadre-camera video,
+.cadre-camera canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Effet miroir, plus naturel quand on se regarde */
+    transform: scaleX(-1);
+}
+
+/* Avec 4 liens, le menu passe sur deux lignes si l'écran est étroit */
+.menu {
+    flex-wrap: wrap;
+}
+
+.menu a {
+    padding: 6px 12px;
+}
