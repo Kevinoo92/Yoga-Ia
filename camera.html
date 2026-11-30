@@ -16,9 +16,15 @@
         <a href="camera.html" class="actif">Caméra</a>
     </nav>
 
-    <h1>Ton squelette en direct</h1>
+    <h1>Corrige ta posture</h1>
 
     <section class="lecteur">
+        <label for="choix-posture">Posture à travailler</label>
+        <select id="choix-posture" class="choix-posture"></select>
+
+        <!-- Le pantin modèle de la posture choisie -->
+        <div id="modele" class="modele"></div>
+
         <p id="statut" class="compteur">
             La vidéo reste sur ton appareil : rien n'est envoyé sur internet.
         </p>
@@ -29,11 +35,17 @@
             <canvas id="calque"></canvas>
         </div>
 
+        <!-- Les conseils, mis à jour en direct -->
+        <ul id="conseils" class="conseils"></ul>
+
         <div class="commandes">
             <button id="bouton-camera" class="bouton-principal">Activer la caméra</button>
         </div>
     </section>
 
+    <script src="donnees.js"></script>
+    <script src="avatar.js"></script>
+    <script src="alignement.js"></script>
     <!-- type="module" permet d'importer du code venant d'autres fichiers -->
     <script type="module" src="camera.js"></script>
 </body>
