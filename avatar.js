@@ -31,10 +31,10 @@ function creerForme(type, attributs) {
     return forme;
 }
 
-function dessinerAvatar(avatar) {
-    // Si le second bras ou la seconde jambe n'est pas précisé,
-    // on reprend la position du premier.
-    const points = {
+// Si le second bras ou la seconde jambe n'est pas précisé,
+// on reprend la position du premier.
+function completerPoints(avatar) {
+    return {
         ...avatar,
         coude2: avatar.coude2 || avatar.coude,
         main2: avatar.main2 || avatar.main,
@@ -42,6 +42,24 @@ function dessinerAvatar(avatar) {
         cheville2: avatar.cheville2 || avatar.cheville,
         pied2: avatar.pied2 || avatar.pied,
     };
+}
+
+// Calcule une position « entre deux postures » : t = 0 donne la première,
+// t = 1 donne la seconde, t = 0.5 le milieu. C'est ce qui anime le pantin.
+function melangerPostures(avatarDepart, avatarArrivee, t) {
+    const depart = completerPoints(avatarDepart);
+    const arrivee = completerPoints(avatarArrivee);
+    const resultat = {};
+    for (const articulation in arrivee) {
+        const a = depart[articulation];
+        const b = arrivee[articulation];
+        resultat[articulation] = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    }
+    return resultat;
+}
+
+function dessinerAvatar(avatar) {
+    const points = completerPoints(avatar);
 
     const svg = creerForme("svg", { viewBox: "0 0 100 100", class: "avatar" });
 

@@ -122,6 +122,8 @@ const POSTURES = [
 
 // Les enchaînements. Chaque étape renvoie à une posture par son id,
 // au lieu de recopier tout son texte : on ne se répète pas.
+// « respirations » indique combien de respirations on reste dans la posture
+// (s'il n'est pas précisé, on compte une seule respiration).
 const SALUTATIONS = {
     A: {
         titre: "Salutation au soleil A",
@@ -132,7 +134,7 @@ const SALUTATIONS = {
             { posture: "ardha-uttanasana", respiration: "Inspire" },
             { posture: "chaturanga", respiration: "Expire" },
             { posture: "chien-tete-en-haut", respiration: "Inspire" },
-            { posture: "chien-tete-en-bas", respiration: "Expire, puis 5 respirations" },
+            { posture: "chien-tete-en-bas", respiration: "Expire, puis 5 respirations", respirations: 5 },
             { posture: "ardha-uttanasana", respiration: "Inspire" },
             { posture: "uttanasana", respiration: "Expire" },
             { posture: "urdhva-hastasana", respiration: "Inspire" },
@@ -156,7 +158,7 @@ const SALUTATIONS = {
             { posture: "guerrier-1", respiration: "Inspire", note: "jambe gauche devant" },
             { posture: "chaturanga", respiration: "Expire" },
             { posture: "chien-tete-en-haut", respiration: "Inspire" },
-            { posture: "chien-tete-en-bas", respiration: "Expire, puis 5 respirations" },
+            { posture: "chien-tete-en-bas", respiration: "Expire, puis 5 respirations", respirations: 5 },
             { posture: "ardha-uttanasana", respiration: "Inspire" },
             { posture: "uttanasana", respiration: "Expire" },
             { posture: "utkatasana", respiration: "Inspire" },

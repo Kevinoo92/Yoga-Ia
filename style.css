@@ -169,3 +169,65 @@ h1 {
     margin-bottom: 0;
     flex-shrink: 0;
 }
+
+/* ----- Ajouts de l'étape 5 : le lecteur de séance ----- */
+
+.lecteur {
+    max-width: 480px;
+    margin: 0 auto;
+    background-color: white;
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.scene .avatar {
+    height: 260px;
+}
+
+.grande-respiration {
+    margin: 8px 0 0;
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: var(--couleur-accent);
+}
+
+.lecteur h2 {
+    margin: 4px 0 0;
+}
+
+.barre {
+    height: 8px;
+    margin-top: 16px;
+    border-radius: 999px;
+    background-color: var(--couleur-fond);
+    overflow: hidden;
+}
+
+.progression {
+    height: 100%;
+    width: 0;
+    background-color: var(--couleur-accent);
+}
+
+.compteur {
+    font-size: 0.9rem;
+    opacity: 0.7;
+}
+
+.commandes {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.bouton-principal {
+    padding: 10px 28px;
+    border: none;
+    border-radius: 999px;
+    background-color: var(--couleur-accent);
+    color: white;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
