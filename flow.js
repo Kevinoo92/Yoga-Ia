@@ -31,7 +31,10 @@ function afficherSalutation(lettre) {
         respiration.className = "respiration";
         respiration.textContent = etape.respiration;
 
-        element.append(nom, details, respiration);
+        // L'avatar à gauche, les textes à droite
+        const textes = document.createElement("div");
+        textes.append(nom, details, respiration);
+        element.append(dessinerAvatar(posture.avatar), textes);
         listeEtapes.append(element);
     }
 

@@ -18,7 +18,10 @@ for (const posture of POSTURES) {
     const description = document.createElement("p");
     description.textContent = posture.description;
 
-    carte.append(titre, traduction, description);
+    // Le petit avatar, dessiné par avatar.js
+    const image = dessinerAvatar(posture.avatar);
+
+    carte.append(image, titre, traduction, description);
 
     // Un badge pour chaque salutation où apparaît la posture.
     for (const lettre of posture.salutations) {

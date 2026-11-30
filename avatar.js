@@ -1,0 +1,62 @@
+// Dessine un petit bonhomme (un « pantin ») à partir des articulations
+// d'une posture. C'est la base du futur pantin animé de l'appli.
+
+// Les « os » du squelette : chaque paire relie deux articulations.
+// On dessine d'abord les membres « de derrière » (plus clairs),
+// puis ceux « de devant », pour donner un effet de profondeur.
+const OS = [
+    ["epaule", "coude2", "arriere"],    // bras de derrière
+    ["coude2", "main2", "arriere"],
+    ["hanche", "genou2", "arriere"],    // jambe de derrière
+    ["genou2", "cheville2", "arriere"],
+    ["cheville2", "pied2", "arriere"],
+    ["epaule", "hanche", "devant"],     // le tronc
+    ["epaule", "tete", "devant"],       // le cou
+    ["hanche", "genou", "devant"],      // jambe de devant
+    ["genou", "cheville", "devant"],
+    ["cheville", "pied", "devant"],
+    ["epaule", "coude", "devant"],      // bras de devant
+    ["coude", "main", "devant"],
+];
+
+// Le SVG est un format d'image fait de formes (lignes, cercles...).
+// Il faut cette adresse pour créer des éléments SVG en JavaScript.
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function creerForme(type, attributs) {
+    const forme = document.createElementNS(SVG_NS, type);
+    for (const nom in attributs) {
+        forme.setAttribute(nom, attributs[nom]);
+    }
+    return forme;
+}
+
+function dessinerAvatar(avatar) {
+    // Si le second bras ou la seconde jambe n'est pas précisé,
+    // on reprend la position du premier.
+    const points = {
+        ...avatar,
+        coude2: avatar.coude2 || avatar.coude,
+        main2: avatar.main2 || avatar.main,
+        genou2: avatar.genou2 || avatar.genou,
+        cheville2: avatar.cheville2 || avatar.cheville,
+        pied2: avatar.pied2 || avatar.pied,
+    };
+
+    const svg = creerForme("svg", { viewBox: "0 0 100 100", class: "avatar" });
+
+    // Le sol
+    svg.append(creerForme("line", { x1: 5, y1: 95, x2: 95, y2: 95, class: "sol" }));
+
+    // Les os
+    for (const [debut, fin, cote] of OS) {
+        const a = points[debut];
+        const b = points[fin];
+        svg.append(creerForme("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "os " + cote }));
+    }
+
+    // La tête
+    svg.append(creerForme("circle", { cx: points.tete[0], cy: points.tete[1], r: 6, class: "tete" }));
+
+    return svg;
+}
