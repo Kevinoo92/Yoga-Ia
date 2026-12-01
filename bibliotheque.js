@@ -112,7 +112,7 @@ function creerCarte(posture) {
         etiquettes.append(badge);
     }
 
-    carte.append(dessinerAvatar(posture.avatar), titre, sanskrit, description, etiquettes);
+    carte.append(dessinerAvatar(posture.avatar), titre, sanskrit, description, creerConseils(posture), etiquettes);
 
     // Les postures avec des règles d'alignement peuvent être vérifiées à la caméra.
     if (posture.alignement) {
@@ -130,6 +130,43 @@ function creerCarte(posture) {
         });
     }
     return carte;
+}
+
+// Les conseils : en petit et coupés au début, le bouton « More » les agrandit.
+function creerConseils(posture) {
+    const zone = document.createElement("div");
+    zone.className = "conseils-carte";
+
+    const liste = document.createElement("ul");
+    liste.id = "conseils-" + posture.id;
+    for (const conseil of posture.conseils) {
+        const element = document.createElement("li");
+        element.textContent = conseil;
+        liste.append(element);
+    }
+
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "lien-bouton bouton-plus";
+    bouton.setAttribute("aria-controls", liste.id);
+    function afficherEtat(ouvert) {
+        zone.classList.toggle("ouvert", ouvert);
+        bouton.setAttribute("aria-expanded", ouvert);
+        bouton.textContent = ouvert ? "Less ▴" : "More tips ▾";
+    }
+    bouton.addEventListener("click", (evenement) => {
+        // En mode « choisir une posture », un clic sur la carte change de page :
+        // stopPropagation empêche ce clic-ci d'arriver jusqu'à la carte.
+        evenement.stopPropagation();
+        afficherEtat(!zone.classList.contains("ouvert"));
+    });
+    afficherEtat(false);
+
+    const titre = document.createElement("span");
+    titre.className = "titre-conseils";
+    titre.textContent = "Tips";
+    zone.append(titre, liste, bouton);
+    return zone;
 }
 
 function afficherPostures() {

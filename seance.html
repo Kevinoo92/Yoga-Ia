@@ -18,12 +18,17 @@
         <!-- Deux colonnes : le pantin à gauche, la caméra à droite -->
         <div class="espace-pratique">
             <section class="lecteur">
+                <!-- La posture suivante, en petit dans le coin -->
+                <div id="apercu-suivant" class="apercu-suivant" aria-live="polite"></div>
+
                 <!-- Le pantin est dessiné ici par seance.js -->
                 <div id="scene" class="scene"></div>
 
                 <p id="respiration" class="grande-respiration"></p>
-                <h2 id="nom-posture"></h2>
-                <p id="details-posture" class="details-etape"></p>
+                <h2 id="nom-posture" class="nom-posture"></h2>
+                <p id="details-posture" class="sanskrit-posture"></p>
+                <!-- 2 ou 3 conseils pour bien réaliser la posture -->
+                <ul id="astuces-posture" class="astuces-posture"></ul>
 
                 <div class="barre">
                     <div id="progression" class="progression"></div>

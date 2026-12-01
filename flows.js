@@ -52,16 +52,45 @@ function dureeFlow(flow) {
     return total;
 }
 
+// --- Les durées ---
+
+// Une étape « tenue » : la posture et son nombre de respirations.
+function etapeTenue(posture, respirations) {
+    const verbe = posture.id === "savasana" ? "Rest" : "Hold";
+    return {
+        posture: posture.id,
+        respiration: respirations === 1 ? "1 breath" : verbe + " for " + respirations + " breaths",
+        respirations: respirations,
+    };
+}
+
+// Combien de respirations tenir une posture selon le niveau.
+// On part de la tenue conseillée de la posture (donnees.js), puis on la
+// raccourcit pour les débutants et on l'allonge pour les avancés.
+// Dans un flow généré, une posture n'est jamais tenue moins de 3 respirations.
+const FACTEUR_NIVEAU = { Beginner: 0.6, Intermediate: 1, Advanced: 1.4 };
+
+function tenuePourNiveau(posture, niveau) {
+    const base = posture.tenue < 3 ? 5 : posture.tenue;
+    return Math.max(3, Math.round(base * FACTEUR_NIVEAU[niveau]));
+}
+
+// Une posture convient à un niveau si elle n'est pas plus difficile que lui.
+function convientAuNiveau(posture, niveau) {
+    return NIVEAUX.indexOf(posture.niveau) <= NIVEAUX.indexOf(niveau);
+}
+
 // --- Le générateur de flows ---
-// Il choisit des postures au hasard parmi celles du type demandé, puis les
-// range dans un ordre logique : debout, puis assis, puis au sol.
+// Il choisit des postures au hasard parmi celles du type et du niveau demandés,
+// puis les range dans un ordre logique : debout, puis assis, puis au sol.
 const ORDRE_POSITIONS = { Standing: 0, Seated: 1, Floor: 2 };
 
-function genererEtapes(focus, nombre) {
+function genererEtapes(focus, nombre, niveau = "Intermediate") {
     const candidates = POSTURES.filter((posture) =>
         posture.id !== "samasthiti" &&
         posture.id !== "savasana" &&
-        (focus === "Any" || posture.types.includes(focus)));
+        (focus === "Any" || posture.types.includes(focus)) &&
+        convientAuNiveau(posture, niveau));
 
     // Mélange de la liste (algorithme de Fisher-Yates).
     const melange = [...candidates];
@@ -75,10 +104,8 @@ function genererEtapes(focus, nombre) {
 
     return [
         { posture: "samasthiti", respiration: "Starting position" },
-        ...choisies.map((posture) => ({
-            posture: posture.id, respiration: "Hold for 5 breaths", respirations: 5,
-        })),
-        { posture: "savasana", respiration: "Rest for 10 breaths", respirations: 10 },
+        ...choisies.map((posture) => etapeTenue(posture, tenuePourNiveau(posture, niveau))),
+        etapeTenue(trouverPosture("savasana"), niveau === "Advanced" ? 15 : 10),
     ];
 }
 
@@ -119,29 +146,37 @@ function creerCarteEtape(etape, numero) {
     return carte;
 }
 
-// Renvoie le cadre complet : les flèches ‹ › et la bande de cartes qui défile.
+// Une bande qui défile horizontalement, avec des flèches ‹ › de chaque côté.
+// « elements » : les cartes à mettre dans la bande.
 // La bande elle-même est accessible avec cadre.querySelector(".carrousel").
-function creerCarrousel(etapes) {
+function creerCadreDefilant(elements) {
     const carrousel = document.createElement("div");
     carrousel.className = "carrousel";
-    etapes.forEach((etape, index) => carrousel.append(creerCarteEtape(etape, index + 1)));
+    carrousel.append(...elements);
 
     const precedent = document.createElement("button");
+    precedent.type = "button";
     precedent.className = "fleche gauche";
     precedent.textContent = "‹";
-    precedent.setAttribute("aria-label", "Previous poses");
+    precedent.setAttribute("aria-label", "Scroll left");
     precedent.addEventListener("click", () => carrousel.scrollBy({ left: -carrousel.clientWidth * 0.8, behavior: "smooth" }));
 
     const suivant = document.createElement("button");
+    suivant.type = "button";
     suivant.className = "fleche droite";
     suivant.textContent = "›";
-    suivant.setAttribute("aria-label", "Next poses");
+    suivant.setAttribute("aria-label", "Scroll right");
     suivant.addEventListener("click", () => carrousel.scrollBy({ left: carrousel.clientWidth * 0.8, behavior: "smooth" }));
 
     const cadre = document.createElement("div");
     cadre.className = "cadre-carrousel";
     cadre.append(precedent, carrousel, suivant);
     return cadre;
+}
+
+// Le carrousel des étapes d'un flow (pages Flows et Practice).
+function creerCarrousel(etapes) {
+    return creerCadreDefilant(etapes.map((etape, index) => creerCarteEtape(etape, index + 1)));
 }
 
 // Pendant une séance : l'étape « numero » est-elle passée, en cours ou à venir ?

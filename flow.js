@@ -104,6 +104,8 @@ const message = document.getElementById("message-creation");
 const choixPostures = document.getElementById("choix-postures");
 const rechercheCreation = document.getElementById("recherche-creation");
 const choixFocus = document.getElementById("focus");
+const choixNiveau = document.getElementById("niveau");
+const resumeCreation = document.getElementById("resume-creation");
 const curseurNombre = document.getElementById("nombre");
 const valeurNombre = document.getElementById("valeur-nombre");
 
@@ -113,6 +115,7 @@ let brouillon = [];
 document.getElementById("bouton-nouveau").addEventListener("click", () => {
     brouillon = [];
     champNom.value = "";
+    champNom.dataset.genere = "";
     message.textContent = "";
     afficherBrouillon();
     fenetre.showModal();
@@ -131,24 +134,42 @@ for (const onglet of document.querySelectorAll(".onglet")) {
     });
 }
 
-// Onglet 1 : la liste des postures à ajouter
+// Onglet 1 : le carrousel des postures à ajouter
+function creerMiniPosture(posture) {
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "mini-posture";
+    bouton.title = "Add " + posture.nom + " (" + posture.nomSanskrit + ")";
+    const nom = document.createElement("span");
+    nom.className = "nom-mini";
+    nom.textContent = posture.nom;
+    const niveau = document.createElement("span");
+    niveau.className = "niveau-mini";
+    niveau.textContent = posture.niveau;
+    bouton.append(dessinerAvatar(posture.avatar), nom, niveau);
+    bouton.addEventListener("click", () => {
+        // La posture est ajoutée avec sa tenue conseillée (voir donnees.js).
+        brouillon.push(etapeTenue(posture, posture.tenue));
+        afficherBrouillon();
+        // On fait défiler le flow en cours jusqu'à la nouvelle étape.
+        const bande = listeCreation.querySelector(".carrousel");
+        if (bande) bande.scrollTo({ left: bande.scrollWidth, behavior: "smooth" });
+    });
+    return bouton;
+}
+
 function afficherChoixPostures() {
     const texte = rechercheCreation.value.trim().toLowerCase();
     const postures = POSTURES.filter((p) =>
         (p.nom + " " + p.nomSanskrit).toLowerCase().includes(texte));
-    choixPostures.replaceChildren(...postures.map((posture) => {
-        const bouton = document.createElement("button");
-        bouton.className = "mini-posture";
-        bouton.title = "Add " + posture.nom;
-        const nom = document.createElement("span");
-        nom.textContent = posture.nom;
-        bouton.append(dessinerAvatar(posture.avatar), nom);
-        bouton.addEventListener("click", () => {
-            brouillon.push({ posture: posture.id, respiration: "Hold for 5 breaths", respirations: 5 });
-            afficherBrouillon();
-        });
-        return bouton;
-    }));
+    if (postures.length === 0) {
+        const vide = document.createElement("p");
+        vide.className = "compteur";
+        vide.textContent = "No pose matches your search.";
+        choixPostures.replaceChildren(vide);
+        return;
+    }
+    choixPostures.replaceChildren(creerCadreDefilant(postures.map(creerMiniPosture)));
 }
 rechercheCreation.addEventListener("input", afficherChoixPostures);
 afficherChoixPostures();
@@ -164,9 +185,12 @@ curseurNombre.addEventListener("input", () => {
     valeurNombre.textContent = curseurNombre.value;
 });
 document.getElementById("bouton-generer").addEventListener("click", () => {
-    brouillon = genererEtapes(choixFocus.value, Number(curseurNombre.value));
-    if (champNom.value.trim() === "") {
-        champNom.value = choixFocus.value === "Any" ? "Generated flow" : choixFocus.value + " flow";
+    brouillon = genererEtapes(choixFocus.value, Number(curseurNombre.value), choixNiveau.value);
+    if (champNom.value.trim() === "" || champNom.dataset.genere === "oui") {
+        // Exemple : « Beginner hip opening flow ».
+        champNom.value = choixNiveau.value + " " +
+            (choixFocus.value === "Any" ? "" : choixFocus.value.toLowerCase() + " ") + "flow";
+        champNom.dataset.genere = "oui"; // on pourra le remplacer à la prochaine génération
     }
     afficherBrouillon();
 });
@@ -188,47 +212,74 @@ function creerBouton(texte, etiquette, action) {
     return bouton;
 }
 
+// Une petite carte par étape du flow en cours : avatar, nom, respirations,
+// et des boutons pour la déplacer ou la retirer.
+function creerCarteBrouillon(etape, index) {
+    const posture = trouverPosture(etape.posture);
+    const carte = document.createElement("div");
+    carte.className = "carte-etape carte-brouillon";
+    carte.title = posture.nomSanskrit;
+
+    const numero = document.createElement("span");
+    numero.className = "numero-etape";
+    numero.textContent = index + 1;
+
+    const nom = document.createElement("strong");
+    nom.textContent = posture.nom;
+
+    const respirations = document.createElement("input");
+    respirations.type = "number";
+    respirations.min = 1;
+    respirations.max = 30;
+    respirations.value = etape.respirations || 1;
+    respirations.setAttribute("aria-label", "Breaths for " + posture.nom);
+    respirations.addEventListener("change", () => {
+        const n = Math.max(1, Math.min(30, Number(respirations.value) || 1));
+        respirations.value = n;
+        Object.assign(etape, etapeTenue(posture, n));
+        afficherResumeCreation();
+    });
+    const unite = document.createElement("span");
+    unite.className = "compteur";
+    unite.textContent = "breaths";
+    const ligneRespirations = document.createElement("div");
+    ligneRespirations.className = "ligne-respirations";
+    ligneRespirations.append(respirations, unite);
+
+    const boutons = document.createElement("div");
+    boutons.className = "boutons-brouillon";
+    boutons.append(
+        creerBouton("‹", "Move " + posture.nom + " earlier", () => deplacer(index, -1)),
+        creerBouton("✕", "Remove " + posture.nom, () => {
+            brouillon.splice(index, 1);
+            afficherBrouillon();
+        }),
+        creerBouton("›", "Move " + posture.nom + " later", () => deplacer(index, 1)));
+
+    carte.append(numero, dessinerAvatar(posture.avatar), nom, ligneRespirations, boutons);
+    return carte;
+}
+
+// « 8 poses · 3 min » au-dessus du flow en cours.
+function afficherResumeCreation() {
+    resumeCreation.textContent = brouillon.length === 0 ? "" :
+        brouillon.length + " poses · " + formaterDuree(dureeFlow({ etapes: brouillon }));
+}
+
 function afficherBrouillon() {
+    afficherResumeCreation();
     if (brouillon.length === 0) {
-        const vide = document.createElement("li");
+        const vide = document.createElement("p");
         vide.className = "compteur";
         vide.textContent = "No poses yet: pick some above or generate a flow.";
         listeCreation.replaceChildren(vide);
         return;
     }
-    listeCreation.replaceChildren(...brouillon.map((etape, index) => {
-        const element = document.createElement("li");
-        element.className = "etape-creation";
-
-        const nom = document.createElement("span");
-        nom.className = "nom-etape";
-        nom.textContent = trouverPosture(etape.posture).nom;
-
-        const respirations = document.createElement("input");
-        respirations.type = "number";
-        respirations.min = 1;
-        respirations.max = 30;
-        respirations.value = etape.respirations || 1;
-        respirations.setAttribute("aria-label", "Breaths");
-        respirations.addEventListener("change", () => {
-            const n = Math.max(1, Math.min(30, Number(respirations.value) || 1));
-            etape.respirations = n;
-            etape.respiration = n === 1 ? "1 breath" : "Hold for " + n + " breaths";
-        });
-
-        const unite = document.createElement("span");
-        unite.className = "compteur";
-        unite.textContent = "breaths";
-
-        element.append(nom, respirations, unite,
-            creerBouton("↑", "Move up", () => deplacer(index, -1)),
-            creerBouton("↓", "Move down", () => deplacer(index, 1)),
-            creerBouton("✕", "Remove", () => {
-                brouillon.splice(index, 1);
-                afficherBrouillon();
-            }));
-        return element;
-    }));
+    // On garde la position de défilement, pour ne pas revenir au début à chaque clic.
+    const ancienneBande = listeCreation.querySelector(".carrousel");
+    const defilement = ancienneBande ? ancienneBande.scrollLeft : 0;
+    listeCreation.replaceChildren(creerCadreDefilant(brouillon.map(creerCarteBrouillon)));
+    listeCreation.querySelector(".carrousel").scrollLeft = defilement;
 }
 
 document.getElementById("bouton-enregistrer").addEventListener("click", () => {

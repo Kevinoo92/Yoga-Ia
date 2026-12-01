@@ -15,12 +15,12 @@ Une appli web de yoga : une bibliothèque de 62 postures, des flows (enchaîneme
 |---|---|
 | `index.html` + `bibliotheque.js` | Page Poses : la bibliothèque, ses filtres et le mode « choisir une posture » (`?pour=alignement`) |
 | `flow.html` + `flow.js` | Page Flows : la vitrine des flows (repliables) et la fenêtre de création |
-| `seance.html` + `seance.js` | Page Practice : le lecteur, la voix et le carrousel « Up next » |
+| `seance.html` + `seance.js` | Page Practice : le lecteur (nom sanskrit, conseils, posture suivante), la voix et le carrousel « Up next » |
 | `seance-camera.js` | La caméra de la page Practice (module ES) |
 | `camera.html` + `camera.js` | Page Alignment : vérifie la posture choisie (`?posture=id`) (module ES) |
 | `dashboard.html` + `dashboard.js` | Page Dashboard : les statistiques de l'utilisateur |
-| `donnees.js` | Les données : postures, catégories, `FLOWS_DE_BASE`, `trouverPosture` |
-| `flows.js` | Les flows : lecture et écriture, générateur, durée, carrousel partagé, repli |
+| `donnees.js` | Les données : postures (avec `niveau`, `tenue` en respirations et 2-3 `conseils`), catégories, `NIVEAUX`, `FLOWS_DE_BASE`, `trouverPosture` |
+| `flows.js` | Les flows : lecture et écriture, durées (`etapeTenue`, `tenuePourNiveau`), générateur par niveau, carrousel partagé (`creerCadreDefilant`), repli |
 | `profils.js` | Les comptes (démo locale, mot de passe stocké en SHA-256 avec un sel), `cleUtilisateur`, l'historique des séances |
 | `entete.js` | La bannière (logo, menu, connexion) commune à toutes les pages |
 | `avatar.js` | Le dessin SVG du pantin et son animation |
@@ -36,6 +36,8 @@ Une appli web de yoga : une bibliothèque de 62 postures, des flows (enchaîneme
 - Indentation de 4 espaces.
 - Couleur d'accent `#820b0b` (variable `--couleur-accent` dans `style.css`).
 - `DUREE_RESPIRATION` vaut 2,5 secondes (dans `flows.js`).
+- Durées cohérentes : transitions des salutations 1 respiration (Adho Mukha Svanasana 5), postures debout, assises et torsions 5, étirements profonds 8 à 10, inversions et Savasana 10 et plus.
+- Les conseils des postures sont rédigés par nous : ne pas recopier de livre ou de site.
 - Les tests de `tests.html` doivent rester tous verts : les relancer après chaque modification, et ajouter des tests pour toute nouvelle fonction.
 - Vérifier la syntaxe avec `node --check` (pour les modules : `node --check --input-type=module < fichier.js`).
 

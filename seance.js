@@ -14,6 +14,8 @@ const boutonLecture = document.getElementById("bouton-lecture");
 const boutonRecommencer = document.getElementById("bouton-recommencer");
 const boutonVoix = document.getElementById("bouton-voix");
 const zoneSuite = document.getElementById("zone-suite");
+const apercuSuivant = document.getElementById("apercu-suivant");
+const astucesPosture = document.getElementById("astuces-posture");
 let bandeSuite = null;        // la bande de cartes du carrousel « Up next »
 
 // L'« état » du lecteur : tout ce qui change pendant la séance.
@@ -61,7 +63,9 @@ function afficherEtape(index) {
 
     texteRespiration.textContent = etape.respiration;
     nomPosture.textContent = posture.nom;
-    detailsPosture.textContent = posture.nomSanskrit + (etape.note ? ", " + etape.note : "");
+    detailsPosture.textContent = posture.nomSanskrit + (etape.note ? " · " + etape.note : "");
+    afficherAstuces(posture);
+    afficherApercuSuivant(index);
     tempsRestant = dureeEtape(etape);
     animerPantin(posture.avatar);
     mettreAJourCompteur();
@@ -70,6 +74,32 @@ function afficherEtape(index) {
     if (minuteur !== null) {
         parler(texteAnnonce(etape, posture));
     }
+}
+
+// Les conseils de la posture, sous son nom.
+function afficherAstuces(posture) {
+    astucesPosture.replaceChildren(...posture.conseils.map((conseil) => {
+        const element = document.createElement("li");
+        element.textContent = conseil;
+        return element;
+    }));
+}
+
+// L'aperçu de la posture suivante, dans le coin du lecteur.
+function afficherApercuSuivant(index) {
+    const suivante = flow.etapes[index + 1];
+    const titre = document.createElement("span");
+    titre.className = "titre-apercu";
+    if (!suivante) {
+        titre.textContent = "Last pose";
+        apercuSuivant.replaceChildren(titre);
+        return;
+    }
+    const posture = trouverPosture(suivante.posture);
+    titre.textContent = "Next";
+    const nom = document.createElement("strong");
+    nom.textContent = posture.nom;
+    apercuSuivant.replaceChildren(titre, dessinerAvatar(posture.avatar), nom);
 }
 
 // --- Le carrousel « Up next » ---

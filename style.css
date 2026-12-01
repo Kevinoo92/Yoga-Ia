@@ -711,15 +711,18 @@ button:disabled {
     margin-bottom: 8px;
 }
 
+/* Les postures à ajouter : un carrousel de petites cartes (voir .carrousel) */
 .choix-postures {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-    gap: 6px;
-    max-height: 220px;
-    overflow-y: auto;
+    min-height: 120px;
+}
+
+.aide-creation {
+    margin: 0 0 4px;
 }
 
 .mini-posture {
+    flex: 0 0 96px;
+    scroll-snap-align: start;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -742,24 +745,32 @@ button:disabled {
     margin-bottom: 4px;
 }
 
+/* Le flow en cours de création : aussi un carrousel */
 .etapes-creation {
-    padding-left: 24px;
+    margin-bottom: 8px;
 }
 
-.etape-creation {
+.carte-brouillon {
+    flex-basis: 120px;
+    align-items: center;
+    text-align: center;
+}
+
+.ligne-respirations {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-bottom: 6px;
+    gap: 4px;
+    margin: 4px 0;
 }
 
-.nom-etape {
-    flex: 1;
+.ligne-respirations input {
+    width: 48px;
+    padding: 2px 4px;
 }
 
-.etape-creation input {
-    width: 52px;
-    padding: 4px;
+.boutons-brouillon {
+    display: flex;
+    gap: 4px;
 }
 
 .petit-bouton {
@@ -1364,4 +1375,146 @@ button:disabled {
 .carte-etape.en-cours {
     border: 2px solid var(--couleur-accent);
     background-color: var(--couleur-accent-clair);
+}
+
+/* ==========================================================
+   Version 5
+   ========================================================== */
+
+/* ----- Création de flow : les petites cartes de postures ----- */
+
+.nom-mini {
+    line-height: 1.2;
+    text-align: center;
+}
+
+.niveau-mini {
+    margin-top: 2px;
+    font-size: 0.65rem;
+    opacity: 0.6;
+}
+
+.fenetre .cadre-carrousel {
+    margin-bottom: 4px;
+}
+
+/* ----- Practice : nom sanskrit, conseils et posture suivante ----- */
+
+.lecteur {
+    position: relative;
+}
+
+.nom-posture {
+    margin: 4px 0 0;
+}
+
+/* Le nom sanskrit, collé juste sous le nom anglais */
+.sanskrit-posture {
+    margin: 0;
+    font-style: italic;
+    opacity: 0.7;
+}
+
+.astuces-posture {
+    max-width: 380px;
+    margin: 10px auto 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9rem;
+    text-align: left;
+}
+
+.astuces-posture li {
+    position: relative;
+    padding-left: 18px;
+    margin-bottom: 3px;
+}
+
+/* Une petite pastille rouge devant chaque conseil */
+.astuces-posture li::before {
+    content: "";
+    position: absolute;
+    top: 0.55em;
+    left: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--couleur-accent);
+}
+
+.apercu-suivant {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 92px;
+    padding: 6px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 10px;
+    background-color: var(--couleur-fond);
+    font-size: 0.75rem;
+    line-height: 1.2;
+}
+
+.apercu-suivant .avatar {
+    height: 48px;
+    margin: 2px 0;
+}
+
+.titre-apercu {
+    font-size: 0.7rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--couleur-accent);
+}
+
+@media (max-width: 600px) {
+    .apercu-suivant {
+        width: 76px;
+        top: 8px;
+        right: 8px;
+    }
+
+    .apercu-suivant .avatar {
+        height: 36px;
+    }
+}
+
+/* ----- Poses : les conseils sous chaque carte ----- */
+
+.conseils-carte {
+    margin: 0 0 10px;
+    font-size: 0.8rem;
+}
+
+.titre-conseils {
+    font-weight: bold;
+    color: var(--couleur-accent);
+}
+
+.conseils-carte ul {
+    margin: 2px 0 0;
+    padding-left: 16px;
+    opacity: 0.85;
+}
+
+/* Fermé : on ne voit que les 2 premières lignes environ */
+.conseils-carte:not(.ouvert) ul {
+    max-height: 2.6em;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(black 50%, transparent);
+    mask-image: linear-gradient(black 50%, transparent);
+}
+
+/* Ouvert : tous les conseils, un peu plus grands */
+.conseils-carte.ouvert {
+    font-size: 0.9rem;
+}
+
+.bouton-plus {
+    padding: 0;
+    font-size: 0.8rem;
 }

@@ -91,6 +91,37 @@ verifier("Practice carousel: steps before, at and after the current one",
 verifier("A valid email is accepted, spaces and capitals are ignored", emailValide("  Kevin@Example.com "));
 verifier("An email without @ or without a dot is refused", !emailValide("kevin.example.com") && !emailValide("kevin@example"));
 
+// Test 9 : les conseils, les niveaux et les tenues de chaque posture.
+const sansConseils = POSTURES.filter((p) =>
+    !Array.isArray(p.conseils) || p.conseils.length < 2 || p.conseils.length > 3 ||
+    p.conseils.some((c) => typeof c !== "string" || c.trim() === ""));
+verifier("Every pose has 2 or 3 tips" + (sansConseils.length ? " (missing: " + sansConseils.map((p) => p.id).join(", ") + ")" : ""),
+    sansConseils.length === 0);
+verifier("Every pose has a valid level", POSTURES.every((p) => NIVEAUX.includes(p.niveau)));
+verifier("Every pose has a hold between 1 and 15 breaths",
+    POSTURES.every((p) => Number.isInteger(p.tenue) && p.tenue >= 1 && p.tenue <= 15));
+
+// Test 10 : le générateur respecte le niveau et ajuste les tenues.
+const debutant = genererEtapes("Any", 12, "Beginner");
+verifier("The Beginner generator only picks Beginner poses",
+    debutant.slice(1, -1).every((etape) => trouverPosture(etape.posture).niveau === "Beginner"));
+const intermediaire = genererEtapes("Any", 12, "Intermediate");
+verifier("The Intermediate generator never picks Advanced poses",
+    intermediaire.slice(1, -1).every((etape) => trouverPosture(etape.posture).niveau !== "Advanced"));
+const guerrier = trouverPosture("guerrier-1"); // tenue conseillée : 5 respirations
+verifier("Holds get longer with the level: Warrior I = 3, 5 then 7 breaths",
+    tenuePourNiveau(guerrier, "Beginner") === 3 && tenuePourNiveau(guerrier, "Intermediate") === 5 &&
+    tenuePourNiveau(guerrier, "Advanced") === 7);
+verifier("Generated holds are never shorter than 3 breaths",
+    [...debutant, ...intermediaire].filter((etape) => etape.posture !== "samasthiti")
+        .every((etape) => etape.respirations >= 3));
+
+// Test 11 : des durées cohérentes dans les flows de base.
+const inversionsTenues = FLOWS_DE_BASE.flatMap((flow) => flow.etapes)
+    .filter((etape) => ["sirsasana", "salamba-sarvangasana", "savasana"].includes(etape.posture));
+verifier("Headstand, Shoulder Stand and Savasana are held at least 10 breaths",
+    inversionsTenues.every((etape) => etape.respirations >= 10));
+
 // Les tests du mot de passe sont « async » : le calcul de l'empreinte prend un moment.
 async function testsAsynchrones() {
     // L'empreinte SHA-256 de « abc » est connue : on vérifie qu'on trouve la même.

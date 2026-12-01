@@ -37,6 +37,8 @@
         <!-- Onglet 1 : choisir les postures dans la bibliothèque -->
         <section id="panneau-choisir" class="panneau">
             <input id="recherche-creation" class="recherche" type="search" placeholder="Search a pose…">
+            <p class="compteur aide-creation">Click a pose to add it to your flow.</p>
+            <!-- Le carrousel des postures, fabriqué par flow.js -->
             <div id="choix-postures" class="choix-postures"></div>
         </section>
 
@@ -44,6 +46,12 @@
         <section id="panneau-generer" class="panneau" hidden>
             <label for="focus">Focus</label>
             <select id="focus" class="choix-posture"></select>
+            <label for="niveau">Level</label>
+            <select id="niveau" class="choix-posture">
+                <option value="Beginner">Beginner: easier poses, shorter holds</option>
+                <option value="Intermediate" selected>Intermediate</option>
+                <option value="Advanced">Advanced: all poses, longer holds</option>
+            </select>
             <label for="nombre">Number of poses: <strong id="valeur-nombre">6</strong></label>
             <input id="nombre" type="range" min="3" max="12" value="6">
             <button id="bouton-generer" class="bouton-secondaire">Generate</button>
@@ -53,7 +61,9 @@
         <!-- Le flow en cours de création -->
         <label for="nom-flow">Flow name</label>
         <input id="nom-flow" class="recherche" type="text" placeholder="My morning flow">
-        <ol id="etapes-creation" class="etapes-creation"></ol>
+        <p id="resume-creation" class="compteur"></p>
+        <!-- Le flow en cours, en carrousel : une petite carte par étape -->
+        <div id="etapes-creation" class="etapes-creation"></div>
         <p id="message-creation" class="compteur"></p>
 
         <div class="commandes">
