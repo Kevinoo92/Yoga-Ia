@@ -16,10 +16,37 @@ function verifier(description, condition) {
 
 // Test 1 : le calcul d'angle donne les bonnes valeurs sur des cas simples.
 const a = { x: 0, y: 0 }, b = { x: 1, y: 0 }, c = { x: 1, y: 1 };
-verifier("Un angle droit mesure 90°", Math.round(calculerAngle(a, b, c)) === 90);
-verifier("Un membre tendu mesure 180°", Math.round(calculerAngle(a, b, { x: 2, y: 0 })) === 180);
+verifier("A right angle measures 90°", Math.round(calculerAngle(a, b, c)) === 90);
+verifier("A straight limb measures 180°", Math.round(calculerAngle(a, b, { x: 2, y: 0 })) === 180);
 
-// Test 2 : chaque pantin doit réussir sa propre posture.
+// Test 2 : les données sont cohérentes.
+let problemes = 0;
+const ids = POSTURES.map((posture) => posture.id);
+verifier("All " + ids.length + " pose ids are unique", new Set(ids).size === ids.length);
+for (const posture of POSTURES) {
+    const typesValides = posture.types.every((type) => TYPES.includes(type));
+    const positionValide = POSITIONS.includes(posture.position);
+    const avatarComplet = ["tete", "epaule", "hanche", "coude", "main", "genou", "cheville", "pied"]
+        .every((articulation) => Array.isArray(posture.avatar[articulation]));
+    if (!typesValides || !positionValide || !avatarComplet) {
+        verifier(posture.nom + " has valid categories and a complete avatar", false);
+        problemes++;
+    }
+}
+verifier("Every pose has valid categories and a complete avatar", problemes === 0);
+for (const flow of FLOWS_DE_BASE) {
+    const toutesExistent = flow.etapes.every((etape) => trouverPosture(etape.posture) !== undefined);
+    verifier(flow.titre + ": every step points to an existing pose", toutesExistent);
+}
+
+// Test 3 : le générateur de flows.
+const genere = genererEtapes("Hip Opening", 5);
+verifier("The generator starts with Samasthiti and ends with Savasana",
+    genere[0].posture === "samasthiti" && genere[genere.length - 1].posture === "savasana");
+verifier("The generator picks only poses of the chosen type",
+    genere.slice(1, -1).every((etape) => trouverPosture(etape.posture).types.includes("Hip Opening")));
+
+// Test 4 : chaque pantin doit réussir sa propre posture.
 // On transforme ses articulations en « faux points MediaPipe ».
 function pantinVersPoints(avatar) {
     const p = completerPoints(avatar);
@@ -36,13 +63,13 @@ function pantinVersPoints(avatar) {
     return points;
 }
 
-for (const posture of POSTURES) {
+for (const posture of POSTURES.filter((p) => p.alignement)) {
     const resultats = verifierPosture(pantinVersPoints(posture.avatar), posture);
     for (const r of resultats) {
-        verifier(posture.nomFrancais + " : " + r.regle.mesure + " = " + r.angle + "° (attendu " +
-            r.regle.min + " à " + r.regle.max + "°)", r.statut === "ok");
+        verifier(posture.nom + ": " + r.regle.mesure + " = " + r.angle + "° (expected " +
+            r.regle.min + " to " + r.regle.max + "°)", r.statut === "ok");
     }
 }
 
 document.getElementById("resume").textContent =
-    reussis + " tests réussis, " + echoues + " échoués.";
+    reussis + " tests passed, " + echoues + " failed.";

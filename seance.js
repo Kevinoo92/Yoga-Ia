@@ -1,10 +1,9 @@
 // Le lecteur de séance : une posture à la fois, avec un minuteur.
-
-// Réglage : la durée d'une respiration, en secondes.
-const DUREE_RESPIRATION = 2.5;
+// (La durée d'une respiration, DUREE_RESPIRATION, est maintenant réglée dans flows.js.)
 
 // Les éléments de la page qu'on va modifier.
 const titreSeance = document.getElementById("titre-seance");
+const choixFlow = document.getElementById("choix-flow");
 const scene = document.getElementById("scene");
 const texteRespiration = document.getElementById("respiration");
 const nomPosture = document.getElementById("nom-posture");
@@ -13,10 +12,9 @@ const barreProgression = document.getElementById("progression");
 const compteur = document.getElementById("compteur");
 const boutonLecture = document.getElementById("bouton-lecture");
 const boutonRecommencer = document.getElementById("bouton-recommencer");
-const boutonsSalutation = document.querySelectorAll(".bouton-salutation[data-salutation]");
 
 // L'« état » du lecteur : tout ce qui change pendant la séance.
-let salutation = SALUTATIONS.A;
+let flow = FLOWS_DE_BASE[0];
 let indexEtape = 0;          // l'étape en cours (0 = la première)
 let tempsRestant = 0;        // secondes restantes pour cette étape
 let minuteur = null;         // le minuteur, quand la séance tourne
@@ -55,11 +53,11 @@ function animerPantin(avatarCible) {
 // Affiche l'étape numéro « index ».
 function afficherEtape(index) {
     indexEtape = index;
-    const etape = salutation.etapes[index];
+    const etape = flow.etapes[index];
     const posture = trouverPosture(etape.posture);
 
     texteRespiration.textContent = etape.respiration;
-    nomPosture.textContent = posture.nomFrancais;
+    nomPosture.textContent = posture.nom;
     detailsPosture.textContent = posture.nomSanskrit + (etape.note ? ", " + etape.note : "");
     tempsRestant = dureeEtape(etape);
     animerPantin(posture.avatar);
@@ -67,11 +65,11 @@ function afficherEtape(index) {
 }
 
 function mettreAJourCompteur() {
-    const total = salutation.etapes.length;
-    compteur.textContent = "Étape " + (indexEtape + 1) + " sur " + total +
+    const total = flow.etapes.length;
+    compteur.textContent = "Step " + (indexEtape + 1) + " of " + total +
         " · " + Math.ceil(tempsRestant) + " s";
     // La barre avance au fil des étapes et du temps qui passe.
-    const etape = salutation.etapes[indexEtape];
+    const etape = flow.etapes[indexEtape];
     const avancement = (indexEtape + 1 - tempsRestant / dureeEtape(etape)) / total;
     barreProgression.style.width = (avancement * 100) + "%";
 }
@@ -81,7 +79,7 @@ function tic() {
     tempsRestant -= 0.1;
     if (tempsRestant > 0) {
         mettreAJourCompteur();
-    } else if (indexEtape < salutation.etapes.length - 1) {
+    } else if (indexEtape < flow.etapes.length - 1) {
         afficherEtape(indexEtape + 1);
     } else {
         terminerSeance();
@@ -96,28 +94,35 @@ function demarrer() {
 function mettreEnPause() {
     clearInterval(minuteur);
     minuteur = null;
-    boutonLecture.textContent = "Reprendre";
+    boutonLecture.textContent = "Resume";
 }
 
 function terminerSeance() {
     mettreEnPause();
     tempsRestant = 0;
     mettreAJourCompteur();
-    texteRespiration.textContent = "Bravo, séance terminée !";
-    boutonLecture.textContent = "Démarrer";
-    indexEtape = -1; // au prochain « Démarrer », on repart du début
+    texteRespiration.textContent = "Well done, practice complete!";
+    boutonLecture.textContent = "Start";
+    indexEtape = -1; // au prochain « Start », on repart du début
 }
 
-function choisirSalutation(lettre) {
+function choisirFlow(id) {
     mettreEnPause();
-    boutonLecture.textContent = "Démarrer";
-    salutation = SALUTATIONS[lettre];
-    titreSeance.textContent = salutation.titre;
-    for (const bouton of boutonsSalutation) {
-        bouton.classList.toggle("actif", bouton.dataset.salutation === lettre);
-    }
+    boutonLecture.textContent = "Start";
+    flow = trouverFlow(id) || FLOWS_DE_BASE[0];
+    choixFlow.value = flow.id;
+    titreSeance.textContent = flow.titre;
     afficherEtape(0);
 }
+
+// La liste déroulante contient tous les flows, y compris les tiens.
+for (const unFlow of tousLesFlows()) {
+    const option = document.createElement("option");
+    option.value = unFlow.id;
+    option.textContent = unFlow.titre;
+    choixFlow.append(option);
+}
+choixFlow.addEventListener("change", () => choisirFlow(choixFlow.value));
 
 // Les clics sur les boutons.
 boutonLecture.addEventListener("click", () => {
@@ -133,13 +138,11 @@ boutonLecture.addEventListener("click", () => {
 
 boutonRecommencer.addEventListener("click", () => {
     mettreEnPause();
-    boutonLecture.textContent = "Démarrer";
+    boutonLecture.textContent = "Start";
     afficherEtape(0);
 });
 
-for (const bouton of boutonsSalutation) {
-    bouton.addEventListener("click", () => choisirSalutation(bouton.dataset.salutation));
-}
-
-// Au chargement : Salutation A, prête à démarrer.
-choisirSalutation("A");
+// Au chargement : le flow demandé dans l'adresse (seance.html?flow=...),
+// sinon le premier de la liste.
+const parametres = new URLSearchParams(window.location.search);
+choisirFlow(parametres.get("flow") || FLOWS_DE_BASE[0].id);

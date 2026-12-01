@@ -1,29 +1,27 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>IA Yoga : séance</title>
+    <title>IA Yoga: practice</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
     <nav class="menu">
-        <a href="index.html">Postures</a>
-        <a href="flow.html">Enchaînements</a>
-        <a href="seance.html" class="actif">Séance</a>
-        <a href="camera.html">Caméra</a>
+        <a href="index.html">Poses</a>
+        <a href="flow.html">Flows</a>
+        <a href="seance.html" class="actif">Practice</a>
+        <a href="camera.html">Camera</a>
     </nav>
 
-    <h1 id="titre-seance">Séance</h1>
-
-    <div class="choix-salutation">
-        <button class="bouton-salutation" data-salutation="A">Salutation A</button>
-        <button class="bouton-salutation" data-salutation="B">Salutation B</button>
-    </div>
+    <h1 id="titre-seance">Practice</h1>
 
     <section class="lecteur">
+        <label for="choix-flow">Flow</label>
+        <select id="choix-flow" class="choix-posture"></select>
+
         <!-- Le grand pantin est dessiné ici par seance.js -->
         <div id="scene" class="scene"></div>
 
@@ -37,13 +35,14 @@
         <p id="compteur" class="compteur"></p>
 
         <div class="commandes">
-            <button id="bouton-lecture" class="bouton-principal">Démarrer</button>
-            <button id="bouton-recommencer" class="bouton-salutation">Recommencer</button>
+            <button id="bouton-lecture" class="bouton-principal">Start</button>
+            <button id="bouton-recommencer" class="bouton-salutation">Restart</button>
         </div>
     </section>
 
     <script src="donnees.js"></script>
     <script src="avatar.js"></script>
+    <script src="flows.js"></script>
     <script src="seance.js"></script>
 </body>
 

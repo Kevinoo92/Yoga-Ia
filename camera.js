@@ -28,14 +28,17 @@ const listeConseils = document.getElementById("conseils");
 let detecteur = null;        // le modèle MediaPipe, une fois chargé
 let dernierTemps = -1;       // pour ne pas analyser deux fois la même image
 let derniersConseils = 0;    // quand les conseils ont été affichés pour la dernière fois
-let postureChoisie = POSTURES[0];
+let postureChoisie = null;
 
 // --- Le choix de la posture ---
 
-for (const posture of POSTURES) {
+// Seules les postures qui ont des règles d'alignement peuvent être corrigées.
+const POSTURES_CORRIGEABLES = POSTURES.filter((posture) => posture.alignement);
+
+for (const posture of POSTURES_CORRIGEABLES) {
     const option = document.createElement("option");
     option.value = posture.id;
-    option.textContent = posture.nomFrancais + " (" + posture.nomSanskrit + ")";
+    option.textContent = posture.nom + " (" + posture.nomSanskrit + ")";
     choixPosture.append(option);
 }
 
@@ -46,12 +49,12 @@ function choisirPosture(id) {
 }
 
 choixPosture.addEventListener("change", () => choisirPosture(choixPosture.value));
-choisirPosture(POSTURES[0].id);
+choisirPosture(POSTURES_CORRIGEABLES[0].id);
 
 // --- La caméra et l'IA ---
 
 async function chargerDetecteur() {
-    statut.textContent = "Chargement du modèle d'IA…";
+    statut.textContent = "Loading the AI model…";
     const fichiers = await FilesetResolver.forVisionTasks(ADRESSE_WASM);
     detecteur = await PoseLandmarker.createFromOptions(fichiers, {
         baseOptions: { modelAssetPath: ADRESSE_MODELE, delegate: "GPU" },
@@ -110,12 +113,12 @@ function dessinerSquelette(points, resultats) {
 // --- Les conseils ---
 
 const NOMS_MESURES = {
-    genou: "Genou",
-    hanche: "Hanche",
-    coude: "Coude",
-    epaule: "Épaule",
-    genouLePlusPlie: "Genou avant",
-    genouLePlusTendu: "Genou arrière",
+    genou: "Knee",
+    hanche: "Hip",
+    coude: "Elbow",
+    epaule: "Shoulder",
+    genouLePlusPlie: "Front knee",
+    genouLePlusTendu: "Back knee",
 };
 
 function afficherConseils(resultats) {
@@ -146,11 +149,11 @@ function analyserImage() {
                 derniersConseils = maintenant;
                 afficherConseils(resultats);
                 const tousBons = resultats.every((r) => r.statut === "ok");
-                statut.textContent = tousBons ? "Superbe posture ! 🎉" : "Suis les conseils ci-dessous.";
+                statut.textContent = tousBons ? "Great pose! 🎉" : "Follow the tips below.";
             }
         } else {
             contexte.clearRect(0, 0, calque.width, calque.height);
-            statut.textContent = "Recule pour que ton corps entier soit dans l'image.";
+            statut.textContent = "Step back so your whole body is in the picture.";
         }
     }
     requestAnimationFrame(analyserImage);
@@ -163,13 +166,13 @@ boutonCamera.addEventListener("click", async () => {
         if (detecteur === null) {
             await chargerDetecteur();
         }
-        statut.textContent = "Autorise l'accès à la caméra…";
+        statut.textContent = "Please allow camera access…";
         await allumerCamera();
         boutonCamera.hidden = true;
         analyserImage();
     } catch (erreur) {
         console.error(erreur);
-        statut.textContent = "Oups, ça n'a pas marché : " + erreur.message;
+        statut.textContent = "Oops, something went wrong: " + erreur.message;
         boutonCamera.disabled = false;
     }
 });

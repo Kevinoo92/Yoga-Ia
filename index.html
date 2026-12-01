@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -10,13 +10,23 @@
 
 <body>
     <nav class="menu">
-        <a href="index.html" class="actif">Postures</a>
-        <a href="flow.html">Enchaînements</a>
-        <a href="seance.html">Séance</a>
-        <a href="camera.html">Caméra</a>s
+        <a href="index.html" class="actif">Poses</a>
+        <a href="flow.html">Flows</a>
+        <a href="seance.html">Practice</a>
+        <a href="camera.html">Camera</a>
     </nav>
 
-    <h1>Ma bibliothèque de postures</h1>
+    <h1>Pose Library</h1>
+
+    <!-- Les filtres sont ajoutés ici par bibliotheque.js -->
+    <section class="filtres">
+        <input id="recherche" class="recherche" type="search" placeholder="Search a pose…">
+        <div id="groupes-filtres"></div>
+        <p class="resume-filtres">
+            <span id="compteur-postures"></span>
+            <button id="effacer-filtres" class="lien-bouton">Clear filters</button>
+        </p>
+    </section>
 
     <!-- Les cartes sont ajoutées ici par bibliotheque.js -->
     <main id="grille-postures" class="grille-postures"></main>

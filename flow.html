@@ -1,33 +1,69 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>IA Yoga : enchaînements</title>
+    <title>IA Yoga: flows</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
     <nav class="menu">
-        <a href="index.html">Postures</a>
-        <a href="flow.html" class="actif">Enchaînements</a>
-        <a href="seance.html">Séance</a>
-        <a href="camera.html">Caméra</a>
+        <a href="index.html">Poses</a>
+        <a href="flow.html" class="actif">Flows</a>
+        <a href="seance.html">Practice</a>
+        <a href="camera.html">Camera</a>
     </nav>
 
-    <h1 id="titre-flow">Enchaînements</h1>
+    <h1>Flows</h1>
 
-    <div class="choix-salutation">
-        <button class="bouton-salutation" data-salutation="A">Salutation A</button>
-        <button class="bouton-salutation" data-salutation="B">Salutation B</button>
-    </div>
+    <!-- Une ligne par flow, ajoutée par flow.js -->
+    <main id="vitrine" class="vitrine"></main>
 
-    <!-- Les étapes sont ajoutées ici par flow.js -->
-    <ol id="liste-etapes" class="liste-etapes"></ol>
+    <!-- Le bouton + pour créer un flow -->
+    <button id="bouton-nouveau" class="bouton-ajouter" aria-label="Create a new flow">+</button>
+
+    <!-- La fenêtre de création (une « dialog » s'affiche par-dessus la page) -->
+    <dialog id="fenetre-creation" class="fenetre">
+        <h2>New flow</h2>
+
+        <div class="onglets">
+            <button class="onglet actif" data-onglet="choisir">Pick poses</button>
+            <button class="onglet" data-onglet="generer">Generate</button>
+        </div>
+
+        <!-- Onglet 1 : choisir les postures dans la bibliothèque -->
+        <section id="panneau-choisir" class="panneau">
+            <input id="recherche-creation" class="recherche" type="search" placeholder="Search a pose…">
+            <div id="choix-postures" class="choix-postures"></div>
+        </section>
+
+        <!-- Onglet 2 : générer un flow automatiquement -->
+        <section id="panneau-generer" class="panneau" hidden>
+            <label for="focus">Focus</label>
+            <select id="focus" class="choix-posture"></select>
+            <label for="nombre">Number of poses: <strong id="valeur-nombre">6</strong></label>
+            <input id="nombre" type="range" min="3" max="12" value="6">
+            <button id="bouton-generer" class="bouton-salutation">Generate</button>
+            <p class="compteur">The generated flow appears below: you can still edit it.</p>
+        </section>
+
+        <!-- Le flow en cours de création -->
+        <label for="nom-flow">Flow name</label>
+        <input id="nom-flow" class="recherche" type="text" placeholder="My morning flow">
+        <ol id="etapes-creation" class="etapes-creation"></ol>
+        <p id="message-creation" class="compteur"></p>
+
+        <div class="commandes">
+            <button id="bouton-annuler" class="bouton-salutation">Cancel</button>
+            <button id="bouton-enregistrer" class="bouton-principal">Save flow</button>
+        </div>
+    </dialog>
 
     <script src="donnees.js"></script>
     <script src="avatar.js"></script>
+    <script src="flows.js"></script>
     <script src="flow.js"></script>
 </body>
 

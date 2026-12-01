@@ -307,3 +307,308 @@ h1 {
     border-color: #9e9e9e;
     background-color: #f5f5f5;
 }
+
+`
+/* ----- Version 2 : filtres de la bibliothèque ----- */
+
+.filtres {
+    max-width: 900px;
+    margin: 0 auto 16px;
+}
+
+.recherche {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border: 1px solid #ddd;
+    border-radius: 999px;
+    font-size: 1rem;
+}
+
+.groupe-filtres {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.titre-groupe {
+    width: 70px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    opacity: 0.7;
+}
+
+.puce {
+    padding: 4px 12px;
+    border: 1px solid var(--couleur-accent);
+    border-radius: 999px;
+    background-color: white;
+    color: var(--couleur-accent);
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.puce.active {
+    background-color: var(--couleur-accent);
+    color: white;
+}
+
+.resume-filtres {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+.lien-bouton {
+    border: none;
+    background: none;
+    color: var(--couleur-accent);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.etiquettes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.badge.clair {
+    background-color: color-mix(in srgb, var(--couleur-accent) 15%, white);
+    color: var(--couleur-accent);
+}
+
+/* ----- Version 2 : la vitrine des flows ----- */
+
+.vitrine {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-bottom: 96px; /* de la place pour le bouton + */
+}
+
+.ligne-flow {
+    margin-bottom: 32px;
+}
+
+.entete-flow {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.entete-flow h2 {
+    margin: 0;
+}
+
+.entete-flow .compteur {
+    margin: 4px 0 8px;
+}
+
+.boutons-flow {
+    display: flex;
+    gap: 8px;
+}
+
+a.bouton-principal {
+    display: inline-block;
+    text-decoration: none;
+}
+
+/* Le carrousel défile horizontalement et « s'aimante » sur chaque carte */
+.cadre-carrousel {
+    position: relative;
+    padding: 0 28px; /* de la place pour les flèches */
+}
+
+.carrousel {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 4px 4px 12px;
+}
+
+.carte-etape {
+    position: relative;
+    flex: 0 0 150px;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    background-color: white;
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.carte-etape .avatar {
+    height: 90px;
+}
+
+.numero-etape {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    font-size: 0.8rem;
+    opacity: 0.5;
+}
+
+.fleche {
+    position: absolute;
+    top: 40%;
+    z-index: 1;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background-color: white;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    color: var(--couleur-accent);
+    font-size: 1.4rem;
+    cursor: pointer;
+}
+
+.fleche.gauche {
+    left: -6px;
+}
+
+.fleche.droite {
+    right: -6px;
+}
+
+/* Sur téléphone, on fait défiler avec le doigt : les flèches sont inutiles */
+@media (max-width: 600px) {
+    .fleche {
+        display: none;
+    }
+
+    .cadre-carrousel {
+        padding: 0;
+    }
+}
+
+.bouton-ajouter {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 60px;
+    height: 60px;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--couleur-accent);
+    color: white;
+    font-size: 2rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+}
+
+/* ----- Version 2 : la fenêtre de création d'un flow ----- */
+
+.fenetre {
+    width: min(640px, 92vw);
+    max-height: 88vh;
+    border: none;
+    border-radius: 16px;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.fenetre::backdrop {
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+.fenetre h2 {
+    margin-top: 0;
+}
+
+.fenetre label {
+    display: block;
+    margin: 8px 0 4px;
+    font-weight: bold;
+}
+
+.onglets {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.onglet {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: none;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.onglet.actif {
+    border-bottom-color: var(--couleur-accent);
+    color: var(--couleur-accent);
+    font-weight: bold;
+}
+
+.choix-postures {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.mini-posture {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    background-color: white;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+.mini-posture .avatar {
+    height: 50px;
+    margin-bottom: 4px;
+}
+
+.mini-posture:hover {
+    border-color: var(--couleur-accent);
+}
+
+.etapes-creation {
+    padding-left: 24px;
+}
+
+.etape-creation {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.nom-etape {
+    flex: 1;
+}
+
+.etape-creation input {
+    width: 48px;
+    padding: 4px;
+}
+
+.petit-bouton {
+    width: 28px;
+    height: 28px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background-color: white;
+    cursor: pointer;
+}

@@ -98,7 +98,7 @@ function verifierPosture(points, posture, largeur = 1, hauteur = 1) {
     return posture.alignement.map((regle) => {
         const mesure = MESURES[regle.mesure](points, largeur, hauteur);
         if (mesure === null) {
-            return { regle, statut: "invisible", message: "Je ne vois pas assez bien ce côté du corps" };
+            return { regle, statut: "invisible", message: "I can't see this side of your body well enough" };
         }
         const angle = Math.round(mesure.angle);
         if (angle < regle.min) {
@@ -107,6 +107,6 @@ function verifierPosture(points, posture, largeur = 1, hauteur = 1) {
         if (angle > regle.max) {
             return { regle, angle, sommet: mesure.sommet, statut: "a-corriger", message: regle.siTropGrand };
         }
-        return { regle, angle, sommet: mesure.sommet, statut: "ok", message: "Bien !" };
+        return { regle, angle, sommet: mesure.sommet, statut: "ok", message: "Well done!" };
     });
 }
