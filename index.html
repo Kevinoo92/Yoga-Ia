@@ -4,35 +4,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>IA Yoga</title>
+    <title>Yogia</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <nav class="menu">
-        <a href="index.html" class="actif">Poses</a>
-        <a href="flow.html">Flows</a>
-        <a href="seance.html">Practice</a>
-        <a href="camera.html">Camera</a>
-    </nav>
+    <main class="page">
+        <h1>Pose Library</h1>
 
-    <h1>Pose Library</h1>
+        <!-- Les filtres sont ajoutés ici par bibliotheque.js -->
+        <section class="filtres">
+            <input id="recherche" class="recherche" type="search" placeholder="Search a pose…">
+            <div id="groupes-filtres"></div>
+            <p class="resume-filtres">
+                <span id="compteur-postures"></span>
+                <button id="effacer-filtres" class="lien-bouton">Clear filters</button>
+            </p>
+        </section>
 
-    <!-- Les filtres sont ajoutés ici par bibliotheque.js -->
-    <section class="filtres">
-        <input id="recherche" class="recherche" type="search" placeholder="Search a pose…">
-        <div id="groupes-filtres"></div>
-        <p class="resume-filtres">
-            <span id="compteur-postures"></span>
-            <button id="effacer-filtres" class="lien-bouton">Clear filters</button>
-        </p>
-    </section>
-
-    <!-- Les cartes sont ajoutées ici par bibliotheque.js -->
-    <main id="grille-postures" class="grille-postures"></main>
+        <!-- Les cartes sont ajoutées ici par bibliotheque.js -->
+        <div id="grille-postures" class="grille-postures"></div>
+    </main>
 
     <script src="donnees.js"></script>
     <script src="avatar.js"></script>
+    <script src="profils.js"></script>
+    <script src="entete.js"></script>
     <script src="bibliotheque.js"></script>
 </body>
 

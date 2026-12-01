@@ -4,25 +4,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>IA Yoga: flows</title>
+    <title>Yogia: flows</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <nav class="menu">
-        <a href="index.html">Poses</a>
-        <a href="flow.html" class="actif">Flows</a>
-        <a href="seance.html">Practice</a>
-        <a href="camera.html">Camera</a>
-    </nav>
+    <main class="page">
+        <div class="titre-page">
+            <h1>Flows</h1>
+            <!-- Le bouton + pour créer un flow -->
+            <button id="bouton-nouveau" class="bouton-principal bouton-creer">
+                <span class="plus" aria-hidden="true">+</span> Create a new flow
+            </button>
+        </div>
 
-    <h1>Flows</h1>
-
-    <!-- Une ligne par flow, ajoutée par flow.js -->
-    <main id="vitrine" class="vitrine"></main>
-
-    <!-- Le bouton + pour créer un flow -->
-    <button id="bouton-nouveau" class="bouton-ajouter" aria-label="Create a new flow">+</button>
+        <!-- Une ligne par flow, ajoutée par flow.js -->
+        <div id="vitrine" class="vitrine"></div>
+    </main>
 
     <!-- La fenêtre de création (une « dialog » s'affiche par-dessus la page) -->
     <dialog id="fenetre-creation" class="fenetre">
@@ -45,7 +43,7 @@
             <select id="focus" class="choix-posture"></select>
             <label for="nombre">Number of poses: <strong id="valeur-nombre">6</strong></label>
             <input id="nombre" type="range" min="3" max="12" value="6">
-            <button id="bouton-generer" class="bouton-salutation">Generate</button>
+            <button id="bouton-generer" class="bouton-secondaire">Generate</button>
             <p class="compteur">The generated flow appears below: you can still edit it.</p>
         </section>
 
@@ -56,13 +54,15 @@
         <p id="message-creation" class="compteur"></p>
 
         <div class="commandes">
-            <button id="bouton-annuler" class="bouton-salutation">Cancel</button>
+            <button id="bouton-annuler" class="bouton-secondaire">Cancel</button>
             <button id="bouton-enregistrer" class="bouton-principal">Save flow</button>
         </div>
     </dialog>
 
     <script src="donnees.js"></script>
     <script src="avatar.js"></script>
+    <script src="profils.js"></script>
+    <script src="entete.js"></script>
     <script src="flows.js"></script>
     <script src="flow.js"></script>
 </body>

@@ -1,5 +1,5 @@
-// Le lecteur de séance : une posture à la fois, avec un minuteur.
-// (La durée d'une respiration, DUREE_RESPIRATION, est maintenant réglée dans flows.js.)
+// Le lecteur de séance : une posture à la fois, avec un minuteur et une voix.
+// (La durée d'une respiration, DUREE_RESPIRATION, est réglée dans flows.js.)
 
 // Les éléments de la page qu'on va modifier.
 const titreSeance = document.getElementById("titre-seance");
@@ -12,6 +12,7 @@ const barreProgression = document.getElementById("progression");
 const compteur = document.getElementById("compteur");
 const boutonLecture = document.getElementById("bouton-lecture");
 const boutonRecommencer = document.getElementById("bouton-recommencer");
+const boutonVoix = document.getElementById("bouton-voix");
 
 // L'« état » du lecteur : tout ce qui change pendant la séance.
 let flow = FLOWS_DE_BASE[0];
@@ -62,6 +63,16 @@ function afficherEtape(index) {
     tempsRestant = dureeEtape(etape);
     animerPantin(posture.avatar);
     mettreAJourCompteur();
+    // La voix annonce l'étape seulement pendant la séance.
+    if (minuteur !== null) {
+        parler(texteAnnonce(etape, posture));
+    }
+}
+
+// La posture en cours : utilisée par la caméra (seance-camera.js).
+function postureEnCours() {
+    const etape = flow.etapes[Math.max(0, indexEtape)];
+    return trouverPosture(etape.posture);
 }
 
 function mettreAJourCompteur() {
@@ -89,9 +100,12 @@ function tic() {
 function demarrer() {
     minuteur = setInterval(tic, 100);
     boutonLecture.textContent = "Pause";
+    const etape = flow.etapes[indexEtape];
+    parler(texteAnnonce(etape, trouverPosture(etape.posture)));
 }
 
 function mettreEnPause() {
+    arreterVoix();
     clearInterval(minuteur);
     minuteur = null;
     boutonLecture.textContent = "Resume";
@@ -103,6 +117,14 @@ function terminerSeance() {
     mettreAJourCompteur();
     texteRespiration.textContent = "Well done, practice complete!";
     boutonLecture.textContent = "Start";
+    parler("Well done. Your practice is complete.");
+    // On enregistre la séance pour le Dashboard.
+    enregistrerSeance({
+        flowId: flow.id,
+        titre: flow.titre,
+        secondes: Math.round(dureeFlow(flow)),
+        postures: flow.etapes.map((etape) => etape.posture),
+    });
     indexEtape = -1; // au prochain « Start », on repart du début
 }
 
@@ -138,9 +160,21 @@ boutonLecture.addEventListener("click", () => {
 
 boutonRecommencer.addEventListener("click", () => {
     mettreEnPause();
+    arreterVoix();
     boutonLecture.textContent = "Start";
     afficherEtape(0);
 });
+
+// Le bouton de la voix : on l'allume ou on l'éteint.
+function afficherBoutonVoix() {
+    boutonVoix.textContent = voixActive ? "🔊 Voice on" : "🔇 Voice off";
+    boutonVoix.setAttribute("aria-pressed", voixActive);
+}
+boutonVoix.addEventListener("click", () => {
+    changerVoix(!voixActive);
+    afficherBoutonVoix();
+});
+afficherBoutonVoix();
 
 // Au chargement : le flow demandé dans l'adresse (seance.html?flow=...),
 // sinon le premier de la liste.

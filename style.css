@@ -1,72 +1,152 @@
-/* Les couleurs du site, définies une seule fois */
+/* ==========================================================
+   Yogia : la feuille de style
+   Organisation : 1. réglages communs  2. bannière  3. éléments
+   réutilisables (boutons, cartes…)  4. une section par page.
+   ========================================================== */
+
+/* ----- 1. Réglages communs ----- */
+
+/* Les couleurs et réglages du site, définis une seule fois */
 :root {
     --couleur-fond: #faf7f2;
     --couleur-texte: #2f2a26;
     --couleur-accent: #820b0b;
+    --couleur-accent-fonce: color-mix(in srgb, var(--couleur-accent) 80%, black);
+    --couleur-accent-clair: color-mix(in srgb, var(--couleur-accent) 10%, white);
+    --couleur-carte: #ffffff;
+    --couleur-bordure: #ebe5dc;
+    --ombre: 0 2px 8px rgba(47, 42, 38, 0.08);
+    --ombre-survol: 0 8px 20px rgba(47, 42, 38, 0.14);
+    --arrondi: 14px;
+    --transition: 0.2s ease;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* « hidden » doit toujours cacher un élément, même si une autre règle
+   lui donne un « display » (piège classique en CSS) */
+[hidden] {
+    display: none !important;
 }
 
 body {
     margin: 0;
-    padding: 16px;
-    font-family: -apple-system, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     background-color: var(--couleur-fond);
     color: var(--couleur-texte);
     line-height: 1.5;
 }
 
 h1 {
+    margin: 8px 0 16px;
     color: var(--couleur-accent);
-    text-align: center;
+    font-size: 1.9rem;
 }
 
-/* Les cartes se rangent toutes seules selon la largeur de l'écran */
-.grille-postures {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 16px;
+h2 {
+    font-size: 1.2rem;
 }
 
-.carte-posture {
-    background-color: white;
-    border-radius: 12px;
+a {
+    color: var(--couleur-accent);
+}
+
+/* Le contenu de chaque page, centré avec une largeur maximum */
+.page {
+    max-width: 1100px;
+    margin: 0 auto;
     padding: 16px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
-.carte-posture h3 {
-    margin: 0;
+/* Le titre d'une page avec un bouton à droite */
+.titre-page {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
 }
 
-.traduction {
-    margin: 0 0 8px;
-    font-style: italic;
-    opacity: 0.7;
+.titre-page h1 {
+    margin: 8px 0;
 }
 
-.badge {
-    display: inline-block;
+/* Contour bien visible quand on navigue au clavier (accessibilité) */
+:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--couleur-accent) 50%, white);
+    outline-offset: 2px;
+}
+
+/* Si la personne a demandé moins d'animations dans ses réglages, on les coupe */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ----- 2. La bannière ----- */
+
+.banniere {
+    position: sticky; /* reste en haut quand on fait défiler */
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 24px;
+    background-color: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 1px 0 var(--couleur-bordure);
+}
+
+.marque {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--couleur-accent);
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+}
+
+.logo {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
     background-color: var(--couleur-accent);
     color: white;
-    border-radius: 999px;
-    padding: 2px 10px;
-    margin-right: 4px;
-    font-size: 0.8rem;
+    font-size: 1.1rem;
+    transition: transform var(--transition);
 }
 
-/* ----- Ajouts de l'étape 3 ----- */
+.marque:hover .logo {
+    transform: rotate(90deg);
+}
 
-/* Le menu en haut de chaque page */
 .menu {
     display: flex;
-    justify-content: center;
-    gap: 8px;
+    gap: 4px;
 }
 
 .menu a {
-    padding: 8px 16px;
+    padding: 6px 14px;
     border-radius: 999px;
     color: var(--couleur-texte);
     text-decoration: none;
+    transition: background-color var(--transition), color var(--transition);
+}
+
+.menu a:hover {
+    background-color: var(--couleur-accent-clair);
+    color: var(--couleur-accent);
 }
 
 .menu a.actif {
@@ -74,42 +154,231 @@ h1 {
     color: white;
 }
 
-/* Les boutons A / B */
-.choix-salutation {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    margin-bottom: 16px;
+.zone-compte {
+    position: relative;
 }
 
-.bouton-salutation {
-    padding: 8px 20px;
-    border: 2px solid var(--couleur-accent);
+.bouton-profil {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px 4px 4px;
+    border: 1px solid var(--couleur-bordure);
     border-radius: 999px;
     background-color: white;
-    color: var(--couleur-accent);
-    font-size: 1rem;
+    color: var(--couleur-texte);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: box-shadow var(--transition);
+}
+
+.bouton-profil:hover {
+    box-shadow: var(--ombre);
+}
+
+.pastille {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--couleur-accent);
+    color: white;
+    font-weight: bold;
+}
+
+.menu-profil {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    display: flex;
+    flex-direction: column;
+    min-width: 170px;
+    padding: 6px;
+    border-radius: 12px;
+    background-color: white;
+    box-shadow: var(--ombre-survol);
+}
+
+.menu-profil[hidden] {
+    display: none;
+}
+
+.menu-profil a,
+.menu-profil button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: var(--couleur-texte);
+    font-size: 0.95rem;
+    text-align: left;
+    text-decoration: none;
     cursor: pointer;
 }
 
-.bouton-salutation.actif {
+.menu-profil a:hover,
+.menu-profil button:hover {
+    background-color: var(--couleur-accent-clair);
+}
+
+/* Sur téléphone : le menu passe sous le nom et défile horizontalement */
+@media (max-width: 760px) {
+    .banniere {
+        flex-wrap: wrap;
+        padding: 10px 16px;
+    }
+
+    .menu {
+        order: 3; /* « order » change la place d'un élément dans la ligne */
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .nom-profil {
+        display: none;
+    }
+
+    .menu a {
+        padding: 6px 10px;
+        white-space: nowrap;
+    }
+
+    .scene .avatar {
+        height: 130px;
+    }
+}
+
+/* ----- 3. Éléments réutilisables ----- */
+
+/* Les boutons. « :hover » s'applique quand la souris passe dessus,
+   « :active » pendant le clic. */
+.bouton-principal,
+.bouton-secondaire {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 20px;
+    border-radius: 999px;
+    font-size: 1rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--transition), color var(--transition),
+        transform var(--transition), box-shadow var(--transition);
+}
+
+.bouton-principal {
+    border: 2px solid var(--couleur-accent);
     background-color: var(--couleur-accent);
     color: white;
 }
 
-/* La liste des étapes */
-.liste-etapes {
-    max-width: 600px;
-    margin: 0 auto;
-    padding-left: 36px;
+.bouton-principal:hover {
+    background-color: var(--couleur-accent-fonce);
+    border-color: var(--couleur-accent-fonce);
+    box-shadow: var(--ombre-survol);
+    transform: translateY(-1px);
 }
 
-.etape {
+.bouton-secondaire {
+    border: 2px solid var(--couleur-accent);
     background-color: white;
-    border-radius: 12px;
-    padding: 12px 16px;
-    margin-bottom: 8px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    color: var(--couleur-accent);
+}
+
+.bouton-secondaire:hover,
+.bouton-secondaire.actif {
+    background-color: var(--couleur-accent-clair);
+}
+
+.bouton-principal:active,
+.bouton-secondaire:active {
+    transform: scale(0.97);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.lien-bouton {
+    border: none;
+    background: none;
+    color: var(--couleur-accent);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.commandes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.compteur {
+    font-size: 0.9rem;
+    opacity: 0.7;
+}
+
+.recherche,
+.choix-posture {
+    display: block;
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 999px;
+    background-color: white;
+    font-size: 1rem;
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.recherche:hover,
+.choix-posture:hover {
+    border-color: color-mix(in srgb, var(--couleur-accent) 40%, white);
+}
+
+.recherche:focus,
+.choix-posture:focus {
+    border-color: var(--couleur-accent);
+    box-shadow: 0 0 0 3px var(--couleur-accent-clair);
+    outline: none;
+}
+
+/* Les petites pastilles (filtres, profils) */
+.puce {
+    padding: 4px 12px;
+    border: 1px solid var(--couleur-accent);
+    border-radius: 999px;
+    background-color: white;
+    color: var(--couleur-accent);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background-color var(--transition), color var(--transition);
+}
+
+.puce:hover {
+    background-color: var(--couleur-accent-clair);
+}
+
+.puce.active {
+    background-color: var(--couleur-accent);
+    color: white;
+}
+
+.badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background-color: var(--couleur-accent);
+    color: white;
+    font-size: 0.75rem;
+}
+
+.badge.clair {
+    background-color: var(--couleur-accent-clair);
+    color: var(--couleur-accent);
 }
 
 .details-etape {
@@ -125,14 +394,18 @@ h1 {
     color: var(--couleur-accent);
 }
 
-/* ----- Ajouts de l'étape 4 ----- */
+.titre-groupe {
+    width: 70px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    opacity: 0.7;
+}
 
 /* Le petit bonhomme */
 .avatar {
     display: block;
     width: 100%;
     height: 120px;
-    margin-bottom: 8px;
 }
 
 .avatar .os {
@@ -156,39 +429,394 @@ h1 {
     opacity: 0.2;
 }
 
-/* Dans les enchaînements : avatar à gauche, textes à droite */
-.etape {
+/* Les fenêtres qui s'ouvrent par-dessus la page */
+.fenetre {
+    width: min(640px, 92vw);
+    max-height: 88vh;
+    border: none;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: var(--ombre-survol);
+}
+
+.fenetre::backdrop {
+    background-color: rgba(47, 42, 38, 0.45);
+    backdrop-filter: blur(2px);
+}
+
+.fenetre h2 {
+    margin-top: 0;
+}
+
+.fenetre label {
+    display: block;
+    margin: 12px 0 4px;
+    font-weight: bold;
+}
+
+.fenetre-connexion {
+    width: min(420px, 92vw);
+}
+
+.profils-existants {
     display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+/* ----- 4a. Page Poses : la bibliothèque ----- */
+
+.filtres {
+    margin-bottom: 16px;
+    padding: 16px;
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-carte);
+    box-shadow: var(--ombre);
+}
+
+.filtres .recherche {
+    margin-bottom: 12px;
+}
+
+.groupe-filtres {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.resume-filtres {
+    display: flex;
+    justify-content: space-between;
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+}
+
+/* Les cartes se rangent toutes seules selon la largeur de l'écran */
+.grille-postures {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
     gap: 16px;
 }
 
-.etape .avatar {
-    width: 72px;
-    height: 72px;
-    margin-bottom: 0;
-    flex-shrink: 0;
+.carte-posture {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-carte);
+    box-shadow: var(--ombre);
+    transition: transform var(--transition), box-shadow var(--transition);
 }
 
-/* ----- Ajouts de l'étape 5 : le lecteur de séance ----- */
+/* La carte « se soulève » au survol */
+.carte-posture:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--ombre-survol);
+}
 
-.lecteur {
-    max-width: 480px;
-    margin: 0 auto;
+.carte-posture h3 {
+    margin: 8px 0 0;
+}
+
+.carte-posture p {
+    margin: 4px 0 8px;
+}
+
+.traduction {
+    font-style: italic;
+    opacity: 0.7;
+}
+
+.etiquettes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: auto; /* pousse les étiquettes en bas de la carte */
+}
+
+/* ----- 4b. Page Flows : la vitrine ----- */
+
+.ligne-flow {
+    margin-bottom: 12px;
+    padding: 14px 16px;
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-carte);
+    box-shadow: var(--ombre);
+    transition: box-shadow var(--transition);
+}
+
+.ligne-flow:hover {
+    box-shadow: var(--ombre-survol);
+}
+
+.entete-flow {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.entete-flow h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.entete-flow .compteur {
+    margin: 2px 0 6px;
+    font-size: 0.85rem;
+}
+
+.boutons-flow {
+    display: flex;
+    gap: 8px;
+}
+
+.boutons-flow .bouton-principal,
+.boutons-flow .bouton-secondaire {
+    padding: 5px 14px;
+    font-size: 0.9rem;
+}
+
+.plus {
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
+/* Le carrousel défile horizontalement et « s'aimante » sur chaque carte */
+.cadre-carrousel {
+    position: relative;
+    padding: 0 28px; /* de la place pour les flèches */
+}
+
+.carrousel {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 4px 2px 8px;
+    scrollbar-width: thin;
+}
+
+.carte-etape {
+    position: relative;
+    flex: 0 0 112px;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 10px;
+    background-color: var(--couleur-fond);
+    font-size: 0.8rem;
+    line-height: 1.3;
+    transition: border-color var(--transition), transform var(--transition);
+}
+
+.carte-etape:hover {
+    border-color: var(--couleur-accent);
+    transform: translateY(-2px);
+}
+
+.carte-etape .avatar {
+    height: 56px;
+    margin-bottom: 4px;
+}
+
+.carte-etape .respiration {
+    font-size: 0.75rem;
+}
+
+.numero-etape {
+    position: absolute;
+    top: 4px;
+    left: 8px;
+    font-size: 0.7rem;
+    opacity: 0.5;
+}
+
+.fleche {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    width: 30px;
+    height: 30px;
+    margin-top: -15px;
+    border: none;
+    border-radius: 50%;
     background-color: white;
-    border-radius: 16px;
-    padding: 24px;
+    box-shadow: var(--ombre);
+    color: var(--couleur-accent);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: background-color var(--transition), box-shadow var(--transition);
+}
+
+.fleche:hover {
+    background-color: var(--couleur-accent-clair);
+    box-shadow: var(--ombre-survol);
+}
+
+.fleche.gauche {
+    left: -4px;
+}
+
+.fleche.droite {
+    right: -4px;
+}
+
+/* Sur téléphone, on fait défiler avec le doigt : les flèches sont inutiles */
+@media (max-width: 600px) {
+    .fleche {
+        display: none;
+    }
+
+    .cadre-carrousel {
+        padding: 0;
+    }
+}
+
+/* La fenêtre de création d'un flow */
+.onglets {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.onglet {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--couleur-texte);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: border-color var(--transition), color var(--transition);
+}
+
+.onglet:hover {
+    color: var(--couleur-accent);
+}
+
+.onglet.actif {
+    border-bottom-color: var(--couleur-accent);
+    color: var(--couleur-accent);
+    font-weight: bold;
+}
+
+.panneau .recherche {
+    margin-bottom: 8px;
+}
+
+.choix-postures {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.mini-posture {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 8px;
+    background-color: white;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: border-color var(--transition), background-color var(--transition);
+}
+
+.mini-posture:hover {
+    border-color: var(--couleur-accent);
+    background-color: var(--couleur-accent-clair);
+}
+
+.mini-posture .avatar {
+    height: 50px;
+    margin-bottom: 4px;
+}
+
+.etapes-creation {
+    padding-left: 24px;
+}
+
+.etape-creation {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.nom-etape {
+    flex: 1;
+}
+
+.etape-creation input {
+    width: 52px;
+    padding: 4px;
+}
+
+.petit-bouton {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 6px;
+    background-color: white;
+    cursor: pointer;
+    transition: background-color var(--transition);
+}
+
+.petit-bouton:hover {
+    background-color: var(--couleur-accent-clair);
+}
+
+/* ----- 4c. Page Practice : le lecteur et la caméra ----- */
+
+.choix-flow {
+    width: auto;
+    min-width: 240px;
+}
+
+/* Deux colonnes sur ordinateur, une seule sur téléphone */
+.espace-pratique {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+@media (max-width: 800px) {
+    .espace-pratique {
+        grid-template-columns: 1fr;
+    }
+}
+
+.lecteur,
+.panneau-camera {
+    padding: 20px;
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-carte);
+    box-shadow: var(--ombre);
     text-align: center;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.panneau-camera h2 {
+    margin: 0 0 4px;
 }
 
 .scene .avatar {
-    height: 260px;
+    height: 180px;
 }
 
 .grande-respiration {
     margin: 8px 0 0;
-    font-size: 1.4rem;
+    font-size: 1.3rem;
     font-weight: bold;
     color: var(--couleur-accent);
 }
@@ -211,35 +839,29 @@ h1 {
     background-color: var(--couleur-accent);
 }
 
-.compteur {
-    font-size: 0.9rem;
-    opacity: 0.7;
+/* ----- 4d. Page Camera ----- */
+
+.lecteur-camera {
+    max-width: 520px;
+    margin: 0 auto;
 }
 
-.commandes {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
+.lecteur-camera label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
 }
 
-.bouton-principal {
-    padding: 10px 28px;
-    border: none;
-    border-radius: 999px;
-    background-color: var(--couleur-accent);
-    color: white;
-    font-size: 1.1rem;
-    cursor: pointer;
+.modele .avatar {
+    height: 140px;
 }
-
-/* ----- Ajouts de l'étape 6 : la caméra ----- */
 
 /* La vidéo et le calque sont superposés au même endroit */
 .cadre-camera {
     position: relative;
     width: 100%;
     aspect-ratio: 4 / 3;
-    margin: 16px 0;
+    margin: 12px 0;
     border-radius: 12px;
     overflow: hidden;
     background-color: var(--couleur-texte);
@@ -254,30 +876,6 @@ h1 {
     object-fit: cover;
     /* Effet miroir, plus naturel quand on se regarde */
     transform: scaleX(-1);
-}
-
-/* Avec 4 liens, le menu passe sur deux lignes si l'écran est étroit */
-.menu {
-    flex-wrap: wrap;
-}
-
-.menu a {
-    padding: 6px 12px;
-}
-
-/* ----- Ajouts de l'étape 7 : les conseils d'alignement ----- */
-
-.choix-posture {
-    display: block;
-    width: 100%;
-    margin: 8px 0 16px;
-    padding: 8px;
-    border-radius: 8px;
-    font-size: 1rem;
-}
-
-.modele .avatar {
-    height: 140px;
 }
 
 .conseils {
@@ -308,307 +906,146 @@ h1 {
     background-color: #f5f5f5;
 }
 
-`
-/* ----- Version 2 : filtres de la bibliothèque ----- */
+/* ----- 4e. Page Dashboard ----- */
 
-.filtres {
-    max-width: 900px;
-    margin: 0 auto 16px;
-}
-
-.recherche {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    margin-bottom: 12px;
+.bandeau-info {
     padding: 10px 14px;
-    border: 1px solid #ddd;
-    border-radius: 999px;
-    font-size: 1rem;
+    border-radius: 10px;
+    background-color: var(--couleur-accent-clair);
+    color: var(--couleur-accent);
 }
 
-.groupe-filtres {
+.tuiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.tuile {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 8px;
+    flex-direction: column;
+    padding: 16px;
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-carte);
+    box-shadow: var(--ombre);
+    transition: transform var(--transition), box-shadow var(--transition);
 }
 
-.titre-groupe {
-    width: 70px;
-    font-size: 0.85rem;
-    font-weight: bold;
+.tuile:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--ombre-survol);
+}
+
+.tuile strong {
+    color: var(--couleur-accent);
+    font-size: 2rem;
+    line-height: 1.1;
+}
+
+.tuile span {
     opacity: 0.7;
 }
 
-.puce {
-    padding: 4px 12px;
-    border: 1px solid var(--couleur-accent);
-    border-radius: 999px;
-    background-color: white;
-    color: var(--couleur-accent);
-    font-size: 0.85rem;
-    cursor: pointer;
-}
-
-.puce.active {
-    background-color: var(--couleur-accent);
-    color: white;
-}
-
-.resume-filtres {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.9rem;
-    opacity: 0.8;
-}
-
-.lien-bouton {
-    border: none;
-    background: none;
-    color: var(--couleur-accent);
-    text-decoration: underline;
-    cursor: pointer;
-}
-
-.etiquettes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-}
-
-.badge.clair {
-    background-color: color-mix(in srgb, var(--couleur-accent) 15%, white);
-    color: var(--couleur-accent);
-}
-
-/* ----- Version 2 : la vitrine des flows ----- */
-
-.vitrine {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding-bottom: 96px; /* de la place pour le bouton + */
-}
-
-.ligne-flow {
-    margin-bottom: 32px;
-}
-
-.entete-flow {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-}
-
-.entete-flow h2 {
-    margin: 0;
-}
-
-.entete-flow .compteur {
-    margin: 4px 0 8px;
-}
-
-.boutons-flow {
-    display: flex;
-    gap: 8px;
-}
-
-a.bouton-principal {
-    display: inline-block;
-    text-decoration: none;
-}
-
-/* Le carrousel défile horizontalement et « s'aimante » sur chaque carte */
-.cadre-carrousel {
-    position: relative;
-    padding: 0 28px; /* de la place pour les flèches */
-}
-
-.carrousel {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding: 4px 4px 12px;
-}
-
-.carte-etape {
-    position: relative;
-    flex: 0 0 150px;
-    scroll-snap-align: start;
-    display: flex;
-    flex-direction: column;
-    background-color: white;
-    border-radius: 12px;
-    padding: 12px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-}
-
-.carte-etape .avatar {
-    height: 90px;
-}
-
-.numero-etape {
-    position: absolute;
-    top: 8px;
-    left: 10px;
-    font-size: 0.8rem;
-    opacity: 0.5;
-}
-
-.fleche {
-    position: absolute;
-    top: 40%;
-    z-index: 1;
-    width: 36px;
-    height: 36px;
-    border: none;
-    border-radius: 50%;
-    background-color: white;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-    color: var(--couleur-accent);
-    font-size: 1.4rem;
-    cursor: pointer;
-}
-
-.fleche.gauche {
-    left: -6px;
-}
-
-.fleche.droite {
-    right: -6px;
-}
-
-/* Sur téléphone, on fait défiler avec le doigt : les flèches sont inutiles */
-@media (max-width: 600px) {
-    .fleche {
-        display: none;
-    }
-
-    .cadre-carrousel {
-        padding: 0;
-    }
-}
-
-.bouton-ajouter {
-    position: fixed;
-    right: 24px;
-    bottom: 24px;
-    width: 60px;
-    height: 60px;
-    border: none;
-    border-radius: 50%;
-    background-color: var(--couleur-accent);
-    color: white;
-    font-size: 2rem;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    cursor: pointer;
-}
-
-/* ----- Version 2 : la fenêtre de création d'un flow ----- */
-
-.fenetre {
-    width: min(640px, 92vw);
-    max-height: 88vh;
-    border: none;
-    border-radius: 16px;
-    padding: 24px;
-    box-sizing: border-box;
-}
-
-.fenetre::backdrop {
-    background-color: rgba(0, 0, 0, 0.4);
-}
-
-.fenetre h2 {
-    margin-top: 0;
-}
-
-.fenetre label {
-    display: block;
-    margin: 8px 0 4px;
-    font-weight: bold;
-}
-
-.onglets {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 12px;
-}
-
-.onglet {
-    flex: 1;
-    padding: 8px;
-    border: none;
-    border-bottom: 3px solid transparent;
-    background: none;
-    font-size: 1rem;
-    cursor: pointer;
-}
-
-.onglet.actif {
-    border-bottom-color: var(--couleur-accent);
-    color: var(--couleur-accent);
-    font-weight: bold;
-}
-
-.choix-postures {
+.grille-dashboard {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-    gap: 6px;
-    max-height: 220px;
-    overflow-y: auto;
+    grid-template-columns: 3fr 2fr;
+    gap: 16px;
+    margin-bottom: 16px;
 }
 
-.mini-posture {
+@media (max-width: 800px) {
+    .grille-dashboard {
+        grid-template-columns: 1fr;
+    }
+}
+
+.carte-dashboard {
+    padding: 16px 20px;
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-carte);
+    box-shadow: var(--ombre);
+}
+
+.carte-dashboard h2 {
+    margin: 0 0 12px;
+}
+
+/* Le graphique en colonnes */
+.graphique {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 180px;
+}
+
+.colonne {
+    flex: 1;
     display: flex;
     flex-direction: column;
+    justify-content: flex-end;
     align-items: center;
-    padding: 6px;
-    border: 1px solid #eee;
-    border-radius: 8px;
-    background-color: white;
+    height: 100%;
+}
+
+.barre-colonne {
+    width: 100%;
+    max-width: 36px;
+    min-height: 3px;
+    border-radius: 6px 6px 0 0;
+    background-color: var(--couleur-accent);
+    transition: opacity var(--transition);
+}
+
+.colonne:hover .barre-colonne {
+    opacity: 0.75;
+}
+
+.valeur-colonne,
+.jour-colonne {
     font-size: 0.75rem;
-    cursor: pointer;
+    opacity: 0.7;
 }
 
-.mini-posture .avatar {
-    height: 50px;
-    margin-bottom: 4px;
+.top-postures {
+    margin: 0;
+    padding-left: 20px;
 }
 
-.mini-posture:hover {
-    border-color: var(--couleur-accent);
-}
-
-.etapes-creation {
-    padding-left: 24px;
-}
-
-.etape-creation {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+.top-postures li {
     margin-bottom: 6px;
 }
 
-.nom-etape {
-    flex: 1;
+.top-postures li > * {
+    vertical-align: middle;
 }
 
-.etape-creation input {
-    width: 48px;
-    padding: 4px;
+.top-postures .avatar {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    margin-right: 8px;
 }
 
-.petit-bouton {
-    width: 28px;
-    height: 28px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    background-color: white;
-    cursor: pointer;
+.top-postures .compteur {
+    margin-left: 6px;
+}
+
+.historique {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.historique li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--couleur-bordure);
+}
+
+.historique li:last-child {
+    border-bottom: none;
 }

@@ -4,49 +4,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>IA Yoga: camera</title>
+    <title>Yogia: camera</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <nav class="menu">
-        <a href="index.html">Poses</a>
-        <a href="flow.html">Flows</a>
-        <a href="seance.html">Practice</a>
-        <a href="camera.html" class="actif">Camera</a>
-    </nav>
 
+    <main class="page">
+        <h1>Check your alignment</h1>
 
-    <h1>Check your alignment</h1>
+        <section class="lecteur lecteur-camera">
+            <label for="choix-posture">Pose to practise</label>
+            <select id="choix-posture" class="choix-posture"></select>
 
-    <section class="lecteur">
-        <label for="choix-posture">Pose to practise</label>
-        <select id="choix-posture" class="choix-posture"></select>
+            <!-- Le pantin modèle de la posture choisie -->
+            <div id="modele" class="modele"></div>
 
-        <!-- Le pantin modèle de la posture choisie -->
-        <div id="modele" class="modele"></div>
+            <p id="statut" class="compteur">
+                The video stays on your device: nothing is sent over the internet.
+            </p>
 
-        <p id="statut" class="compteur">
-            The video stays on your device: nothing is sent over the internet.
-        </p>
+            <!-- La vidéo de la caméra, avec un calque de dessin (canvas) par-dessus -->
+            <div class="cadre-camera">
+                <video id="video" playsinline muted></video>
+                <canvas id="calque"></canvas>
+            </div>
 
-        <!-- La vidéo de la caméra, avec un calque de dessin (canvas) par-dessus -->
-        <div class="cadre-camera">
-            <video id="video" playsinline muted></video>
-            <canvas id="calque"></canvas>
-        </div>
+            <!-- Les conseils, mis à jour en direct -->
+            <ul id="conseils" class="conseils"></ul>
 
-        <!-- Les conseils, mis à jour en direct -->
-        <ul id="conseils" class="conseils"></ul>
-
-        <div class="commandes">
-            <button id="bouton-camera" class="bouton-principal">Turn on camera</button>
-        </div>
-    </section>
+            <div class="commandes">
+                <button id="bouton-camera" class="bouton-principal">Turn on camera</button>
+            </div>
+        </section>
+    </main>
 
     <script src="donnees.js"></script>
     <script src="avatar.js"></script>
     <script src="alignement.js"></script>
+    <script src="profils.js"></script>
+    <script src="entete.js"></script>
     <!-- type="module" permet d'importer du code venant d'autres fichiers -->
     <script type="module" src="camera.js"></script>
 </body>

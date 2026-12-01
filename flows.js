@@ -8,24 +8,15 @@ const DUREE_RESPIRATION = 2.5;
 const CLE_MES_FLOWS = "iaYoga.mesFlows";
 
 // localStorage est une petite mémoire du navigateur, qui reste après la
-// fermeture de la page. Elle ne stocke que du texte : on transforme donc
-// la liste en texte avec JSON.stringify, et inversement avec JSON.parse.
-// try / catch : certains navigateurs (navigation privée) refusent localStorage.
+// fermeture de la page. Les fonctions lireStockage et ecrireStockage
+// (dans profils.js) s'occupent de transformer les données en texte.
+// Chaque utilisateur a ses propres flows (voir cleUtilisateur dans profils.js).
 function lireMesFlows() {
-    try {
-        return JSON.parse(localStorage.getItem(CLE_MES_FLOWS)) || [];
-    } catch (erreur) {
-        return [];
-    }
+    return lireStockage(cleUtilisateur(CLE_MES_FLOWS), []);
 }
 
 function enregistrerMesFlows(liste) {
-    try {
-        localStorage.setItem(CLE_MES_FLOWS, JSON.stringify(liste));
-        return true;
-    } catch (erreur) {
-        return false;
-    }
+    return ecrireStockage(cleUtilisateur(CLE_MES_FLOWS), liste);
 }
 
 function tousLesFlows() {

@@ -46,7 +46,13 @@ verifier("The generator starts with Samasthiti and ends with Savasana",
 verifier("The generator picks only poses of the chosen type",
     genere.slice(1, -1).every((etape) => trouverPosture(etape.posture).types.includes("Hip Opening")));
 
-// Test 4 : chaque pantin doit réussir sa propre posture.
+// Test 4 : la voix et la durée des flows.
+const sunA = FLOWS_DE_BASE[0];
+verifier("The voice announces the pose name and the breath",
+    texteAnnonce(sunA.etapes[1], trouverPosture(sunA.etapes[1].posture)) === "Upward Salute. Inhale.");
+verifier("Sun Salutation A lasts 15 breaths", dureeFlow(sunA) === 15 * DUREE_RESPIRATION);
+
+// Test 5 : chaque pantin doit réussir sa propre posture.
 // On transforme ses articulations en « faux points MediaPipe ».
 function pantinVersPoints(avatar) {
     const p = completerPoints(avatar);

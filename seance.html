@@ -4,46 +4,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>IA Yoga: practice</title>
+    <title>Yogia: practice</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <nav class="menu">
-        <a href="index.html">Poses</a>
-        <a href="flow.html">Flows</a>
-        <a href="seance.html" class="actif">Practice</a>
-        <a href="camera.html">Camera</a>
-    </nav>
-
-    <h1 id="titre-seance">Practice</h1>
-
-    <section class="lecteur">
-        <label for="choix-flow">Flow</label>
-        <select id="choix-flow" class="choix-posture"></select>
-
-        <!-- Le grand pantin est dessiné ici par seance.js -->
-        <div id="scene" class="scene"></div>
-
-        <p id="respiration" class="grande-respiration"></p>
-        <h2 id="nom-posture"></h2>
-        <p id="details-posture" class="details-etape"></p>
-
-        <div class="barre">
-            <div id="progression" class="progression"></div>
+    <main class="page">
+        <div class="titre-page">
+            <h1 id="titre-seance">Practice</h1>
+            <select id="choix-flow" class="choix-posture choix-flow" aria-label="Choose a flow"></select>
         </div>
-        <p id="compteur" class="compteur"></p>
 
-        <div class="commandes">
-            <button id="bouton-lecture" class="bouton-principal">Start</button>
-            <button id="bouton-recommencer" class="bouton-salutation">Restart</button>
+        <!-- Deux colonnes : le pantin à gauche, la caméra à droite -->
+        <div class="espace-pratique">
+            <section class="lecteur">
+                <!-- Le pantin est dessiné ici par seance.js -->
+                <div id="scene" class="scene"></div>
+
+                <p id="respiration" class="grande-respiration"></p>
+                <h2 id="nom-posture"></h2>
+                <p id="details-posture" class="details-etape"></p>
+
+                <div class="barre">
+                    <div id="progression" class="progression"></div>
+                </div>
+                <p id="compteur" class="compteur"></p>
+
+                <div class="commandes">
+                    <button id="bouton-lecture" class="bouton-principal">Start</button>
+                    <button id="bouton-recommencer" class="bouton-secondaire">Restart</button>
+                    <button id="bouton-voix" class="bouton-secondaire" aria-pressed="true">🔊 Voice on</button>
+                </div>
+            </section>
+
+            <section class="panneau-camera">
+                <h2>Camera</h2>
+                <p id="statut" class="compteur">
+                    Turn on the camera to get alignment tips during your flow.
+                    The video stays on your device.
+                </p>
+                <div class="cadre-camera">
+                    <video id="video" playsinline muted></video>
+                    <canvas id="calque"></canvas>
+                </div>
+                <ul id="conseils" class="conseils"></ul>
+                <div class="commandes">
+                    <button id="bouton-camera" class="bouton-secondaire">📷 Turn on camera</button>
+                </div>
+            </section>
         </div>
-    </section>
+    </main>
 
     <script src="donnees.js"></script>
     <script src="avatar.js"></script>
+    <script src="alignement.js"></script>
+    <script src="profils.js"></script>
+    <script src="entete.js"></script>
     <script src="flows.js"></script>
+    <script src="voix.js"></script>
     <script src="seance.js"></script>
+    <script type="module" src="seance-camera.js"></script>
 </body>
 
 </html>

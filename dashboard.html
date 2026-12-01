@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yogia: dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <main class="page">
+        <h1 id="titre-dashboard">Dashboard</h1>
+        <p id="message-invite" class="bandeau-info" hidden></p>
+
+        <!-- Les chiffres clés -->
+        <section id="tuiles" class="tuiles"></section>
+
+        <div class="grille-dashboard">
+            <!-- Les minutes des 7 derniers jours -->
+            <section class="carte-dashboard">
+                <h2>Last 7 days</h2>
+                <div id="graphique" class="graphique"></div>
+            </section>
+
+            <!-- Les postures les plus pratiquées -->
+            <section class="carte-dashboard">
+                <h2>Your top poses</h2>
+                <ol id="top-postures" class="top-postures"></ol>
+            </section>
+        </div>
+
+        <!-- Les dernières séances -->
+        <section class="carte-dashboard">
+            <h2>Recent sessions</h2>
+            <ul id="historique" class="historique"></ul>
+        </section>
+    </main>
+
+    <script src="donnees.js"></script>
+    <script src="avatar.js"></script>
+    <script src="profils.js"></script>
+    <script src="entete.js"></script>
+    <script src="flows.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+
+</html>

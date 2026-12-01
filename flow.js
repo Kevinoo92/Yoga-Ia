@@ -21,15 +21,13 @@ function creerCarteEtape(etape, numero) {
     const nom = document.createElement("strong");
     nom.textContent = posture.nom;
 
-    const details = document.createElement("span");
-    details.className = "details-etape";
-    details.textContent = posture.nomSanskrit + (etape.note ? ", " + etape.note : "");
-
     const respiration = document.createElement("span");
     respiration.className = "respiration";
-    respiration.textContent = etape.respiration;
+    respiration.textContent = etape.note ? etape.respiration + ", " + etape.note : etape.respiration;
 
-    carte.append(numeroEtape, dessinerAvatar(posture.avatar), nom, details, respiration);
+    // Le nom sanskrit apparaît au survol de la carte (attribut title).
+    carte.title = posture.nomSanskrit;
+    carte.append(numeroEtape, dessinerAvatar(posture.avatar), nom, respiration);
     return carte;
 }
 
@@ -63,7 +61,7 @@ function creerLigneFlow(flow) {
 
     if (flow.personnel) {
         const supprimer = document.createElement("button");
-        supprimer.className = "bouton-salutation";
+        supprimer.className = "bouton-secondaire";
         supprimer.textContent = "Delete";
         supprimer.addEventListener("click", () => {
             supprimerFlow(flow.id);
