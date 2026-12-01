@@ -1,4 +1,4 @@
-// La page Camera : choisir une posture et recevoir des conseils en direct.
+// La page Alignment : la posture choisie dans la bibliothèque, et des conseils en direct.
 // Toute la partie caméra et IA est dans correcteur.js.
 import { demarrerCorrection, afficherConseils } from "./correcteur.js";
 
@@ -6,29 +6,20 @@ const video = document.getElementById("video");
 const calque = document.getElementById("calque");
 const statut = document.getElementById("statut");
 const boutonCamera = document.getElementById("bouton-camera");
-const choixPosture = document.getElementById("choix-posture");
 const modele = document.getElementById("modele");
 const listeConseils = document.getElementById("conseils");
 
-// Seules les postures qui ont des règles d'alignement peuvent être corrigées.
-const POSTURES_CORRIGEABLES = POSTURES.filter((posture) => posture.alignement);
-let postureChoisie = null;
+// La posture vient de l'adresse (camera.html?posture=...), choisie dans
+// la bibliothèque. Sinon, on reprend la dernière posture choisie.
+const CLE_DERNIERE_POSTURE = "iaYoga.postureAlignement";
+const idDemande = new URLSearchParams(window.location.search).get("posture") ||
+    lireStockage(CLE_DERNIERE_POSTURE, null);
+const postureChoisie = posturePourAlignement(idDemande);
+ecrireStockage(CLE_DERNIERE_POSTURE, postureChoisie.id);
 
-for (const posture of POSTURES_CORRIGEABLES) {
-    const option = document.createElement("option");
-    option.value = posture.id;
-    option.textContent = posture.nom + " (" + posture.nomSanskrit + ")";
-    choixPosture.append(option);
-}
-
-function choisirPosture(id) {
-    postureChoisie = trouverPosture(id);
-    modele.replaceChildren(dessinerAvatar(postureChoisie.avatar));
-    listeConseils.replaceChildren();
-}
-
-choixPosture.addEventListener("change", () => choisirPosture(choixPosture.value));
-choisirPosture(POSTURES_CORRIGEABLES[0].id);
+modele.replaceChildren(dessinerAvatar(postureChoisie.avatar));
+document.getElementById("nom-posture-choisie").textContent = postureChoisie.nom;
+document.getElementById("sanskrit-posture-choisie").textContent = postureChoisie.nomSanskrit;
 
 function recevoirResultats(resultats) {
     if (resultats === null) {

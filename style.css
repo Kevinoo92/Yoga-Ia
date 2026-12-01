@@ -1049,3 +1049,319 @@ button:disabled {
 .historique li:last-child {
     border-bottom: none;
 }
+
+/* ==========================================================
+   Version 4
+   ========================================================== */
+
+/* ----- La connexion ----- */
+
+.zone-compte {
+    display: flex;
+    gap: 8px;
+}
+
+.bouton-inscription {
+    padding: 7px 16px;
+}
+
+.fenetre-connexion {
+    position: relative;
+}
+
+.bouton-fermer {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--couleur-texte);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color var(--transition);
+}
+
+.bouton-fermer:hover {
+    background-color: var(--couleur-accent-clair);
+}
+
+.connexions-externes {
+    display: grid;
+    gap: 8px;
+}
+
+.bouton-externe {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 999px;
+    background-color: white;
+    color: var(--couleur-texte);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.bouton-externe:hover {
+    border-color: var(--couleur-texte);
+    box-shadow: var(--ombre);
+}
+
+.icone-externe {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-weight: bold;
+    font-size: 0.85rem;
+}
+
+.icone-externe.google {
+    color: #4285f4;
+    border: 1px solid var(--couleur-bordure);
+}
+
+/* Le symbole de la pomme (il s'affiche sur les appareils Apple) */
+.icone-externe.apple::before {
+    content: "\f8ff";
+    color: black;
+    font-size: 1.1rem;
+}
+
+/* « ─── or ─── » : deux traits de chaque côté du mot */
+.separateur {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0 0;
+    font-size: 0.85rem;
+    opacity: 0.6;
+}
+
+.separateur::before,
+.separateur::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--couleur-bordure);
+}
+
+.message-connexion:empty {
+    display: none;
+}
+
+.message-connexion {
+    margin: 12px 0 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.message-connexion.erreur {
+    background-color: #ffebee;
+    color: #b71c1c;
+}
+
+.message-connexion.info {
+    background-color: var(--couleur-accent-clair);
+    color: var(--couleur-accent);
+}
+
+.formulaire-connexion .recherche {
+    margin-bottom: 0;
+}
+
+.zone-mot-de-passe {
+    position: relative;
+}
+
+.zone-mot-de-passe .recherche {
+    padding-right: 64px;
+}
+
+.zone-mot-de-passe .lien-bouton {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+}
+
+.aide-champ {
+    margin: 4px 0 0;
+}
+
+.bouton-large {
+    justify-content: center;
+    width: 100%;
+    margin-top: 16px;
+}
+
+.profils-existants {
+    margin-top: 14px;
+}
+
+.profils-existants .compteur {
+    width: 100%;
+    margin: 0;
+}
+
+.avertissement-demo {
+    margin: 14px 0 0;
+    font-size: 0.8rem;
+}
+
+.email-profil {
+    margin: 0;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--couleur-bordure);
+    font-size: 0.8rem;
+    opacity: 0.7;
+}
+
+@media (max-width: 760px) {
+    .bouton-inscription {
+        display: none; /* sur téléphone, « Log in » suffit : la fenêtre a les deux onglets */
+    }
+}
+
+/* ----- La page Alignment et le choix dans la bibliothèque ----- */
+
+.posture-choisie {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 8px;
+    padding: 12px;
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-fond);
+    text-align: left;
+}
+
+.posture-choisie .modele {
+    flex: 0 0 110px;
+}
+
+.posture-choisie .modele .avatar {
+    height: 110px;
+    margin: 0;
+}
+
+.infos-posture-choisie {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.infos-posture-choisie strong {
+    font-size: 1.15rem;
+}
+
+.infos-posture-choisie .traduction {
+    margin: 0 0 6px;
+}
+
+.bandeau-choix {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 16px;
+}
+
+.lien-alignement {
+    align-self: flex-start;
+    margin-top: 12px;
+    padding: 5px 14px;
+    font-size: 0.85rem;
+}
+
+.carte-cliquable {
+    cursor: pointer;
+}
+
+.carte-posture.carte-cliquable:hover {
+    outline: 2px solid var(--couleur-accent);
+}
+
+/* ----- Les flows repliables ----- */
+
+.entete-flow {
+    flex-wrap: nowrap;
+}
+
+.textes-flow {
+    flex: 1;
+    min-width: 0; /* permet au texte de passer à la ligne au lieu de déborder */
+}
+
+.bouton-replier {
+    flex: 0 0 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--couleur-accent-clair);
+    color: var(--couleur-accent);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform var(--transition), background-color var(--transition);
+}
+
+.bouton-replier:hover {
+    background-color: color-mix(in srgb, var(--couleur-accent) 20%, white);
+}
+
+/* Replié : la flèche pointe à droite et le carrousel disparaît */
+.ligne-flow.repliee .bouton-replier {
+    transform: rotate(-90deg);
+}
+
+.ligne-flow.repliee .cadre-carrousel {
+    display: none;
+}
+
+.ligne-flow.repliee .entete-flow .compteur {
+    margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+    .entete-flow {
+        flex-wrap: wrap;
+    }
+
+    .boutons-flow {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
+/* ----- Practice : le carrousel « Up next » ----- */
+
+.suite-flow {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-carte);
+    box-shadow: var(--ombre);
+}
+
+.suite-flow h2 {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+}
+
+.carte-etape.passee {
+    opacity: 0.45;
+}
+
+.carte-etape.en-cours {
+    border: 2px solid var(--couleur-accent);
+    background-color: var(--couleur-accent-clair);
+}

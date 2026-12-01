@@ -1,0 +1,54 @@
+# Yogia
+
+Une appli web de yoga : une bibliothèque de 62 postures, des flows (enchaînements), un lecteur de séance avec une voix et un pantin animé, une vérification de l'alignement à la caméra, des comptes et un tableau de bord avec des statistiques.
+
+## Stack
+
+- HTML, CSS et JavaScript, **sans framework** ni étape de compilation.
+- MediaPipe `@mediapipe/tasks-vision@0.10.21` (chargé depuis jsDelivr) pour détecter le squelette à la caméra.
+- `localStorage` pour toutes les données (comptes, flows créés, séances). Il n'y a pas de serveur.
+- Lancement en local : `npx serve` dans le dossier, puis http://localhost:3000.
+
+## Les fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` + `bibliotheque.js` | Page Poses : la bibliothèque, ses filtres et le mode « choisir une posture » (`?pour=alignement`) |
+| `flow.html` + `flow.js` | Page Flows : la vitrine des flows (repliables) et la fenêtre de création |
+| `seance.html` + `seance.js` | Page Practice : le lecteur, la voix et le carrousel « Up next » |
+| `seance-camera.js` | La caméra de la page Practice (module ES) |
+| `camera.html` + `camera.js` | Page Alignment : vérifie la posture choisie (`?posture=id`) (module ES) |
+| `dashboard.html` + `dashboard.js` | Page Dashboard : les statistiques de l'utilisateur |
+| `donnees.js` | Les données : postures, catégories, `FLOWS_DE_BASE`, `trouverPosture` |
+| `flows.js` | Les flows : lecture et écriture, générateur, durée, carrousel partagé, repli |
+| `profils.js` | Les comptes (démo locale, mot de passe stocké en SHA-256 avec un sel), `cleUtilisateur`, l'historique des séances |
+| `entete.js` | La bannière (logo, menu, connexion) commune à toutes les pages |
+| `avatar.js` | Le dessin SVG du pantin et son animation |
+| `alignement.js` | Le calcul des angles et la comparaison avec les règles d'alignement |
+| `correcteur.js` | La caméra et MediaPipe, partagés par Alignment et Practice (module ES) |
+| `voix.js` | La voix (synthèse vocale du navigateur) |
+| `style.css` | Tout le style, organisé par section |
+| `tests.html` + `tests.js` | Les tests automatiques |
+
+## Conventions
+
+- Noms de variables et commentaires **en français**, textes de l'interface **en anglais**.
+- Indentation de 4 espaces.
+- Couleur d'accent `#820b0b` (variable `--couleur-accent` dans `style.css`).
+- `DUREE_RESPIRATION` vaut 2,5 secondes (dans `flows.js`).
+- Les tests de `tests.html` doivent rester tous verts : les relancer après chaque modification, et ajouter des tests pour toute nouvelle fonction.
+- Vérifier la syntaxe avec `node --check` (pour les modules : `node --check --input-type=module < fichier.js`).
+
+## Travailler avec Kevin
+
+- Kevin débute en programmation et veut apprendre : expliquer chaque changement simplement, en français, avec les bonnes pratiques.
+- Donner une seule commande par bloc de code.
+- Kevin fait lui-même les commits dans GitHub Desktop : ne jamais faire de commit ni de push. Proposer un message de commit.
+- Demander avant de créer un dépôt, de pousser ou d'ouvrir une pull request.
+
+## Pistes pour la suite
+
+- Une vraie connexion avec Supabase Auth ou Firebase Auth, qui remplacera `profils.js`.
+- La mise en ligne en HTTPS (GitHub Pages, Netlify ou Vercel), nécessaire pour se connecter avec Google ou Apple.
+- Une version française de l'interface.
+- Un nouveau look pour le pantin.

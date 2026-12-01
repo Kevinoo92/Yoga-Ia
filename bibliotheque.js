@@ -6,6 +6,20 @@ const champRecherche = document.getElementById("recherche");
 const compteur = document.getElementById("compteur-postures");
 const boutonEffacer = document.getElementById("effacer-filtres");
 
+// « index.html?pour=alignement » : on vient de la page Alignment pour choisir
+// une posture. Dans ce mode, on ne montre que les postures corrigeables,
+// et un clic sur une carte renvoie vers la page Alignment.
+const modeChoix = new URLSearchParams(window.location.search).get("pour") === "alignement";
+const POSTURES_AFFICHEES = modeChoix ? posturesCorrigeables() : POSTURES;
+if (modeChoix) {
+    document.getElementById("titre-bibliotheque").textContent = "Choose a pose";
+    document.getElementById("bandeau-choix").hidden = false;
+}
+
+function adresseAlignement(posture) {
+    return "camera.html?posture=" + encodeURIComponent(posture.id);
+}
+
 // Les groupes de filtres. « champ » est le nom de l'information dans chaque posture.
 const GROUPES = [
     { titre: "Type", champ: "types", valeurs: TYPES },
@@ -99,13 +113,29 @@ function creerCarte(posture) {
     }
 
     carte.append(dessinerAvatar(posture.avatar), titre, sanskrit, description, etiquettes);
+
+    // Les postures avec des règles d'alignement peuvent être vérifiées à la caméra.
+    if (posture.alignement) {
+        const lien = document.createElement("a");
+        lien.className = modeChoix ? "bouton-principal lien-alignement" : "bouton-secondaire lien-alignement";
+        lien.href = adresseAlignement(posture);
+        lien.textContent = modeChoix ? "Choose this pose" : "🎯 Check alignment";
+        carte.append(lien);
+    }
+    if (modeChoix) {
+        // Toute la carte est cliquable.
+        carte.classList.add("carte-cliquable");
+        carte.addEventListener("click", () => {
+            window.location.href = adresseAlignement(posture);
+        });
+    }
     return carte;
 }
 
 function afficherPostures() {
-    const visibles = POSTURES.filter(correspondAuxFiltres);
+    const visibles = POSTURES_AFFICHEES.filter(correspondAuxFiltres);
     grille.replaceChildren(...visibles.map(creerCarte));
-    compteur.textContent = visibles.length + " of " + POSTURES.length + " poses";
+    compteur.textContent = visibles.length + " of " + POSTURES_AFFICHEES.length + " poses";
 }
 
 champRecherche.addEventListener("input", afficherPostures);

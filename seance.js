@@ -13,6 +13,8 @@ const compteur = document.getElementById("compteur");
 const boutonLecture = document.getElementById("bouton-lecture");
 const boutonRecommencer = document.getElementById("bouton-recommencer");
 const boutonVoix = document.getElementById("bouton-voix");
+const zoneSuite = document.getElementById("zone-suite");
+let bandeSuite = null;        // la bande de cartes du carrousel « Up next »
 
 // L'« état » du lecteur : tout ce qui change pendant la séance.
 let flow = FLOWS_DE_BASE[0];
@@ -63,9 +65,42 @@ function afficherEtape(index) {
     tempsRestant = dureeEtape(etape);
     animerPantin(posture.avatar);
     mettreAJourCompteur();
+    mettreAJourSuite();
     // La voix annonce l'étape seulement pendant la séance.
     if (minuteur !== null) {
         parler(texteAnnonce(etape, posture));
+    }
+}
+
+// --- Le carrousel « Up next » ---
+
+function construireSuite() {
+    const cadre = creerCarrousel(flow.etapes);
+    bandeSuite = cadre.querySelector(".carrousel");
+    // Un clic sur une carte saute à cette étape (la séance continue si elle tourne).
+    [...bandeSuite.children].forEach((carte, index) => {
+        carte.classList.add("carte-cliquable");
+        carte.addEventListener("click", () => {
+            afficherEtape(index);
+        });
+    });
+    zoneSuite.replaceChildren(cadre);
+}
+
+// Met en avant la carte en cours, grise les étapes passées,
+// et fait défiler la bande pour que la carte en cours soit visible.
+function mettreAJourSuite() {
+    if (bandeSuite === null) return;
+    const cartes = [...bandeSuite.children];
+    cartes.forEach((carte, index) => {
+        const etat = etatEtape(index, indexEtape);
+        carte.classList.toggle("passee", etat === "passee");
+        carte.classList.toggle("en-cours", etat === "en-cours");
+    });
+    const carteEnCours = cartes[indexEtape];
+    if (carteEnCours) {
+        // On ne fait défiler que la bande, pas toute la page.
+        bandeSuite.scrollTo({ left: carteEnCours.offsetLeft - bandeSuite.offsetLeft - 8, behavior: "smooth" });
     }
 }
 
@@ -134,6 +169,7 @@ function choisirFlow(id) {
     flow = trouverFlow(id) || FLOWS_DE_BASE[0];
     choixFlow.value = flow.id;
     titreSeance.textContent = flow.titre;
+    construireSuite();
     afficherEtape(0);
 }
 

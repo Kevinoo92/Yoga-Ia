@@ -77,5 +77,32 @@ for (const posture of POSTURES.filter((p) => p.alignement)) {
     }
 }
 
-document.getElementById("resume").textContent =
-    reussis + " tests passed, " + echoues + " failed.";
+// Test 6 : la page Alignment.
+verifier("Alignment uses the requested pose when it has alignment tips",
+    posturePourAlignement("utkatasana").id === "utkatasana");
+verifier("Alignment falls back to a pose with tips for an unknown id",
+    posturePourAlignement("not-a-pose").alignement !== undefined);
+
+// Test 7 : le carrousel de la séance.
+verifier("Practice carousel: steps before, at and after the current one",
+    etatEtape(1, 3) === "passee" && etatEtape(3, 3) === "en-cours" && etatEtape(5, 3) === "a-venir");
+
+// Test 8 : la connexion (vérifications simples, sans toucher aux vrais comptes).
+verifier("A valid email is accepted, spaces and capitals are ignored", emailValide("  Kevin@Example.com "));
+verifier("An email without @ or without a dot is refused", !emailValide("kevin.example.com") && !emailValide("kevin@example"));
+
+// Les tests du mot de passe sont « async » : le calcul de l'empreinte prend un moment.
+async function testsAsynchrones() {
+    // L'empreinte SHA-256 de « abc » est connue : on vérifie qu'on trouve la même.
+    const empreinteAbc = await empreinteMotDePasse("abc", "");
+    verifier("The password fingerprint is a correct SHA-256",
+        empreinteAbc === "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    const avecSel1 = await empreinteMotDePasse("my password", genererSel());
+    const avecSel2 = await empreinteMotDePasse("my password", genererSel());
+    verifier("The same password gives a different fingerprint with a different salt", avecSel1 !== avecSel2);
+}
+
+testsAsynchrones().finally(() => {
+    document.getElementById("resume").textContent =
+        reussis + " tests passed, " + echoues + " failed.";
+});

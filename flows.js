@@ -81,3 +81,72 @@ function genererEtapes(focus, nombre) {
         { posture: "savasana", respiration: "Rest for 10 breaths", respirations: 10 },
     ];
 }
+
+// --- Les flows repliés (page Flows) ---
+// On retient la liste des flows repliés, pour les retrouver comme on les a laissés.
+const CLE_FLOWS_REPLIES = "iaYoga.flowsReplies";
+
+function flowEstReplie(id) {
+    return lireStockage(CLE_FLOWS_REPLIES, []).includes(id);
+}
+
+function changerRepli(id, replie) {
+    const autres = lireStockage(CLE_FLOWS_REPLIES, []).filter((autreId) => autreId !== id);
+    ecrireStockage(CLE_FLOWS_REPLIES, replie ? [...autres, id] : autres);
+}
+
+// --- Le carrousel des étapes (pages Flows et Practice) ---
+
+function creerCarteEtape(etape, numero) {
+    const posture = trouverPosture(etape.posture);
+    const carte = document.createElement("article");
+    carte.className = "carte-etape";
+
+    const numeroEtape = document.createElement("span");
+    numeroEtape.className = "numero-etape";
+    numeroEtape.textContent = numero;
+
+    const nom = document.createElement("strong");
+    nom.textContent = posture.nom;
+
+    const respiration = document.createElement("span");
+    respiration.className = "respiration";
+    respiration.textContent = etape.note ? etape.respiration + ", " + etape.note : etape.respiration;
+
+    // Le nom sanskrit apparaît au survol de la carte (attribut title).
+    carte.title = posture.nomSanskrit;
+    carte.append(numeroEtape, dessinerAvatar(posture.avatar), nom, respiration);
+    return carte;
+}
+
+// Renvoie le cadre complet : les flèches ‹ › et la bande de cartes qui défile.
+// La bande elle-même est accessible avec cadre.querySelector(".carrousel").
+function creerCarrousel(etapes) {
+    const carrousel = document.createElement("div");
+    carrousel.className = "carrousel";
+    etapes.forEach((etape, index) => carrousel.append(creerCarteEtape(etape, index + 1)));
+
+    const precedent = document.createElement("button");
+    precedent.className = "fleche gauche";
+    precedent.textContent = "‹";
+    precedent.setAttribute("aria-label", "Previous poses");
+    precedent.addEventListener("click", () => carrousel.scrollBy({ left: -carrousel.clientWidth * 0.8, behavior: "smooth" }));
+
+    const suivant = document.createElement("button");
+    suivant.className = "fleche droite";
+    suivant.textContent = "›";
+    suivant.setAttribute("aria-label", "Next poses");
+    suivant.addEventListener("click", () => carrousel.scrollBy({ left: carrousel.clientWidth * 0.8, behavior: "smooth" }));
+
+    const cadre = document.createElement("div");
+    cadre.className = "cadre-carrousel";
+    cadre.append(precedent, carrousel, suivant);
+    return cadre;
+}
+
+// Pendant une séance : l'étape « numero » est-elle passée, en cours ou à venir ?
+function etatEtape(numero, numeroEnCours) {
+    if (numero < numeroEnCours) return "passee";
+    if (numero === numeroEnCours) return "en-cours";
+    return "a-venir";
+}

@@ -15,7 +15,7 @@ const SERIES = ["Sun Salutation A", "Sun Salutation B", "Ashtanga Primary Series
 //   articulation a une position [x, y] dans un carré de 100 sur 100.
 //   Si une jambe ou un bras est différent de l'autre, on ajoute genou2, main2...
 // - alignement (facultatif) : les angles attendus, en degrés (180 = membre tendu),
-//   utilisés par la page Camera. Pour chaque règle : la mesure (voir alignement.js),
+//   utilisés par la page Alignment. Pour chaque règle : la mesure (voir alignement.js),
 //   l'angle minimum et maximum, et le conseil si l'angle est trop petit ou trop grand.
 const POSTURES = [
     {

@@ -9,28 +9,6 @@ function formaterDuree(secondes) {
     return minutes < 1 ? "< 1 min" : minutes + " min";
 }
 
-function creerCarteEtape(etape, numero) {
-    const posture = trouverPosture(etape.posture);
-    const carte = document.createElement("article");
-    carte.className = "carte-etape";
-
-    const numeroEtape = document.createElement("span");
-    numeroEtape.className = "numero-etape";
-    numeroEtape.textContent = numero;
-
-    const nom = document.createElement("strong");
-    nom.textContent = posture.nom;
-
-    const respiration = document.createElement("span");
-    respiration.className = "respiration";
-    respiration.textContent = etape.note ? etape.respiration + ", " + etape.note : etape.respiration;
-
-    // Le nom sanskrit apparaît au survol de la carte (attribut title).
-    carte.title = posture.nomSanskrit;
-    carte.append(numeroEtape, dessinerAvatar(posture.avatar), nom, respiration);
-    return carte;
-}
-
 function creerLigneFlow(flow) {
     const ligne = document.createElement("section");
     ligne.className = "ligne-flow";
@@ -39,7 +17,25 @@ function creerLigneFlow(flow) {
     const entete = document.createElement("div");
     entete.className = "entete-flow";
 
+    // Le bouton ▾ replie le flow : on ne garde que son titre, pour en voir plus à l'écran.
+    const replier = document.createElement("button");
+    replier.className = "bouton-replier";
+    replier.textContent = "▾";
+    function afficherEtatReplie() {
+        const replie = flowEstReplie(flow.id);
+        ligne.classList.toggle("repliee", replie);
+        replier.setAttribute("aria-expanded", !replie);
+        replier.setAttribute("aria-label", (replie ? "Show " : "Hide ") + "the poses of " + flow.titre);
+        replier.title = replie ? "Show poses" : "Hide poses";
+    }
+    replier.addEventListener("click", () => {
+        changerRepli(flow.id, !flowEstReplie(flow.id));
+        afficherEtatReplie();
+    });
+    afficherEtatReplie();
+
     const textes = document.createElement("div");
+    textes.className = "textes-flow";
     const titre = document.createElement("h2");
     titre.textContent = flow.titre;
     const infos = document.createElement("p");
@@ -69,28 +65,10 @@ function creerLigneFlow(flow) {
         });
         boutons.append(supprimer);
     }
-    entete.append(textes, boutons);
+    entete.append(replier, textes, boutons);
 
-    // Le carrousel : les étapes défilent horizontalement
-    const carrousel = document.createElement("div");
-    carrousel.className = "carrousel";
-    flow.etapes.forEach((etape, index) => carrousel.append(creerCarteEtape(etape, index + 1)));
-
-    const precedent = document.createElement("button");
-    precedent.className = "fleche gauche";
-    precedent.textContent = "‹";
-    precedent.setAttribute("aria-label", "Previous poses");
-    precedent.addEventListener("click", () => carrousel.scrollBy({ left: -carrousel.clientWidth * 0.8, behavior: "smooth" }));
-
-    const suivant = document.createElement("button");
-    suivant.className = "fleche droite";
-    suivant.textContent = "›";
-    suivant.setAttribute("aria-label", "Next poses");
-    suivant.addEventListener("click", () => carrousel.scrollBy({ left: carrousel.clientWidth * 0.8, behavior: "smooth" }));
-
-    const cadre = document.createElement("div");
-    cadre.className = "cadre-carrousel";
-    cadre.append(precedent, carrousel, suivant);
+    // Le carrousel : les étapes défilent horizontalement (creerCarrousel est dans flows.js)
+    const cadre = creerCarrousel(flow.etapes);
 
     ligne.append(entete, cadre);
     return ligne;
@@ -98,7 +76,22 @@ function creerLigneFlow(flow) {
 
 function afficherVitrine() {
     vitrine.replaceChildren(...tousLesFlows().map(creerLigneFlow));
+    afficherBoutonToutReplier();
 }
+
+// Le bouton « Collapse all / Expand all » en haut de la page.
+const boutonToutReplier = document.getElementById("bouton-tout-replier");
+
+function afficherBoutonToutReplier() {
+    const tousReplies = tousLesFlows().every((flow) => flowEstReplie(flow.id));
+    boutonToutReplier.textContent = tousReplies ? "Expand all" : "Collapse all";
+}
+
+boutonToutReplier.addEventListener("click", () => {
+    const tousReplies = tousLesFlows().every((flow) => flowEstReplie(flow.id));
+    for (const flow of tousLesFlows()) changerRepli(flow.id, !tousReplies);
+    afficherVitrine();
+});
 
 afficherVitrine();
 

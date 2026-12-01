@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Yogia: camera</title>
+    <title>Yogia: alignment</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -14,11 +14,16 @@
         <h1>Check your alignment</h1>
 
         <section class="lecteur lecteur-camera">
-            <label for="choix-posture">Pose to practise</label>
-            <select id="choix-posture" class="choix-posture"></select>
-
-            <!-- Le pantin modèle de la posture choisie -->
-            <div id="modele" class="modele"></div>
+            <!-- La posture choisie : on la change dans la bibliothèque -->
+            <div class="posture-choisie">
+                <div id="modele" class="modele"></div>
+                <div class="infos-posture-choisie">
+                    <span class="compteur">Pose to practise</span>
+                    <strong id="nom-posture-choisie"></strong>
+                    <span id="sanskrit-posture-choisie" class="traduction"></span>
+                    <a class="bouton-secondaire" href="index.html?pour=alignement">Change pose</a>
+                </div>
+            </div>
 
             <p id="statut" class="compteur">
                 The video stays on your device: nothing is sent over the internet.

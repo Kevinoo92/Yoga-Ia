@@ -110,3 +110,15 @@ function verifierPosture(points, posture, largeur = 1, hauteur = 1) {
         return { regle, angle, sommet: mesure.sommet, statut: "ok", message: "Well done!" };
     });
 }
+
+// Les postures qui ont des règles d'alignement : seules celles-ci peuvent être corrigées.
+function posturesCorrigeables() {
+    return POSTURES.filter((posture) => posture.alignement);
+}
+
+// La posture à vérifier sur la page Alignment. Si l'id est inconnu, ou si la
+// posture n'a pas de règles, on prend la première posture corrigeable.
+function posturePourAlignement(id) {
+    const posture = trouverPosture(id);
+    return posture && posture.alignement ? posture : posturesCorrigeables()[0];
+}

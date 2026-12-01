@@ -10,7 +10,13 @@
 
 <body>
     <main class="page">
-        <h1>Pose Library</h1>
+        <h1 id="titre-bibliotheque">Pose Library</h1>
+
+        <!-- Affiché seulement quand on vient choisir une posture pour la page Alignment -->
+        <p id="bandeau-choix" class="bandeau-info bandeau-choix" hidden>
+            <span>Pick the pose you want to check with the camera. Only poses with alignment tips are shown.</span>
+            <a class="bouton-secondaire" href="camera.html">Cancel</a>
+        </p>
 
         <!-- Les filtres sont ajoutés ici par bibliotheque.js -->
         <section class="filtres">
@@ -28,6 +34,7 @@
 
     <script src="donnees.js"></script>
     <script src="avatar.js"></script>
+    <script src="alignement.js"></script>
     <script src="profils.js"></script>
     <script src="entete.js"></script>
     <script src="bibliotheque.js"></script>
