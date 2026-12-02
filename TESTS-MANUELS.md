@@ -64,3 +64,11 @@ Les tests automatiques (`tests.html`) vérifient les calculs et les données. Ce
 - [ ] V7 · passe ton Mac en mode sombre (Réglages Système → Apparence) → Yogia passe en bleu nuit, tout reste lisible.
 - [ ] V7 · sur ton téléphone (même Wi-Fi, avec l'adresse « Network » affichée par `npx serve`), ou en rétrécissant la fenêtre → aucune page ne défile sur le côté, le menu reste utilisable.
 - [ ] V6 · dans Réglages Système → Accessibilité → Affichage → « Réduire les animations » → les postures dynamiques montrent leurs deux formes fixes, côte à côte.
+
+## En ligne (Netlify)
+
+- [ ] Netlify → le déploiement réussit : le journal affiche « 23 fichiers copiés dans dist/ ».
+- [ ] L'adresse du site Netlify (en https://…netlify.app) → l'appli s'affiche comme en local, sans erreur.
+- [ ] `/tests.html` sur le site en ligne → la page n'existe pas (les tests restent sur ton ordinateur).
+- [ ] Alignment sur le site en ligne → la caméra s'allume après ton accord et le squelette apparaît (MediaPipe n'est pas bloqué).
+- [ ] Sur ton téléphone, avec l'adresse du site en ligne → tout fonctionne, caméra comprise.

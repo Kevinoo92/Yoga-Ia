@@ -1,0 +1,27 @@
+# La configuration de Netlify, qui met Yogia en ligne.
+# À chaque « Push origin », Netlify lance la commande ci-dessous,
+# puis publie le dossier dist/.
+
+[build]
+  command = "node scripts/construire.js"
+  publish = "dist"
+
+# Des en-têtes de sécurité, envoyés avec chaque page.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # D'où la page a le droit de charger du code, des images, des données :
+    # - le site lui-même ('self') ;
+    # - MediaPipe (cdn.jsdelivr.net pour le code, storage.googleapis.com pour le modèle) ;
+    # - 'wasm-unsafe-eval' : MediaPipe utilise WebAssembly ;
+    # - data: : les petits dessins SVG intégrés au CSS (la vague, etc.).
+    # Plus tard, pour Supabase, on ajoutera son adresse à connect-src.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com; img-src 'self' data: blob:; style-src 'self'; media-src 'self' blob:; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    # La caméra seulement pour Yogia ; ni micro ni localisation.
+    Permissions-Policy = "camera=(self), microphone=(), geolocation=()"
+    # Empêche d'afficher Yogia dans le cadre d'un autre site (anti-« clickjacking »).
+    X-Frame-Options = "DENY"
+    # Le navigateur ne devine pas le type des fichiers.
+    X-Content-Type-Options = "nosniff"
+    # Les autres sites ne voient que l'adresse de Yogia, pas la page exacte.
+    Referrer-Policy = "strict-origin-when-cross-origin"

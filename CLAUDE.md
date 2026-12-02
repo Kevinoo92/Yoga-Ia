@@ -8,6 +8,8 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 - MediaPipe `@mediapipe/tasks-vision@0.10.21` (chargé depuis jsDelivr) pour détecter le squelette à la caméra.
 - `localStorage` pour toutes les données (comptes, flows créés, séances). Il n'y a pas de serveur.
 - Lancement en local : `npx serve` dans le dossier, puis http://localhost:3000.
+- Mise en ligne : Netlify (dépôt GitHub privé). `netlify.toml` lance `node scripts/construire.js`, qui copie les fichiers de l'appli (html, js, css, sans `tests.html` ni `tests.js`) dans `dist/` (ignoré par Git), puis publie `dist/`. Les en-têtes de sécurité (Content-Security-Policy, Permissions-Policy camera=(self)…) sont dans `netlify.toml` : toute nouvelle adresse externe (par exemple Supabase) doit y être ajoutée, sinon le navigateur la bloque.
+- Plan retenu pour la suite : Supabase pour les comptes, la base de données et l'IA (Edge Function, la clé ne va jamais dans le navigateur).
 
 ## Les fichiers
 
@@ -32,6 +34,7 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 | `coach.js` | Le coach vocal : quand dire une correction de posture (`analyserPourCoach`, fonctions pures, le temps est passé en paramètre) |
 | `style.css` | Tout le style, organisé par section |
 | `tests.html` + `tests.js` | Les tests automatiques |
+| `netlify.toml` + `scripts/construire.js` | La mise en ligne sur Netlify (voir Stack) |
 | `TESTS-MANUELS.md` | Le plan de test manuel (cases à cocher par page) : le mettre à jour à chaque nouvelle fonction |
 
 ## Conventions
@@ -58,6 +61,5 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 
 ## Pistes pour la suite
 
-- Une vraie connexion avec Supabase Auth ou Firebase Auth, qui remplacera `profils.js`.
-- La mise en ligne en HTTPS (GitHub Pages, Netlify ou Vercel), nécessaire pour se connecter avec Google ou Apple.
+- Une vraie connexion avec Supabase Auth, qui remplacera `profils.js`, puis l'IA personnalisée (Claude via une Edge Function Supabase) et, à terme, la monétisation.
 - Une version française de l'interface.

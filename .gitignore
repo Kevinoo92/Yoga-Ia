@@ -1,0 +1,10 @@
+# Les fichiers que Git ne doit pas suivre
+
+# Le dossier construit par scripts/construire.js (Netlify le refait à chaque fois)
+dist/
+
+# Les fichiers cachés créés par macOS
+.DS_Store
+
+# Les modules installés par npm, si un jour on en a
+node_modules/
