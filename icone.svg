@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Le logo de Yogia : le symbole ◎ sur un rond en dégradé bleu-vert -->
+  <defs>
+    <linearGradient id="degrade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f6f73"/>
+      <stop offset="1" stop-color="#8a9289"/>
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="50" fill="url(#degrade)"/>
+  <circle cx="50" cy="50" r="23.5" fill="none" stroke="#fff" stroke-width="7"/>
+  <circle cx="50" cy="50" r="8.5" fill="#fff"/>
+</svg>

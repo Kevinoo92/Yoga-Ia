@@ -35,6 +35,7 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 | `style.css` | Tout le style, organisé par section |
 | `tests.html` + `tests.js` | Les tests automatiques |
 | `netlify.toml` + `scripts/construire.js` | La mise en ligne sur Netlify (voir Stack) |
+| `manifest.webmanifest`, `icone.svg`, `icone-*.png`, `apple-touch-icon.png` | L'appli installable (PWA) ; les PNG sont fabriqués par `node scripts/creer-icones.js` |
 | `TESTS-MANUELS.md` | Le plan de test manuel (cases à cocher par page) : le mettre à jour à chaque nouvelle fonction |
 
 ## Conventions
@@ -42,6 +43,7 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 - Noms de variables et commentaires **en français**, textes de l'interface **en anglais**.
 - Indentation de 4 espaces.
 - Thème « Océan calme » : fond `#f3f7f8`, texte `#1f3437`, accent bleu-vert `#2f6f73`, touche pêche `#e8b4a0`, avec un mode sombre automatique (`prefers-color-scheme`). Toutes les couleurs sont des variables dans le `:root` de `style.css` : ne jamais écrire une couleur en dur ailleurs. Vérifier le contraste (au moins 4,5:1) pour toute nouvelle couleur de texte.
+- Sur téléphone (moins de 700 px) : barre d'onglets en bas (créée par `entete.js`, `.barre-onglets`), bannière compacte, cartes en 2 colonnes, fenêtres en feuille qui monte du bas, commandes de Practice collées en bas. Respecter `env(safe-area-inset-*)` (encoche de l'iPhone) et des zones tactiles d'au moins 44 px. Chaque page a `viewport-fit=cover` et les balises PWA dans son `<head>`.
 - Chaque page commence par un en-tête `.entete-page` (titre + phrase d'accroche `.accroche`, cercles et vague en CSS).
 - `DUREE_RESPIRATION` vaut 2,5 secondes (dans `flows.js`).
 - Durées cohérentes : transitions des salutations 1 respiration (Adho Mukha Svanasana 5), postures debout, assises et torsions 5, étirements profonds 8 à 10, inversions et Savasana 10 et plus.
@@ -63,3 +65,4 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 
 - Une vraie connexion avec Supabase Auth, qui remplacera `profils.js`, puis l'IA personnalisée (Claude via une Edge Function Supabase) et, à terme, la monétisation.
 - Une version française de l'interface.
+- Un service worker pour le mode hors-ligne de l'appli installée.

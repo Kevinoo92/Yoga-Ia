@@ -72,3 +72,14 @@ Les tests automatiques (`tests.html`) vérifient les calculs et les données. Ce
 - [ ] `/tests.html` sur le site en ligne → la page n'existe pas (les tests restent sur ton ordinateur).
 - [ ] Alignment sur le site en ligne → la caméra s'allume après ton accord et le squelette apparaît (MediaPipe n'est pas bloqué).
 - [ ] Sur ton téléphone, avec l'adresse du site en ligne → tout fonctionne, caméra comprise.
+
+## Sur téléphone, comme une appli (V10)
+
+- [ ] V10 · sur ton téléphone, l'adresse du site → une barre d'onglets en bas (Poses, Flows, Practice, Align, Profile) ; l'onglet de la page est en couleur.
+- [ ] V10 · Poses sur téléphone → les postures sont en 2 colonnes ; les filtres défilent de côté avec le doigt ; toucher une carte ouvre la fiche, qui monte du bas de l'écran.
+- [ ] V10 · Flows → « Create a new flow » s'ouvre aussi en feuille depuis le bas ; tout reste lisible.
+- [ ] V10 · Practice → le gros bouton « Start » et les autres boutons restent en bas, au-dessus des onglets, même en faisant défiler.
+- [ ] V10 · iPhone avec encoche → rien n'est caché sous l'encoche ni sous la barre d'accueil en bas.
+- [ ] V10 · iPhone (Safari) : bouton Partager → « Sur l'écran d'accueil » → l'icône ◎ Yogia apparaît ; en l'ouvrant, Yogia s'affiche en plein écran, sans la barre de Safari.
+- [ ] V10 · Android (Chrome) : menu ⋮ → « Installer l'application » (ou « Ajouter à l'écran d'accueil ») → même résultat.
+- [ ] V10 · sur ordinateur → rien n'a changé : le menu est toujours en haut, pas de barre en bas.

@@ -15,7 +15,7 @@ const RACINE = path.join(__dirname, "..");
 const DESTINATION = path.join(RACINE, "dist");
 
 // Les types de fichiers de l'appli, et ceux qu'on garde pour nous.
-const EXTENSIONS_APPLI = [".html", ".js", ".css"];
+const EXTENSIONS_APPLI = [".html", ".js", ".css", ".webmanifest", ".png", ".svg"];
 const FICHIERS_EXCLUS = ["tests.html", "tests.js"];
 
 // On repart d'un dossier vide, pour ne pas garder d'anciens fichiers.

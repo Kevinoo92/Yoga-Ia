@@ -8,3 +8,6 @@ dist/
 
 # Les modules installés par npm, si un jour on en a
 node_modules/
+
+# Les captures d'écran de vérification (faites pendant le développement)
+captures/

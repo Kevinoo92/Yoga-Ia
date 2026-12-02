@@ -10,6 +10,36 @@ const LIENS_MENU = [
     { href: "dashboard.html", texte: "Dashboard" },
 ];
 
+// La barre d'onglets en bas de l'écran, sur téléphone (comme une vraie appli).
+// Chaque onglet : l'adresse, un libellé court et une petite icône dessinée en SVG
+// (des traits dans un carré de 24 × 24).
+const ONGLETS_MOBILE = [
+    { href: "index.html", texte: "Poses", icone: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>' },
+    { href: "flow.html", texte: "Flows", icone: '<path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0"/>' },
+    { href: "seance.html", texte: "Practice", icone: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" class="plein"/>' },
+    { href: "camera.html", texte: "Align", icone: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" class="plein"/>' },
+    { href: "dashboard.html", texte: "Profile", icone: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>' },
+];
+
+function construireOngletsMobile(pageActuelle) {
+    const barre = document.createElement("nav");
+    barre.className = "barre-onglets";
+    barre.setAttribute("aria-label", "Main");
+    for (const onglet of ONGLETS_MOBILE) {
+        const lien = document.createElement("a");
+        lien.href = onglet.href;
+        lien.className = "onglet-mobile";
+        if (onglet.href === pageActuelle) lien.setAttribute("aria-current", "page");
+        // Ces icônes sont écrites par nous (pas par un visiteur) : innerHTML ne présente pas de risque ici.
+        lien.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + onglet.icone + "</svg>";
+        const libelle = document.createElement("span");
+        libelle.textContent = onglet.texte;
+        lien.append(libelle);
+        barre.append(lien);
+    }
+    return barre;
+}
+
 function creerElement(type, classe, texte) {
     const element = document.createElement(type);
     if (classe) element.className = classe;
@@ -73,6 +103,8 @@ function construireEntete() {
 
     entete.append(marque, menu, zoneCompte);
     document.body.prepend(entete);
+    // La barre d'onglets du bas : le CSS ne l'affiche que sur les petits écrans.
+    document.body.append(construireOngletsMobile(pageActuelle));
 }
 
 // --- La fenêtre de connexion ---
