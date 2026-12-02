@@ -23,7 +23,7 @@ function creerDessinFiche(posture) {
     const zone = document.createElement("div");
     zone.className = "dessin-fiche";
     if (!posture.dynamique) {
-        zone.append(dessinerAvatar(posture.avatar));
+        zone.append(dessinerPosture(posture));
         return zone;
     }
     zone.classList.add("deux-formes");
@@ -93,7 +93,21 @@ function ouvrirFiche(idPosture, options = {}) {
         creerSectionFiche("Alignment points", posture.alignementCles),
         creerSectionFiche("Take care", posture.precautions, "precautions"));
 
-    fenetre.append(fermer, creerDessinFiche(posture), titre, sanskrit, etiquettes, description, tenue, colonnes);
+    const dessin = creerDessinFiche(posture);
+    fenetre.append(fermer, dessin);
+    // Les postures qui ont une vue de face : un bouton « Side / Front ».
+    if (aUneVueDeFace(posture) && !posture.dynamique) {
+        const choix = creerChoixVue(vueParDefaut(posture), (vue) => {
+            const nouveau = dessinerPosture(posture, vue);
+            nouveau.classList.add("apparition");
+            dessin.replaceChildren(nouveau);
+        });
+        const ligneVue = document.createElement("div");
+        ligneVue.className = "ligne-vue";
+        ligneVue.append(choix);
+        fenetre.append(ligneVue);
+    }
+    fenetre.append(titre, sanskrit, etiquettes, description, tenue, colonnes);
 
     // Les postures avec des règles d'alignement peuvent être vérifiées à la caméra.
     if (posture.alignement) {

@@ -1994,3 +1994,95 @@ button:disabled {
 .commandes {
     flex-wrap: wrap;
 }
+
+/* ==========================================================
+   Version 9 : un pantin plus humain
+   ========================================================== */
+
+/* Chaque partie du corps a son épaisseur : les jambes plus épaisses que
+   les bras, et des bouts arrondis (stroke-linecap: round). */
+.avatar .os {
+    stroke-linecap: round;
+}
+
+.avatar .os.cuisse { stroke-width: 7.5; }
+.avatar .os.tibia { stroke-width: 6; }
+.avatar .os.pied { stroke-width: 4.5; }
+.avatar .os.bras { stroke-width: 5.2; }
+.avatar .os.avant-bras { stroke-width: 4.3; }
+.avatar .os.cou { stroke-width: 4.5; }
+
+/* Le buste : rempli, avec un contour épais et arrondi (une capsule de profil) */
+.avatar .torse {
+    fill: var(--couleur-accent);
+    stroke: var(--couleur-accent);
+    stroke-width: 11;
+    stroke-linejoin: round;
+}
+
+/* Les membres de derrière, un peu plus clairs */
+.avatar .os.arriere {
+    stroke: color-mix(in srgb, var(--couleur-accent) 55%, var(--couleur-carte));
+}
+
+.avatar .main {
+    fill: var(--couleur-accent);
+}
+
+.avatar .main.arriere {
+    fill: color-mix(in srgb, var(--couleur-accent) 55%, var(--couleur-carte));
+}
+
+/* Le bouton « Side / Front » : deux petits boutons collés */
+.choix-vue {
+    display: inline-flex;
+    margin: 0 auto 8px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.choix-vue button {
+    padding: 4px 14px;
+    border: none;
+    background-color: var(--couleur-carte);
+    color: var(--couleur-texte);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background-color var(--transition), color var(--transition);
+}
+
+.choix-vue button:hover {
+    background-color: var(--couleur-accent-clair);
+}
+
+.choix-vue button[aria-pressed="true"] {
+    background-color: var(--couleur-accent);
+    color: var(--couleur-sur-accent);
+}
+
+/* Quand on change de vue, le pantin apparaît en fondu (pas de morphing bizarre) */
+.apparition {
+    animation: apparition 0.35s ease;
+}
+
+@keyframes apparition {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .apparition {
+        animation: none;
+    }
+}
+
+.ligne-vue {
+    display: flex;
+    justify-content: center;
+}
+
+/* De face, le buste est déjà large : un contour plus fin */
+.avatar .torse.de-face {
+    stroke-width: 5;
+}

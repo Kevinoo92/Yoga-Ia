@@ -1,0 +1,66 @@
+# Tests manuels de Yogia
+
+Les tests automatiques (`tests.html`) vérifient les calculs et les données. Cette liste couvre ce qu'ils ne peuvent pas vérifier : la caméra, la voix, l'affichage, les clics. Coche chaque case quand le résultat attendu est bon.
+
+**Avant de commencer :** dans le Terminal, dans le dossier Yoga-Ia, lance `npx serve`, puis ouvre les adresses ci-dessous (elles commencent toutes par `http://localhost:3000/`). Si une page montre une ancienne version, recharge avec Cmd + Maj + R.
+
+## 0. Les tests automatiques
+
+- [ ] `tests.html` → la page affiche « 86 tests passed, 0 failed ».
+
+## Poses (`index.html`)
+
+- [ ] V3 · `index.html` → la bannière Yogia, le menu et « Log in / Sign up » sont en haut.
+- [ ] V5 · `index.html` → chaque carte montre des « Tips » coupés ; « More tips ▾ » les agrandit, « Less ▴ » les referme.
+- [ ] V6 · `index.html` → un clic sur une carte ouvre sa fiche (Benefits, How to do it, Alignment points, Take care).
+- [ ] V6 · `index.html` → le filtre « Movement : Dynamic » affiche 8 postures avec un ruban « Dynamic », dont le pantin alterne entre deux formes.
+- [ ] V6 · `index.html?posture=cat-cow` → la fiche de Cat-Cow s'ouvre directement, avec les deux formes côte à côte.
+- [ ] V7 · `index.html` → en tapant « zzz » dans la recherche, un pantin en lotus et un bouton « Clear filters » apparaissent.
+- [ ] V9 · `index.html?posture=virabhadrasana-2` → le Guerrier II est dessiné de face ; « Side » le montre de profil, « Front » revient de face.
+- [ ] V9 · `index.html` → les pantins ont un buste, des membres plus épais, des mains et une tête ; ceux de derrière sont plus clairs.
+
+## Flows (`flow.html`)
+
+- [ ] V4 · `flow.html` → le bouton ▾ replie un flow ; « Collapse all / Expand all » replie ou déplie tout, et l'appli s'en souvient au rechargement.
+- [ ] V6 · `flow.html` → un clic sur la bannière d'un flow (pas sur le titre) le replie ou le déplie.
+- [ ] V6 · `flow.html` → un clic sur le titre en gras d'un flow lance ce flow dans Practice.
+- [ ] V6 · `flow.html` → un clic sur une posture du carrousel ouvre sa fiche.
+- [ ] V5 · `flow.html` → « Create a new flow » : les postures défilent en carrousel, un clic en ajoute une au flow en cours.
+- [ ] V5 · `flow.html` → onglet « Generate », niveau « Beginner » : seulement des postures Beginner, tenues 3 à 5 respirations.
+- [ ] V6 · `flow.html` → ajoute Cobra Pose seule : la boîte « Flow advice » propose un échauffement et Child's Pose ; « + Add Child's Pose » l'insère juste après.
+- [ ] V6 · `flow.html` → « 📚 Browse full library », ajoute 2 postures avec « + Add to flow », puis « Back to my flow » : le brouillon et son nom sont toujours là.
+- [ ] V5 · `flow.html` → « Save flow » : le nouveau flow apparaît en bas de la liste, avec un bouton « Delete ».
+
+## Practice (`seance.html`)
+
+- [ ] V3 · `seance.html` → « Start » : le pantin s'anime d'une posture à l'autre, la barre avance, la voix annonce chaque posture.
+- [ ] V5 · `seance.html` → sous le nom anglais : le nom sanskrit et 3 conseils ; en haut à droite, le cadre « NEXT » montre la posture suivante.
+- [ ] V4 · `seance.html` → le carrousel « Up next » met en avant la posture en cours ; un clic sur une carte saute à cette étape.
+- [ ] V6 · `seance.html` → pendant la séance, un clic sur le nom (ⓘ) ouvre la fiche et met le chrono en pause ; il repart à la fermeture.
+- [ ] V6 · crée un flow avec Cat-Cow, puis lance-le → le pantin alterne Cow / Cat, la phase s'affiche en grand et la voix l'annonce.
+- [ ] V9 · `seance.html?flow=ashtanga-standing` → le Triangle apparaît de face, avec un fondu (pas de déformation bizarre) ; « Side / Front » change la vue.
+- [ ] V3 · `seance.html` → « 📷 Turn on camera » : la caméra s'allume après ton accord, le squelette se dessine par-dessus la vidéo.
+- [ ] V8 · `seance.html?flow=ashtanga-standing`, caméra allumée, « Start » → pendant Chair Pose mal faite, la voix dit une correction (par exemple « Bend your knees more »), puis « Good, hold it there » une fois corrigé.
+- [ ] V8 · même séance → sors de l'image 3 secondes : la voix dit une seule fois « Step back so I can see you ».
+- [ ] V8 · `seance.html` → coupe la voix : le bouton « 🎯 Live coaching » se grise ; rallume-la, il redevient actif.
+
+## Alignment (`camera.html`)
+
+- [ ] V4 · `camera.html` → « Change pose » ouvre la bibliothèque avec seulement les postures vérifiables ; un clic ramène à la caméra avec cette posture.
+- [ ] V3 · `camera.html` → « Turn on camera » : les conseils s'affichent en vert (bien) ou en rouge (à corriger).
+- [ ] V8 · `camera.html`, caméra allumée → la voix corrige la posture comme dans Practice.
+
+## Connexion et Dashboard
+
+- [ ] V4 · n'importe quelle page → « Sign up » : crée un compte de test (pas un vrai mot de passe), tu es connecté et ton nom apparaît en haut à droite.
+- [ ] V4 · « Log out », puis « Log in » avec un mauvais mot de passe → « Wrong email or password » ; avec le bon → connecté.
+- [ ] V4 · « Continue with Google / Apple » → un message « Coming soon » s'affiche, rien d'autre ne se passe.
+- [ ] V3 · `dashboard.html` → après une séance terminée, le nombre de séances, les minutes et la série augmentent.
+- [ ] V3 · un autre compte → ses flows et son Dashboard sont séparés de ceux du premier compte.
+
+## Affichage
+
+- [ ] V7 · toutes les pages → couleurs Océan calme (bleu-vert et pêche), en-tête encadré avec une phrase et une vague.
+- [ ] V7 · passe ton Mac en mode sombre (Réglages Système → Apparence) → Yogia passe en bleu nuit, tout reste lisible.
+- [ ] V7 · sur ton téléphone (même Wi-Fi, avec l'adresse « Network » affichée par `npx serve`), ou en rétrécissant la fenêtre → aucune page ne défile sur le côté, le menu reste utilisable.
+- [ ] V6 · dans Réglages Système → Accessibilité → Affichage → « Réduire les animations » → les postures dynamiques montrent leurs deux formes fixes, côte à côte.

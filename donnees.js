@@ -24,6 +24,9 @@ const ZONES = ["spine", "hips", "hamstrings", "shoulders", "wrists", "knees", "c
 // - deuxCotes : true si la posture se fait d'un côté puis de l'autre
 // - dynamique (facultatif) : true pour une posture en mouvement. Elle a alors
 //   deux formes, avatar et avatarB, et deux « phases » (ex. « Inhale: Cow »).
+// - avatarFace (facultatif) : le pantin vu de face, pour les postures qui se
+//   lisent mieux ainsi. De face, on précise aussi epaule2 et hanche2 (l'autre
+//   épaule, l'autre hanche). vueParDefaut : "face" ou "profil", la vue affichée d'abord.
 // - avatar : le petit bonhomme de profil, tourné vers la droite. Chaque
 //   articulation a une position [x, y] dans un carré de 100 sur 100.
 //   Si une jambe ou un bras est différent de l'autre, on ajoute genou2, main2...
@@ -61,6 +64,8 @@ const POSTURES = [
         position: "Standing",
         series: ["Sun Salutation A", "Sun Salutation B", "Ashtanga Primary Series"],
         avatar: { tete: [50, 20], epaule: [50, 32], hanche: [50, 56], coude: [53, 44], main: [60, 38], genou: [50, 74], cheville: [50, 92], pied: [57, 93] },
+        avatarFace: { tete: [50, 18], epaule: [43, 30], epaule2: [57, 30], hanche: [46, 54], hanche2: [54, 54], coude: [41, 42], main: [49, 38], coude2: [59, 42], main2: [51, 38], genou: [47, 73], cheville: [47, 91], pied: [44, 93], genou2: [53, 73], cheville2: [53, 91], pied2: [56, 93] },
+        vueParDefaut: "profil",
         alignement: [
             { mesure: "genou", min: 165, max: 180, siTropPetit: "Straighten your legs a little more", siTropGrand: "Straighten your legs a little more" },
             { mesure: "hanche", min: 165, max: 180, siTropPetit: "Stand tall: hips under your shoulders", siTropGrand: "Stand tall: hips under your shoulders" },
@@ -96,6 +101,8 @@ const POSTURES = [
         position: "Standing",
         series: ["Sun Salutation A"],
         avatar: { tete: [48, 20], epaule: [50, 32], hanche: [50, 56], coude: [55, 21], main: [58, 9], genou: [50, 74], cheville: [50, 92], pied: [57, 93] },
+        avatarFace: { tete: [50, 19], epaule: [43, 31], epaule2: [57, 31], hanche: [46, 54], hanche2: [54, 54], coude: [42, 18], main: [46, 6], coude2: [58, 18], main2: [54, 6], genou: [47, 73], cheville: [47, 91], pied: [44, 93], genou2: [53, 73], cheville2: [53, 91], pied2: [56, 93] },
+        vueParDefaut: "profil",
         alignement: [
             { mesure: "epaule", min: 150, max: 180, siTropPetit: "Raise your arms higher, next to your ears", siTropGrand: "Raise your arms higher, next to your ears" },
             { mesure: "coude", min: 160, max: 180, siTropPetit: "Straighten your arms", siTropGrand: "Straighten your arms" },
@@ -445,6 +452,8 @@ const POSTURES = [
         position: "Standing",
         series: ["Ashtanga Primary Series"],
         avatar: { tete: [78, 54], epaule: [67, 57], hanche: [44, 64], coude: [69, 69], main: [70, 80], genou: [54, 78], cheville: [65, 93], pied: [72, 93], coude2: [67, 45], main2: [67, 34], genou2: [34, 78], cheville2: [23, 93], pied2: [16, 93] },
+        avatarFace: { tete: [81, 52], epaule: [70, 47], epaule2: [74, 61], hanche: [44, 59], hanche2: [54, 59], coude: [70, 37], main: [69, 26], coude2: [73, 72], main2: [72, 82], genou: [35, 76], cheville: [27, 91], pied: [21, 93], genou2: [65, 76], cheville2: [76, 91], pied2: [83, 93] },
+        vueParDefaut: "face",
     },
     {
         id: "parivrtta-trikonasana",
@@ -508,6 +517,8 @@ const POSTURES = [
         position: "Standing",
         series: ["Ashtanga Primary Series"],
         avatar: { tete: [76, 48], epaule: [67, 56], hanche: [46, 68], coude: [68, 67], main: [68, 78], genou: [64, 69], cheville: [64, 87], pied: [71, 87], coude2: [77, 49], main2: [86, 42], genou2: [34, 80], cheville2: [21, 93], pied2: [14, 93] },
+        avatarFace: { tete: [76, 45], epaule: [64, 44], epaule2: [72, 56], hanche: [45, 62], hanche2: [55, 62], coude: [73, 38], main: [82, 32], coude2: [68, 66], main2: [61, 67], genou: [34, 77], cheville: [24, 91], pied: [17, 93], genou2: [71, 74], cheville2: [72, 91], pied2: [79, 93] },
+        vueParDefaut: "face",
     },
     {
         id: "parivrtta-parsvakonasana",
@@ -570,6 +581,8 @@ const POSTURES = [
         position: "Standing",
         series: ["Ashtanga Primary Series"],
         avatar: { tete: [50, 83], epaule: [50, 72], hanche: [50, 48], coude: [56, 82], main: [55, 93], genou: [58, 64], cheville: [67, 79], pied: [74, 79], coude2: [44, 82], main2: [45, 93], genou2: [42, 64], cheville2: [33, 79], pied2: [26, 79] },
+        avatarFace: { tete: [50, 79], epaule: [44, 68], epaule2: [56, 68], hanche: [44, 55], hanche2: [56, 55], coude: [40, 80], main: [41, 91], coude2: [60, 80], main2: [59, 91], genou: [36, 73], cheville: [28, 91], pied: [24, 93], genou2: [64, 73], cheville2: [72, 91], pied2: [76, 93] },
+        vueParDefaut: "face",
     },
     {
         id: "parsvottanasana",
@@ -694,6 +707,8 @@ const POSTURES = [
         position: "Standing",
         series: ["Ashtanga Primary Series"],
         avatar: { tete: [53, 30], epaule: [53, 41], hanche: [53, 65], coude: [65, 41], main: [76, 41], genou: [70, 69], cheville: [70, 87], pied: [77, 87], coude2: [41, 41], main2: [30, 41], genou2: [41, 79], cheville2: [30, 93], pied2: [23, 93] },
+        avatarFace: { tete: [50, 26], epaule: [42, 38], epaule2: [58, 38], hanche: [45, 62], hanche2: [55, 62], coude: [28, 38], main: [14, 38], coude2: [72, 38], main2: [86, 38], genou: [34, 77], cheville: [24, 91], pied: [17, 93], genou2: [71, 74], cheville2: [72, 91], pied2: [79, 93] },
+        vueParDefaut: "face",
         alignement: [
             { mesure: "genouLePlusPlie", min: 80, max: 120, siTropPetit: "Come up a little: front knee over the ankle", siTropGrand: "Bend your front knee more" },
             { mesure: "genouLePlusTendu", min: 155, max: 180, siTropPetit: "Straighten your back leg", siTropGrand: "Straighten your back leg" },
@@ -729,6 +744,8 @@ const POSTURES = [
         position: "Standing",
         series: [],
         avatar: { tete: [45, 22], epaule: [45, 33], hanche: [45, 57], coude: [44, 21], main: [43, 10], genou: [61, 65], cheville: [44, 71], pied: [44, 78], coude2: [46, 21], main2: [46, 10], genou2: [45, 75], cheville2: [45, 93], pied2: [52, 93] },
+        avatarFace: { tete: [50, 20], epaule: [43, 32], epaule2: [57, 32], hanche: [46, 56], hanche2: [54, 56], coude: [40, 20], main: [49, 7], coude2: [60, 20], main2: [51, 7], genou: [46, 74], cheville: [46, 91], pied: [43, 93], genou2: [70, 67], cheville2: [51, 71], pied2: [49, 64] },
+        vueParDefaut: "face",
     },
     {
         id: "virabhadrasana-3",
@@ -853,6 +870,8 @@ const POSTURES = [
         position: "Standing",
         series: [],
         avatar: { tete: [82, 57], epaule: [72, 57], hanche: [48, 57], coude: [72, 69], main: [72, 80], genou: [48, 75], cheville: [48, 93], pied: [54, 93], coude2: [72, 45], main2: [72, 34], genou2: [30, 57], cheville2: [12, 57], pied2: [12, 50] },
+        avatarFace: { tete: [85, 53], epaule: [75, 47], epaule2: [77, 61], hanche: [50, 54], hanche2: [55, 58], coude: [75, 36], main: [75, 25], coude2: [77, 77], main2: [77, 91], genou: [33, 53], cheville: [16, 52], pied: [11, 46], genou2: [56, 75], cheville2: [56, 91], pied2: [60, 93] },
+        vueParDefaut: "face",
     },
     {
         id: "malasana",
@@ -884,6 +903,8 @@ const POSTURES = [
         position: "Standing",
         series: [],
         avatar: { tete: [45, 49], epaule: [43, 60], hanche: [37, 83], coude: [54, 64], main: [56, 53], genou: [53, 75], cheville: [56, 93], pied: [63, 93] },
+        avatarFace: { tete: [50, 38], epaule: [42, 50], epaule2: [58, 50], hanche: [45, 74], hanche2: [55, 74], coude: [35, 62], main: [49, 57], coude2: [65, 62], main2: [51, 57], genou: [31, 72], cheville: [38, 91], pied: [34, 93], genou2: [69, 72], cheville2: [62, 91], pied2: [66, 93] },
+        vueParDefaut: "face",
     },
     {
         id: "anjaneyasana",
@@ -1261,6 +1282,8 @@ const POSTURES = [
         position: "Seated",
         series: ["Ashtanga Primary Series"],
         avatar: { tete: [50, 55], epaule: [50, 66], hanche: [50, 90], coude: [60, 72], main: [71, 76], genou: [68, 91], cheville: [86, 93], pied: [86, 86], coude2: [40, 72], main2: [29, 76], genou2: [32, 91], cheville2: [14, 93], pied2: [14, 86] },
+        avatarFace: { tete: [50, 53], epaule: [42, 65], epaule2: [58, 65], hanche: [46, 89], hanche2: [54, 89], coude: [38, 77], main: [37, 89], coude2: [62, 77], main2: [63, 89], genou: [32, 90], cheville: [17, 91], pied: [14, 85], genou2: [68, 90], cheville2: [83, 91], pied2: [86, 85] },
+        vueParDefaut: "face",
     },
     {
         id: "padmasana",
@@ -1293,6 +1316,8 @@ const POSTURES = [
         position: "Seated",
         series: ["Ashtanga Primary Series"],
         avatar: { tete: [50, 53], epaule: [50, 64], hanche: [50, 88], coude: [56, 75], main: [66, 80], genou: [68, 90], cheville: [50, 93], pied: [44, 91], coude2: [44, 75], main2: [34, 80], genou2: [32, 90], cheville2: [50, 93], pied2: [56, 91] },
+        avatarFace: { tete: [50, 51], epaule: [42, 63], epaule2: [58, 63], hanche: [44, 87], hanche2: [56, 87], coude: [33, 75], main: [29, 87], coude2: [67, 75], main2: [71, 87], genou: [27, 89], cheville: [57, 83], pied: [63, 80], genou2: [73, 89], cheville2: [43, 83], pied2: [37, 80] },
+        vueParDefaut: "face",
     },
     {
         id: "gomukhasana",
@@ -1454,6 +1479,8 @@ const POSTURES = [
         position: "Floor",
         series: [],
         avatar: { tete: [79, 56], epaule: [69, 61], hanche: [47, 71], coude: [70, 73], main: [71, 84], genou: [31, 79], cheville: [15, 86], pied: [17, 93], coude2: [69, 49], main2: [69, 38] },
+        avatarFace: { tete: [75, 56], epaule: [62, 55], epaule2: [70, 68], hanche: [43, 71], hanche2: [47, 77], coude: [62, 43], main: [62, 31], coude2: [70, 80], main2: [70, 91], genou: [29, 81], cheville: [15, 90], pied: [11, 91], genou2: [31, 85], cheville2: [17, 92], pied2: [12, 93] },
+        vueParDefaut: "face",
     },
     {
         id: "marjaryasana",

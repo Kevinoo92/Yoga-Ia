@@ -250,7 +250,7 @@ function creerEtatVide() {
     bouton.className = "bouton-secondaire";
     bouton.textContent = "Clear filters";
     bouton.addEventListener("click", () => boutonEffacer.click());
-    zone.append(dessinerAvatar(trouverPosture("padmasana").avatar), texte, bouton);
+    zone.append(dessinerPosture(trouverPosture("padmasana")), texte, bouton);
     return zone;
 }
 

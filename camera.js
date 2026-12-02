@@ -17,7 +17,7 @@ const idDemande = new URLSearchParams(window.location.search).get("posture") ||
 const postureChoisie = posturePourAlignement(idDemande);
 ecrireStockage(CLE_DERNIERE_POSTURE, postureChoisie.id);
 
-modele.replaceChildren(dessinerAvatar(postureChoisie.avatar));
+modele.replaceChildren(dessinerPosture(postureChoisie));
 document.getElementById("nom-posture-choisie").textContent = postureChoisie.nom;
 document.getElementById("sanskrit-posture-choisie").textContent = postureChoisie.nomSanskrit;
 

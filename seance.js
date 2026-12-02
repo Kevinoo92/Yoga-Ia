@@ -16,6 +16,14 @@ const boutonVoix = document.getElementById("bouton-voix");
 const zoneSuite = document.getElementById("zone-suite");
 const apercuSuivant = document.getElementById("apercu-suivant");
 const astucesPosture = document.getElementById("astuces-posture");
+const zoneVue = document.getElementById("zone-vue");
+
+// Le bouton « Side / Front » : il change la vue de la posture en cours.
+const choixVueSeance = creerChoixVue("profil", (vue) => {
+    const posture = trouverPosture(flow.etapes[Math.max(0, indexEtape)].posture);
+    animerPantin(avatarSelonVue(posture, vue), vue);
+});
+zoneVue.append(choixVueSeance);
 let bandeSuite = null;        // la bande de cartes du carrousel « Up next »
 
 // L'« état » du lecteur : tout ce qui change pendant la séance.
@@ -26,6 +34,7 @@ let minuteur = null;         // le minuteur, quand la séance tourne
 let pointsActuels = null;    // la position actuelle du pantin
 let animation = null;        // l'animation en cours du pantin
 let phaseDynamique = -1;     // pour une posture dynamique : 0 = première forme, 1 = seconde
+let vueActuelle = "profil";  // la vue du pantin affiché : "profil" ou "face"
 
 // Combien de secondes dure une étape.
 function dureeEtape(etape) {
@@ -33,9 +42,21 @@ function dureeEtape(etape) {
 }
 
 // Fait glisser le pantin de sa position actuelle vers une nouvelle posture.
-function animerPantin(avatarCible) {
+// Si la vue change (profil ↔ face), on ne fait pas glisser : passer d'un
+// profil à une vue de face donnerait un mouvement bizarre. Le nouveau
+// pantin apparaît simplement en fondu.
+function animerPantin(avatarCible, vueCible = "profil") {
     if (pointsActuels === null) {
         pointsActuels = avatarCible;
+    }
+    if (vueCible !== vueActuelle) {
+        cancelAnimationFrame(animation);
+        vueActuelle = vueCible;
+        pointsActuels = avatarCible;
+        const dessin = dessinerAvatar(pointsActuels);
+        dessin.classList.add("apparition");
+        scene.replaceChildren(dessin);
+        return;
     }
     const depart = pointsActuels;
     const debut = performance.now();
@@ -70,7 +91,11 @@ function afficherEtape(index) {
     afficherAstuces(posture);
     afficherApercuSuivant(index);
     tempsRestant = dureeEtape(etape);
-    animerPantin(posture.avatar);
+    // La vue par défaut de la posture, et le bouton « Side / Front » si elle a une vue de face.
+    const vue = vueParDefaut(posture);
+    animerPantin(avatarSelonVue(posture, vue), vue);
+    choixVueSeance.choisir(vue);
+    zoneVue.hidden = !aUneVueDeFace(posture) || Boolean(posture.dynamique);
     mettreAJourCompteur();
     mettreAJourSuite();
     // La voix annonce l'étape seulement pendant la séance.
@@ -190,7 +215,7 @@ function mettreAJourDynamique() {
     const phase = Math.floor(ecoule / (DUREE_RESPIRATION / 2)) % 2;
     if (phase === phaseDynamique) return;
     phaseDynamique = phase;
-    animerPantin(phase === 0 ? posture.avatar : posture.avatarB);
+    animerPantin(phase === 0 ? posture.avatar : posture.avatarB, "profil");
     texteRespiration.textContent = posture.phases[phase];
     parlerSiLibre(posture.phases[phase].replace(":", ","));
 }

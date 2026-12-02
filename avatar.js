@@ -1,22 +1,25 @@
 // Dessine un petit bonhomme (un « pantin ») à partir des articulations
-// d'une posture. C'est la base du futur pantin animé de l'appli.
+// d'une posture : un buste en forme de capsule, des membres arrondis
+// (les bras plus fins que les jambes), des mains, des pieds et une tête.
 
-// Les « os » du squelette : chaque paire relie deux articulations.
-// On dessine d'abord les membres « de derrière » (plus clairs),
-// puis ceux « de devant », pour donner un effet de profondeur.
-const OS = [
-    ["epaule", "coude2", "arriere"],    // bras de derrière
-    ["coude2", "main2", "arriere"],
-    ["hanche", "genou2", "arriere"],    // jambe de derrière
-    ["genou2", "cheville2", "arriere"],
-    ["cheville2", "pied2", "arriere"],
-    ["epaule", "hanche", "devant"],     // le tronc
-    ["epaule", "tete", "devant"],       // le cou
-    ["hanche", "genou", "devant"],      // jambe de devant
-    ["genou", "cheville", "devant"],
-    ["cheville", "pied", "devant"],
-    ["epaule", "coude", "devant"],      // bras de devant
-    ["coude", "main", "devant"],
+// Les membres : chaque ligne relie deux articulations. Le 3e mot dit si le
+// membre est « derrière » (plus clair) ou « devant », le 4e quelle partie
+// du corps c'est (pour son épaisseur, voir .avatar dans style.css).
+// On dessine d'abord les membres de derrière, puis le buste, puis ceux de
+// devant, pour donner un effet de profondeur.
+const MEMBRES_DERRIERE = [
+    ["hanche2", "genou2", "arriere", "cuisse"],      // jambe de derrière
+    ["genou2", "cheville2", "arriere", "tibia"],
+    ["cheville2", "pied2", "arriere", "pied"],
+    ["epaule2", "coude2", "arriere", "bras"],        // bras de derrière
+    ["coude2", "main2", "arriere", "avant-bras"],
+];
+const MEMBRES_DEVANT = [
+    ["hanche", "genou", "devant", "cuisse"],         // jambe de devant
+    ["genou", "cheville", "devant", "tibia"],
+    ["cheville", "pied", "devant", "pied"],
+    ["epaule", "coude", "devant", "bras"],           // bras de devant
+    ["coude", "main", "devant", "avant-bras"],
 ];
 
 // Le SVG est un format d'image fait de formes (lignes, cercles...).
@@ -31,17 +34,25 @@ function creerForme(type, attributs) {
     return forme;
 }
 
-// Si le second bras ou la seconde jambe n'est pas précisé,
-// on reprend la position du premier.
+// Si le second bras ou la seconde jambe n'est pas précisé, on reprend la
+// position du premier. De profil, les deux épaules (et les deux hanches)
+// sont au même endroit ; de face, epaule2 et hanche2 sont précisées.
 function completerPoints(avatar) {
     return {
         ...avatar,
+        epaule2: avatar.epaule2 || avatar.epaule,
+        hanche2: avatar.hanche2 || avatar.hanche,
         coude2: avatar.coude2 || avatar.coude,
         main2: avatar.main2 || avatar.main,
         genou2: avatar.genou2 || avatar.genou,
         cheville2: avatar.cheville2 || avatar.cheville,
         pied2: avatar.pied2 || avatar.pied,
     };
+}
+
+// Le milieu de deux points.
+function milieu(a, b) {
+    return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 }
 
 // Calcule une position « entre deux postures » : t = 0 donne la première,
@@ -60,23 +71,86 @@ function melangerPostures(avatarDepart, avatarArrivee, t) {
 
 function dessinerAvatar(avatar) {
     const points = completerPoints(avatar);
-
     const svg = creerForme("svg", { viewBox: "0 0 100 100", class: "avatar" });
 
     // Le sol
     svg.append(creerForme("line", { x1: 5, y1: 95, x2: 95, y2: 95, class: "sol" }));
 
-    // Les os
-    for (const [debut, fin, cote] of OS) {
-        const a = points[debut];
-        const b = points[fin];
-        svg.append(creerForme("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "os " + cote }));
+    function dessinerMembres(liste) {
+        for (const [debut, fin, cote, partie] of liste) {
+            const a = points[debut];
+            const b = points[fin];
+            svg.append(creerForme("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "os " + cote + " " + partie }));
+        }
+    }
+    function dessinerMain(point, cote) {
+        svg.append(creerForme("circle", { cx: point[0], cy: point[1], r: 2.6, class: "main " + cote }));
     }
 
-    // La tête
-    svg.append(creerForme("circle", { cx: points.tete[0], cy: points.tete[1], r: 6, class: "tete" }));
+    dessinerMembres(MEMBRES_DERRIERE);
+    dessinerMain(points.main2, "arriere");
+
+    // Le buste : un polygone épaule → épaule 2 → hanche 2 → hanche, avec un
+    // trait épais aux bords arrondis. De profil, il devient une « capsule ».
+    const contour = [points.epaule, points.epaule2, points.hanche2, points.hanche]
+        .map((p) => p[0] + "," + p[1]).join(" ");
+    // De face, le polygone a déjà de la largeur : on lui met un contour plus fin.
+    const deFace = points.epaule2 !== points.epaule || points.hanche2 !== points.hanche;
+    svg.append(creerForme("polygon", { points: contour, class: deFace ? "torse de-face" : "torse" }));
+
+    // Le cou et la tête
+    const cou = milieu(points.epaule, points.epaule2);
+    svg.append(creerForme("line", { x1: cou[0], y1: cou[1], x2: points.tete[0], y2: points.tete[1], class: "os devant cou" }));
+    svg.append(creerForme("circle", { cx: points.tete[0], cy: points.tete[1], r: 6.5, class: "tete" }));
+
+    dessinerMembres(MEMBRES_DEVANT);
+    dessinerMain(points.main, "devant");
 
     return svg;
+}
+
+// --- Les deux vues : de profil et de face ---
+
+// La posture peut-elle se voir de face ?
+function aUneVueDeFace(posture) {
+    return Boolean(posture.avatarFace);
+}
+
+// La vue affichée d'abord pour cette posture.
+function vueParDefaut(posture) {
+    return aUneVueDeFace(posture) && posture.vueParDefaut === "face" ? "face" : "profil";
+}
+
+// Le pantin à dessiner pour cette vue (de profil s'il n'y a pas de vue de face).
+function avatarSelonVue(posture, vue) {
+    return vue === "face" && aUneVueDeFace(posture) ? posture.avatarFace : posture.avatar;
+}
+
+// Le petit bouton « Side / Front » : deux boutons, celui de la vue choisie est enfoncé.
+// surChangement(vue) est appelée quand on clique sur l'autre vue.
+function creerChoixVue(vueInitiale, surChangement) {
+    const zone = document.createElement("div");
+    zone.className = "choix-vue";
+    zone.setAttribute("role", "group");
+    zone.setAttribute("aria-label", "View");
+    const boutons = [["profil", "Side"], ["face", "Front"]].map(([vue, texte]) => {
+        const bouton = document.createElement("button");
+        bouton.type = "button";
+        bouton.textContent = texte;
+        bouton.dataset.vue = vue;
+        bouton.addEventListener("click", () => {
+            choisir(vue);
+            surChangement(vue);
+        });
+        return bouton;
+    });
+    function choisir(vue) {
+        for (const bouton of boutons) bouton.setAttribute("aria-pressed", bouton.dataset.vue === vue);
+    }
+    choisir(vueInitiale);
+    zone.append(...boutons);
+    zone.choisir = choisir; // pour changer la vue affichée depuis l'extérieur
+    return zone;
 }
 
 // --- Les postures dynamiques ---
@@ -105,7 +179,7 @@ function dessinerAvatarDynamique(posture) {
     return zone;
 }
 
-// Dessine n'importe quelle posture : fixe ou dynamique.
-function dessinerPosture(posture) {
-    return posture.dynamique ? dessinerAvatarDynamique(posture) : dessinerAvatar(posture.avatar);
+// Dessine n'importe quelle posture : fixe ou dynamique, dans sa vue par défaut.
+function dessinerPosture(posture, vue = vueParDefaut(posture)) {
+    return posture.dynamique ? dessinerAvatarDynamique(posture) : dessinerAvatar(avatarSelonVue(posture, vue));
 }

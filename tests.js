@@ -214,6 +214,29 @@ verifier("Coach: asks to step back after 3 s out of the picture, only once",
     analyserPourCoach(coachTest, null, 5) === null && analyserPourCoach(coachTest, null, 6.1) === PHRASE_ABSENCE &&
     analyserPourCoach(coachTest, null, 20) === null);
 
+// Test 16 : les vues de face.
+const articulationsFace = ["tete", "epaule", "epaule2", "hanche", "hanche2", "coude", "main", "coude2", "main2",
+    "genou", "cheville", "pied", "genou2", "cheville2", "pied2"];
+const avecFace = POSTURES.filter((p) => p.avatarFace);
+verifier("At least 10 poses have a front view", avecFace.length >= 10);
+const faceIncomplete = avecFace.filter((p) => !articulationsFace.every((a) =>
+    Array.isArray(p.avatarFace[a]) && p.avatarFace[a].every((v) => v >= 0 && v <= 100)));
+verifier("Every front view has all its joints, inside the 0-100 box" +
+    (faceIncomplete.length ? " (problem: " + faceIncomplete.map((p) => p.id).join(", ") + ")" : ""), faceIncomplete.length === 0);
+const piedsEnLAir = avecFace.filter((p) => p.position === "Standing" &&
+    Math.max(p.avatarFace.pied[1], p.avatarFace.pied2[1], p.avatarFace.cheville[1], p.avatarFace.cheville2[1]) < 90);
+verifier("Standing poses seen from the front keep a foot on the ground" +
+    (piedsEnLAir.length ? " (problem: " + piedsEnLAir.map((p) => p.id).join(", ") + ")" : ""), piedsEnLAir.length === 0);
+verifier("A pose with vueParDefaut 'face' always has a front view",
+    POSTURES.every((p) => p.vueParDefaut !== "face" || p.avatarFace));
+verifier("Warrior II is shown from the front by default, Downward Dog from the side",
+    vueParDefaut(trouverPosture("virabhadrasana-2")) === "face" && vueParDefaut(trouverPosture("chien-tete-en-bas")) === "profil");
+verifier("Asking for the front view of a side-only pose gives its side view",
+    avatarSelonVue(trouverPosture("chien-tete-en-bas"), "face") === trouverPosture("chien-tete-en-bas").avatar);
+const melange = melangerPostures(trouverPosture("samasthiti").avatar, trouverPosture("samasthiti").avatarFace, 0.5);
+verifier("Blending a side and a front view gives every joint (no hole in the drawing)",
+    articulationsFace.every((a) => Array.isArray(melange[a]) && !melange[a].some(Number.isNaN)));
+
 // Les tests du mot de passe sont « async » : le calcul de l'empreinte prend un moment.
 async function testsAsynchrones() {
     // L'empreinte SHA-256 de « abc » est connue : on vérifie qu'on trouve la même.

@@ -25,13 +25,14 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 | `fiche-posture.js` | La fiche détaillée d'une posture (`ouvrirFiche`), utilisée par Poses, Flows et Practice |
 | `profils.js` | Les comptes (démo locale, mot de passe stocké en SHA-256 avec un sel), `cleUtilisateur`, l'historique des séances |
 | `entete.js` | La bannière (logo, menu, connexion) commune à toutes les pages |
-| `avatar.js` | Le dessin SVG du pantin, son animation et les postures dynamiques (`dessinerPosture`) |
+| `avatar.js` | Le dessin SVG du pantin (buste en capsule, membres d'épaisseurs différentes, mains), son animation, les postures dynamiques et les deux vues profil / face (`dessinerPosture`, `avatarSelonVue`, `creerChoixVue`) |
 | `alignement.js` | Le calcul des angles et la comparaison avec les règles d'alignement |
 | `correcteur.js` | La caméra et MediaPipe, partagés par Alignment et Practice (module ES) |
 | `voix.js` | La voix (synthèse vocale du navigateur), les réglages Voice et Live coaching (`brancherBoutonsVoix`) |
 | `coach.js` | Le coach vocal : quand dire une correction de posture (`analyserPourCoach`, fonctions pures, le temps est passé en paramètre) |
 | `style.css` | Tout le style, organisé par section |
 | `tests.html` + `tests.js` | Les tests automatiques |
+| `TESTS-MANUELS.md` | Le plan de test manuel (cases à cocher par page) : le mettre à jour à chaque nouvelle fonction |
 
 ## Conventions
 
@@ -42,6 +43,7 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 - `DUREE_RESPIRATION` vaut 2,5 secondes (dans `flows.js`).
 - Durées cohérentes : transitions des salutations 1 respiration (Adho Mukha Svanasana 5), postures debout, assises et torsions 5, étirements profonds 8 à 10, inversions et Savasana 10 et plus.
 - Les textes des postures (conseils, bienfaits, précautions) sont rédigés par nous, prudents et sans promesse médicale : ne pas recopier de livre ou de site.
+- Vue de face : `avatarFace` (avec `epaule2`, `hanche2`) et `vueParDefaut`. Entre deux vues différentes, le pantin apparaît en fondu au lieu de se déformer.
 - Une posture dynamique alterne ses deux formes toutes les demi-respirations, et respecte `prefers-reduced-motion`.
 - Le coach vocal ne parle que pendant les tenues de 3 respirations ou plus : erreur stable 1,75 s, une phrase toutes les 6 s au plus, pas la même phrase avant 12 s, jamais par-dessus la voix. Tout reste local (pas d'IA en ligne).
 - Les tests de `tests.html` doivent rester tous verts : les relancer après chaque modification, et ajouter des tests pour toute nouvelle fonction.
@@ -59,4 +61,3 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 - Une vraie connexion avec Supabase Auth ou Firebase Auth, qui remplacera `profils.js`.
 - La mise en ligne en HTTPS (GitHub Pages, Netlify ou Vercel), nécessaire pour se connecter avec Google ou Apple.
 - Une version française de l'interface.
-- Un pantin plus humain et une vue de face pour certaines postures.
