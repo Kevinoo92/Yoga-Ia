@@ -1,6 +1,6 @@
 # Yogia
 
-Une appli web de yoga : une bibliothèque de 62 postures, des flows (enchaînements), un lecteur de séance avec une voix et un pantin animé, une vérification de l'alignement à la caméra, des comptes et un tableau de bord avec des statistiques.
+Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), des flows (enchaînements), un lecteur de séance avec une voix et un pantin animé, une vérification de l'alignement à la caméra, des comptes et un tableau de bord avec des statistiques.
 
 ## Stack
 
@@ -13,17 +13,19 @@ Une appli web de yoga : une bibliothèque de 62 postures, des flows (enchaîneme
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` + `bibliotheque.js` | Page Poses : la bibliothèque, ses filtres et le mode « choisir une posture » (`?pour=alignement`) |
-| `flow.html` + `flow.js` | Page Flows : la vitrine des flows (repliables) et la fenêtre de création |
+| `index.html` + `bibliotheque.js` | Page Poses : la bibliothèque, ses filtres (dont Static / Dynamic), les modes « choisir une posture » (`?pour=alignement`) et « ajouter à un flow » (`?pour=flow`), et le lien direct `?posture=id` |
+| `flow.html` + `flow.js` | Page Flows : la vitrine (bannière cliquable pour replier, titre qui lance le flow) et la fenêtre de création (`?creer=1` la rouvre) |
 | `seance.html` + `seance.js` | Page Practice : le lecteur (nom sanskrit, conseils, posture suivante), la voix et le carrousel « Up next » |
 | `seance-camera.js` | La caméra de la page Practice (module ES) |
 | `camera.html` + `camera.js` | Page Alignment : vérifie la posture choisie (`?posture=id`) (module ES) |
 | `dashboard.html` + `dashboard.js` | Page Dashboard : les statistiques de l'utilisateur |
-| `donnees.js` | Les données : postures (avec `niveau`, `tenue` en respirations et 2-3 `conseils`), catégories, `NIVEAUX`, `FLOWS_DE_BASE`, `trouverPosture` |
-| `flows.js` | Les flows : lecture et écriture, durées (`etapeTenue`, `tenuePourNiveau`), générateur par niveau, carrousel partagé (`creerCadreDefilant`), repli |
+| `donnees.js` | Les données : postures (`niveau`, `tenue`, `conseils`, `bienfaits`, `alignementCles`, `precautions`, `zones`, `deuxCotes`, et pour les dynamiques `dynamique`, `avatarB`, `phases`), `NIVEAUX`, `ZONES`, `FLOWS_DE_BASE`, `trouverPosture` |
+| `flows.js` | Les flows : lecture et écriture, durées (`etapeTenue`, `tenuePourNiveau`), générateur par niveau, carrousel partagé (`creerCadreDefilant`), repli, brouillon de création (sessionStorage) |
+| `conseils-flow.js` | La boîte « Flow advice » : `conseilsPourFlow` (fonctions pures, testées) |
+| `fiche-posture.js` | La fiche détaillée d'une posture (`ouvrirFiche`), utilisée par Poses, Flows et Practice |
 | `profils.js` | Les comptes (démo locale, mot de passe stocké en SHA-256 avec un sel), `cleUtilisateur`, l'historique des séances |
 | `entete.js` | La bannière (logo, menu, connexion) commune à toutes les pages |
-| `avatar.js` | Le dessin SVG du pantin et son animation |
+| `avatar.js` | Le dessin SVG du pantin, son animation et les postures dynamiques (`dessinerPosture`) |
 | `alignement.js` | Le calcul des angles et la comparaison avec les règles d'alignement |
 | `correcteur.js` | La caméra et MediaPipe, partagés par Alignment et Practice (module ES) |
 | `voix.js` | La voix (synthèse vocale du navigateur) |
@@ -37,7 +39,8 @@ Une appli web de yoga : une bibliothèque de 62 postures, des flows (enchaîneme
 - Couleur d'accent `#820b0b` (variable `--couleur-accent` dans `style.css`).
 - `DUREE_RESPIRATION` vaut 2,5 secondes (dans `flows.js`).
 - Durées cohérentes : transitions des salutations 1 respiration (Adho Mukha Svanasana 5), postures debout, assises et torsions 5, étirements profonds 8 à 10, inversions et Savasana 10 et plus.
-- Les conseils des postures sont rédigés par nous : ne pas recopier de livre ou de site.
+- Les textes des postures (conseils, bienfaits, précautions) sont rédigés par nous, prudents et sans promesse médicale : ne pas recopier de livre ou de site.
+- Une posture dynamique alterne ses deux formes toutes les demi-respirations, et respecte `prefers-reduced-motion`.
 - Les tests de `tests.html` doivent rester tous verts : les relancer après chaque modification, et ajouter des tests pour toute nouvelle fonction.
 - Vérifier la syntaxe avec `node --check` (pour les modules : `node --check --input-type=module < fichier.js`).
 

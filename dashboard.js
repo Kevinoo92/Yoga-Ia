@@ -121,7 +121,7 @@ if (meilleures.length === 0) {
         const nombre = document.createElement("span");
         nombre.className = "compteur";
         nombre.textContent = fois + "×";
-        element.append(posture ? dessinerAvatar(posture.avatar) : "", nom, nombre);
+        element.append(posture ? dessinerPosture(posture) : "", nom, nombre);
         return element;
     }));
 }

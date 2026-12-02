@@ -19,13 +19,17 @@
         <div class="espace-pratique">
             <section class="lecteur">
                 <!-- La posture suivante, en petit dans le coin -->
-                <div id="apercu-suivant" class="apercu-suivant" aria-live="polite"></div>
+                <div id="apercu-suivant" class="apercu-suivant" role="button" tabindex="0"
+                    aria-label="Next pose: see details"></div>
 
                 <!-- Le pantin est dessiné ici par seance.js -->
                 <div id="scene" class="scene"></div>
 
                 <p id="respiration" class="grande-respiration"></p>
-                <h2 id="nom-posture" class="nom-posture"></h2>
+                <!-- Le nom est un bouton : il ouvre la fiche détaillée de la posture -->
+                <h2 class="nom-posture">
+                    <button id="nom-posture" class="lien-fiche" type="button"></button>
+                </h2>
                 <p id="details-posture" class="sanskrit-posture"></p>
                 <!-- 2 ou 3 conseils pour bien réaliser la posture -->
                 <ul id="astuces-posture" class="astuces-posture"></ul>
@@ -74,6 +78,7 @@
     <script src="entete.js"></script>
     <script src="flows.js"></script>
     <script src="voix.js"></script>
+    <script src="fiche-posture.js"></script>
     <script src="seance.js"></script>
     <script type="module" src="seance-camera.js"></script>
 </body>

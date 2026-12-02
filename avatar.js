@@ -78,3 +78,34 @@ function dessinerAvatar(avatar) {
 
     return svg;
 }
+
+// --- Les postures dynamiques ---
+// Une posture dynamique a deux formes (avatar et avatarB). Pour les petites
+// cartes, on dessine les deux formes l'une sur l'autre, et le CSS les fait
+// apparaître tour à tour (voir .avatar-dynamique dans style.css) : une forme
+// à l'inspiration, l'autre à l'expiration.
+// Si la personne a demandé moins d'animations, le CSS les met côte à côte.
+
+// La durée d'une respiration vient de flows.js (2,5 s), quand il est chargé.
+function dureeCycleDynamique() {
+    return typeof DUREE_RESPIRATION === "number" ? DUREE_RESPIRATION : 2.5;
+}
+
+function dessinerAvatarDynamique(posture) {
+    const zone = document.createElement("div");
+    zone.className = "avatar-dynamique";
+    zone.style.setProperty("--cycle", dureeCycleDynamique() + "s");
+    zone.setAttribute("role", "img");
+    zone.setAttribute("aria-label", posture.phases.join(", "));
+    const formeA = dessinerAvatar(posture.avatar);
+    formeA.classList.add("forme-a");
+    const formeB = dessinerAvatar(posture.avatarB);
+    formeB.classList.add("forme-b");
+    zone.append(formeA, formeB);
+    return zone;
+}
+
+// Dessine n'importe quelle posture : fixe ou dynamique.
+function dessinerPosture(posture) {
+    return posture.dynamique ? dessinerAvatarDynamique(posture) : dessinerAvatar(posture.avatar);
+}

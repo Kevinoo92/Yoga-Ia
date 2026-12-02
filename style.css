@@ -1518,3 +1518,270 @@ button:disabled {
     padding: 0;
     font-size: 0.8rem;
 }
+
+/* ==========================================================
+   Version 6
+   ========================================================== */
+
+/* ----- Les postures dynamiques : deux formes qui alternent ----- */
+
+.avatar-dynamique {
+    position: relative;
+    display: grid; /* les deux dessins se superposent dans la même case */
+    margin-bottom: 8px;
+}
+
+.avatar-dynamique .avatar {
+    grid-area: 1 / 1;
+    margin-bottom: 0;
+    animation: alterner-formes var(--cycle, 2.5s) infinite;
+}
+
+.avatar-dynamique .forme-b {
+    animation-delay: calc(var(--cycle, 2.5s) / -2); /* décalée d'une demi-respiration */
+}
+
+/* Visible pendant la moitié du cycle, avec un léger fondu */
+@keyframes alterner-formes {
+    0%, 45% { opacity: 1; }
+    50%, 95% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+/* Moins d'animations demandées : les deux formes côte à côte, fixes */
+@media (prefers-reduced-motion: reduce) {
+    .avatar-dynamique {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .avatar-dynamique .avatar {
+        grid-area: auto;
+        animation: none;
+    }
+}
+
+.carte-posture {
+    position: relative;
+}
+
+/* Le petit ruban « Dynamic » dans le coin de la carte */
+.ruban-dynamique {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 1;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background-color: #1f6f5c;
+    color: white;
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 0.03em;
+}
+
+.badge.badge-dynamique {
+    background-color: #1f6f5c;
+}
+
+.bouton-ajouter-flow {
+    align-self: flex-start;
+    margin-top: 10px;
+    padding: 5px 14px;
+    font-size: 0.85rem;
+}
+
+/* ----- La fiche détaillée d'une posture ----- */
+
+.fiche-posture {
+    width: min(720px, 94vw);
+}
+
+.fiche-posture h2 {
+    margin: 4px 0 0;
+}
+
+.fiche-posture .traduction {
+    margin: 0 0 8px;
+}
+
+.dessin-fiche {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 0 auto 8px;
+    padding: 8px;
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-fond);
+}
+
+.dessin-fiche .avatar {
+    width: 200px;
+    max-width: 100%;
+    height: 170px;
+    margin: 0;
+}
+
+.deux-formes figure {
+    flex: 1;
+    margin: 0;
+    text-align: center;
+}
+
+.deux-formes .avatar {
+    width: 100%;
+    height: 140px;
+}
+
+.deux-formes figcaption {
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: var(--couleur-accent);
+}
+
+.description-fiche {
+    margin: 10px 0 2px;
+}
+
+.colonnes-fiche {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 20px;
+    margin: 8px 0 14px;
+}
+
+@media (max-width: 600px) {
+    .colonnes-fiche {
+        grid-template-columns: 1fr;
+    }
+}
+
+.section-fiche h3 {
+    margin: 8px 0 4px;
+    font-size: 0.95rem;
+    color: var(--couleur-accent);
+}
+
+.section-fiche ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 0.9rem;
+}
+
+.section-fiche.precautions h3 {
+    color: #8a5a00;
+}
+
+/* ----- Flows : bannière cliquable et titre qui lance le flow ----- */
+
+.entete-cliquable {
+    cursor: pointer;
+}
+
+.titre-flow {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color var(--transition), border-color var(--transition);
+}
+
+.titre-flow:hover,
+.titre-flow:focus-visible {
+    color: var(--couleur-accent);
+    border-bottom-color: var(--couleur-accent);
+}
+
+.titre-flow::after {
+    content: " ▶";
+    font-size: 0.75em;
+    opacity: 0;
+    transition: opacity var(--transition);
+}
+
+.titre-flow:hover::after {
+    opacity: 1;
+}
+
+/* ----- Le créateur : bibliothèque et boîte de conseils ----- */
+
+.ligne-aide-creation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+.bouton-secondaire.petit,
+.bouton-principal.petit {
+    padding: 4px 12px;
+    font-size: 0.85rem;
+}
+
+.boite-conseils {
+    margin: 4px 0 8px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background-color: var(--couleur-fond);
+}
+
+.boite-conseils h3 {
+    margin: 0 0 6px;
+    font-size: 0.95rem;
+}
+
+.liste-conseils-flow {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.conseil-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--couleur-bordure);
+    font-size: 0.9rem;
+}
+
+.conseil-flow:last-child {
+    border-bottom: none;
+}
+
+.conseil-flow > span:nth-child(2) {
+    flex: 1;
+    min-width: 180px;
+}
+
+/* ----- Practice : ouvrir la fiche ----- */
+
+.lien-fiche {
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    border-bottom: 2px dotted transparent;
+    transition: border-color var(--transition), color var(--transition);
+}
+
+.lien-fiche:hover {
+    color: var(--couleur-accent);
+    border-bottom-color: var(--couleur-accent);
+}
+
+.scene,
+.apercu-suivant {
+    cursor: pointer;
+}
+
+.apercu-suivant {
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.apercu-suivant:hover {
+    border-color: var(--couleur-accent);
+    box-shadow: var(--ombre);
+}

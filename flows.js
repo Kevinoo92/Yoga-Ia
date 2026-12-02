@@ -56,12 +56,15 @@ function dureeFlow(flow) {
 
 // Une étape « tenue » : la posture et son nombre de respirations.
 function etapeTenue(posture, respirations) {
-    const verbe = posture.id === "savasana" ? "Rest" : "Hold";
-    return {
-        posture: posture.id,
-        respiration: respirations === 1 ? "1 breath" : verbe + " for " + respirations + " breaths",
-        respirations: respirations,
-    };
+    let texte;
+    if (posture.dynamique) {
+        texte = "Repeat " + respirations + " times";       // une posture en mouvement
+    } else if (respirations === 1) {
+        texte = "1 breath";
+    } else {
+        texte = (posture.id === "savasana" ? "Rest" : "Hold") + " for " + respirations + " breaths";
+    }
+    return { posture: posture.id, respiration: texte, respirations: respirations };
 }
 
 // Combien de respirations tenir une posture selon le niveau.
@@ -142,7 +145,7 @@ function creerCarteEtape(etape, numero) {
 
     // Le nom sanskrit apparaît au survol de la carte (attribut title).
     carte.title = posture.nomSanskrit;
-    carte.append(numeroEtape, dessinerAvatar(posture.avatar), nom, respiration);
+    carte.append(numeroEtape, dessinerPosture(posture), nom, respiration);
     return carte;
 }
 
@@ -184,4 +187,41 @@ function etatEtape(numero, numeroEnCours) {
     if (numero < numeroEnCours) return "passee";
     if (numero === numeroEnCours) return "en-cours";
     return "a-venir";
+}
+
+// --- Le brouillon du flow en cours de création ---
+// sessionStorage ressemble à localStorage, mais s'efface à la fermeture de l'onglet :
+// parfait pour garder le brouillon quand on passe par la bibliothèque.
+const CLE_BROUILLON = "iaYoga.brouillon";
+
+function lireBrouillon() {
+    try {
+        return JSON.parse(sessionStorage.getItem(CLE_BROUILLON)) || null;
+    } catch (erreur) {
+        return null;
+    }
+}
+
+function enregistrerBrouillon(brouillon) {
+    try {
+        sessionStorage.setItem(CLE_BROUILLON, JSON.stringify(brouillon));
+    } catch (erreur) {
+        // Navigation privée : tant pis, le brouillon ne sera pas gardé.
+    }
+}
+
+function effacerBrouillon() {
+    try {
+        sessionStorage.removeItem(CLE_BROUILLON);
+    } catch (erreur) {
+        // rien à faire
+    }
+}
+
+// Ajoute une posture au brouillon (utilisé par la bibliothèque).
+function ajouterAuBrouillon(posture) {
+    const brouillon = lireBrouillon() || { nom: "", etapes: [] };
+    brouillon.etapes.push(etapeTenue(posture, posture.tenue));
+    enregistrerBrouillon(brouillon);
+    return brouillon;
 }

@@ -20,6 +20,13 @@ function parler(texte) {
     speechSynthesis.speak(phrase);
 }
 
+// Parle seulement si la voix ne dit rien d'autre (pour les postures dynamiques :
+// on n'interrompt pas l'annonce de la posture pour dire « Inhale »).
+function parlerSiLibre(texte) {
+    if (window.speechSynthesis && speechSynthesis.speaking) return;
+    parler(texte);
+}
+
 function arreterVoix() {
     if (window.speechSynthesis) speechSynthesis.cancel();
 }
@@ -31,10 +38,14 @@ function changerVoix(active) {
 }
 
 // Ce que la voix dit pour une étape : le nom, la respiration, et pour les
-// postures tenues plusieurs respirations, le conseil de la description.
+// postures tenues plusieurs respirations, le conseil de la description
+// (et les deux phases pour une posture dynamique).
 function texteAnnonce(etape, posture) {
     let texte = posture.nom + ". " + etape.respiration + ".";
-    if ((etape.respirations || 1) >= 3) {
+    if (posture.dynamique) {
+        // Pour une posture en mouvement : on annonce les deux phases.
+        texte += " " + posture.phases.join(". ") + ".";
+    } else if ((etape.respirations || 1) >= 3) {
         texte += " " + posture.description;
     }
     return texte;

@@ -16,6 +16,24 @@ if (modeChoix) {
     document.getElementById("bandeau-choix").hidden = false;
 }
 
+// « index.html?pour=flow » : on vient du créateur de flows pour ajouter des
+// postures. Chaque carte a alors un bouton « Add to flow ».
+const modeFlow = new URLSearchParams(window.location.search).get("pour") === "flow";
+const texteBandeauFlow = document.getElementById("texte-bandeau-flow");
+
+function afficherBandeauFlow() {
+    const brouillon = lireBrouillon();
+    const nombre = brouillon ? brouillon.etapes.length : 0;
+    texteBandeauFlow.textContent = "Adding poses to your new flow: " + nombre +
+        (nombre === 1 ? " pose" : " poses") + " so far. Click « + Add » on the poses you want.";
+}
+
+if (modeFlow) {
+    document.getElementById("titre-bibliotheque").textContent = "Add poses to your flow";
+    document.getElementById("bandeau-flow").hidden = false;
+    afficherBandeauFlow();
+}
+
 function adresseAlignement(posture) {
     return "camera.html?posture=" + encodeURIComponent(posture.id);
 }
@@ -25,7 +43,15 @@ const GROUPES = [
     { titre: "Type", champ: "types", valeurs: TYPES },
     { titre: "Position", champ: "position", valeurs: POSITIONS },
     { titre: "Series", champ: "series", valeurs: SERIES },
+    // Ce groupe n'est pas une information de la posture : on la calcule avec « lire ».
+    { titre: "Movement", champ: "mouvement", valeurs: ["Static", "Dynamic"],
+        lire: (posture) => posture.dynamique ? "Dynamic" : "Static" },
 ];
+
+// Les valeurs d'une posture pour un groupe de filtres.
+function valeursPosture(posture, groupe) {
+    return [].concat(groupe.lire ? groupe.lire(posture) : posture[groupe.champ]);
+}
 
 // Les filtres choisis : pour chaque groupe, un « Set », c'est-à-dire
 // une liste sans doublons, très pratique pour ajouter et retirer des valeurs.
@@ -74,7 +100,7 @@ function correspondAuxFiltres(posture) {
         if (choix.size === 0) continue;
         // [].concat(...) transforme « Standing » en ["Standing"] : on peut alors
         // traiter de la même façon les champs à une ou plusieurs valeurs.
-        const valeurs = [].concat(posture[groupe.champ]);
+        const valeurs = valeursPosture(posture, groupe);
         if (!valeurs.some((valeur) => choix.has(valeur))) {
             return false;
         }
@@ -112,7 +138,7 @@ function creerCarte(posture) {
         etiquettes.append(badge);
     }
 
-    carte.append(dessinerAvatar(posture.avatar), titre, sanskrit, description, creerConseils(posture), etiquettes);
+    carte.append(dessinerPosture(posture), titre, sanskrit, description, creerConseils(posture), etiquettes);
 
     // Les postures avec des règles d'alignement peuvent être vérifiées à la caméra.
     if (posture.alignement) {
@@ -122,13 +148,52 @@ function creerCarte(posture) {
         lien.textContent = modeChoix ? "Choose this pose" : "🎯 Check alignment";
         carte.append(lien);
     }
-    if (modeChoix) {
-        // Toute la carte est cliquable.
-        carte.classList.add("carte-cliquable");
-        carte.addEventListener("click", () => {
-            window.location.href = adresseAlignement(posture);
+    // Mode « ajouter à un flow » : un bouton pour ajouter la posture au brouillon.
+    if (modeFlow) {
+        const ajouter = document.createElement("button");
+        ajouter.type = "button";
+        ajouter.className = "bouton-principal bouton-ajouter-flow";
+        ajouter.textContent = "+ Add to flow";
+        ajouter.addEventListener("click", (evenement) => {
+            evenement.stopPropagation(); // le clic ne doit pas aussi ouvrir la fiche
+            ajouterAuBrouillon(posture);
+            afficherBandeauFlow();
+            const fois = lireBrouillon().etapes.filter((etape) => etape.posture === posture.id).length;
+            ajouter.textContent = "✓ Added" + (fois > 1 ? " ×" + fois : "") + ", add again";
         });
+        carte.append(ajouter);
     }
+
+    // Le badge « Dynamic » dans le coin de la carte.
+    if (posture.dynamique) {
+        const ruban = document.createElement("span");
+        ruban.className = "ruban-dynamique";
+        ruban.textContent = "Dynamic";
+        carte.prepend(ruban);
+    }
+
+    // Un clic sur la carte : choisir la posture (mode Alignment) ou ouvrir sa fiche.
+    carte.classList.add("carte-cliquable");
+    carte.tabIndex = 0;
+    carte.setAttribute("aria-label", posture.nom + (modeChoix ? ": choose this pose" : ": see details"));
+    const action = () => {
+        if (modeChoix) {
+            window.location.href = adresseAlignement(posture);
+        } else {
+            ouvrirFiche(posture.id);
+        }
+    };
+    carte.addEventListener("click", (evenement) => {
+        // Les liens et boutons de la carte gardent leur propre action.
+        if (evenement.target.closest("a, button")) return;
+        action();
+    });
+    carte.addEventListener("keydown", (evenement) => {
+        if (evenement.target === carte && (evenement.key === "Enter" || evenement.key === " ")) {
+            evenement.preventDefault();
+            action();
+        }
+    });
     return carte;
 }
 
@@ -185,3 +250,9 @@ boutonEffacer.addEventListener("click", () => {
 });
 
 afficherPostures();
+
+// « index.html?posture=cat-cow » : un lien direct vers la fiche d'une posture.
+const postureDemandee = new URLSearchParams(window.location.search).get("posture");
+if (postureDemandee && trouverPosture(postureDemandee)) {
+    ouvrirFiche(postureDemandee);
+}

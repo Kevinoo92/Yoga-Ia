@@ -37,7 +37,10 @@
         <!-- Onglet 1 : choisir les postures dans la bibliothèque -->
         <section id="panneau-choisir" class="panneau">
             <input id="recherche-creation" class="recherche" type="search" placeholder="Search a pose…">
-            <p class="compteur aide-creation">Click a pose to add it to your flow.</p>
+            <div class="ligne-aide-creation">
+                <p class="compteur aide-creation">Click a pose to add it to your flow.</p>
+                <a id="lien-bibliotheque" class="bouton-secondaire petit" href="index.html?pour=flow">📚 Browse full library</a>
+            </div>
             <!-- Le carrousel des postures, fabriqué par flow.js -->
             <div id="choix-postures" class="choix-postures"></div>
         </section>
@@ -64,6 +67,11 @@
         <p id="resume-creation" class="compteur"></p>
         <!-- Le flow en cours, en carrousel : une petite carte par étape -->
         <div id="etapes-creation" class="etapes-creation"></div>
+        <!-- Les conseils personnalisés, recalculés à chaque changement (conseils-flow.js) -->
+        <section class="boite-conseils" aria-live="polite">
+            <h3>Flow advice</h3>
+            <ul id="liste-conseils-flow" class="liste-conseils-flow"></ul>
+        </section>
         <p id="message-creation" class="compteur"></p>
 
         <div class="commandes">
@@ -77,6 +85,8 @@
     <script src="profils.js"></script>
     <script src="entete.js"></script>
     <script src="flows.js"></script>
+    <script src="conseils-flow.js"></script>
+    <script src="fiche-posture.js"></script>
     <script src="flow.js"></script>
 </body>
 

@@ -122,6 +122,56 @@ const inversionsTenues = FLOWS_DE_BASE.flatMap((flow) => flow.etapes)
 verifier("Headstand, Shoulder Stand and Savasana are held at least 10 breaths",
     inversionsTenues.every((etape) => etape.respirations >= 10));
 
+// Test 12 : la fiche détaillée de chaque posture.
+const ficheIncomplete = POSTURES.filter((p) =>
+    !Array.isArray(p.bienfaits) || p.bienfaits.length < 2 || p.bienfaits.length > 3 ||
+    !Array.isArray(p.alignementCles) || p.alignementCles.length < 2 || p.alignementCles.length > 4 ||
+    !Array.isArray(p.precautions) || p.precautions.length < 1 ||
+    !Array.isArray(p.zones) || !p.zones.every((zone) => ZONES.includes(zone)) ||
+    typeof p.deuxCotes !== "boolean");
+verifier("Every pose has benefits, alignment points, precautions, zones and sides" +
+    (ficheIncomplete.length ? " (missing: " + ficheIncomplete.map((p) => p.id).join(", ") + ")" : ""),
+    ficheIncomplete.length === 0);
+
+// Test 13 : les postures dynamiques.
+const dynamiques = POSTURES.filter((p) => p.dynamique);
+verifier("There are at least 6 dynamic poses", dynamiques.length >= 6);
+const articulations = ["tete", "epaule", "hanche", "coude", "main", "genou", "cheville", "pied"];
+verifier("Every dynamic pose has two complete shapes and two phases",
+    dynamiques.every((p) => p.avatarB && articulations.every((a) => Array.isArray(p.avatarB[a])) &&
+        Array.isArray(p.phases) && p.phases.length === 2));
+verifier("A dynamic step says how many times to repeat it",
+    etapeTenue(trouverPosture("cat-cow"), 6).respiration === "Repeat 6 times");
+verifier("The voice announces the phases of a dynamic pose",
+    texteAnnonce(etapeTenue(trouverPosture("cat-cow"), 6), trouverPosture("cat-cow")).includes("Inhale: Cow. Exhale: Cat."));
+
+// Test 14 : la boîte « Flow advice ».
+function conseilsDe(ids, niveau) {
+    return conseilsPourFlow(ids.map((id) => etapeTenue(trouverPosture(id), trouverPosture(id).tenue)), niveau);
+}
+function suggere(conseils, id) {
+    return conseils.some((c) => c.suggestion && c.suggestion.posture === id);
+}
+verifier("Flow advice: an empty flow suggests a warm-up", suggere(conseilsDe([]), "cat-cow"));
+verifier("Flow advice: a backbend alone gets a counter pose",
+    suggere(conseilsDe(["cat-cow", "bhujangasana", "savasana"]), "balasana"));
+verifier("Flow advice: no counter pose needed when Child's Pose follows",
+    !suggere(conseilsDe(["cat-cow", "bhujangasana", "balasana", "savasana"]), "balasana"));
+verifier("Flow advice: Shoulder Stand is followed by Fish Pose",
+    suggere(conseilsDe(["cat-cow", "salamba-sarvangasana", "savasana"]), "matsyasana"));
+verifier("Flow advice: a one-sided pose is suggested again for the other side",
+    suggere(conseilsDe(["cat-cow", "guerrier-1", "savasana"]), "guerrier-1") &&
+    !suggere(conseilsDe(["cat-cow", "guerrier-1", "guerrier-1", "savasana"]), "guerrier-1"));
+verifier("Flow advice: warns when 4 poses in a row work the same zone",
+    conseilsDe(["cat-cow", "malasana", "baddha-konasana", "gomukhasana", "padmasana", "savasana"])
+        .some((c) => c.type === "attention" && c.texte.includes("hips")));
+verifier("Flow advice: warns about advanced poses in a beginner flow",
+    conseilsDe(["cat-cow", "sirsasana", "balasana", "savasana"], "Beginner").some((c) => c.texte.includes("Headstand")));
+verifier("Flow advice: suggests ending with Savasana", suggere(conseilsDe(["cat-cow", "chair-rises", "balasana"]), "savasana"));
+verifier("Flow advice: a balanced flow gets a ✅",
+    conseilsDe(["arm-sweeps", "chair-rises", "guerrier-1", "guerrier-1", "cat-cow", "cobra-child", "balasana", "savasana"])
+        .every((c) => c.type === "bravo"));
+
 // Les tests du mot de passe sont « async » : le calcul de l'empreinte prend un moment.
 async function testsAsynchrones() {
     // L'empreinte SHA-256 de « abc » est connue : on vérifie qu'on trouve la même.

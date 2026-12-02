@@ -18,6 +18,12 @@
             <a class="bouton-secondaire" href="camera.html">Cancel</a>
         </p>
 
+        <!-- Affiché seulement quand on vient ajouter des postures à un nouveau flow -->
+        <p id="bandeau-flow" class="bandeau-info bandeau-choix" hidden>
+            <span id="texte-bandeau-flow"></span>
+            <a class="bouton-principal" href="flow.html?creer=1">Back to my flow</a>
+        </p>
+
         <!-- Les filtres sont ajoutés ici par bibliotheque.js -->
         <section class="filtres">
             <input id="recherche" class="recherche" type="search" placeholder="Search a pose…">
@@ -37,6 +43,8 @@
     <script src="alignement.js"></script>
     <script src="profils.js"></script>
     <script src="entete.js"></script>
+    <script src="flows.js"></script>
+    <script src="fiche-posture.js"></script>
     <script src="bibliotheque.js"></script>
 </body>
 

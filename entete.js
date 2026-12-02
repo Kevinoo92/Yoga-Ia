@@ -29,10 +29,11 @@ function construireEntete() {
 
     // Au milieu : le menu. On repère la page actuelle grâce à l'adresse.
     let pageActuelle = window.location.pathname.split("/").pop() || "index.html";
-    // Quand on choisit une posture pour la page Alignment, on reste dans « Alignment ».
-    if (new URLSearchParams(window.location.search).get("pour") === "alignement") {
-        pageActuelle = "camera.html";
-    }
+    // Quand on choisit une posture pour la page Alignment (ou pour un flow),
+    // le menu reste sur « Alignment » (ou « Flows »).
+    const pour = new URLSearchParams(window.location.search).get("pour");
+    if (pour === "alignement") pageActuelle = "camera.html";
+    if (pour === "flow") pageActuelle = "flow.html";
     const menu = creerElement("nav", "menu");
     for (const lien of LIENS_MENU) {
         const a = creerElement("a", lien.href === pageActuelle ? "actif" : "", lien.texte);

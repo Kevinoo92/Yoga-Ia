@@ -25,6 +25,7 @@ let tempsRestant = 0;        // secondes restantes pour cette étape
 let minuteur = null;         // le minuteur, quand la séance tourne
 let pointsActuels = null;    // la position actuelle du pantin
 let animation = null;        // l'animation en cours du pantin
+let phaseDynamique = -1;     // pour une posture dynamique : 0 = première forme, 1 = seconde
 
 // Combien de secondes dure une étape.
 function dureeEtape(etape) {
@@ -62,7 +63,9 @@ function afficherEtape(index) {
     const posture = trouverPosture(etape.posture);
 
     texteRespiration.textContent = etape.respiration;
-    nomPosture.textContent = posture.nom;
+    nomPosture.textContent = posture.nom + " ⓘ";
+    nomPosture.setAttribute("aria-label", posture.nom + ": see details");
+    phaseDynamique = -1;
     detailsPosture.textContent = posture.nomSanskrit + (etape.note ? " · " + etape.note : "");
     afficherAstuces(posture);
     afficherApercuSuivant(index);
@@ -99,8 +102,34 @@ function afficherApercuSuivant(index) {
     titre.textContent = "Next";
     const nom = document.createElement("strong");
     nom.textContent = posture.nom;
-    apercuSuivant.replaceChildren(titre, dessinerAvatar(posture.avatar), nom);
+    apercuSuivant.replaceChildren(titre, dessinerPosture(posture), nom);
 }
+
+// --- La fiche détaillée ---
+// Pendant la séance, le chrono se met en pause tant que la fiche est ouverte.
+function ouvrirFicheSeance(idPosture) {
+    const enCours = minuteur !== null;
+    if (enCours) mettreEnPause();
+    ouvrirFiche(idPosture, {
+        surFermeture: () => {
+            if (enCours) demarrer();
+        },
+    });
+}
+
+nomPosture.addEventListener("click", () => ouvrirFicheSeance(flow.etapes[Math.max(0, indexEtape)].posture));
+scene.addEventListener("click", () => ouvrirFicheSeance(flow.etapes[Math.max(0, indexEtape)].posture));
+function ouvrirFicheSuivante() {
+    const suivante = flow.etapes[indexEtape + 1];
+    if (suivante) ouvrirFicheSeance(suivante.posture);
+}
+apercuSuivant.addEventListener("click", ouvrirFicheSuivante);
+apercuSuivant.addEventListener("keydown", (evenement) => {
+    if (evenement.key === "Enter" || evenement.key === " ") {
+        evenement.preventDefault();
+        ouvrirFicheSuivante();
+    }
+});
 
 // --- Le carrousel « Up next » ---
 
@@ -150,11 +179,28 @@ function mettreAJourCompteur() {
     barreProgression.style.width = (avancement * 100) + "%";
 }
 
+// Une posture dynamique alterne entre ses deux formes au rythme de la
+// respiration : une forme à l'inspiration, l'autre à l'expiration
+// (chacune dure une demi-respiration).
+function mettreAJourDynamique() {
+    const etape = flow.etapes[indexEtape];
+    const posture = trouverPosture(etape.posture);
+    if (!posture.dynamique) return;
+    const ecoule = dureeEtape(etape) - tempsRestant;
+    const phase = Math.floor(ecoule / (DUREE_RESPIRATION / 2)) % 2;
+    if (phase === phaseDynamique) return;
+    phaseDynamique = phase;
+    animerPantin(phase === 0 ? posture.avatar : posture.avatarB);
+    texteRespiration.textContent = posture.phases[phase];
+    parlerSiLibre(posture.phases[phase].replace(":", ","));
+}
+
 // Appelée 10 fois par seconde pendant la séance.
 function tic() {
     tempsRestant -= 0.1;
     if (tempsRestant > 0) {
         mettreAJourCompteur();
+        mettreAJourDynamique();
     } else if (indexEtape < flow.etapes.length - 1) {
         afficherEtape(indexEtape + 1);
     } else {

@@ -36,8 +36,14 @@ function creerLigneFlow(flow) {
 
     const textes = document.createElement("div");
     textes.className = "textes-flow";
+    // Le titre est un lien qui lance le flow.
     const titre = document.createElement("h2");
-    titre.textContent = flow.titre;
+    const lienTitre = document.createElement("a");
+    lienTitre.className = "titre-flow";
+    lienTitre.href = "seance.html?flow=" + encodeURIComponent(flow.id);
+    lienTitre.textContent = flow.titre;
+    lienTitre.title = "Start this flow";
+    titre.append(lienTitre);
     const infos = document.createElement("p");
     infos.className = "compteur";
     infos.textContent = flow.etapes.length + " steps · " + formaterDuree(dureeFlow(flow)) +
@@ -67,8 +73,31 @@ function creerLigneFlow(flow) {
     }
     entete.append(replier, textes, boutons);
 
-    // Le carrousel : les étapes défilent horizontalement (creerCarrousel est dans flows.js)
+    // Un clic ailleurs sur la bannière déplie ou replie les postures.
+    // Les liens et les boutons gardent leur propre action. Au clavier,
+    // on utilise le bouton ▾ (qui a aria-expanded).
+    entete.classList.add("entete-cliquable");
+    entete.addEventListener("click", (evenement) => {
+        if (evenement.target.closest("a, button")) return;
+        replier.click();
+    });
+
+    // Le carrousel : les étapes défilent horizontalement (creerCarrousel est dans flows.js).
+    // Un clic sur une posture ouvre sa fiche détaillée.
     const cadre = creerCarrousel(flow.etapes);
+    cadre.querySelectorAll(".carte-etape").forEach((carte, index) => {
+        carte.classList.add("carte-cliquable");
+        carte.tabIndex = 0;
+        carte.setAttribute("role", "button");
+        const ouvrir = () => ouvrirFiche(flow.etapes[index].posture);
+        carte.addEventListener("click", ouvrir);
+        carte.addEventListener("keydown", (evenement) => {
+            if (evenement.key === "Enter" || evenement.key === " ") {
+                evenement.preventDefault();
+                ouvrir();
+            }
+        });
+    });
 
     ligne.append(entete, cadre);
     return ligne;
@@ -112,16 +141,36 @@ const valeurNombre = document.getElementById("valeur-nombre");
 // Le flow en cours de création : une liste d'étapes.
 let brouillon = [];
 
-document.getElementById("bouton-nouveau").addEventListener("click", () => {
-    brouillon = [];
-    champNom.value = "";
+const listeConseilsFlow = document.getElementById("liste-conseils-flow");
+
+// On ouvre la fenêtre en reprenant le brouillon s'il y en a un
+// (par exemple au retour de la bibliothèque).
+function ouvrirCreation() {
+    const sauvegarde = lireBrouillon();
+    brouillon = sauvegarde ? sauvegarde.etapes : [];
+    champNom.value = sauvegarde ? sauvegarde.nom : "";
     champNom.dataset.genere = "";
     message.textContent = "";
     afficherBrouillon();
     fenetre.showModal();
+}
+
+document.getElementById("bouton-nouveau").addEventListener("click", ouvrirCreation);
+
+// « Cancel » abandonne le brouillon.
+document.getElementById("bouton-annuler").addEventListener("click", () => {
+    effacerBrouillon();
+    fenetre.close();
 });
 
-document.getElementById("bouton-annuler").addEventListener("click", () => fenetre.close());
+champNom.addEventListener("input", sauvegarderBrouillon);
+
+function sauvegarderBrouillon() {
+    enregistrerBrouillon({ nom: champNom.value, etapes: brouillon });
+}
+
+// Avant d'aller dans la bibliothèque, on enregistre le brouillon.
+document.getElementById("lien-bibliotheque").addEventListener("click", sauvegarderBrouillon);
 
 // Les onglets « Pick poses » / « Generate »
 for (const onglet of document.querySelectorAll(".onglet")) {
@@ -146,7 +195,7 @@ function creerMiniPosture(posture) {
     const niveau = document.createElement("span");
     niveau.className = "niveau-mini";
     niveau.textContent = posture.niveau;
-    bouton.append(dessinerAvatar(posture.avatar), nom, niveau);
+    bouton.append(dessinerPosture(posture), nom, niveau);
     bouton.addEventListener("click", () => {
         // La posture est ajoutée avec sa tenue conseillée (voir donnees.js).
         brouillon.push(etapeTenue(posture, posture.tenue));
@@ -237,7 +286,7 @@ function creerCarteBrouillon(etape, index) {
         const n = Math.max(1, Math.min(30, Number(respirations.value) || 1));
         respirations.value = n;
         Object.assign(etape, etapeTenue(posture, n));
-        afficherResumeCreation();
+        brouillonModifie();
     });
     const unite = document.createElement("span");
     unite.className = "compteur";
@@ -256,7 +305,7 @@ function creerCarteBrouillon(etape, index) {
         }),
         creerBouton("›", "Move " + posture.nom + " later", () => deplacer(index, 1)));
 
-    carte.append(numero, dessinerAvatar(posture.avatar), nom, ligneRespirations, boutons);
+    carte.append(numero, dessinerPosture(posture), nom, ligneRespirations, boutons);
     return carte;
 }
 
@@ -266,8 +315,47 @@ function afficherResumeCreation() {
         brouillon.length + " poses · " + formaterDuree(dureeFlow({ etapes: brouillon }));
 }
 
-function afficherBrouillon() {
+// Les conseils de la boîte « Flow advice » (calculés par conseils-flow.js).
+function afficherConseilsFlow() {
+    const conseils = conseilsPourFlow(brouillon, choixNiveau.value);
+    listeConseilsFlow.replaceChildren(...conseils.map((conseil) => {
+        const element = document.createElement("li");
+        element.className = "conseil-flow " + conseil.type;
+        const icone = document.createElement("span");
+        icone.className = "icone-conseil";
+        icone.setAttribute("aria-hidden", "true");
+        icone.textContent = ICONES_CONSEILS[conseil.type];
+        const texte = document.createElement("span");
+        texte.textContent = conseil.texte;
+        element.append(icone, texte);
+        // Le bouton « Add » insère la posture proposée au bon endroit.
+        if (conseil.suggestion) {
+            const posture = trouverPosture(conseil.suggestion.posture);
+            const ajouter = document.createElement("button");
+            ajouter.type = "button";
+            ajouter.className = "bouton-secondaire petit";
+            ajouter.textContent = "+ Add " + posture.nom;
+            ajouter.addEventListener("click", () => {
+                brouillon.splice(conseil.suggestion.position, 0, etapeTenue(posture, posture.tenue));
+                afficherBrouillon();
+            });
+            element.append(ajouter);
+        }
+        return element;
+    }));
+}
+
+// À chaque changement : on enregistre, on met à jour le résumé et les conseils.
+function brouillonModifie() {
+    sauvegarderBrouillon();
     afficherResumeCreation();
+    afficherConseilsFlow();
+}
+
+choixNiveau.addEventListener("change", afficherConseilsFlow);
+
+function afficherBrouillon() {
+    brouillonModifie();
     if (brouillon.length === 0) {
         const vide = document.createElement("p");
         vide.className = "compteur";
@@ -293,8 +381,14 @@ document.getElementById("bouton-enregistrer").addEventListener("click", () => {
         return;
     }
     ajouterFlow(nom, brouillon);
+    effacerBrouillon();
     fenetre.close();
     afficherVitrine();
     // On fait défiler la page jusqu'au nouveau flow, tout en bas.
     vitrine.lastElementChild.scrollIntoView({ behavior: "smooth" });
 });
+
+// « flow.html?creer=1 » : on revient de la bibliothèque, on rouvre la création.
+if (new URLSearchParams(window.location.search).get("creer") === "1") {
+    ouvrirCreation();
+}
