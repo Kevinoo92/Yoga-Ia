@@ -172,6 +172,48 @@ verifier("Flow advice: a balanced flow gets a ✅",
     conseilsDe(["arm-sweeps", "chair-rises", "guerrier-1", "guerrier-1", "cat-cow", "cobra-child", "balasana", "savasana"])
         .every((c) => c.type === "bravo"));
 
+// Test 15 : le coach vocal (le temps est donné en secondes, sans vraie horloge).
+const regleGenou = { mesure: "genou", min: 90, max: 140, siTropGrand: "Bend your knees more" };
+const genouTropDroit = [{ regle: regleGenou, angle: 160, statut: "a-corriger", message: "Bend your knees more" }];
+const autreErreur = [{ regle: { mesure: "epaule", min: 150, max: 180 }, angle: 120, statut: "a-corriger", message: "Raise your arms higher" }];
+const genouBien = [{ regle: regleGenou, angle: 120, statut: "ok", message: "Well done!" }];
+
+let coachTest = creerCoach(0);
+verifier("Coach: stays quiet while you get into the pose",
+    analyserPourCoach(coachTest, genouTropDroit, 0.5) === null && analyserPourCoach(coachTest, genouTropDroit, 1.9) === null);
+coachTest = creerCoach(0);
+analyserPourCoach(coachTest, genouTropDroit, 2.5);
+verifier("Coach: ignores an error that doesn't last", analyserPourCoach(coachTest, genouTropDroit, 3.0) === null);
+verifier("Coach: says the correction when the error lasts", analyserPourCoach(coachTest, genouTropDroit, 4.3) === "Bend your knees more");
+verifier("Coach: doesn't repeat the same correction within 12 s",
+    analyserPourCoach(coachTest, genouTropDroit, 10.4) === null && analyserPourCoach(coachTest, genouTropDroit, 16.4) === "Bend your knees more");
+
+coachTest = creerCoach(0);
+analyserPourCoach(coachTest, genouTropDroit, 2.5);
+analyserPourCoach(coachTest, genouTropDroit, 4.3);           // dit à 4,3 s
+// À 5 s, le genou est corrigé (le coach félicite) mais une autre erreur apparaît.
+const bravoA5 = analyserPourCoach(coachTest, autreErreur, 5);
+verifier("Coach: waits 6 s between two sentences",
+    FELICITATIONS.includes(bravoA5) && analyserPourCoach(coachTest, autreErreur, 7.5) === null &&
+    analyserPourCoach(coachTest, autreErreur, 10.4) === null &&
+    analyserPourCoach(coachTest, autreErreur, 11.1) === "Raise your arms higher");
+
+coachTest = creerCoach(0);
+analyserPourCoach(coachTest, genouTropDroit, 2.5);
+analyserPourCoach(coachTest, genouTropDroit, 4.3);
+verifier("Coach: congratulates as soon as the error is fixed", FELICITATIONS.includes(analyserPourCoach(coachTest, genouBien, 5)));
+verifier("Coach: congratulates only once", analyserPourCoach(coachTest, genouBien, 12) === null);
+
+coachTest = creerCoach(0);
+analyserPourCoach(coachTest, genouTropDroit, 2.5);
+verifier("Coach: never talks while the voice is already speaking", analyserPourCoach(coachTest, genouTropDroit, 4.3, true) === null);
+
+coachTest = creerCoach(0);
+analyserPourCoach(coachTest, null, 3);
+verifier("Coach: asks to step back after 3 s out of the picture, only once",
+    analyserPourCoach(coachTest, null, 5) === null && analyserPourCoach(coachTest, null, 6.1) === PHRASE_ABSENCE &&
+    analyserPourCoach(coachTest, null, 20) === null);
+
 // Les tests du mot de passe sont « async » : le calcul de l'empreinte prend un moment.
 async function testsAsynchrones() {
     // L'empreinte SHA-256 de « abc » est connue : on vérifie qu'on trouve la même.

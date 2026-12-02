@@ -28,7 +28,8 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 | `avatar.js` | Le dessin SVG du pantin, son animation et les postures dynamiques (`dessinerPosture`) |
 | `alignement.js` | Le calcul des angles et la comparaison avec les règles d'alignement |
 | `correcteur.js` | La caméra et MediaPipe, partagés par Alignment et Practice (module ES) |
-| `voix.js` | La voix (synthèse vocale du navigateur) |
+| `voix.js` | La voix (synthèse vocale du navigateur), les réglages Voice et Live coaching (`brancherBoutonsVoix`) |
+| `coach.js` | Le coach vocal : quand dire une correction de posture (`analyserPourCoach`, fonctions pures, le temps est passé en paramètre) |
 | `style.css` | Tout le style, organisé par section |
 | `tests.html` + `tests.js` | Les tests automatiques |
 
@@ -42,6 +43,7 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 - Durées cohérentes : transitions des salutations 1 respiration (Adho Mukha Svanasana 5), postures debout, assises et torsions 5, étirements profonds 8 à 10, inversions et Savasana 10 et plus.
 - Les textes des postures (conseils, bienfaits, précautions) sont rédigés par nous, prudents et sans promesse médicale : ne pas recopier de livre ou de site.
 - Une posture dynamique alterne ses deux formes toutes les demi-respirations, et respecte `prefers-reduced-motion`.
+- Le coach vocal ne parle que pendant les tenues de 3 respirations ou plus : erreur stable 1,75 s, une phrase toutes les 6 s au plus, pas la même phrase avant 12 s, jamais par-dessus la voix. Tout reste local (pas d'IA en ligne).
 - Les tests de `tests.html` doivent rester tous verts : les relancer après chaque modification, et ajouter des tests pour toute nouvelle fonction.
 - Vérifier la syntaxe avec `node --check` (pour les modules : `node --check --input-type=module < fichier.js`).
 
@@ -58,4 +60,3 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 - La mise en ligne en HTTPS (GitHub Pages, Netlify ou Vercel), nécessaire pour se connecter avec Google ou Apple.
 - Une version française de l'interface.
 - Un pantin plus humain et une vue de face pour certaines postures.
-- La voix qui corrige la posture en temps réel (à partir des mesures de la caméra).

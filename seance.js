@@ -278,15 +278,16 @@ boutonRecommencer.addEventListener("click", () => {
 });
 
 // Le bouton de la voix : on l'allume ou on l'éteint.
-function afficherBoutonVoix() {
-    boutonVoix.textContent = voixActive ? "🔊 Voice on" : "🔇 Voice off";
-    boutonVoix.setAttribute("aria-pressed", voixActive);
+brancherBoutonsVoix(boutonVoix, document.getElementById("bouton-coaching"));
+
+// Pour la caméra (seance-camera.js) : la séance tourne-t-elle, et quelle est l'étape ?
+function seanceEnCours() {
+    return minuteur !== null;
 }
-boutonVoix.addEventListener("click", () => {
-    changerVoix(!voixActive);
-    afficherBoutonVoix();
-});
-afficherBoutonVoix();
+
+function etapeEnCours() {
+    return { index: indexEtape, etape: flow.etapes[Math.max(0, indexEtape)] };
+}
 
 // Au chargement : le flow demandé dans l'adresse (seance.html?flow=...),
 // sinon le premier de la liste.

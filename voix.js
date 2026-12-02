@@ -4,6 +4,44 @@
 const CLE_VOIX = "iaYoga.voixActive";
 let voixActive = lireStockage(CLE_VOIX, true);
 
+// Le « Live coaching » : la voix corrige la posture pendant les tenues (voir coach.js).
+// Il ne marche que si la voix est allumée.
+const CLE_COACHING = "iaYoga.coachingActif";
+let coachingActif = lireStockage(CLE_COACHING, true);
+
+function changerCoaching(actif) {
+    coachingActif = actif;
+    ecrireStockage(CLE_COACHING, actif);
+}
+
+// Les deux boutons (voix et coaching) se ressemblent sur les pages Practice et Alignment.
+function brancherBoutonsVoix(boutonVoix, boutonCoaching) {
+    function afficher() {
+        boutonVoix.textContent = voixActive ? "🔊 Voice on" : "🔇 Voice off";
+        boutonVoix.setAttribute("aria-pressed", voixActive);
+        boutonCoaching.textContent = coachingActif ? "🎯 Live coaching on" : "🎯 Live coaching off";
+        boutonCoaching.setAttribute("aria-pressed", coachingActif && voixActive);
+        boutonCoaching.disabled = !voixActive;
+        boutonCoaching.title = voixActive
+            ? "The voice corrects your pose during long holds, using the camera."
+            : "Turn the voice on to use live coaching.";
+    }
+    boutonVoix.addEventListener("click", () => {
+        changerVoix(!voixActive);
+        afficher();
+    });
+    boutonCoaching.addEventListener("click", () => {
+        changerCoaching(!coachingActif);
+        afficher();
+    });
+    afficher();
+}
+
+// La voix est-elle en train de parler ?
+function voixOccupee() {
+    return Boolean(window.speechSynthesis && speechSynthesis.speaking);
+}
+
 function choisirVoixAnglaise() {
     const voix = window.speechSynthesis ? speechSynthesis.getVoices() : [];
     return voix.find((v) => v.lang === "en-US") || voix.find((v) => v.lang.startsWith("en")) || null;

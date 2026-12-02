@@ -1987,3 +1987,10 @@ button:disabled {
     width: 100px;
     white-space: nowrap;
 }
+
+/* ----- Version 8 : les boutons de la voix et du coaching ----- */
+
+/* Avec 4 boutons, ils passent à la ligne sur les petits écrans */
+.commandes {
+    flex-wrap: wrap;
+}

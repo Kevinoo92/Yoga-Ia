@@ -21,7 +21,15 @@ modele.replaceChildren(dessinerAvatar(postureChoisie.avatar));
 document.getElementById("nom-posture-choisie").textContent = postureChoisie.nom;
 document.getElementById("sanskrit-posture-choisie").textContent = postureChoisie.nomSanskrit;
 
+// La voix et le coach vocal (voix.js et coach.js).
+brancherBoutonsVoix(document.getElementById("bouton-voix"), document.getElementById("bouton-coaching"));
+const coach = creerCoach(performance.now() / 1000);
+
 function recevoirResultats(resultats) {
+    if (voixActive && coachingActif) {
+        const phrase = analyserPourCoach(coach, resultats, performance.now() / 1000, voixOccupee());
+        if (phrase) parler(phrase);
+    }
     if (resultats === null) {
         statut.textContent = "Step back so your whole body is in the picture.";
         return;
@@ -42,6 +50,8 @@ boutonCamera.addEventListener("click", async () => {
             surResultats: recevoirResultats,
         });
         boutonCamera.hidden = true;
+        // Le coach commence à compter à partir du moment où la caméra est allumée.
+        reinitialiserCoach(coach, performance.now() / 1000);
     } catch (erreur) {
         console.error(erreur);
         statut.textContent = "Oops, something went wrong: " + erreur.message;
