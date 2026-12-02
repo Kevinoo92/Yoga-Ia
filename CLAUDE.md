@@ -36,7 +36,8 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 
 - Noms de variables et commentaires **en français**, textes de l'interface **en anglais**.
 - Indentation de 4 espaces.
-- Couleur d'accent `#820b0b` (variable `--couleur-accent` dans `style.css`).
+- Thème « Océan calme » : fond `#f3f7f8`, texte `#1f3437`, accent bleu-vert `#2f6f73`, touche pêche `#e8b4a0`, avec un mode sombre automatique (`prefers-color-scheme`). Toutes les couleurs sont des variables dans le `:root` de `style.css` : ne jamais écrire une couleur en dur ailleurs. Vérifier le contraste (au moins 4,5:1) pour toute nouvelle couleur de texte.
+- Chaque page commence par un en-tête `.entete-page` (titre + phrase d'accroche `.accroche`, cercles et vague en CSS).
 - `DUREE_RESPIRATION` vaut 2,5 secondes (dans `flows.js`).
 - Durées cohérentes : transitions des salutations 1 respiration (Adho Mukha Svanasana 5), postures debout, assises et torsions 5, étirements profonds 8 à 10, inversions et Savasana 10 et plus.
 - Les textes des postures (conseils, bienfaits, précautions) sont rédigés par nous, prudents et sans promesse médicale : ne pas recopier de livre ou de site.
@@ -56,4 +57,5 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 - Une vraie connexion avec Supabase Auth ou Firebase Auth, qui remplacera `profils.js`.
 - La mise en ligne en HTTPS (GitHub Pages, Netlify ou Vercel), nécessaire pour se connecter avec Google ou Apple.
 - Une version française de l'interface.
-- Un nouveau look pour le pantin.
+- Un pantin plus humain et une vue de face pour certaines postures.
+- La voix qui corrige la posture en temps réel (à partir des mesures de la caméra).

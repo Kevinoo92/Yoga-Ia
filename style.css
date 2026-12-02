@@ -6,19 +6,65 @@
 
 /* ----- 1. Réglages communs ----- */
 
-/* Les couleurs et réglages du site, définis une seule fois */
+/* Les couleurs et réglages du site, définis une seule fois.
+   Bonne pratique : on ne met jamais une couleur « en dur » dans le reste du
+   fichier, on utilise ces variables. Pour changer tout le thème, il suffit
+   de changer les valeurs ici. Palette « Océan calme ». */
 :root {
-    --couleur-fond: #faf7f2;
-    --couleur-texte: #2f2a26;
-    --couleur-accent: #820b0b;
+    --couleur-fond: #f3f7f8;
+    --couleur-texte: #1f3437;
+    --couleur-texte-doux: #5b6b6d;
+    --couleur-accent: #2f6f73;            /* bleu-vert */
+    --couleur-sur-accent: #ffffff;        /* le texte posé sur l'accent */
     --couleur-accent-fonce: color-mix(in srgb, var(--couleur-accent) 80%, black);
-    --couleur-accent-clair: color-mix(in srgb, var(--couleur-accent) 10%, white);
+    --couleur-accent-clair: color-mix(in srgb, var(--couleur-accent) 10%, var(--couleur-carte));
+    --couleur-touche: #e8b4a0;            /* pêche */
+    --couleur-sur-touche: #5a2e1f;
+    --couleur-touche-claire: color-mix(in srgb, var(--couleur-touche) 30%, var(--couleur-carte));
     --couleur-carte: #ffffff;
-    --couleur-bordure: #ebe5dc;
-    --ombre: 0 2px 8px rgba(47, 42, 38, 0.08);
-    --ombre-survol: 0 8px 20px rgba(47, 42, 38, 0.14);
+    --couleur-bordure: #dce7e9;
+    --couleur-attention: #8a5a00;
+    /* Les couleurs « qui ont un sens » restent séparées de l'accent */
+    --couleur-ok: #2e7d4f;
+    --couleur-ok-fond: #e6f4ec;
+    --couleur-erreur: #b3261e;
+    --couleur-erreur-fond: #fcebea;
+    --couleur-neutre: #8a9799;
+    --couleur-neutre-fond: #eef2f3;
+    --couleur-voile: rgba(31, 52, 55, 0.45);   /* le fond grisé derrière les fenêtres */
+    --couleur-ecran: #1f3437;                  /* le fond de la vidéo, avant d'allumer la caméra */
+    --ombre: 0 2px 8px rgba(31, 52, 55, 0.08);
+    --ombre-survol: 0 8px 20px rgba(31, 52, 55, 0.14);
     --arrondi: 14px;
     --transition: 0.2s ease;
+    color-scheme: light;
+}
+
+/* Le mode sombre : automatique, si l'ordinateur ou le téléphone est réglé en sombre */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --couleur-fond: #10201f;
+        --couleur-texte: #e3eeee;
+        --couleur-texte-doux: #a9bcbd;
+        --couleur-accent: #7fc4c6;
+        --couleur-sur-accent: #0e2324;
+        --couleur-accent-fonce: color-mix(in srgb, var(--couleur-accent) 85%, white);
+        --couleur-carte: #17302f;
+        --couleur-bordure: #2a4544;
+        --couleur-attention: #e3b062;
+        --couleur-ok: #6fcf97;
+        --couleur-ok-fond: #163a2a;
+        --couleur-erreur: #f2a39c;
+        --couleur-erreur-fond: #3d1c1a;
+        --couleur-neutre: #8fa3a4;
+        --couleur-neutre-fond: #1f3433;
+        --couleur-voile: rgba(0, 0, 0, 0.6);
+        --couleur-ecran: #0b1717;
+        --couleur-touche-claire: color-mix(in srgb, var(--couleur-touche) 14%, var(--couleur-carte));
+        --ombre: 0 2px 8px rgba(0, 0, 0, 0.3);
+        --ombre-survol: 0 8px 20px rgba(0, 0, 0, 0.45);
+        color-scheme: dark;
+    }
 }
 
 * {
@@ -41,7 +87,7 @@ body {
 
 h1 {
     margin: 8px 0 16px;
-    color: var(--couleur-accent);
+    color: var(--couleur-texte);
     font-size: 1.9rem;
 }
 
@@ -76,7 +122,7 @@ a {
 
 /* Contour bien visible quand on navigue au clavier (accessibilité) */
 :focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--couleur-accent) 50%, white);
+    outline: 3px solid color-mix(in srgb, var(--couleur-accent) 50%, var(--couleur-carte));
     outline-offset: 2px;
 }
 
@@ -99,7 +145,7 @@ a {
     justify-content: space-between;
     gap: 16px;
     padding: 10px 24px;
-    background-color: rgba(255, 255, 255, 0.92);
+    background-color: color-mix(in srgb, var(--couleur-carte) 92%, transparent);
     backdrop-filter: blur(8px);
     box-shadow: 0 1px 0 var(--couleur-bordure);
 }
@@ -122,7 +168,7 @@ a {
     height: 34px;
     border-radius: 50%;
     background-color: var(--couleur-accent);
-    color: white;
+    color: var(--couleur-sur-accent);
     font-size: 1.1rem;
     transition: transform var(--transition);
 }
@@ -151,7 +197,7 @@ a {
 
 .menu a.actif {
     background-color: var(--couleur-accent);
-    color: white;
+    color: var(--couleur-sur-accent);
 }
 
 .zone-compte {
@@ -165,7 +211,7 @@ a {
     padding: 4px 12px 4px 4px;
     border: 1px solid var(--couleur-bordure);
     border-radius: 999px;
-    background-color: white;
+    background-color: var(--couleur-carte);
     color: var(--couleur-texte);
     font-size: 0.95rem;
     cursor: pointer;
@@ -183,7 +229,7 @@ a {
     height: 30px;
     border-radius: 50%;
     background-color: var(--couleur-accent);
-    color: white;
+    color: var(--couleur-sur-accent);
     font-weight: bold;
 }
 
@@ -196,7 +242,7 @@ a {
     min-width: 170px;
     padding: 6px;
     border-radius: 12px;
-    background-color: white;
+    background-color: var(--couleur-carte);
     box-shadow: var(--ombre-survol);
 }
 
@@ -270,7 +316,7 @@ a {
 .bouton-principal {
     border: 2px solid var(--couleur-accent);
     background-color: var(--couleur-accent);
-    color: white;
+    color: var(--couleur-sur-accent);
 }
 
 .bouton-principal:hover {
@@ -282,7 +328,7 @@ a {
 
 .bouton-secondaire {
     border: 2px solid var(--couleur-accent);
-    background-color: white;
+    background-color: var(--couleur-carte);
     color: var(--couleur-accent);
 }
 
@@ -329,14 +375,14 @@ button:disabled {
     padding: 10px 14px;
     border: 1px solid var(--couleur-bordure);
     border-radius: 999px;
-    background-color: white;
+    background-color: var(--couleur-carte);
     font-size: 1rem;
     transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .recherche:hover,
 .choix-posture:hover {
-    border-color: color-mix(in srgb, var(--couleur-accent) 40%, white);
+    border-color: color-mix(in srgb, var(--couleur-accent) 40%, var(--couleur-carte));
 }
 
 .recherche:focus,
@@ -351,7 +397,7 @@ button:disabled {
     padding: 4px 12px;
     border: 1px solid var(--couleur-accent);
     border-radius: 999px;
-    background-color: white;
+    background-color: var(--couleur-carte);
     color: var(--couleur-accent);
     font-size: 0.85rem;
     cursor: pointer;
@@ -364,7 +410,7 @@ button:disabled {
 
 .puce.active {
     background-color: var(--couleur-accent);
-    color: white;
+    color: var(--couleur-sur-accent);
 }
 
 .badge {
@@ -372,7 +418,7 @@ button:disabled {
     padding: 2px 10px;
     border-radius: 999px;
     background-color: var(--couleur-accent);
-    color: white;
+    color: var(--couleur-sur-accent);
     font-size: 0.75rem;
 }
 
@@ -416,7 +462,7 @@ button:disabled {
 
 /* Les membres de derrière, dans une teinte plus claire */
 .avatar .os.arriere {
-    stroke: color-mix(in srgb, var(--couleur-accent) 40%, white);
+    stroke: color-mix(in srgb, var(--couleur-accent) 40%, var(--couleur-carte));
 }
 
 .avatar .tete {
@@ -440,7 +486,7 @@ button:disabled {
 }
 
 .fenetre::backdrop {
-    background-color: rgba(47, 42, 38, 0.45);
+    background-color: var(--couleur-voile);
     backdrop-filter: blur(2px);
 }
 
@@ -646,7 +692,7 @@ button:disabled {
     margin-top: -15px;
     border: none;
     border-radius: 50%;
-    background-color: white;
+    background-color: var(--couleur-carte);
     box-shadow: var(--ombre);
     color: var(--couleur-accent);
     font-size: 1.2rem;
@@ -729,7 +775,7 @@ button:disabled {
     padding: 6px;
     border: 1px solid var(--couleur-bordure);
     border-radius: 8px;
-    background-color: white;
+    background-color: var(--couleur-carte);
     font-size: 0.75rem;
     cursor: pointer;
     transition: border-color var(--transition), background-color var(--transition);
@@ -778,7 +824,7 @@ button:disabled {
     height: 28px;
     border: 1px solid var(--couleur-bordure);
     border-radius: 6px;
-    background-color: white;
+    background-color: var(--couleur-carte);
     cursor: pointer;
     transition: background-color var(--transition);
 }
@@ -875,7 +921,7 @@ button:disabled {
     margin: 12px 0;
     border-radius: 12px;
     overflow: hidden;
-    background-color: var(--couleur-texte);
+    background-color: var(--couleur-ecran);
 }
 
 .cadre-camera video,
@@ -903,18 +949,18 @@ button:disabled {
 }
 
 .conseil.ok {
-    border-color: #43a047;
-    background-color: #e8f5e9;
+    border-color: var(--couleur-ok);
+    background-color: var(--couleur-ok-fond);
 }
 
 .conseil.a-corriger {
-    border-color: #e53935;
-    background-color: #ffebee;
+    border-color: var(--couleur-erreur);
+    background-color: var(--couleur-erreur-fond);
 }
 
 .conseil.invisible {
-    border-color: #9e9e9e;
-    background-color: #f5f5f5;
+    border-color: var(--couleur-neutre);
+    background-color: var(--couleur-neutre-fond);
 }
 
 /* ----- 4e. Page Dashboard ----- */
@@ -1112,7 +1158,7 @@ button:disabled {
     padding: 10px;
     border: 1px solid var(--couleur-bordure);
     border-radius: 999px;
-    background-color: white;
+    background-color: var(--couleur-carte);
     color: var(--couleur-texte);
     font-size: 0.95rem;
     cursor: pointer;
@@ -1142,7 +1188,7 @@ button:disabled {
 /* Le symbole de la pomme (il s'affiche sur les appareils Apple) */
 .icone-externe.apple::before {
     content: "\f8ff";
-    color: black;
+    color: var(--couleur-texte);
     font-size: 1.1rem;
 }
 
@@ -1175,8 +1221,8 @@ button:disabled {
 }
 
 .message-connexion.erreur {
-    background-color: #ffebee;
-    color: #b71c1c;
+    background-color: var(--couleur-erreur-fond);
+    color: var(--couleur-erreur);
 }
 
 .message-connexion.info {
@@ -1326,7 +1372,7 @@ button:disabled {
 }
 
 .bouton-replier:hover {
-    background-color: color-mix(in srgb, var(--couleur-accent) 20%, white);
+    background-color: color-mix(in srgb, var(--couleur-accent) 20%, var(--couleur-carte));
 }
 
 /* Replié : la flèche pointe à droite et le carrousel disparaît */
@@ -1572,15 +1618,16 @@ button:disabled {
     z-index: 1;
     padding: 2px 10px;
     border-radius: 999px;
-    background-color: #1f6f5c;
-    color: white;
+    background-color: var(--couleur-touche);
+    color: var(--couleur-sur-touche);
     font-size: 0.75rem;
     font-weight: bold;
     letter-spacing: 0.03em;
 }
 
 .badge.badge-dynamique {
-    background-color: #1f6f5c;
+    background-color: var(--couleur-touche);
+    color: var(--couleur-sur-touche);
 }
 
 .bouton-ajouter-flow {
@@ -1668,7 +1715,7 @@ button:disabled {
 }
 
 .section-fiche.precautions h3 {
-    color: #8a5a00;
+    color: var(--couleur-attention);
 }
 
 /* ----- Flows : bannière cliquable et titre qui lance le flow ----- */
@@ -1784,4 +1831,159 @@ button:disabled {
 .apercu-suivant:hover {
     border-color: var(--couleur-accent);
     box-shadow: var(--ombre);
+}
+
+/* ==========================================================
+   Version 7 : le thème « Océan calme » et les éléments décoratifs
+   ========================================================== */
+
+/* ----- L'en-tête de chaque page : un cadre doux avec une vague ----- */
+
+.entete-page {
+    position: relative;
+    overflow: hidden; /* la vague et les cercles ne dépassent pas du cadre */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 8px 0 20px;
+    padding: 22px 24px 34px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 20px;
+    background: linear-gradient(120deg, var(--couleur-accent-clair), var(--couleur-touche-claire));
+}
+
+.entete-page h1 {
+    margin: 0;
+}
+
+.accroche {
+    margin: 2px 0 0;
+    color: var(--couleur-texte-doux);
+    font-size: 1.05rem;
+}
+
+/* Les éléments du cadre passent au-dessus des décorations */
+.entete-page > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Des cercles concentriques, comme des ronds dans l'eau (et comme le logo ◎) */
+.entete-page::before {
+    content: "";
+    position: absolute;
+    top: -70px;
+    right: -50px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle,
+            transparent 0 14px,
+            color-mix(in srgb, var(--couleur-accent) 14%, transparent) 14px 16px);
+}
+
+/* Une vague en bas du cadre. Le dessin (SVG) sert de « pochoir » (mask) :
+   sa couleur vient donc de nos variables et suit le mode sombre. */
+.entete-page::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 22px;
+    background-color: color-mix(in srgb, var(--couleur-touche) 55%, transparent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 22' preserveAspectRatio='none'%3E%3Cpath d='M0 14 C20 4 40 4 60 14 S100 24 120 14 V22 H0 Z'/%3E%3C/svg%3E") repeat-x left bottom / 240px 22px;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 22' preserveAspectRatio='none'%3E%3Cpath d='M0 14 C20 4 40 4 60 14 S100 24 120 14 V22 H0 Z'/%3E%3C/svg%3E") repeat-x left bottom / 240px 22px;
+}
+
+/* La page Practice et la page Flows gardent leurs commandes à droite */
+.titre-page.entete-page {
+    margin-bottom: 16px;
+}
+
+/* ----- Le logo dans une pastille ----- */
+
+.logo {
+    background: linear-gradient(135deg, var(--couleur-accent), color-mix(in srgb, var(--couleur-accent) 60%, var(--couleur-touche)));
+    box-shadow: 0 0 0 3px var(--couleur-accent-clair);
+}
+
+/* ----- Les titres de section : un petit trait pêche devant ----- */
+
+.titre-groupe::before,
+.carte-dashboard h2::before,
+.suite-flow h2::before,
+.boite-conseils h3::before,
+.panneau-camera h2::before,
+.section-fiche h3::before {
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 3px;
+    margin-right: 8px;
+    border-radius: 2px;
+    background-color: var(--couleur-touche);
+    vertical-align: middle;
+}
+
+/* ----- Les badges de niveau : contour pêche ----- */
+
+.badge.niveau {
+    border: 1px solid var(--couleur-touche);
+    background-color: transparent;
+    color: var(--couleur-texte);
+}
+
+.badge.niveau::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background-color: var(--couleur-touche);
+    vertical-align: middle;
+}
+
+/* ----- L'état vide de la bibliothèque ----- */
+
+.etat-vide {
+    grid-column: 1 / -1; /* prend toute la largeur de la grille */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 32px 16px;
+    border: 2px dashed var(--couleur-bordure);
+    border-radius: var(--arrondi);
+    text-align: center;
+    color: var(--couleur-texte-doux);
+}
+
+.etat-vide .avatar {
+    width: 160px;
+    height: 110px;
+}
+
+.etat-vide p {
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .entete-page {
+        padding: 18px 18px 30px;
+    }
+
+    .entete-page::before {
+        width: 150px;
+        height: 150px;
+    }
+}
+
+/* Les titres des groupes de filtres : assez larges pour le petit trait */
+.groupe-filtres .titre-groupe {
+    width: 100px;
+    white-space: nowrap;
 }

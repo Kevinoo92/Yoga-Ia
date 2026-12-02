@@ -68,7 +68,7 @@ function ouvrirFiche(idPosture, options = {}) {
     if (posture.dynamique) textesEtiquettes.unshift("Dynamic");
     for (const texte of textesEtiquettes) {
         const badge = document.createElement("span");
-        badge.className = texte === "Dynamic" ? "badge badge-dynamique" : texte === posture.niveau ? "badge" : "badge clair";
+        badge.className = texte === "Dynamic" ? "badge badge-dynamique" : texte === posture.niveau ? "badge niveau" : "badge clair";
         badge.textContent = texte;
         etiquettes.append(badge);
     }

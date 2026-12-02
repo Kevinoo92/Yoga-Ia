@@ -10,8 +10,12 @@
 
 <body>
     <main class="page">
-        <div class="titre-page">
-            <h1>Flows</h1>
+        <!-- L'en-tête de la page : un cadre avec le titre et une petite phrase -->
+        <header class="titre-page entete-page">
+            <div class="textes-entete">
+                <h1>Flows</h1>
+                <p class="accroche">Find your flow.</p>
+            </div>
             <div class="boutons-flow">
                 <button id="bouton-tout-replier" class="bouton-secondaire">Collapse all</button>
                 <!-- Le bouton + pour créer un flow -->
@@ -19,7 +23,7 @@
                     <span class="plus" aria-hidden="true">+</span> Create a new flow
                 </button>
             </div>
-        </div>
+        </header>
 
         <!-- Une ligne par flow, ajoutée par flow.js -->
         <div id="vitrine" class="vitrine"></div>

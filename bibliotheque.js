@@ -131,6 +131,11 @@ function creerCarte(posture) {
 
     const etiquettes = document.createElement("div");
     etiquettes.className = "etiquettes";
+    // Le niveau (en pêche), puis la position et les types.
+    const niveau = document.createElement("span");
+    niveau.className = "badge niveau";
+    niveau.textContent = posture.niveau;
+    etiquettes.append(niveau);
     for (const valeur of [posture.position, ...posture.types]) {
         const badge = document.createElement("span");
         badge.className = valeur === posture.position ? "badge" : "badge clair";
@@ -234,9 +239,24 @@ function creerConseils(posture) {
     return zone;
 }
 
+// Quand aucune posture ne correspond : un petit pantin au repos et un bouton pour tout effacer.
+function creerEtatVide() {
+    const zone = document.createElement("div");
+    zone.className = "etat-vide";
+    const texte = document.createElement("p");
+    texte.textContent = "No pose matches these filters. Take a breath and try other ones.";
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "bouton-secondaire";
+    bouton.textContent = "Clear filters";
+    bouton.addEventListener("click", () => boutonEffacer.click());
+    zone.append(dessinerAvatar(trouverPosture("padmasana").avatar), texte, bouton);
+    return zone;
+}
+
 function afficherPostures() {
     const visibles = POSTURES_AFFICHEES.filter(correspondAuxFiltres);
-    grille.replaceChildren(...visibles.map(creerCarte));
+    grille.replaceChildren(...(visibles.length > 0 ? visibles.map(creerCarte) : [creerEtatVide()]));
     compteur.textContent = visibles.length + " of " + POSTURES_AFFICHEES.length + " poses";
 }
 
