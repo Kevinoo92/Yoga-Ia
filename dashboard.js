@@ -182,3 +182,10 @@ afficherDashboard();
 
 // Si on se connecte ou se déconnecte, les statistiques changent : on recharge la page.
 window.addEventListener("yogia:compte", () => window.location.reload());
+window.addEventListener("yogia:synchronise", () => window.location.reload());
+
+// Le numéro de version, tout en bas de la page.
+const pied = document.createElement("p");
+pied.className = "compteur version-appli";
+pied.textContent = typeof texteVersion === "function" ? texteVersion() : "";
+document.querySelector("main").append(pied);

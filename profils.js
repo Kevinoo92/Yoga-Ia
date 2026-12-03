@@ -227,6 +227,7 @@ function ligneVersSeance(ligne) {
 
 function seanceVersLigne(seance) {
     return {
+        ...(seance.id ? { id: seance.id } : {}),
         flow_id: seance.flowId || null,
         titre: seance.titre || "",
         secondes: Math.max(0, Math.round(seance.secondes || 0)),
@@ -235,28 +236,103 @@ function seanceVersLigne(seance) {
     };
 }
 
+// --- Hors-ligne : une copie locale et une file d'attente (voir hors-ligne-regles.js) ---
+// Connecté, on garde une copie de ses flows et séances dans ce navigateur :
+// sans réseau, on affiche cette copie. Ce qui est créé sans réseau attend
+// dans une file, envoyée à Supabase au retour d'internet.
+
+function cleCopie(type, profil) {
+    return "iaYoga.copie." + type + "." + profil.id;
+}
+
+function cleFileAttente(profil) {
+    return "iaYoga.fileAttente." + profil.id;
+}
+
+function lireFileAttente(profil) {
+    return lireStockage(cleFileAttente(profil), []);
+}
+
+function mettreEnAttente(profil, element) {
+    ecrireStockage(cleFileAttente(profil), ajouterALaFile(lireFileAttente(profil), element));
+}
+
+// Un identifiant unique, créé dans l'appli (pas par Supabase) : si un envoi
+// est refait après une coupure, Supabase reconnaît l'id et n'en fait pas deux.
+function nouvelId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) =>
+        (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+}
+
+// « upsert … ignoreDuplicates » : ajoute la ligne, sauf si son id existe déjà.
+function envoyerLigne(table, ligne) {
+    return clientSupabase.from(table).upsert(ligne, { onConflict: "id", ignoreDuplicates: true });
+}
+
+// Lit une table en ligne ; sans réseau, renvoie la copie locale. Dans les deux
+// cas, on ajoute ce qui attend encore dans la file.
+async function lireEnLigneOuCopie(profil, table, type, colonneTri, versApp) {
+    try {
+        const { data, error } = await clientSupabase.from(table).select("*").order(colonneTri, { ascending: true });
+        if (error) throw error;
+        const liste = data.map(versApp);
+        ecrireStockage(cleCopie(table, profil), liste);
+        return fusionnerAvecLaFile(liste, lireFileAttente(profil), type);
+    } catch (erreur) {
+        if (!estErreurReseau(erreur, navigator.onLine)) throw new Error(traduireErreur(erreur));
+        return fusionnerAvecLaFile(lireStockage(cleCopie(table, profil), []), lireFileAttente(profil), type);
+    }
+}
+
+// Envoie ce qui attendait dans la file. Renvoie { envoyes, restants }.
+async function synchroniserFileAttente() {
+    const profil = await utilisateurConnecte();
+    if (!profil || !clientSupabase) return { envoyes: 0, restants: 0 };
+    let file = lireFileAttente(profil);
+    let envoyes = 0;
+    for (const element of file) {
+        const table = element.type === "flow" ? "flows" : "seances";
+        const ligne = element.type === "flow" ? flowVersLigne(element.donnees) : seanceVersLigne(element.donnees);
+        const { error } = await envoyerLigne(table, ligne);
+        if (error && estErreurReseau(error, navigator.onLine)) break; // toujours pas de réseau : on réessaiera
+        // Envoyé (ou refusé pour de bon par Supabase : on ne bloque pas toute la file pour ça).
+        file = retirerDeLaFile(file, [element.id]);
+        ecrireStockage(cleFileAttente(profil), file);
+        if (!error) envoyes++;
+    }
+    return { envoyes, restants: file.length };
+}
+
 // Renvoie une promesse : la liste des séances, de la plus ancienne à la plus récente.
 async function lireSeances() {
     const profil = await utilisateurConnecte();
     if (profil && clientSupabase) {
-        const { data, error } = await clientSupabase.from("seances").select("*").order("date", { ascending: true });
-        if (error) throw new Error(traduireErreur(error));
-        return data.map(ligneVersSeance);
+        return lireEnLigneOuCopie(profil, "seances", "seance", "date", ligneVersSeance);
     }
     return lireStockage(cleUtilisateur(CLE_SEANCES), []);
 }
 
+// Renvoie { enAttente: true } si la séance attend le retour d'internet.
 async function enregistrerSeance(seance) {
     const complete = { date: new Date().toISOString(), ...seance };
     const profil = await utilisateurConnecte();
     if (profil && clientSupabase) {
-        const { error } = await clientSupabase.from("seances").insert(seanceVersLigne(complete));
-        if (error) throw new Error(traduireErreur(error));
-        return;
+        complete.id = complete.id || nouvelId();
+        try {
+            const { error } = await envoyerLigne("seances", seanceVersLigne(complete));
+            if (error) throw error;
+            return { enAttente: false };
+        } catch (erreur) {
+            if (!estErreurReseau(erreur, navigator.onLine)) throw new Error(traduireErreur(erreur));
+            mettreEnAttente(profil, { type: "seance", id: complete.id, donnees: complete });
+            return { enAttente: true };
+        }
     }
     const seances = lireStockage(cleUtilisateur(CLE_SEANCES), []);
     seances.push(complete);
     ecrireStockage(cleUtilisateur(CLE_SEANCES), seances);
+    return { enAttente: false };
 }
 
 // --- Les données d'avant les vrais comptes ---

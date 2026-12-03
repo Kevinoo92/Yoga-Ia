@@ -6,7 +6,7 @@ Les tests automatiques (`tests.html`) vérifient les calculs et les données. Ce
 
 ## 0. Les tests automatiques
 
-- [ ] `tests.html` → la page affiche « 94 tests passed, 0 failed ».
+- [ ] `tests.html` → la page affiche « 108 tests passed, 0 failed ».
 
 ## Poses (`index.html`)
 
@@ -99,3 +99,17 @@ Avant : le script `supabase/migrations/001_init.sql` a été exécuté dans Supa
 - [ ] V11 · menu du compte → « Export my data » → un fichier yogia-my-data.json se télécharge, avec tes flows et tes séances.
 - [ ] V11 · déconnecté (invité) → tu peux toujours créer des flows ; ils restent sur cet appareil.
 - [ ] V11 · deux comptes différents → chacun ne voit que ses propres flows et séances.
+
+## Hors-ligne (V12)
+
+Avant : la version 12 est poussée, et tu as ouvert Yogia une fois avec internet (c'est là que le service worker garde la copie).
+
+- [ ] V12 · sur le site en ligne, menu du compte → tout en bas, « Version 2026-… » (et en bas de la page Dashboard).
+- [ ] V12 · iPhone : ajoute Yogia à l'écran d'accueil, ouvre-la une fois avec internet, puis active le mode avion → Yogia s'ouvre quand même, avec la pastille « Offline » en haut.
+- [ ] V12 · en mode avion → Poses, Flows, Practice et Dashboard s'ouvrent ; une séance Practice se lance et la voix fonctionne.
+- [ ] V12 · ouvre une fois Alignment avec internet et allume la caméra ; ensuite, en mode avion, la caméra et les conseils marchent aussi.
+- [ ] V12 · connecté et en mode avion : termine une séance → « your session is saved on this device and will sync later » ; crée un flow → « will sync when you're back online ».
+- [ ] V12 · désactive le mode avion → la pastille « Offline » disparaît ; la séance et le flow apparaissent dans Supabase (Table Editor) et sur ton autre appareil, une seule fois.
+- [ ] V12 · après un nouveau « Push origin », rouvre Yogia → le bandeau « A new version of Yogia is available » apparaît ; « Reload » affiche la nouvelle version (le numéro change dans le menu du compte).
+- [ ] V12 · pendant une séance Practice, si le bandeau apparaît → « Reload » attend la fin de la séance.
+- [ ] V12 · en local avec `npx serve` → la version affichée est « Development version » et tes changements apparaissent tout de suite (pas de copie gardée).

@@ -47,7 +47,8 @@ function creerLigneFlow(flow) {
     const infos = document.createElement("p");
     infos.className = "compteur";
     infos.textContent = flow.etapes.length + " steps · " + formaterDuree(dureeFlow(flow)) +
-        (flow.description ? " · " + flow.description : "");
+        (flow.description ? " · " + flow.description : "") +
+        (flow.enAttente ? " · Saved on this device, will sync when you're back online" : "");
     textes.append(titre, infos);
 
     const boutons = document.createElement("div");
@@ -429,6 +430,8 @@ document.getElementById("bouton-enregistrer").addEventListener("click", async ()
 
 // Si on se connecte ou se déconnecte, la liste change : on la recharge.
 window.addEventListener("yogia:compte", afficherVitrine);
+// Retour d'internet : les flows en attente sont partis, on rafraîchit la liste.
+window.addEventListener("yogia:synchronise", afficherVitrine);
 
 // « flow.html?creer=1 » : on revient de la bibliothèque, on rouvre la création.
 if (new URLSearchParams(window.location.search).get("creer") === "1") {

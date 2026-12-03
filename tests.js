@@ -237,6 +237,28 @@ const melange = melangerPostures(trouverPosture("samasthiti").avatar, trouverPos
 verifier("Blending a side and a front view gives every joint (no hole in the drawing)",
     articulationsFace.every((a) => Array.isArray(melange[a]) && !melange[a].some(Number.isNaN)));
 
+// Test 18 : les règles du mode hors-ligne (hors-ligne-regles.js).
+const site = "https://yoga-ia-yvkl.netlify.app";
+verifier("Offline rules: pages come from the network first",
+    strategiePour(site + "/seance.html?flow=sun-a", site) === "reseau-d-abord" && strategiePour(site + "/", site) === "reseau-d-abord");
+verifier("Offline rules: Yogia's JS and CSS come from the saved copy first",
+    strategiePour(site + "/style.css", site) === "cache-d-abord" && strategiePour(site + "/avatar.js", site) === "cache-d-abord");
+verifier("Offline rules: MediaPipe and its model are saved the first time they are used",
+    strategiePour("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm/x.wasm", site) === "au-premier-usage" &&
+    strategiePour("https://storage.googleapis.com/mediapipe-models/pose.task", site) === "au-premier-usage");
+verifier("Offline rules: Supabase (accounts, database) is never saved",
+    strategiePour("https://hrtwlgufvdohsswjlmje.supabase.co/rest/v1/flows", site) === "reseau-seulement" &&
+    strategiePour("https://hrtwlgufvdohsswjlmje.supabase.co/auth/v1/token", site) === "reseau-seulement");
+verifier("Offline rules: old caches are deleted, the current one and MediaPipe's are kept",
+    JSON.stringify(cachesAEffacer(["yogia-v1", "yogia-v2", "yogia-externe", "autre"], "v2")) === JSON.stringify(["yogia-v1"]));
+const file1 = ajouterALaFile([], { type: "seance", id: "a", donnees: { id: "a" } });
+verifier("Offline queue: adding the same item twice keeps one copy",
+    ajouterALaFile(file1, { type: "seance", id: "a", donnees: { id: "a" } }).length === 1);
+verifier("Offline queue: merging doesn't show an item that Supabase already has",
+    fusionnerAvecLaFile([{ id: "a" }], file1, "seance").length === 1 && fusionnerAvecLaFile([], file1, "seance")[0].enAttente === true);
+verifier("Offline: 'Failed to fetch' is a network error, 'Invalid login' is not",
+    estErreurReseau({ message: "TypeError: Failed to fetch" }, true) && !estErreurReseau({ message: "Invalid login credentials" }, true));
+
 // Test 17 : les comptes et la base en ligne, avec un FAUX Supabase.
 // Les vrais tests contre Supabase se font à la main (voir TESTS-MANUELS.md) :
 // ici, on vérifie notre code sans internet et sans créer de vrai compte.
@@ -251,6 +273,7 @@ function creerFauxClient(idUtilisateur) {
         const constructeur = {
             select() { if (operation === "select") operation = "select"; else renvoyer = true; return constructeur; },
             insert(v) { operation = "insert"; valeurs = [].concat(v); return constructeur; },
+            upsert(v) { operation = "upsert"; valeurs = [].concat(v); return constructeur; },
             delete() { operation = "delete"; return constructeur; },
             eq(colonne, valeur) { filtres.push([colonne, valeur]); return constructeur; },
             order(colonne, options) { tri = [colonne, options && options.ascending !== false]; return constructeur; },
@@ -259,10 +282,19 @@ function creerFauxClient(idUtilisateur) {
             then(succes, echec) { return Promise.resolve(executer()).then(succes, echec); },
         };
         function executer() {
+            // « Sans réseau » : supabase-js renvoie alors une erreur « Failed to fetch ».
+            if (client.horsLigne) return { data: null, error: { message: "TypeError: Failed to fetch" } };
             const table = tables[nomTable];
             // Comme RLS : on ne voit que ses propres lignes.
             const visibles = () => table.filter((l) => l.user_id === idUtilisateur &&
                 filtres.every(([c, v]) => l[c] === v));
+            if (operation === "upsert") {
+                // Comme « ignoreDuplicates » : une ligne dont l'id existe déjà n'est pas ajoutée.
+                const nouvelles = valeurs.filter((v) => !table.some((l) => l.id === v.id))
+                    .map((v) => ({ user_id: idUtilisateur, created_at: new Date(Date.now() + (++compteur)).toISOString(), ...v }));
+                table.push(...nouvelles);
+                return { data: null, error: null };
+            }
             if (operation === "insert") {
                 const nouvelles = valeurs.map((v) => ({
                     id: "id-" + (++compteur), user_id: idUtilisateur,
@@ -282,7 +314,8 @@ function creerFauxClient(idUtilisateur) {
         }
         return constructeur;
     }
-    return { from: requete, tables };
+    const client = { from: requete, tables, horsLigne: false };
+    return client;
 }
 
 async function testsAsynchrones() {
@@ -322,6 +355,37 @@ async function testsAsynchrones() {
     verifier("Signing up checks the form before calling Supabase",
         !(await creerCompte("", "a@b.co", "12345678")).ok && !(await creerCompte("Kevin", "not-an-email", "12345678")).ok &&
         !(await creerCompte("Kevin", "a@b.co", "short")).ok);
+
+    // --- Hors-ligne (version 12) ---
+    faux.horsLigne = true;
+    const resultatHorsLigne = await enregistrerSeance({ flowId: "sun-b", titre: "Sun Salutation B", secondes: 60, postures: [] });
+    const flowHorsLigne = await ajouterFlow("Offline flow", etapes);
+    verifier("Offline: a finished session and a new flow wait in the queue",
+        resultatHorsLigne.enAttente === true && flowHorsLigne.enAttente === true &&
+        lireFileAttente({ id: "utilisateur-1" }).length === 2);
+    const seancesHorsLigne = await lireSeances();
+    verifier("Offline: the Dashboard shows the saved copy plus what is waiting",
+        seancesHorsLigne.length === 2 && seancesHorsLigne.some((s) => s.titre === "Sun Salutation B" && s.enAttente));
+    verifier("Offline: your flows show the saved copy plus the new one",
+        (await lireMesFlows()).some((f) => f.titre === "Offline flow" && f.enAttente));
+    verifier("Offline: syncing without network keeps everything in the queue",
+        (await synchroniserFileAttente()).restants === 2);
+
+    faux.horsLigne = false;
+    const synchro = await synchroniserFileAttente();
+    verifier("Back online: the queue is sent to Supabase and emptied",
+        synchro.envoyes === 2 && synchro.restants === 0 && faux.tables.seances.length === 2 &&
+        faux.tables.flows.filter((f) => f.user_id === "utilisateur-1").length === 1);
+    // Le même envoi refait (par exemple après une coupure au mauvais moment) : pas de doublon.
+    mettreEnAttente({ id: "utilisateur-1" }, { type: "seance", id: resultatHorsLigne.id || faux.tables.seances[1].id,
+        donnees: { ...ligneVersSeance(faux.tables.seances[1]) } });
+    await synchroniserFileAttente();
+    verifier("Back online: sending the same session twice doesn't create a duplicate", faux.tables.seances.length === 2);
+
+    // On efface ce que les tests ont écrit dans ce navigateur.
+    for (const cle of ["iaYoga.fileAttente.utilisateur-1", "iaYoga.copie.flows.utilisateur-1", "iaYoga.copie.seances.utilisateur-1"]) {
+        localStorage.removeItem(cle);
+    }
 
     // On remet tout comme avant (pas de compte, pas de faux client).
     definirClientPourTests(null, null);

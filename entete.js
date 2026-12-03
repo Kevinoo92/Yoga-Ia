@@ -120,7 +120,9 @@ function creerZoneCompte() {
         window.location.reload();
     });
 
-    menuProfil.append(email, lienDashboard, boutonExport, boutonDeconnexion);
+    // Le numéro de version (version.js), pour savoir quelle version tourne.
+    const version = creerElement("p", "version-appli", typeof texteVersion === "function" ? texteVersion() : "");
+    menuProfil.append(email, lienDashboard, boutonExport, boutonDeconnexion, version);
     boutonProfil.addEventListener("click", () => {
         menuProfil.hidden = !menuProfil.hidden;
     });

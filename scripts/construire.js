@@ -10,6 +10,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 
 const RACINE = path.join(__dirname, "..");
 const DESTINATION = path.join(RACINE, "dist");
@@ -33,11 +34,39 @@ for (const nom of fs.readdirSync(RACINE)) {
     }
 }
 
+// --- Le mode hors-ligne : la version et la liste des fichiers ---
+// L'« empreinte » (hash SHA-256) de tous les fichiers change dès qu'un seul
+// fichier change : c'est notre numéro de version automatique. Le service
+// worker (sw.js) voit alors qu'il a changé, et l'appli propose la mise à jour.
+const empreinte = crypto.createHash("sha256");
+for (const nom of [...copies].sort()) {
+    empreinte.update(nom);
+    empreinte.update(fs.readFileSync(path.join(DESTINATION, nom)));
+}
+const aujourdhui = new Date().toISOString().slice(0, 10);
+const version = aujourdhui + "-" + empreinte.digest("hex").slice(0, 8);
+
+// version.js : le numéro affiché dans l'appli.
+fs.writeFileSync(path.join(DESTINATION, "version.js"),
+    "// Fichier créé par scripts/construire.js\nconst VERSION_APPLI = " + JSON.stringify(version) + ";\n");
+
+// sw.js : on remplit la version et la liste des fichiers à garder hors-ligne
+// (« ./ » est la page d'accueil ; sw.js ne se garde pas lui-même).
+const fichiersHorsLigne = ["./", ...copies.filter((nom) => nom !== "sw.js")];
+const sw = fs.readFileSync(path.join(DESTINATION, "sw.js"), "utf8")
+    .replace('const VERSION = "dev";', "const VERSION = " + JSON.stringify(version) + ";")
+    .replace("const FICHIERS_APPLI = [];", "const FICHIERS_APPLI = " + JSON.stringify(fichiersHorsLigne) + ";");
+if (!sw.includes(version)) {
+    console.error("Erreur : la version n'a pas pu être écrite dans sw.js.");
+    process.exit(1);
+}
+fs.writeFileSync(path.join(DESTINATION, "sw.js"), sw);
+
 // Petite vérification : la page d'accueil doit être là.
 if (!copies.includes("index.html")) {
     console.error("Erreur : index.html est introuvable.");
     process.exit(1);
 }
 
-console.log(copies.length + " fichiers copiés dans dist/ :");
+console.log(copies.length + " fichiers copiés dans dist/, version " + version + " :");
 console.log(copies.join(", "));

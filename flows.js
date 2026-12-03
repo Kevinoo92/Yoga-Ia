@@ -18,15 +18,14 @@ function ligneVersFlow(ligne) {
 }
 
 function flowVersLigne(flow) {
-    return { titre: String(flow.titre).slice(0, 80) || "My flow", etapes: flow.etapes || [] };
+    return { ...(flow.id && !String(flow.id).startsWith("my-flow-") ? { id: flow.id } : {}), titre: String(flow.titre).slice(0, 80) || "My flow", etapes: flow.etapes || [] };
 }
 
 async function lireMesFlows() {
     const profil = await utilisateurConnecte();
     if (profil && clientSupabase) {
-        const { data, error } = await clientSupabase.from("flows").select("*").order("created_at", { ascending: true });
-        if (error) throw new Error(traduireErreur(error));
-        return data.map(ligneVersFlow);
+        // En ligne, ou la copie locale sans réseau (voir profils.js).
+        return lireEnLigneOuCopie(profil, "flows", "flow", "created_at", ligneVersFlow);
     }
     return lireStockage(cleUtilisateur(CLE_MES_FLOWS), []);
 }
@@ -42,9 +41,17 @@ async function trouverFlow(id) {
 async function ajouterFlow(titre, etapes) {
     const profil = await utilisateurConnecte();
     if (profil && clientSupabase) {
-        const { data, error } = await clientSupabase.from("flows").insert(flowVersLigne({ titre, etapes })).select().single();
-        if (error) throw new Error(traduireErreur(error));
-        return ligneVersFlow(data);
+        const flow = { id: nouvelId(), titre, description: "Created by you", personnel: true, etapes };
+        try {
+            const { error } = await envoyerLigne("flows", flowVersLigne(flow));
+            if (error) throw error;
+            return flow;
+        } catch (erreur) {
+            if (!estErreurReseau(erreur, navigator.onLine)) throw new Error(traduireErreur(erreur));
+            // Sans réseau : le flow attend, il sera envoyé au retour d'internet.
+            mettreEnAttente(profil, { type: "flow", id: flow.id, donnees: flow });
+            return { ...flow, enAttente: true };
+        }
     }
     const flow = {
         id: "my-flow-" + Date.now(), // Date.now() donne un nombre unique
@@ -60,8 +67,20 @@ async function ajouterFlow(titre, etapes) {
 async function supprimerFlow(id) {
     const profil = await utilisateurConnecte();
     if (profil && clientSupabase) {
-        const { error } = await clientSupabase.from("flows").delete().eq("id", id);
-        if (error) throw new Error(traduireErreur(error));
+        // Un flow qui attendait encore d'être envoyé : on le retire simplement de la file.
+        const file = lireFileAttente(profil);
+        if (file.some((e) => e.id === id)) {
+            ecrireStockage(cleFileAttente(profil), retirerDeLaFile(file, [id]));
+            return;
+        }
+        try {
+            const { error } = await clientSupabase.from("flows").delete().eq("id", id);
+            if (error) throw error;
+        } catch (erreur) {
+            if (estErreurReseau(erreur, navigator.onLine)) throw new Error("You're offline: you can delete this flow when you're back online.");
+            throw new Error(traduireErreur(erreur));
+        }
+        ecrireStockage(cleCopie("flows", profil), lireStockage(cleCopie("flows", profil), []).filter((f) => f.id !== id));
         return;
     }
     ecrireStockage(cleUtilisateur(CLE_MES_FLOWS), lireStockage(cleUtilisateur(CLE_MES_FLOWS), []).filter((flow) => flow.id !== id));

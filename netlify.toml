@@ -25,3 +25,26 @@
     X-Content-Type-Options = "nosniff"
     # Les autres sites ne voient que l'adresse de Yogia, pas la page exacte.
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Le service worker, la version et les pages : le navigateur doit toujours
+# vérifier s'il y a du nouveau (« no-cache » veut dire « redemande avant de
+# réutiliser »), sinon les mises à jour arriveraient en retard.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/version.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"

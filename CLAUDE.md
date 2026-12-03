@@ -37,7 +37,11 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 | `coach.js` | Le coach vocal : quand dire une correction de posture (`analyserPourCoach`, fonctions pures, le temps est passé en paramètre) |
 | `style.css` | Tout le style, organisé par section |
 | `tests.html` + `tests.js` | Les tests automatiques |
-| `netlify.toml` + `scripts/construire.js` | La mise en ligne sur Netlify (voir Stack) |
+| `netlify.toml` + `scripts/construire.js` | La mise en ligne sur Netlify (voir Stack) ; le script calcule aussi la version (date + empreinte SHA-256 des fichiers) et l'écrit dans `dist/version.js` et `dist/sw.js` |
+| `sw.js` | Le service worker (mode hors-ligne). `VERSION` et `FICHIERS_APPLI` sont remplis par le build, vides dans le dossier |
+| `hors-ligne-regles.js` | Les règles du hors-ligne en fonctions pures (stratégie par adresse, caches, file d'attente), partagées par `sw.js`, l'appli et les tests |
+| `hors-ligne.js` | Côté page : enregistrement du service worker, bandeau « New version available », pastille « Offline », envoi de la file d'attente au retour du réseau, `texteVersion()` |
+| `version.js` | `VERSION_APPLI` (« dev » dans le dossier, remplacé au build) |
 | `manifest.webmanifest`, `icone.svg`, `icone-*.png`, `apple-touch-icon.png` | L'appli installable (PWA) ; les PNG sont fabriqués par `node scripts/creer-icones.js` |
 | `TESTS-MANUELS.md` | Le plan de test manuel (cases à cocher par page) : le mettre à jour à chaque nouvelle fonction |
 
@@ -52,6 +56,8 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 - Durées cohérentes : transitions des salutations 1 respiration (Adho Mukha Svanasana 5), postures debout, assises et torsions 5, étirements profonds 8 à 10, inversions et Savasana 10 et plus.
 - Les textes des postures (conseils, bienfaits, précautions) sont rédigés par nous, prudents et sans promesse médicale : ne pas recopier de livre ou de site.
 - Vue de face : `avatarFace` (avec `epaule2`, `hanche2`) et `vueParDefaut`. Entre deux vues différentes, le pantin apparaît en fondu au lieu de se déformer.
+- Mode hors-ligne : pages HTML « réseau d'abord » avec repli sur la copie ; JS, CSS et icônes « copie d'abord » (cache versionné, refait à chaque version) ; MediaPipe et supabase-js gardés au premier usage (cache `yogia-externe`) ; Supabase (auth et REST) jamais mis en cache. Nouvelle version : bandeau « New version available », jamais de rechargement pendant une séance Practice. Connecté sans réseau : lecture depuis une copie locale, flows et séances créés mis dans une file d'attente envoyée au retour du réseau, sans doublon (ids créés dans l'appli + `upsert` avec `ignoreDuplicates`).
+- En développement (`localhost`), le service worker est désactivé pour ne pas garder d'anciens fichiers ; `?sw=on` dans l'adresse l'active pour le tester (sur la version construite, `dist/`), `?sw=off` le désactive.
 - Une posture dynamique alterne ses deux formes toutes les demi-respirations, et respecte `prefers-reduced-motion`.
 - Le coach vocal ne parle que pendant les tenues de 3 respirations ou plus : erreur stable 1,75 s, une phrase toutes les 6 s au plus, pas la même phrase avant 12 s, jamais par-dessus la voix. Tout reste local (pas d'IA en ligne).
 - Les fonctions de données sont `async` : les pages les attendent avec `await` et affichent un message si internet ne répond pas. Les tests utilisent un faux client Supabase (`definirClientPourTests`) : jamais de vrai compte dans les tests automatiques.
@@ -74,4 +80,3 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 - L'IA personnalisée (Claude via une Edge Function Supabase), puis la monétisation (Stripe sur le web, achats intégrés sur l'App Store).
 - L'appli iPhone / Android avec Capacitor.
 - Une version française de l'interface.
-- Un service worker pour le mode hors-ligne de l'appli installée.

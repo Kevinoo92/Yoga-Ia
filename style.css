@@ -2470,3 +2470,59 @@ html {
 .menu-profil button:disabled {
     opacity: 0.6;
 }
+
+/* ==========================================================
+   Version 12 : le mode hors-ligne
+   ========================================================== */
+
+/* La petite pastille « Offline » dans la bannière */
+.pastille-hors-ligne {
+    margin-right: auto;
+    margin-left: 10px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background-color: var(--couleur-neutre-fond);
+    color: var(--couleur-texte);
+    border: 1px solid var(--couleur-neutre);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* Le bandeau « A new version of Yogia is available » */
+.bandeau-mise-a-jour {
+    position: fixed;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 30;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 12px;
+    width: min(520px, calc(100% - 24px));
+    padding: 12px 16px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 16px;
+    background-color: var(--couleur-carte);
+    box-shadow: var(--ombre-survol);
+    transform: translateX(-50%);
+}
+
+@media (max-width: 700px) {
+    /* Au-dessus de la barre d'onglets */
+    .bandeau-mise-a-jour {
+        bottom: calc(var(--hauteur-onglets) + env(safe-area-inset-bottom) + 10px);
+    }
+}
+
+.version-appli {
+    margin: 0;
+    padding: 8px 14px;
+    font-size: 0.75rem;
+    opacity: 0.6;
+}
+
+main > .version-appli {
+    margin-top: 24px;
+    text-align: center;
+}

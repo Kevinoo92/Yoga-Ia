@@ -260,6 +260,10 @@ function terminerSeance() {
         titre: flow.titre,
         secondes: Math.round(dureeFlow(flow)),
         postures: flow.etapes.map((etape) => etape.posture),
+    }).then((resultat) => {
+        if (resultat && resultat.enAttente) {
+            texteRespiration.textContent = "Well done! You're offline: your session is saved on this device and will sync later.";
+        }
     }).catch((erreur) => {
         texteRespiration.textContent = "Well done! (Your session couldn't be saved: " + erreur.message + ")";
     });
