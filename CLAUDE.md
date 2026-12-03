@@ -28,8 +28,10 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 | `fiche-posture.js` | La fiche détaillée d'une posture (`ouvrirFiche`), utilisée par Poses, Flows et Practice |
 | `config.js` | L'adresse Supabase, la clé publique et `ADRESSE_RETOUR` (où revenir après un email, à adapter pour Capacitor) |
 | `profils.js` | Les comptes avec Supabase Auth (`creerCompte`, `connecterAvecEmail`, `envoyerLienMotDePasse`, `changerMotDePasse`, `seDeconnecter`, `profilActuel`, `utilisateurConnecte`), les séances (`lireSeances`, `enregistrerSeance`, async), l'import des données locales et « Export my data » |
+| `privacy.html`, `terms.html` | Les pages Confidentialité et Conditions d'utilisation : brouillons avec des champs `[À COMPLÉTER]` à remplir par Kevin, à faire relire avant l'ouverture au public et la monétisation |
+| `supabase/functions/supprimer-compte/index.ts` | L'Edge Function « Delete my account » (Deno) : vérifie le jeton de l'appelant, puis `auth.admin.deleteUser` avec la clé secrète lue dans `SUPABASE_SECRET_KEYS` (jamais dans le dépôt) ; les lignes partent par `on delete cascade`. CORS limité à Netlify et localhost:3000. Déployée par Kevin depuis le tableau de bord Supabase (Edge Functions → Deploy a new function → Via Editor) : à redéployer à chaque modification |
 | `supabase/migrations/001_init.sql` | La base : tables, RLS, déclencheur qui crée le profil. À exécuter dans le SQL Editor de Supabase ; chaque changement de la base = un nouveau fichier numéroté |
-| `entete.js` | La bannière (logo, menu, connexion) commune à toutes les pages |
+| `entete.js` | La bannière (logo, menu, connexion), le pied de page (Privacy, Terms, version) et les fenêtres du compte (connexion, nouveau mot de passe, import, « Delete my account » avec confirmation DELETE) |
 | `avatar.js` | Le dessin SVG du pantin (buste en capsule, membres d'épaisseurs différentes, mains), son animation, les postures dynamiques et les deux vues profil / face (`dessinerPosture`, `avatarSelonVue`, `creerChoixVue`) |
 | `alignement.js` | Le calcul des angles et la comparaison avec les règles d'alignement |
 | `correcteur.js` | La caméra et MediaPipe, partagés par Alignment et Practice (module ES) |
@@ -74,9 +76,8 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 ## Pistes pour la suite
 
 - « Continue with Google » (identifiant OAuth Google Cloud) ; « Sign in with Apple » avec l'appli iPhone.
-- « Delete my account » : une Edge Function Supabase avec la clé secrète (jamais dans le navigateur).
 - Un vrai service d'emails (par exemple Resend) : l'envoi par défaut de Supabase est limité à quelques emails par heure.
-- Une page « Privacy » (RGPD).
+- Compléter les `[À COMPLÉTER]` de privacy.html et terms.html (nom légal, pays, email, région Supabase), puis les faire relire.
 - L'IA personnalisée (Claude via une Edge Function Supabase), puis la monétisation (Stripe sur le web, achats intégrés sur l'App Store).
 - L'appli iPhone / Android avec Capacitor.
 - Une version française de l'interface.

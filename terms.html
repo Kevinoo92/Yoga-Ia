@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Yogia: terms</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- L'appli installable sur l'écran d'accueil (PWA) -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="theme-color" content="#f3f7f8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#10201f" media="(prefers-color-scheme: dark)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Yogia">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+
+<body>
+    <main class="page page-texte">
+        <header class="entete-page">
+            <div class="textes-entete">
+                <h1>Terms of use</h1>
+                <p class="accroche">The rules for using Yogia. Last updated: 3 December 2026.</p>
+            </div>
+        </header>
+        <!-- ⚠️ Pour Kevin : ce texte est un BROUILLON. Remplace chaque [À COMPLÉTER],
+             puis fais-le relire (ce n'est pas un avis juridique), surtout avant la
+             monétisation. Retire ensuite ce bandeau « Draft ». -->
+        <p class="bandeau-info bandeau-brouillon">Draft: this page is being finalised and will be reviewed before Yogia
+            opens to the public.</p>
+
+        <section class="carte-texte avertissement-sante">
+            <h2>Your health comes first</h2>
+            <p><strong>Yogia does not replace a teacher or a doctor.</strong> The tips, the voice and the camera
+                corrections are general guidance, not medical advice. Listen to your body: stop if you feel pain,
+                dizziness or discomfort. If you are pregnant, injured or have a health condition, ask a doctor before
+                practising.</p>
+        </section>
+
+        <section class="carte-texte">
+            <h2>Who provides Yogia</h2>
+            <p>Yogia is provided by <strong>Karmaandco</strong>, <strong>France</strong>.
+                Contact: <strong>kevinkaramel@gmail.com</strong>.</p>
+        </section>
+
+        <section class="carte-texte">
+            <h2>Your account</h2>
+            <ul>
+                <li>Keep your password private. You are responsible for what is done with your account.</li>
+                <li>You can export your data or delete your account at any time from the account menu.</li>
+                <li>We may close an account that is used to harm the service or other people.</li>
+            </ul>
+        </section>
+
+        <section class="carte-texte">
+            <h2>Your content</h2>
+            <p>The flows you create belong to you. We only store them to show them to you.</p>
+        </section>
+
+        <section class="carte-texte">
+            <h2>The service</h2>
+            <p>Yogia is free for now and is still evolving: features may change, and the service may sometimes be
+                unavailable.
+                We do our best, but we can't guarantee that it will always work without errors.</p>
+            <p>Within the limits allowed by law, we are not responsible for injuries or losses resulting from the
+                practice of yoga
+                with Yogia. <strong></strong></p>
+        </section>
+
+        <section class="carte-texte">
+            <h2>Changes and applicable law</h2>
+            <p>We may update these terms; the date at the top will change. These terms are governed by the law of
+                <strong>France</strong>.
+            </p>
+            <p><a href="privacy.html">Read the Privacy Policy</a></p>
+        </section>
+    </main>
+
+    <script src="donnees.js"></script>
+    <script src="avatar.js"></script>
+    <!-- Supabase (les comptes et la base en ligne), version exacte, avec son empreinte
+         « integrity » : le navigateur refuse le fichier s'il a été modifié -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"
+        integrity="sha384-8ljL080xacUYrqBXUJRcP68fd1dVCh9qK/xi9QMzxUgOVNycXp0s6mBZAjBMp9W0"
+        crossorigin="anonymous"></script>
+    <script src="config.js"></script>
+    <script src="hors-ligne-regles.js"></script>
+    <script src="profils.js"></script>
+    <script src="entete.js"></script>
+    <script src="flows.js"></script>
+    <!-- Le mode hors-ligne et le numéro de version -->
+    <script src="version.js"></script>
+    <script src="hors-ligne.js"></script>
+</body>
+
+</html>

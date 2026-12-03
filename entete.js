@@ -75,6 +75,21 @@ function construireEntete() {
     document.body.prepend(entete);
     // La barre d'onglets du bas : le CSS ne l'affiche que sur les petits écrans.
     document.body.append(construireOngletsMobile(pageActuelle));
+    // Le pied de page : confidentialité, conditions et numéro de version.
+    document.body.append(construirePiedDePage());
+}
+
+// --- Le pied de page, commun à toutes les pages ---
+
+function construirePiedDePage() {
+    const pied = creerElement("footer", "pied-page");
+    const confidentialite = creerElement("a", "", "Privacy");
+    confidentialite.href = "privacy.html";
+    const conditions = creerElement("a", "", "Terms");
+    conditions.href = "terms.html";
+    // Le numéro est écrit par hors-ligne.js (voir texteVersion).
+    pied.append(confidentialite, conditions, creerElement("span", "version-appli"));
+    return pied;
 }
 
 // --- À droite de la bannière : le compte ---
@@ -122,7 +137,15 @@ function creerZoneCompte() {
 
     // Le numéro de version (version.js), pour savoir quelle version tourne.
     const version = creerElement("p", "version-appli", typeof texteVersion === "function" ? texteVersion() : "");
-    menuProfil.append(email, lienDashboard, boutonExport, boutonDeconnexion, version);
+    const lienConfidentialite = creerElement("a", "", "Privacy & terms");
+    lienConfidentialite.href = "privacy.html";
+    // « Delete my account » : rangé tout en bas, en rouge, avec une fenêtre de confirmation.
+    const boutonSuppression = creerElement("button", "action-danger", "Delete my account");
+    boutonSuppression.addEventListener("click", () => {
+        menuProfil.hidden = true;
+        ouvrirSuppressionCompte();
+    });
+    menuProfil.append(email, lienDashboard, boutonExport, lienConfidentialite, boutonDeconnexion, boutonSuppression, version);
     boutonProfil.addEventListener("click", () => {
         menuProfil.hidden = !menuProfil.hidden;
     });
@@ -235,9 +258,14 @@ function ouvrirConnexion(modeDeDepart = "connexion") {
 
     const separateur = creerElement("p", "separateur", "or");
     const boutonsExternes = creerBoutonsExternes(message);
-    const mention = creerElement("p", "compteur avertissement-demo",
-        "Your account is kept safely by our account service (Supabase, servers in Europe). " +
-        "Your camera video never leaves your device.");
+    // La mention sous le formulaire, avec les liens vers les conditions et la confidentialité.
+    const mention = creerElement("p", "compteur avertissement-demo");
+    const lienConditions = creerElement("a", "", "Terms");
+    lienConditions.href = "terms.html";
+    const lienConfidentialite = creerElement("a", "", "Privacy Policy");
+    lienConfidentialite.href = "privacy.html";
+    mention.append("By creating an account, you agree to the ", lienConditions, " and the ", lienConfidentialite,
+        ". Your camera video never leaves your device.");
 
     let mode = modeDeDepart;
     function afficherMode(nouveauMode) {
@@ -330,6 +358,59 @@ function ouvrirNouveauMotDePasse() {
 }
 
 window.addEventListener("yogia:nouveau-mot-de-passe", ouvrirNouveauMotDePasse);
+
+// --- « Delete my account » : la fenêtre de confirmation ---
+// Une confirmation forte : on propose d'abord d'exporter ses données, puis il
+// faut taper DELETE. C'est définitif : les flows et les séances sont effacés.
+
+function ouvrirSuppressionCompte() {
+    const fenetre = creerFenetre("Delete my account", "fenetre-suppression");
+    const explication = creerElement("p", "",
+        "This permanently deletes your Yogia account, your flows and your session history. It can't be undone.");
+    const message = creerElement("p", "message-connexion");
+    message.setAttribute("role", "status");
+
+    const exporter = creerElement("button", "bouton-secondaire bouton-large", "1. Export my data first (recommended)");
+    exporter.type = "button";
+    exporter.addEventListener("click", async () => {
+        try {
+            telechargerJson("yogia-my-data.json", await exporterMesDonnees());
+            afficherMessage(message, "info", "Your data file has been downloaded.");
+        } catch (erreur) {
+            afficherMessage(message, "erreur", erreur.message);
+        }
+    });
+
+    const formulaire = creerElement("form", "formulaire-connexion");
+    const [etiquette, champ] = creerChamp("champ-confirmation", "2. Type DELETE to confirm", "text", "off");
+    champ.autocapitalize = "characters";
+    champ.spellcheck = false;
+    const supprimer = creerElement("button", "bouton-danger bouton-large", "Delete my account forever");
+    supprimer.type = "submit";
+    supprimer.disabled = true;
+    champ.addEventListener("input", () => {
+        supprimer.disabled = champ.value.trim() !== "DELETE";
+    });
+    formulaire.append(etiquette, champ, supprimer);
+    formulaire.addEventListener("submit", async (evenement) => {
+        evenement.preventDefault();
+        if (champ.value.trim() !== "DELETE") return;
+        supprimer.disabled = exporter.disabled = true;
+        afficherMessage(message, "info", "Deleting your account…");
+        const resultat = await supprimerMonCompte();
+        if (resultat.ok) {
+            afficherMessage(message, "info", "Your account has been deleted. Take care!");
+            setTimeout(() => { window.location.href = "index.html"; }, 1800);
+        } else {
+            supprimer.disabled = exporter.disabled = false;
+            afficherMessage(message, "erreur", resultat.erreur);
+        }
+    });
+
+    fenetre.append(explication, exporter, message, formulaire);
+    document.body.append(fenetre);
+    fenetre.showModal();
+}
 
 // --- Importer les données de ce navigateur dans le compte ---
 // À la première connexion, s'il reste des flows ou des séances d'avant

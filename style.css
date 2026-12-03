@@ -2526,3 +2526,90 @@ main > .version-appli {
     margin-top: 24px;
     text-align: center;
 }
+
+/* ==========================================================
+   Version 13 : confidentialité, conditions, suppression du compte
+   ========================================================== */
+
+/* Les pages de texte (Privacy, Terms) : une colonne confortable à lire */
+.page-texte {
+    max-width: 780px;
+}
+
+.carte-texte {
+    margin-bottom: 12px;
+    padding: 16px 20px;
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-carte);
+    box-shadow: var(--ombre);
+}
+
+.carte-texte h2 {
+    margin: 0 0 8px;
+    font-size: 1.1rem;
+}
+
+.carte-texte p,
+.carte-texte li {
+    line-height: 1.6;
+}
+
+.carte-texte ul {
+    padding-left: 20px;
+}
+
+.avertissement-sante {
+    border-left: 5px solid var(--couleur-touche);
+}
+
+.bandeau-brouillon {
+    margin-bottom: 12px;
+}
+
+/* Le pied de page */
+.pied-page {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 18px;
+    padding: 24px 16px 32px;
+    font-size: 0.85rem;
+    color: var(--couleur-texte-doux);
+}
+
+.pied-page a {
+    color: inherit;
+}
+
+.pied-page .version-appli {
+    padding: 0;
+}
+
+/* « Delete my account » : en rouge, pour qu'on ne le confonde pas */
+.menu-profil .action-danger {
+    color: var(--couleur-erreur);
+}
+
+.bouton-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 16px;
+    padding: 9px 20px;
+    border: 2px solid var(--couleur-erreur);
+    border-radius: 999px;
+    background-color: var(--couleur-erreur);
+    color: var(--couleur-carte);
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.bouton-danger:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.fenetre-suppression .bouton-secondaire.bouton-large {
+    margin-top: 8px;
+}

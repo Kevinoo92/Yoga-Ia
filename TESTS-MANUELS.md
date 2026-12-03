@@ -6,7 +6,7 @@ Les tests automatiques (`tests.html`) vérifient les calculs et les données. Ce
 
 ## 0. Les tests automatiques
 
-- [ ] `tests.html` → la page affiche « 108 tests passed, 0 failed ».
+- [ ] `tests.html` → la page affiche « 112 tests passed, 0 failed ».
 
 ## Poses (`index.html`)
 
@@ -113,3 +113,17 @@ Avant : la version 12 est poussée, et tu as ouvert Yogia une fois avec internet
 - [ ] V12 · après un nouveau « Push origin », rouvre Yogia → le bandeau « A new version of Yogia is available » apparaît ; « Reload » affiche la nouvelle version (le numéro change dans le menu du compte).
 - [ ] V12 · pendant une séance Practice, si le bandeau apparaît → « Reload » attend la fin de la séance.
 - [ ] V12 · en local avec `npx serve` → la version affichée est « Development version » et tes changements apparaissent tout de suite (pas de copie gardée).
+
+## RGPD : confidentialité et suppression du compte (V13)
+
+Avant : la fonction `supprimer-compte` est déployée dans Supabase (voir les explications de la version 13). Utilise un **compte de test** (par exemple ton email avec « +test » : prenom+test@gmail.com), jamais ton vrai compte.
+
+- [ ] V13 · en bas de chaque page → les liens « Privacy » et « Terms », et le numéro de version.
+- [ ] V13 · `privacy.html` et `terms.html` → les textes s'affichent ; il ne reste plus aucun « [À COMPLÉTER] » (une fois que tu les as remplis).
+- [ ] V13 · fenêtre « Create account » → la phrase « By creating an account, you agree to the Terms and the Privacy Policy », avec les deux liens.
+- [ ] V13 · crée un compte de test, crée un flow et termine une séance.
+- [ ] V13 · menu du compte → « Export my data » → le fichier contient le flow et la séance.
+- [ ] V13 · menu du compte → « Delete my account » → le bouton rouge reste grisé tant que DELETE n'est pas tapé.
+- [ ] V13 · tape DELETE → « Your account has been deleted » → retour à l'accueil, déconnecté.
+- [ ] V13 · Supabase → Authentication → Users : le compte de test a disparu ; Table Editor → flows, seances et profiles : ses lignes aussi.
+- [ ] V13 · essaie de te reconnecter avec ce compte de test → « Wrong email or password ».

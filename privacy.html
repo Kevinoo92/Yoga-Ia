@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Yogia: privacy</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- L'appli installable sur l'écran d'accueil (PWA) -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="theme-color" content="#f3f7f8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#10201f" media="(prefers-color-scheme: dark)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Yogia">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+
+<body>
+    <main class="page page-texte">
+        <header class="entete-page">
+            <div class="textes-entete">
+                <h1>Privacy Policy</h1>
+                <p class="accroche">What Yogia keeps about you, and why. Last updated: 3 December 2026.</p>
+            </div>
+        </header>
+        <!-- ⚠️ Pour Kevin : ce texte est un BROUILLON. Remplace chaque [À COMPLÉTER],
+             puis fais-le relire (ce n'est pas un avis juridique), surtout avant la
+             monétisation. Retire ensuite ce bandeau « Draft ». -->
+        <p class="bandeau-info bandeau-brouillon">Draft: this page is being finalised and will be reviewed before Yogia
+            opens to the public.</p>
+
+        <section class="carte-texte">
+            <h2>Who we are</h2>
+            <p>Yogia is run by <strong>Karmaandco</strong>,
+                based in <strong>France</strong>. For any question about your data, write to
+                <strong>Karmaandco@gmail.com</strong>.
+            </p>
+        </section>
+
+        <section class="carte-texte">
+            <h2>The short version</h2>
+            <ul>
+                <li><strong>Your camera video never leaves your device.</strong> The pose detection runs in your
+                    browser. No image or video is sent or stored.</li>
+                <li>No ads, no tracking, no analytics, no selling of data.</li>
+                <li>You can download all your data, or delete your account, at any time from the account menu.</li>
+            </ul>
+        </section>
+
+        <section class="carte-texte">
+            <h2>What we store</h2>
+            <p><strong>Without an account</strong>, everything (your flows, your session history, your settings) stays
+                in
+                your browser, on your device. We don't receive it.</p>
+            <p><strong>With an account</strong>, we store:</p>
+            <ul>
+                <li>your email address and your password (the password is kept in a protected form by our account
+                    service, never readable);</li>
+                <li>the name you chose, and your level if you set one;</li>
+                <li>the flows you create (their name and poses);</li>
+                <li>your session history: date, flow, duration and poses practised.</li>
+            </ul>
+            <p>Your settings (voice, live coaching, collapsed flows) and an offline copy of your data stay on your
+                device.</p>
+            <p>We don't store health information, and we ask you not to write any in your flow names.</p>
+        </section>
+
+        <section class="carte-texte">
+            <h2>Why</h2>
+            <p>Only to provide Yogia: to let you log in, keep your flows and show your statistics on every device.
+                This is necessary to provide the service you asked for.</p>
+        </section>
+
+        <section class="carte-texte">
+            <h2>Where, and who helps us</h2>
+            <ul>
+                <li><strong>Supabase</strong> stores your account and your data, on servers located in
+                    <strong>West Europe</strong>. It also sends the account emails.
+                </li>
+                <li><strong>Netlify</strong> hosts the Yogia website. Like any web host, it receives technical
+                    information such as your IP address.</li>
+                <li><strong>jsDelivr</strong> and <strong>Google Cloud Storage</strong> deliver the code libraries and
+                    the pose detection model
+                    that your browser downloads. They see your IP address when you download them, but no personal data
+                    from Yogia.</li>
+            </ul>
+        </section>
+
+        <section class="carte-texte">
+            <h2>How long</h2>
+            <p>We keep your data as long as you have an account. When you delete your account, your account, flows and
+                sessions are deleted immediately from our database. They may remain for a short time in our service
+                providers'
+                backups, which are then erased automatically.</p>
+        </section>
+
+        <section class="carte-texte">
+            <h2>Your rights</h2>
+            <ul>
+                <li><strong>Access and portability:</strong> account menu → <em>Export my data</em> downloads everything
+                    in a file.</li>
+                <li><strong>Deletion:</strong> account menu → <em>Delete my account</em>.</li>
+                <li><strong>Correction:</strong> write to us at the address above.</li>
+                <li>You can also complain to your data protection authority
+                    (<strong>CNIL</strong>).</li>
+            </ul>
+        </section>
+
+        <section class="carte-texte">
+            <h2>Children</h2>
+            <p>Yogia is not intended for children under <strong>16</strong>.</p>
+        </section>
+
+        <section class="carte-texte">
+            <h2>Changes</h2>
+            <p>If this policy changes, we'll update the date at the top of this page, and tell you in the app for
+                important changes.</p>
+            <p><a href="terms.html">Read the Terms of use</a></p>
+        </section>
+    </main>
+
+    <script src="donnees.js"></script>
+    <script src="avatar.js"></script>
+    <!-- Supabase (les comptes et la base en ligne), version exacte, avec son empreinte
+         « integrity » : le navigateur refuse le fichier s'il a été modifié -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"
+        integrity="sha384-8ljL080xacUYrqBXUJRcP68fd1dVCh9qK/xi9QMzxUgOVNycXp0s6mBZAjBMp9W0"
+        crossorigin="anonymous"></script>
+    <script src="config.js"></script>
+    <script src="hors-ligne-regles.js"></script>
+    <script src="profils.js"></script>
+    <script src="entete.js"></script>
+    <script src="flows.js"></script>
+    <!-- Le mode hors-ligne et le numéro de version -->
+    <script src="version.js"></script>
+    <script src="hors-ligne.js"></script>
+</body>
+
+</html>

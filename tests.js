@@ -314,7 +314,14 @@ function creerFauxClient(idUtilisateur) {
         }
         return constructeur;
     }
-    const client = { from: requete, tables, horsLigne: false };
+    const client = {
+        from: requete, tables, horsLigne: false,
+        // La fausse Edge Function : « reponseFonction » dit ce qu'elle doit répondre.
+        reponseFonction: { data: { ok: true }, error: null },
+        appelsFonction: [],
+        functions: { invoke: async (nom) => { client.appelsFonction.push(nom); return client.reponseFonction; } },
+        auth: { signOut: async () => ({ error: null }) },
+    };
     return client;
 }
 
@@ -386,6 +393,29 @@ async function testsAsynchrones() {
     for (const cle of ["iaYoga.fileAttente.utilisateur-1", "iaYoga.copie.flows.utilisateur-1", "iaYoga.copie.seances.utilisateur-1"]) {
         localStorage.removeItem(cle);
     }
+
+    // --- Delete my account (version 13) ---
+    // On garde de côté le compte réellement connecté dans ce navigateur, pour le remettre après.
+    const compteAvant = localStorage.getItem("iaYoga.compte");
+    localStorage.setItem("iaYoga.copie.flows.utilisateur-1", "[]");
+    localStorage.setItem("iaYoga.fileAttente.utilisateur-1", "[]");
+    faux.reponseFonction = { data: null, error: { message: "Edge Function returned a non-2xx status code",
+        context: { status: 404, json: async () => ({}) } } };
+    const sansFonction = await supprimerMonCompte();
+    verifier("Delete my account: a clear message if the server function isn't set up yet",
+        !sansFonction.ok && sansFonction.erreur.includes("isn't set up yet"));
+    faux.reponseFonction = { data: null, error: { message: "non-2xx", context: { status: 401, json: async () => ({ erreur: "Your session has expired: log in again." }) } } };
+    verifier("Delete my account: the server's own message is shown",
+        (await supprimerMonCompte()).erreur === "Your session has expired: log in again.");
+    faux.reponseFonction = { data: { ok: true }, error: null };
+    const supprime = await supprimerMonCompte();
+    verifier("Delete my account: calls the 'supprimer-compte' function and cleans this device",
+        supprime.ok && faux.appelsFonction.at(-1) === "supprimer-compte" &&
+        localStorage.getItem("iaYoga.copie.flows.utilisateur-1") === null &&
+        localStorage.getItem("iaYoga.fileAttente.utilisateur-1") === null);
+    definirClientPourTests(faux, null);
+    verifier("Delete my account: refused when nobody is logged in", (await supprimerMonCompte()).erreur === "Log in first.");
+    if (compteAvant !== null) localStorage.setItem("iaYoga.compte", compteAvant);
 
     // On remet tout comme avant (pas de compte, pas de faux client).
     definirClientPourTests(null, null);

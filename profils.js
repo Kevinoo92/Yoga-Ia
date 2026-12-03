@@ -390,6 +390,48 @@ function cleImportRefuse(profil) {
     return "iaYoga.importRefuse." + profil.id;
 }
 
+// --- « Delete my account » ---
+// La suppression elle-même se fait sur le serveur, dans l'Edge Function
+// « supprimer-compte » (supabase/functions/supprimer-compte/index.ts) : seule
+// elle a le droit de supprimer un compte. Ici, on l'appelle, puis on nettoie
+// ce que ce compte avait laissé dans ce navigateur.
+
+const PREFIXES_DONNEES_DU_COMPTE = ["iaYoga.copie.flows.", "iaYoga.copie.seances.", "iaYoga.fileAttente.",
+    "iaYoga.importRefuse.", "iaYoga.mesFlows.", "iaYoga.seances."];
+
+function effacerDonneesLocalesDuCompte(profil) {
+    for (const prefixe of PREFIXES_DONNEES_DU_COMPTE) effacerStockage(prefixe + profil.id);
+}
+
+async function supprimerMonCompte() {
+    const profil = await utilisateurConnecte();
+    if (!profil || !clientSupabase) return { ok: false, erreur: "Log in first." };
+    if (!navigator.onLine) return { ok: false, erreur: "You're offline: you can delete your account when you're back online." };
+    const { error } = await clientSupabase.functions.invoke("supprimer-compte", { method: "POST" });
+    if (error) {
+        let message = traduireErreur(error);
+        // La fonction renvoie un message précis dans { erreur: "…" } : on l'affiche s'il existe.
+        try {
+            const corps = await error.context.json();
+            if (corps && corps.erreur) message = corps.erreur;
+        } catch (erreurLecture) {
+            // pas de corps lisible : on garde le message général
+        }
+        if (error.context && error.context.status === 404) {
+            message = "Account deletion isn't set up yet on the server (the 'supprimer-compte' function is missing).";
+        }
+        return { ok: false, erreur: message };
+    }
+    effacerDonneesLocalesDuCompte(profil);
+    try {
+        await clientSupabase.auth.signOut({ scope: "local" }); // le compte n'existe plus : on oublie juste la session
+    } catch (erreur) {
+        // rien à faire
+    }
+    memoriserCompte(null);
+    return { ok: true };
+}
+
 // --- « Export my data » : toutes ses données dans un fichier ---
 
 async function exporterMesDonnees() {
