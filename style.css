@@ -2450,3 +2450,23 @@ html {
         min-height: 40px;
     }
 }
+
+/* ==========================================================
+   Version 11 : les vrais comptes
+   ========================================================== */
+
+/* « Forgot password? » et « ← Back to log in », discrets sous les champs */
+.lien-oubli {
+    display: block;
+    margin: 8px 0 0 auto;
+    padding: 4px 0;
+    font-size: 0.85rem;
+}
+
+.formulaire-connexion .lien-oubli:last-child {
+    margin: 12px auto 0;
+}
+
+.menu-profil button:disabled {
+    opacity: 0.6;
+}

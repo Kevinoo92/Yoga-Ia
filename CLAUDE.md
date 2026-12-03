@@ -6,7 +6,8 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 
 - HTML, CSS et JavaScript, **sans framework** ni étape de compilation.
 - MediaPipe `@mediapipe/tasks-vision@0.10.21` (chargé depuis jsDelivr) pour détecter le squelette à la caméra.
-- `localStorage` pour toutes les données (comptes, flows créés, séances). Il n'y a pas de serveur.
+- Supabase (projet `hrtwlgufvdohsswjlmje`, Europe) pour les comptes (Supabase Auth : email + mot de passe, confirmation par email, mot de passe oublié) et les données des utilisateurs connectés (tables `profiles`, `flows`, `seances`, protégées par RLS). supabase-js `2.47.10` est chargé depuis jsDelivr avec son empreinte `integrity`. La clé publishable est dans `config.js` (publique par conception) ; ne jamais mettre de clé secret / service_role dans le dépôt.
+- `localStorage` pour les invités (non connectés) et les réglages (voix, flows repliés…).
 - Lancement en local : `npx serve` dans le dossier, puis http://localhost:3000.
 - Mise en ligne : Netlify (dépôt GitHub privé). `netlify.toml` lance `node scripts/construire.js`, qui copie les fichiers de l'appli (html, js, css, sans `tests.html` ni `tests.js`) dans `dist/` (ignoré par Git), puis publie `dist/`. Les en-têtes de sécurité (Content-Security-Policy, Permissions-Policy camera=(self)…) sont dans `netlify.toml` : toute nouvelle adresse externe (par exemple Supabase) doit y être ajoutée, sinon le navigateur la bloque.
 - Plan retenu pour la suite : Supabase pour les comptes, la base de données et l'IA (Edge Function, la clé ne va jamais dans le navigateur).
@@ -22,10 +23,12 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 | `camera.html` + `camera.js` | Page Alignment : vérifie la posture choisie (`?posture=id`) (module ES) |
 | `dashboard.html` + `dashboard.js` | Page Dashboard : les statistiques de l'utilisateur |
 | `donnees.js` | Les données : postures (`niveau`, `tenue`, `conseils`, `bienfaits`, `alignementCles`, `precautions`, `zones`, `deuxCotes`, et pour les dynamiques `dynamique`, `avatarB`, `phases`), `NIVEAUX`, `ZONES`, `FLOWS_DE_BASE`, `trouverPosture` |
-| `flows.js` | Les flows : lecture et écriture, durées (`etapeTenue`, `tenuePourNiveau`), générateur par niveau, carrousel partagé (`creerCadreDefilant`), repli, brouillon de création (sessionStorage) |
+| `flows.js` | Les flows : lecture et écriture (async : en ligne si connecté, sinon localStorage), durées (`etapeTenue`, `tenuePourNiveau`), générateur par niveau, carrousel partagé (`creerCadreDefilant`), repli, brouillon de création (sessionStorage) |
 | `conseils-flow.js` | La boîte « Flow advice » : `conseilsPourFlow` (fonctions pures, testées) |
 | `fiche-posture.js` | La fiche détaillée d'une posture (`ouvrirFiche`), utilisée par Poses, Flows et Practice |
-| `profils.js` | Les comptes (démo locale, mot de passe stocké en SHA-256 avec un sel), `cleUtilisateur`, l'historique des séances |
+| `config.js` | L'adresse Supabase, la clé publique et `ADRESSE_RETOUR` (où revenir après un email, à adapter pour Capacitor) |
+| `profils.js` | Les comptes avec Supabase Auth (`creerCompte`, `connecterAvecEmail`, `envoyerLienMotDePasse`, `changerMotDePasse`, `seDeconnecter`, `profilActuel`, `utilisateurConnecte`), les séances (`lireSeances`, `enregistrerSeance`, async), l'import des données locales et « Export my data » |
+| `supabase/migrations/001_init.sql` | La base : tables, RLS, déclencheur qui crée le profil. À exécuter dans le SQL Editor de Supabase ; chaque changement de la base = un nouveau fichier numéroté |
 | `entete.js` | La bannière (logo, menu, connexion) commune à toutes les pages |
 | `avatar.js` | Le dessin SVG du pantin (buste en capsule, membres d'épaisseurs différentes, mains), son animation, les postures dynamiques et les deux vues profil / face (`dessinerPosture`, `avatarSelonVue`, `creerChoixVue`) |
 | `alignement.js` | Le calcul des angles et la comparaison avec les règles d'alignement |
@@ -51,6 +54,7 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 - Vue de face : `avatarFace` (avec `epaule2`, `hanche2`) et `vueParDefaut`. Entre deux vues différentes, le pantin apparaît en fondu au lieu de se déformer.
 - Une posture dynamique alterne ses deux formes toutes les demi-respirations, et respecte `prefers-reduced-motion`.
 - Le coach vocal ne parle que pendant les tenues de 3 respirations ou plus : erreur stable 1,75 s, une phrase toutes les 6 s au plus, pas la même phrase avant 12 s, jamais par-dessus la voix. Tout reste local (pas d'IA en ligne).
+- Les fonctions de données sont `async` : les pages les attendent avec `await` et affichent un message si internet ne répond pas. Les tests utilisent un faux client Supabase (`definirClientPourTests`) : jamais de vrai compte dans les tests automatiques.
 - Les tests de `tests.html` doivent rester tous verts : les relancer après chaque modification, et ajouter des tests pour toute nouvelle fonction.
 - Vérifier la syntaxe avec `node --check` (pour les modules : `node --check --input-type=module < fichier.js`).
 
@@ -63,6 +67,11 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 
 ## Pistes pour la suite
 
-- Une vraie connexion avec Supabase Auth, qui remplacera `profils.js`, puis l'IA personnalisée (Claude via une Edge Function Supabase) et, à terme, la monétisation.
+- « Continue with Google » (identifiant OAuth Google Cloud) ; « Sign in with Apple » avec l'appli iPhone.
+- « Delete my account » : une Edge Function Supabase avec la clé secrète (jamais dans le navigateur).
+- Un vrai service d'emails (par exemple Resend) : l'envoi par défaut de Supabase est limité à quelques emails par heure.
+- Une page « Privacy » (RGPD).
+- L'IA personnalisée (Claude via une Edge Function Supabase), puis la monétisation (Stripe sur le web, achats intégrés sur l'App Store).
+- L'appli iPhone / Android avec Capacitor.
 - Une version française de l'interface.
 - Un service worker pour le mode hors-ligne de l'appli installée.

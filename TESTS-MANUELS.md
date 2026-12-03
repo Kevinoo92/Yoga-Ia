@@ -6,7 +6,7 @@ Les tests automatiques (`tests.html`) vérifient les calculs et les données. Ce
 
 ## 0. Les tests automatiques
 
-- [ ] `tests.html` → la page affiche « 86 tests passed, 0 failed ».
+- [ ] `tests.html` → la page affiche « 94 tests passed, 0 failed ».
 
 ## Poses (`index.html`)
 
@@ -83,3 +83,19 @@ Les tests automatiques (`tests.html`) vérifient les calculs et les données. Ce
 - [ ] V10 · iPhone (Safari) : bouton Partager → « Sur l'écran d'accueil » → l'icône ◎ Yogia apparaît ; en l'ouvrant, Yogia s'affiche en plein écran, sans la barre de Safari.
 - [ ] V10 · Android (Chrome) : menu ⋮ → « Installer l'application » (ou « Ajouter à l'écran d'accueil ») → même résultat.
 - [ ] V10 · sur ordinateur → rien n'a changé : le menu est toujours en haut, pas de barre en bas.
+
+## Les vrais comptes avec Supabase (V11)
+
+Avant : le script `supabase/migrations/001_init.sql` a été exécuté dans Supabase, et les adresses de retour sont réglées (voir les explications de la version 11).
+
+- [ ] V11 · « Sign up » avec ton vrai email → message « We sent a confirmation link… » ; l'email arrive (regarde aussi dans les spams).
+- [ ] V11 · clique sur le lien de l'email → tu reviens sur Yogia, connecté : ton nom est en haut à droite.
+- [ ] V11 · Supabase → Table Editor → profiles → une ligne avec ton nom.
+- [ ] V11 · crée un flow → il apparaît dans Supabase → Table Editor → flows, et sur ton téléphone une fois connecté avec le même compte.
+- [ ] V11 · termine une séance → une ligne dans seances, et le Dashboard la compte (sur l'ordinateur ET sur le téléphone).
+- [ ] V11 · « Log out », puis « Log in » avec un mauvais mot de passe → « Wrong email or password » ; avec le bon → connecté.
+- [ ] V11 · « Forgot password? » → un email arrive ; le lien ouvre Yogia avec la fenêtre « Choose a new password » ; le nouveau mot de passe marche.
+- [ ] V11 · si tu avais des flows ou des séances sur cet appareil avant : à la première connexion, la fenêtre « Keep your progress? » les propose ; « Import » les ajoute au compte.
+- [ ] V11 · menu du compte → « Export my data » → un fichier yogia-my-data.json se télécharge, avec tes flows et tes séances.
+- [ ] V11 · déconnecté (invité) → tu peux toujours créer des flows ; ils restent sur cet appareil.
+- [ ] V11 · deux comptes différents → chacun ne voit que ses propres flows et séances.

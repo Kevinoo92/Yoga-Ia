@@ -1,33 +1,51 @@
 // Tout ce qui concerne les flows : ceux fournis avec l'appli (FLOWS_DE_BASE,
-// dans donnees.js) et ceux que tu crées, enregistrés dans le navigateur.
+// dans donnees.js) et ceux que tu crées.
+// Tes flows sont enregistrés en ligne si tu es connecté (table « flows » de
+// Supabase), sinon dans ce navigateur (localStorage).
+//
+// Ces fonctions renvoient des « promesses » (async) : la réponse d'internet
+// prend un petit moment, on l'attend avec « await ».
 
 // Réglage : la durée d'une respiration, en secondes.
 const DUREE_RESPIRATION = 2.5;
 
-// Le nom sous lequel tes flows sont rangés dans le navigateur.
+// Le nom sous lequel les flows d'un invité sont rangés dans le navigateur.
 const CLE_MES_FLOWS = "iaYoga.mesFlows";
 
-// localStorage est une petite mémoire du navigateur, qui reste après la
-// fermeture de la page. Les fonctions lireStockage et ecrireStockage
-// (dans profils.js) s'occupent de transformer les données en texte.
-// Chaque utilisateur a ses propres flows (voir cleUtilisateur dans profils.js).
-function lireMesFlows() {
+// Une ligne de la table « flows » ↔ un flow dans l'appli.
+function ligneVersFlow(ligne) {
+    return { id: ligne.id, titre: ligne.titre, description: "Created by you", personnel: true, etapes: ligne.etapes || [] };
+}
+
+function flowVersLigne(flow) {
+    return { titre: String(flow.titre).slice(0, 80) || "My flow", etapes: flow.etapes || [] };
+}
+
+async function lireMesFlows() {
+    const profil = await utilisateurConnecte();
+    if (profil && clientSupabase) {
+        const { data, error } = await clientSupabase.from("flows").select("*").order("created_at", { ascending: true });
+        if (error) throw new Error(traduireErreur(error));
+        return data.map(ligneVersFlow);
+    }
     return lireStockage(cleUtilisateur(CLE_MES_FLOWS), []);
 }
 
-function enregistrerMesFlows(liste) {
-    return ecrireStockage(cleUtilisateur(CLE_MES_FLOWS), liste);
+async function tousLesFlows() {
+    return [...FLOWS_DE_BASE, ...await lireMesFlows()];
 }
 
-function tousLesFlows() {
-    return [...FLOWS_DE_BASE, ...lireMesFlows()];
+async function trouverFlow(id) {
+    return (await tousLesFlows()).find((flow) => flow.id === id);
 }
 
-function trouverFlow(id) {
-    return tousLesFlows().find((flow) => flow.id === id);
-}
-
-function ajouterFlow(titre, etapes) {
+async function ajouterFlow(titre, etapes) {
+    const profil = await utilisateurConnecte();
+    if (profil && clientSupabase) {
+        const { data, error } = await clientSupabase.from("flows").insert(flowVersLigne({ titre, etapes })).select().single();
+        if (error) throw new Error(traduireErreur(error));
+        return ligneVersFlow(data);
+    }
     const flow = {
         id: "my-flow-" + Date.now(), // Date.now() donne un nombre unique
         titre: titre,
@@ -35,12 +53,18 @@ function ajouterFlow(titre, etapes) {
         personnel: true,
         etapes: etapes,
     };
-    enregistrerMesFlows([...lireMesFlows(), flow]);
+    ecrireStockage(cleUtilisateur(CLE_MES_FLOWS), [...lireStockage(cleUtilisateur(CLE_MES_FLOWS), []), flow]);
     return flow;
 }
 
-function supprimerFlow(id) {
-    enregistrerMesFlows(lireMesFlows().filter((flow) => flow.id !== id));
+async function supprimerFlow(id) {
+    const profil = await utilisateurConnecte();
+    if (profil && clientSupabase) {
+        const { error } = await clientSupabase.from("flows").delete().eq("id", id);
+        if (error) throw new Error(traduireErreur(error));
+        return;
+    }
+    ecrireStockage(cleUtilisateur(CLE_MES_FLOWS), lireStockage(cleUtilisateur(CLE_MES_FLOWS), []).filter((flow) => flow.id !== id));
 }
 
 // Durée d'un flow en secondes.

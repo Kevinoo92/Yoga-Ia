@@ -237,18 +237,99 @@ const melange = melangerPostures(trouverPosture("samasthiti").avatar, trouverPos
 verifier("Blending a side and a front view gives every joint (no hole in the drawing)",
     articulationsFace.every((a) => Array.isArray(melange[a]) && !melange[a].some(Number.isNaN)));
 
-// Les tests du mot de passe sont « async » : le calcul de l'empreinte prend un moment.
-async function testsAsynchrones() {
-    // L'empreinte SHA-256 de « abc » est connue : on vérifie qu'on trouve la même.
-    const empreinteAbc = await empreinteMotDePasse("abc", "");
-    verifier("The password fingerprint is a correct SHA-256",
-        empreinteAbc === "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
-    const avecSel1 = await empreinteMotDePasse("my password", genererSel());
-    const avecSel2 = await empreinteMotDePasse("my password", genererSel());
-    verifier("The same password gives a different fingerprint with a different salt", avecSel1 !== avecSel2);
+// Test 17 : les comptes et la base en ligne, avec un FAUX Supabase.
+// Les vrais tests contre Supabase se font à la main (voir TESTS-MANUELS.md) :
+// ici, on vérifie notre code sans internet et sans créer de vrai compte.
+
+// Un faux client qui imite la petite partie de supabase-js qu'on utilise :
+// from(table).select() / insert() / delete() / eq() / order() / single().
+function creerFauxClient(idUtilisateur) {
+    const tables = { flows: [], seances: [], profiles: [] };
+    let compteur = 0;
+    function requete(nomTable) {
+        let operation = "select", valeurs = [], filtres = [], tri = null, une = false, renvoyer = false;
+        const constructeur = {
+            select() { if (operation === "select") operation = "select"; else renvoyer = true; return constructeur; },
+            insert(v) { operation = "insert"; valeurs = [].concat(v); return constructeur; },
+            delete() { operation = "delete"; return constructeur; },
+            eq(colonne, valeur) { filtres.push([colonne, valeur]); return constructeur; },
+            order(colonne, options) { tri = [colonne, options && options.ascending !== false]; return constructeur; },
+            single() { une = true; return constructeur; },
+            // « then » rend l'objet utilisable avec await, comme dans supabase-js.
+            then(succes, echec) { return Promise.resolve(executer()).then(succes, echec); },
+        };
+        function executer() {
+            const table = tables[nomTable];
+            // Comme RLS : on ne voit que ses propres lignes.
+            const visibles = () => table.filter((l) => l.user_id === idUtilisateur &&
+                filtres.every(([c, v]) => l[c] === v));
+            if (operation === "insert") {
+                const nouvelles = valeurs.map((v) => ({
+                    id: "id-" + (++compteur), user_id: idUtilisateur,
+                    created_at: new Date(Date.now() + compteur).toISOString(), ...v,
+                }));
+                table.push(...nouvelles);
+                return { data: renvoyer ? (une ? nouvelles[0] : nouvelles) : null, error: null };
+            }
+            if (operation === "delete") {
+                const aSupprimer = new Set(visibles());
+                tables[nomTable] = table.filter((l) => !aSupprimer.has(l));
+                return { data: null, error: null };
+            }
+            let lignes = visibles();
+            if (tri) lignes = [...lignes].sort((x, y) => (x[tri[0]] < y[tri[0]] ? -1 : 1) * (tri[1] ? 1 : -1));
+            return { data: une ? lignes[0] : lignes, error: null };
+        }
+        return constructeur;
+    }
+    return { from: requete, tables };
 }
 
-testsAsynchrones().finally(() => {
+async function testsAsynchrones() {
+    const faux = creerFauxClient("utilisateur-1");
+    definirClientPourTests(faux, { id: "utilisateur-1", email: "test@example.com", nom: "Test" });
+
+    const etapes = [etapeTenue(trouverPosture("cat-cow"), 5)];
+    const nouveau = await ajouterFlow("Morning test", etapes);
+    verifier("Online: a new flow is saved in the 'flows' table", faux.tables.flows.length === 1 &&
+        faux.tables.flows[0].titre === "Morning test" && nouveau.personnel === true);
+    const mesFlows = await lireMesFlows();
+    verifier("Online: your flows come back with their steps", mesFlows.length === 1 && mesFlows[0].etapes[0].posture === "cat-cow");
+    verifier("Online: the list of all flows has the base flows and yours",
+        (await tousLesFlows()).length === FLOWS_DE_BASE.length + 1);
+
+    // Une ligne d'un autre utilisateur : on ne doit pas la voir (comme avec RLS).
+    faux.tables.flows.push({ id: "autre", user_id: "utilisateur-2", titre: "Not mine", etapes: [], created_at: "2026-01-01" });
+    verifier("Online: you never see someone else's flows", (await lireMesFlows()).every((f) => f.titre !== "Not mine"));
+
+    await supprimerFlow(nouveau.id);
+    verifier("Online: deleting a flow removes it", (await lireMesFlows()).length === 0);
+
+    await enregistrerSeance({ flowId: "sun-a", titre: "Sun Salutation A", secondes: 37.5, postures: ["samasthiti"] });
+    const seances = await lireSeances();
+    verifier("Online: a finished session is saved and read back for the Dashboard",
+        seances.length === 1 && seances[0].flowId === "sun-a" && seances[0].secondes === 38 && Boolean(seances[0].date));
+
+    const export_ = await exporterMesDonnees();
+    verifier("Export my data: the file has your account, flows and sessions",
+        export_.account.email === "test@example.com" && Array.isArray(export_.flows) && export_.sessions.length === 1);
+
+    verifier("A row of the 'flows' table becomes a flow of the app, and back",
+        flowVersLigne(ligneVersFlow({ id: "x", titre: "T", etapes: etapes })).titre === "T");
+    verifier("Supabase errors are turned into simple sentences",
+        traduireErreur({ message: "Invalid login credentials" }) === "Wrong email or password." &&
+        traduireErreur({ message: "Email not confirmed" }).startsWith("Confirm your email"));
+    verifier("Signing up checks the form before calling Supabase",
+        !(await creerCompte("", "a@b.co", "12345678")).ok && !(await creerCompte("Kevin", "not-an-email", "12345678")).ok &&
+        !(await creerCompte("Kevin", "a@b.co", "short")).ok);
+
+    // On remet tout comme avant (pas de compte, pas de faux client).
+    definirClientPourTests(null, null);
+}
+
+testsAsynchrones().catch((erreur) => {
+    verifier("The online tests ran without crashing (" + erreur.message + ")", false);
+}).finally(() => {
     document.getElementById("resume").textContent =
         reussis + " tests passed, " + echoues + " failed.";
 });

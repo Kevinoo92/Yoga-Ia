@@ -254,12 +254,14 @@ function terminerSeance() {
     texteRespiration.textContent = "Well done, practice complete!";
     boutonLecture.textContent = "Start";
     parler("Well done. Your practice is complete.");
-    // On enregistre la séance pour le Dashboard.
+    // On enregistre la séance pour le Dashboard (en ligne si tu es connecté).
     enregistrerSeance({
         flowId: flow.id,
         titre: flow.titre,
         secondes: Math.round(dureeFlow(flow)),
         postures: flow.etapes.map((etape) => etape.posture),
+    }).catch((erreur) => {
+        texteRespiration.textContent = "Well done! (Your session couldn't be saved: " + erreur.message + ")";
     });
     indexEtape = -1; // au prochain « Start », on repart du début
 }
@@ -267,19 +269,24 @@ function terminerSeance() {
 function choisirFlow(id) {
     mettreEnPause();
     boutonLecture.textContent = "Start";
-    flow = trouverFlow(id) || FLOWS_DE_BASE[0];
+    flow = listeFlows.find((unFlow) => unFlow.id === id) || FLOWS_DE_BASE[0];
     choixFlow.value = flow.id;
     titreSeance.textContent = flow.titre;
     construireSuite();
     afficherEtape(0);
 }
 
-// La liste déroulante contient tous les flows, y compris les tiens.
-for (const unFlow of tousLesFlows()) {
-    const option = document.createElement("option");
-    option.value = unFlow.id;
-    option.textContent = unFlow.titre;
-    choixFlow.append(option);
+// La liste déroulante contient tous les flows, y compris les tiens
+// (qui arrivent d'internet si tu es connecté : voir chargerFlows plus bas).
+let listeFlows = FLOWS_DE_BASE;
+
+function remplirChoixFlow() {
+    choixFlow.replaceChildren(...listeFlows.map((unFlow) => {
+        const option = document.createElement("option");
+        option.value = unFlow.id;
+        option.textContent = unFlow.titre;
+        return option;
+    }));
 }
 choixFlow.addEventListener("change", () => choisirFlow(choixFlow.value));
 
@@ -316,5 +323,26 @@ function etapeEnCours() {
 
 // Au chargement : le flow demandé dans l'adresse (seance.html?flow=...),
 // sinon le premier de la liste.
+// On affiche tout de suite les flows de base, puis on ajoute les tiens.
 const parametres = new URLSearchParams(window.location.search);
+remplirChoixFlow();
 choisirFlow(parametres.get("flow") || FLOWS_DE_BASE[0].id);
+
+async function chargerFlows() {
+    try {
+        listeFlows = await tousLesFlows();
+    } catch (erreur) {
+        listeFlows = FLOWS_DE_BASE;
+    }
+    const enCours = flow.id;
+    remplirChoixFlow();
+    // Le flow demandé dans l'adresse est peut-être un des tiens, arrivé seulement maintenant.
+    const demande = parametres.get("flow");
+    if (demande && demande !== enCours && listeFlows.some((unFlow) => unFlow.id === demande) && minuteur === null) {
+        choisirFlow(demande);
+    } else {
+        choixFlow.value = enCours;
+    }
+}
+chargerFlows();
+window.addEventListener("yogia:compte", chargerFlows);

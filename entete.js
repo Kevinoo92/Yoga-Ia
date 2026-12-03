@@ -71,44 +71,70 @@ function construireEntete() {
         menu.append(a);
     }
 
-    // À droite : la connexion
-    const zoneCompte = creerElement("div", "zone-compte");
-    const profil = profilActuel();
-    if (profil) {
-        const boutonProfil = creerElement("button", "bouton-profil");
-        boutonProfil.append(creerElement("span", "pastille", profil.nom.charAt(0).toUpperCase()),
-            creerElement("span", "nom-profil", profil.nom));
-        const menuProfil = creerElement("div", "menu-profil");
-        menuProfil.hidden = true;
-        const email = creerElement("p", "email-profil", profil.email || "No email yet");
-        const lienDashboard = creerElement("a", "", "My dashboard");
-        lienDashboard.href = "dashboard.html";
-        const boutonDeconnexion = creerElement("button", "", "Log out");
-        boutonDeconnexion.addEventListener("click", () => {
-            seDeconnecter();
-            window.location.reload();
-        });
-        menuProfil.append(email, lienDashboard, boutonDeconnexion);
-        boutonProfil.addEventListener("click", () => {
-            menuProfil.hidden = !menuProfil.hidden;
-        });
-        zoneCompte.append(boutonProfil, menuProfil);
-    } else {
-        const boutonConnexion = creerElement("button", "bouton-secondaire", "Log in");
-        boutonConnexion.addEventListener("click", () => ouvrirConnexion("connexion"));
-        const boutonInscription = creerElement("button", "bouton-principal bouton-inscription", "Sign up");
-        boutonInscription.addEventListener("click", () => ouvrirConnexion("inscription"));
-        zoneCompte.append(boutonConnexion, boutonInscription);
-    }
-
-    entete.append(marque, menu, zoneCompte);
+    entete.append(marque, menu, creerZoneCompte());
     document.body.prepend(entete);
     // La barre d'onglets du bas : le CSS ne l'affiche que sur les petits écrans.
     document.body.append(construireOngletsMobile(pageActuelle));
 }
 
-// --- La fenêtre de connexion ---
-// Deux onglets : « Log in » (j'ai déjà un compte) et « Create account ».
+// --- À droite de la bannière : le compte ---
+
+function creerZoneCompte() {
+    const zoneCompte = creerElement("div", "zone-compte");
+    const profil = profilActuel();
+    if (!profil) {
+        const boutonConnexion = creerElement("button", "bouton-secondaire", "Log in");
+        boutonConnexion.addEventListener("click", () => ouvrirConnexion("connexion"));
+        const boutonInscription = creerElement("button", "bouton-principal bouton-inscription", "Sign up");
+        boutonInscription.addEventListener("click", () => ouvrirConnexion("inscription"));
+        zoneCompte.append(boutonConnexion, boutonInscription);
+        return zoneCompte;
+    }
+
+    const boutonProfil = creerElement("button", "bouton-profil");
+    boutonProfil.setAttribute("aria-label", "Account menu");
+    boutonProfil.append(creerElement("span", "pastille", profil.nom.charAt(0).toUpperCase()),
+        creerElement("span", "nom-profil", profil.nom));
+    const menuProfil = creerElement("div", "menu-profil");
+    menuProfil.hidden = true;
+
+    const email = creerElement("p", "email-profil", profil.email);
+    const lienDashboard = creerElement("a", "", "My dashboard");
+    lienDashboard.href = "dashboard.html";
+
+    // « Export my data » : un fichier avec tous tes flows et tes séances (RGPD).
+    const boutonExport = creerElement("button", "", "Export my data");
+    boutonExport.addEventListener("click", async () => {
+        boutonExport.disabled = true;
+        try {
+            telechargerJson("yogia-my-data.json", await exporterMesDonnees());
+        } catch (erreur) {
+            alert(erreur.message);
+        }
+        boutonExport.disabled = false;
+    });
+
+    const boutonDeconnexion = creerElement("button", "", "Log out");
+    boutonDeconnexion.addEventListener("click", async () => {
+        await seDeconnecter();
+        window.location.reload();
+    });
+
+    menuProfil.append(email, lienDashboard, boutonExport, boutonDeconnexion);
+    boutonProfil.addEventListener("click", () => {
+        menuProfil.hidden = !menuProfil.hidden;
+    });
+    zoneCompte.append(boutonProfil, menuProfil);
+    return zoneCompte;
+}
+
+// Quand on se connecte ou se déconnecte (même dans un autre onglet), on refait la zone du compte.
+window.addEventListener("yogia:compte", () => {
+    const ancienne = document.querySelector(".banniere .zone-compte");
+    if (ancienne) ancienne.replaceWith(creerZoneCompte());
+});
+
+// --- Les petites fenêtres ---
 
 // Fabrique un champ avec son étiquette : <label> + <input>.
 function creerChamp(id, texte, type, autocomplete) {
@@ -122,8 +148,40 @@ function creerChamp(id, texte, type, autocomplete) {
     return [etiquette, champ];
 }
 
-// Les boutons Google et Apple : ils ne simulent rien. Une vraie connexion
-// avec Google demande un service en ligne (voir les explications dans profils.js).
+// Un champ mot de passe avec un petit bouton « Show ».
+function creerChampMotDePasse(id, texte, autocomplete) {
+    const [etiquette, champ] = creerChamp(id, texte, "password", autocomplete);
+    const zone = creerElement("div", "zone-mot-de-passe");
+    const boutonVoir = creerElement("button", "lien-bouton", "Show");
+    boutonVoir.type = "button";
+    boutonVoir.addEventListener("click", () => {
+        const cache = champ.type === "password";
+        champ.type = cache ? "text" : "password";
+        boutonVoir.textContent = cache ? "Hide" : "Show";
+    });
+    zone.append(champ, boutonVoir);
+    return [etiquette, champ, zone];
+}
+
+// Une fenêtre vide avec un titre et un bouton ✕. Elle se retire de la page en se fermant.
+function creerFenetre(titreTexte, classe) {
+    const fenetre = creerElement("dialog", "fenetre fenetre-connexion " + (classe || ""));
+    const fermer = creerElement("button", "bouton-fermer", "✕");
+    fermer.type = "button";
+    fermer.setAttribute("aria-label", "Close");
+    fermer.addEventListener("click", () => fenetre.close());
+    fenetre.append(fermer, creerElement("h2", "", titreTexte));
+    fenetre.addEventListener("close", () => fenetre.remove());
+    return fenetre;
+}
+
+function afficherMessage(message, type, texte) {
+    message.className = "message-connexion " + type;
+    message.textContent = texte;
+}
+
+// Les boutons Google et Apple : ils ne simulent rien. Google viendra quand
+// l'identifiant OAuth sera créé ; Apple avec l'appli iPhone (Capacitor).
 function creerBoutonsExternes(message) {
     const zone = creerElement("div", "connexions-externes");
     for (const service of ["Google", "Apple"]) {
@@ -132,18 +190,18 @@ function creerBoutonsExternes(message) {
         bouton.append(creerElement("span", "icone-externe " + service.toLowerCase(), service === "Google" ? "G" : ""),
             document.createTextNode("Continue with " + service));
         bouton.addEventListener("click", () => {
-            message.className = "message-connexion info";
-            message.textContent = "Coming soon: signing in with " + service +
-                " needs Yogia to be online with a real account service. Use your email for now.";
+            afficherMessage(message, "info", "Coming soon: signing in with " + service + " isn't ready yet. Use your email for now.");
         });
         zone.append(bouton);
     }
     return zone;
 }
 
-function ouvrirConnexion(ongletDeDepart = "connexion", nomPrerempli = "") {
-    const fenetre = creerElement("dialog", "fenetre fenetre-connexion");
-    const titre = creerElement("h2", "", "Welcome to Yogia");
+// --- La fenêtre de connexion ---
+// Trois modes : « Log in », « Create account », et « Forgot password ».
+
+function ouvrirConnexion(modeDeDepart = "connexion") {
+    const fenetre = creerFenetre("Welcome to Yogia");
 
     const onglets = creerElement("div", "onglets");
     const ongletConnexion = creerElement("button", "onglet", "Log in");
@@ -154,99 +212,166 @@ function ouvrirConnexion(ongletDeDepart = "connexion", nomPrerempli = "") {
     const message = creerElement("p", "message-connexion");
     message.setAttribute("role", "status"); // lu à voix haute par les lecteurs d'écran
 
-    // Le formulaire : le champ « nom » ne sert qu'à la création de compte.
     const formulaire = creerElement("form", "formulaire-connexion");
     const [etiquetteNom, champNom] = creerChamp("champ-nom", "Your name", "text", "name");
     champNom.maxLength = 30;
     champNom.placeholder = "Kevin";
-    champNom.value = nomPrerempli;
     const [etiquetteEmail, champEmail] = creerChamp("champ-email", "Email", "email", "email");
     champEmail.placeholder = "you@example.com";
-    const [etiquetteMdp, champMdp] = creerChamp("champ-mdp", "Password", "password", "current-password");
-    const aideMdp = creerElement("p", "compteur aide-champ",
-        "At least " + LONGUEUR_MINIMUM_MOT_DE_PASSE + " characters.");
+    const [etiquetteMdp, champMdp, zoneMdp] = creerChampMotDePasse("champ-mdp", "Password", "current-password");
+    const aideMdp = creerElement("p", "compteur aide-champ", "At least " + LONGUEUR_MINIMUM_MOT_DE_PASSE + " characters.");
 
-    // Un petit bouton pour afficher ou cacher le mot de passe.
-    const zoneMdp = creerElement("div", "zone-mot-de-passe");
-    const boutonVoir = creerElement("button", "lien-bouton", "Show");
-    boutonVoir.type = "button";
-    boutonVoir.addEventListener("click", () => {
-        const cache = champMdp.type === "password";
-        champMdp.type = cache ? "text" : "password";
-        boutonVoir.textContent = cache ? "Hide" : "Show";
-    });
-    zoneMdp.append(champMdp, boutonVoir);
-
+    const lienOubli = creerElement("button", "lien-bouton lien-oubli", "Forgot password?");
+    lienOubli.type = "button";
     const valider = creerElement("button", "bouton-principal bouton-large");
     valider.type = "submit";
-    formulaire.append(etiquetteNom, champNom, etiquetteEmail, champEmail, etiquetteMdp, zoneMdp, aideMdp, valider);
+    const retour = creerElement("button", "lien-bouton lien-oubli", "← Back to log in");
+    retour.type = "button";
+
+    formulaire.append(etiquetteNom, champNom, etiquetteEmail, champEmail, etiquetteMdp, zoneMdp, aideMdp,
+        lienOubli, valider, retour);
 
     const separateur = creerElement("p", "separateur", "or");
-    const avertissement = creerElement("p", "compteur avertissement-demo",
-        "Demo login: your account and data are saved only in this browser, on this device. " +
-        "Don't reuse a real password.");
+    const boutonsExternes = creerBoutonsExternes(message);
+    const mention = creerElement("p", "compteur avertissement-demo",
+        "Your account is kept safely by our account service (Supabase, servers in Europe). " +
+        "Your camera video never leaves your device.");
 
-    let mode = ongletDeDepart;
+    let mode = modeDeDepart;
     function afficherMode(nouveauMode) {
         mode = nouveauMode;
         const inscription = mode === "inscription";
-        ongletConnexion.classList.toggle("actif", !inscription);
+        const oubli = mode === "oubli";
+        ongletConnexion.classList.toggle("actif", mode === "connexion");
         ongletInscription.classList.toggle("actif", inscription);
-        etiquetteNom.hidden = champNom.hidden = aideMdp.hidden = !inscription;
+        onglets.hidden = separateur.hidden = boutonsExternes.hidden = oubli;
+        etiquetteNom.hidden = champNom.hidden = !inscription;
         champNom.required = inscription;
+        etiquetteMdp.hidden = zoneMdp.hidden = oubli;
+        champMdp.required = !oubli;
+        aideMdp.hidden = !inscription;
+        lienOubli.hidden = mode !== "connexion";
+        retour.hidden = !oubli;
         champMdp.autocomplete = inscription ? "new-password" : "current-password";
-        valider.textContent = inscription ? "Create my account" : "Log in";
+        valider.textContent = inscription ? "Create my account" : oubli ? "Send me a reset link" : "Log in";
         message.textContent = "";
+        message.className = "message-connexion";
     }
     ongletConnexion.addEventListener("click", () => afficherMode("connexion"));
     ongletInscription.addEventListener("click", () => afficherMode("inscription"));
+    lienOubli.addEventListener("click", () => afficherMode("oubli"));
+    retour.addEventListener("click", () => afficherMode("connexion"));
 
     formulaire.addEventListener("submit", async (evenement) => {
         evenement.preventDefault(); // empêche le navigateur de recharger la page tout seul
         valider.disabled = true;
-        const resultat = mode === "inscription"
-            ? await creerCompte(champNom.value, champEmail.value, champMdp.value)
-            : await connecterAvecEmail(champEmail.value, champMdp.value);
-        valider.disabled = false;
-        if (resultat.ok) {
-            window.location.reload();
+        afficherMessage(message, "info", "One moment…");
+        let resultat;
+        if (mode === "inscription") {
+            resultat = await creerCompte(champNom.value, champEmail.value, champMdp.value);
+        } else if (mode === "oubli") {
+            resultat = await envoyerLienMotDePasse(champEmail.value);
         } else {
-            message.className = "message-connexion erreur";
-            message.textContent = resultat.erreur;
+            resultat = await connecterAvecEmail(champEmail.value, champMdp.value);
+        }
+        valider.disabled = false;
+        if (!resultat.ok) {
+            afficherMessage(message, "erreur", resultat.erreur);
+            return;
+        }
+        if (mode === "oubli") {
+            afficherMessage(message, "info", "If an account uses this email, we sent it a link to choose a new password.");
+        } else if (resultat.confirmation) {
+            // Supabase attend la confirmation par email : on repasse sur « Log in ».
+            afficherMode("connexion");
+            afficherMessage(message, "info", "Almost done! We sent a confirmation link to " + champEmail.value.trim() +
+                ". Click it, then log in here.");
+        } else {
+            fenetre.close();
+            window.location.reload(); // la page se recharge avec ton compte
         }
     });
 
-    const fermer = creerElement("button", "bouton-fermer", "✕");
-    fermer.type = "button";
-    fermer.setAttribute("aria-label", "Close");
-    fermer.addEventListener("click", () => fenetre.close());
-
-    fenetre.append(fermer, titre, onglets, creerBoutonsExternes(message), separateur, message, formulaire);
-
-    // Les profils de la version 3 (un nom, sans mot de passe) : on propose
-    // de leur ajouter un email et un mot de passe, sans perdre leurs données.
-    const anciens = profilsSansMotDePasse();
-    if (anciens.length > 0) {
-        const zone = creerElement("div", "profils-existants");
-        zone.append(creerElement("p", "compteur", "Profiles from before: add an email and a password to keep their data."));
-        for (const profil of anciens) {
-            const bouton = creerElement("button", "puce", profil.nom);
-            bouton.type = "button";
-            bouton.addEventListener("click", () => {
-                afficherMode("inscription");
-                champNom.value = profil.nom;
-                champEmail.focus();
-            });
-            zone.append(bouton);
-        }
-        fenetre.append(zone);
-    }
-
-    fenetre.append(avertissement);
+    fenetre.append(onglets, boutonsExternes, separateur, message, formulaire, mention);
     afficherMode(mode);
-    fenetre.addEventListener("close", () => fenetre.remove());
+    document.body.append(fenetre);
+    fenetre.showModal();
+}
+
+// --- Choisir un nouveau mot de passe (au retour du lien reçu par email) ---
+
+function ouvrirNouveauMotDePasse() {
+    const fenetre = creerFenetre("Choose a new password");
+    const message = creerElement("p", "message-connexion");
+    message.setAttribute("role", "status");
+    const formulaire = creerElement("form", "formulaire-connexion");
+    const [etiquette, champ, zone] = creerChampMotDePasse("champ-nouveau-mdp", "New password", "new-password");
+    const aide = creerElement("p", "compteur aide-champ", "At least " + LONGUEUR_MINIMUM_MOT_DE_PASSE + " characters.");
+    const valider = creerElement("button", "bouton-principal bouton-large", "Save my new password");
+    valider.type = "submit";
+    formulaire.append(etiquette, zone, aide, valider);
+    formulaire.addEventListener("submit", async (evenement) => {
+        evenement.preventDefault();
+        valider.disabled = true;
+        const resultat = await changerMotDePasse(champ.value);
+        valider.disabled = false;
+        if (resultat.ok) {
+            afficherMessage(message, "info", "Done! Your password has been changed.");
+            setTimeout(() => fenetre.close(), 1500);
+        } else {
+            afficherMessage(message, "erreur", resultat.erreur);
+        }
+    });
+    fenetre.append(message, formulaire);
+    document.body.append(fenetre);
+    fenetre.showModal();
+}
+
+window.addEventListener("yogia:nouveau-mot-de-passe", ouvrirNouveauMotDePasse);
+
+// --- Importer les données de ce navigateur dans le compte ---
+// À la première connexion, s'il reste des flows ou des séances d'avant
+// (invité, ou anciens comptes de démonstration), on propose de les garder.
+
+async function proposerImport() {
+    const profil = await utilisateurConnecte();
+    if (!profil) return;
+    effacerAnciensMotsDePasse();
+    const { flows, seances } = donneesLocalesAImporter();
+    if ((flows.length === 0 && seances.length === 0) || lireStockage(cleImportRefuse(profil), false)) return;
+
+    const fenetre = creerFenetre("Keep your progress?");
+    const texte = creerElement("p", "", "We found " + flows.length + (flows.length === 1 ? " flow" : " flows") +
+        " and " + seances.length + (seances.length === 1 ? " session" : " sessions") +
+        " saved on this device, from before you had an account. Add them to your account?");
+    const message = creerElement("p", "message-connexion");
+    message.setAttribute("role", "status");
+    const commandes = creerElement("div", "commandes");
+    const plusTard = creerElement("button", "bouton-secondaire", "Not now");
+    plusTard.type = "button";
+    plusTard.addEventListener("click", () => {
+        ecrireStockage(cleImportRefuse(profil), true);
+        fenetre.close();
+    });
+    const importer = creerElement("button", "bouton-principal", "Import");
+    importer.type = "button";
+    importer.addEventListener("click", async () => {
+        importer.disabled = plusTard.disabled = true;
+        afficherMessage(message, "info", "Importing…");
+        const resultat = await importerDonneesLocales();
+        if (resultat.ok) {
+            afficherMessage(message, "info", "Done! Your flows and sessions are now in your account.");
+            setTimeout(() => window.location.reload(), 1200);
+        } else {
+            importer.disabled = plusTard.disabled = false;
+            afficherMessage(message, "erreur", resultat.erreur);
+        }
+    });
+    commandes.append(plusTard, importer);
+    fenetre.append(texte, message, commandes);
     document.body.append(fenetre);
     fenetre.showModal();
 }
 
 construireEntete();
+proposerImport();

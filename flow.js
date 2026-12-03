@@ -65,9 +65,15 @@ function creerLigneFlow(flow) {
         const supprimer = document.createElement("button");
         supprimer.className = "bouton-secondaire";
         supprimer.textContent = "Delete";
-        supprimer.addEventListener("click", () => {
-            supprimerFlow(flow.id);
-            afficherVitrine();
+        supprimer.addEventListener("click", async () => {
+            supprimer.disabled = true;
+            try {
+                await supprimerFlow(flow.id);
+                await afficherVitrine();
+            } catch (erreur) {
+                supprimer.disabled = false;
+                afficherErreurVitrine(erreur);
+            }
         });
         boutons.append(supprimer);
     }
@@ -103,22 +109,45 @@ function creerLigneFlow(flow) {
     return ligne;
 }
 
-function afficherVitrine() {
-    vitrine.replaceChildren(...tousLesFlows().map(creerLigneFlow));
+// Les flows affichés (ceux de base + les tiens), gardés pour les boutons « Collapse all ».
+let flowsAffiches = FLOWS_DE_BASE;
+
+// tousLesFlows() est « async » : si tu es connecté, tes flows arrivent d'internet.
+async function afficherVitrine() {
+    try {
+        flowsAffiches = await tousLesFlows();
+    } catch (erreur) {
+        flowsAffiches = FLOWS_DE_BASE;
+        afficherErreurVitrine(erreur);
+    }
+    vitrine.replaceChildren(...flowsAffiches.map(creerLigneFlow));
     afficherBoutonToutReplier();
+}
+
+// Un message en haut de la page si internet ne répond pas.
+function afficherErreurVitrine(erreur) {
+    let message = document.getElementById("erreur-vitrine");
+    if (!message) {
+        message = document.createElement("p");
+        message.id = "erreur-vitrine";
+        message.className = "message-connexion erreur";
+        message.setAttribute("role", "alert");
+        vitrine.before(message);
+    }
+    message.textContent = "Your own flows couldn't be loaded. " + erreur.message;
 }
 
 // Le bouton « Collapse all / Expand all » en haut de la page.
 const boutonToutReplier = document.getElementById("bouton-tout-replier");
 
 function afficherBoutonToutReplier() {
-    const tousReplies = tousLesFlows().every((flow) => flowEstReplie(flow.id));
+    const tousReplies = flowsAffiches.every((flow) => flowEstReplie(flow.id));
     boutonToutReplier.textContent = tousReplies ? "Expand all" : "Collapse all";
 }
 
 boutonToutReplier.addEventListener("click", () => {
-    const tousReplies = tousLesFlows().every((flow) => flowEstReplie(flow.id));
-    for (const flow of tousLesFlows()) changerRepli(flow.id, !tousReplies);
+    const tousReplies = flowsAffiches.every((flow) => flowEstReplie(flow.id));
+    for (const flow of flowsAffiches) changerRepli(flow.id, !tousReplies);
     afficherVitrine();
 });
 
@@ -370,7 +399,7 @@ function afficherBrouillon() {
     listeCreation.querySelector(".carrousel").scrollLeft = defilement;
 }
 
-document.getElementById("bouton-enregistrer").addEventListener("click", () => {
+document.getElementById("bouton-enregistrer").addEventListener("click", async () => {
     const nom = champNom.value.trim();
     if (nom === "") {
         message.textContent = "Give your flow a name.";
@@ -380,13 +409,26 @@ document.getElementById("bouton-enregistrer").addEventListener("click", () => {
         message.textContent = "Add at least one pose.";
         return;
     }
-    ajouterFlow(nom, brouillon);
+    const bouton = document.getElementById("bouton-enregistrer");
+    bouton.disabled = true;
+    message.textContent = "Saving…";
+    try {
+        await ajouterFlow(nom, brouillon);
+    } catch (erreur) {
+        message.textContent = "Your flow couldn't be saved. " + erreur.message;
+        bouton.disabled = false;
+        return;
+    }
+    bouton.disabled = false;
     effacerBrouillon();
     fenetre.close();
-    afficherVitrine();
+    await afficherVitrine();
     // On fait défiler la page jusqu'au nouveau flow, tout en bas.
     vitrine.lastElementChild.scrollIntoView({ behavior: "smooth" });
 });
+
+// Si on se connecte ou se déconnecte, la liste change : on la recharge.
+window.addEventListener("yogia:compte", afficherVitrine);
 
 // « flow.html?creer=1 » : on revient de la bibliothèque, on rouvre la création.
 if (new URLSearchParams(window.location.search).get("creer") === "1") {
