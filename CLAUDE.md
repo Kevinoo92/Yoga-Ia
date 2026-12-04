@@ -6,7 +6,7 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 
 - HTML, CSS et JavaScript, **sans framework** ni étape de compilation.
 - MediaPipe `@mediapipe/tasks-vision@0.10.21` (chargé depuis jsDelivr) pour détecter le squelette à la caméra.
-- Supabase (projet `hrtwlgufvdohsswjlmje`, Europe) pour les comptes (Supabase Auth : email + mot de passe, confirmation par email, mot de passe oublié) et les données des utilisateurs connectés (tables `profiles`, `flows`, `seances`, protégées par RLS). supabase-js `2.47.10` est chargé depuis jsDelivr avec son empreinte `integrity`. La clé publishable est dans `config.js` (publique par conception) ; ne jamais mettre de clé secret / service_role dans le dépôt.
+- Supabase (projet `hrtwlgufvdohsswjlmje`, Europe) pour les comptes (Supabase Auth : email + mot de passe, confirmation par email, mot de passe oublié, et « Continue with Google » via `signInWithOAuth` ; le Client Secret Google est rangé dans Supabase uniquement, jamais dans le dépôt) et les données des utilisateurs connectés (tables `profiles`, `flows`, `seances`, protégées par RLS). supabase-js `2.47.10` est chargé depuis jsDelivr avec son empreinte `integrity`. La clé publishable est dans `config.js` (publique par conception) ; ne jamais mettre de clé secret / service_role dans le dépôt.
 - `localStorage` pour les invités (non connectés) et les réglages (voix, flows repliés…).
 - Lancement en local : `npx serve` dans le dossier, puis http://localhost:3000.
 - Mise en ligne : Netlify (dépôt GitHub privé). `netlify.toml` lance `node scripts/construire.js`, qui copie les fichiers de l'appli (html, js, css, sans `tests.html` ni `tests.js`) dans `dist/` (ignoré par Git), puis publie `dist/`. Les en-têtes de sécurité (Content-Security-Policy, Permissions-Policy camera=(self)…) sont dans `netlify.toml` : toute nouvelle adresse externe (par exemple Supabase) doit y être ajoutée, sinon le navigateur la bloque.
@@ -30,6 +30,7 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 | `profils.js` | Les comptes avec Supabase Auth (`creerCompte`, `connecterAvecEmail`, `envoyerLienMotDePasse`, `changerMotDePasse`, `seDeconnecter`, `profilActuel`, `utilisateurConnecte`), les séances (`lireSeances`, `enregistrerSeance`, async), l'import des données locales et « Export my data » |
 | `privacy.html`, `terms.html` | Les pages Confidentialité et Conditions d'utilisation : brouillons avec des champs `[À COMPLÉTER]` à remplir par Kevin, à faire relire avant l'ouverture au public et la monétisation |
 | `supabase/functions/supprimer-compte/index.ts` | L'Edge Function « Delete my account » (Deno) : vérifie le jeton de l'appelant, puis `auth.admin.deleteUser` avec la clé secrète lue dans `SUPABASE_SECRET_KEYS` (jamais dans le dépôt) ; les lignes partent par `on delete cascade`. CORS limité à Netlify et localhost:3000. Déployée par Kevin depuis le tableau de bord Supabase (Edge Functions → Deploy a new function → Via Editor) : à redéployer à chaque modification |
+| `supabase/migrations/002_nom_google.sql` | Le déclencheur du profil prend aussi `full_name` / `name` (comptes Google) |
 | `supabase/migrations/001_init.sql` | La base : tables, RLS, déclencheur qui crée le profil. À exécuter dans le SQL Editor de Supabase ; chaque changement de la base = un nouveau fichier numéroté |
 | `entete.js` | La bannière (logo, menu, connexion), le pied de page (Privacy, Terms, version) et les fenêtres du compte (connexion, nouveau mot de passe, import, « Delete my account » avec confirmation DELETE) |
 | `avatar.js` | Le dessin SVG du pantin (buste en capsule, membres d'épaisseurs différentes, mains), son animation, les postures dynamiques et les deux vues profil / face (`dessinerPosture`, `avatarSelonVue`, `creerChoixVue`) |
@@ -75,9 +76,9 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 
 ## Pistes pour la suite
 
-- « Continue with Google » (identifiant OAuth Google Cloud) ; « Sign in with Apple » avec l'appli iPhone.
+- « Sign in with Apple » avec l'appli iPhone.
 - Un vrai service d'emails (par exemple Resend) : l'envoi par défaut de Supabase est limité à quelques emails par heure.
 - Compléter les `[À COMPLÉTER]` de privacy.html et terms.html (nom légal, pays, email, région Supabase), puis les faire relire.
 - L'IA personnalisée (Claude via une Edge Function Supabase), puis la monétisation (Stripe sur le web, achats intégrés sur l'App Store).
-- L'appli iPhone / Android avec Capacitor.
+- L'appli iPhone / Android avec Capacitor : **décision du 3 décembre 2026**, on reste sur la version web (PWA installable) jusqu'à ce que Yogia soit terminée, puis on fabrique l'appli dans le cloud (Codemagic ou GitHub Actions, avec le compte Apple Developer pour TestFlight et l'App Store). Le Mac de Kevin (MacBook Pro 13 pouces 2017, Intel, macOS Ventura 13.7 maximum, peu d'espace disque) ne peut pas faire tourner Xcode 26, exigé par Apple depuis le 28 avril 2026 : ne pas proposer d'installer Xcode, CocoaPods ou Capacitor dessus. À préparer le moment venu : appId à confirmer (proposition : com.karmaandco.yogia), `capacitor://localhost` dans le CORS de `supprimer-compte` et dans les Redirect URLs de Supabase, NSCameraUsageDescription, et pas de service worker dans l'appli Capacitor.
 - Une version française de l'interface.

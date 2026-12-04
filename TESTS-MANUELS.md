@@ -6,7 +6,7 @@ Les tests automatiques (`tests.html`) vérifient les calculs et les données. Ce
 
 ## 0. Les tests automatiques
 
-- [ ] `tests.html` → la page affiche « 112 tests passed, 0 failed ».
+- [ ] `tests.html` → la page affiche « 115 tests passed, 0 failed ».
 
 ## Poses (`index.html`)
 
@@ -127,3 +127,16 @@ Avant : la fonction `supprimer-compte` est déployée dans Supabase (voir les ex
 - [ ] V13 · tape DELETE → « Your account has been deleted » → retour à l'accueil, déconnecté.
 - [ ] V13 · Supabase → Authentication → Users : le compte de test a disparu ; Table Editor → flows, seances et profiles : ses lignes aussi.
 - [ ] V13 · essaie de te reconnecter avec ce compte de test → « Wrong email or password ».
+
+## Connexion avec Google (V14)
+
+Avant : `supabase/migrations/002_nom_google.sql` exécuté, l'identifiant OAuth créé dans Google Auth Platform, et Google activé dans Supabase (voir les explications de la version 14).
+
+- [ ] V14 · avant d'activer Google dans Supabase : « Continue with Google » → message « Google sign-in isn't set up yet ».
+- [ ] V14 · en local (`npx serve`, http://localhost:3000) : « Continue with Google » → la page de Google s'ouvre → choisis ton compte → retour sur Yogia, connecté, avec ton prénom en haut à droite.
+- [ ] V14 · pareil sur le site Netlify.
+- [ ] V14 · Supabase → Authentication → Users : le compte affiche « Google » comme fournisseur ; Table Editor → profiles : ton nom est rempli.
+- [ ] V14 · des flows ou des séances sur cet appareil avant la connexion → la fenêtre « Keep your progress? » les propose.
+- [ ] V14 · « Log out », puis « Continue with Google » à nouveau → reconnecté sans retaper de mot de passe.
+- [ ] V14 · « Continue with Apple » → toujours « Coming soon ».
+- [ ] V14 · « Delete my account » marche aussi pour un compte Google (avec un compte Google de test, si tu en as un).

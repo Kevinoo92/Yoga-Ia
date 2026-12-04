@@ -75,7 +75,9 @@ const CLE_COMPTE = "iaYoga.compte";
 
 function profilDepuisUtilisateur(utilisateur) {
     if (!utilisateur) return null;
-    const nom = (utilisateur.user_metadata && utilisateur.user_metadata.nom) || utilisateur.email.split("@")[0];
+    // « nom » vient de notre inscription par email ; « full_name » et « name » viennent de Google.
+    const meta = utilisateur.user_metadata || {};
+    const nom = meta.nom || meta.full_name || meta.name || (utilisateur.email || "").split("@")[0] || "Yogi";
     return { id: utilisateur.id, email: utilisateur.email, nom: nom };
 }
 
@@ -175,6 +177,35 @@ async function connecterAvecEmail(email, motDePasse) {
     const { error } = await clientSupabase.auth.signInWithPassword({ email: normaliserEmail(email), password: motDePasse });
     if (error) return { ok: false, erreur: traduireErreur(error) };
     return { ok: true };
+}
+
+// --- Connexion avec Google ---
+// La personne part sur la page de Google, choisit son compte, puis revient sur
+// Yogia : supabase-js lit alors la connexion dans l'adresse (detectSessionInUrl).
+// Le « Client Secret » de Google n'est jamais ici : il est rangé dans Supabase.
+
+// Google est-il activé dans Supabase ? (Sinon, Supabase afficherait une page d'erreur brute.)
+async function googleEstActive() {
+    try {
+        const reponse = await fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: SUPABASE_CLE_PUBLIQUE } });
+        const reglages = await reponse.json();
+        return Boolean(reglages.external && reglages.external.google);
+    } catch (erreur) {
+        return null; // pas de réponse : on ne sait pas
+    }
+}
+
+async function connecterAvecGoogle() {
+    if (!clientSupabase) return SANS_SERVICE;
+    const active = await googleEstActive();
+    if (active === null) return SANS_SERVICE;
+    if (!active) return { ok: false, erreur: "Google sign-in isn't set up yet. Use your email for now." };
+    const { error } = await clientSupabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: ADRESSE_RETOUR + "index.html" },
+    });
+    if (error) return { ok: false, erreur: traduireErreur(error) };
+    return { ok: true, redirection: true }; // le navigateur part vers Google
 }
 
 async function envoyerLienMotDePasse(email) {

@@ -320,7 +320,11 @@ function creerFauxClient(idUtilisateur) {
         reponseFonction: { data: { ok: true }, error: null },
         appelsFonction: [],
         functions: { invoke: async (nom) => { client.appelsFonction.push(nom); return client.reponseFonction; } },
-        auth: { signOut: async () => ({ error: null }) },
+        auth: {
+            signOut: async () => ({ error: null }),
+            // La fausse connexion Google : on note simplement ce qui a été demandé.
+            signInWithOAuth: async (options) => { client.demandeOAuth = options; return { data: {}, error: null }; },
+        },
     };
     return client;
 }
@@ -416,6 +420,25 @@ async function testsAsynchrones() {
     definirClientPourTests(faux, null);
     verifier("Delete my account: refused when nobody is logged in", (await supprimerMonCompte()).erreur === "Log in first.");
     if (compteAvant !== null) localStorage.setItem("iaYoga.compte", compteAvant);
+
+    // --- Continue with Google (version 14) ---
+    const vraiFetch = window.fetch;
+    // Google pas encore activé dans Supabase : un message clair, et pas de départ vers Google.
+    window.fetch = async () => ({ json: async () => ({ external: { google: false, email: true } }) });
+    faux.demandeOAuth = null;
+    const googleInactif = await connecterAvecGoogle();
+    verifier("Google: a clear message while Google sign-in isn't set up in Supabase",
+        !googleInactif.ok && googleInactif.erreur.includes("isn't set up yet") && faux.demandeOAuth === null);
+    // Google activé : on part vers Google, avec le retour prévu sur Yogia.
+    window.fetch = async () => ({ json: async () => ({ external: { google: true, email: true } }) });
+    const googleActif = await connecterAvecGoogle();
+    verifier("Google: asks Supabase for a Google sign-in that comes back to Yogia",
+        googleActif.ok && faux.demandeOAuth.provider === "google" && faux.demandeOAuth.options.redirectTo.endsWith("index.html"));
+    window.fetch = vraiFetch;
+    verifier("Google: the name comes from the Google account (full_name or name)",
+        profilDepuisUtilisateur({ id: "g", email: "a@b.co", user_metadata: { full_name: "Kim Lee" } }).nom === "Kim Lee" &&
+        profilDepuisUtilisateur({ id: "g", email: "a@b.co", user_metadata: { name: "Sam" } }).nom === "Sam" &&
+        profilDepuisUtilisateur({ id: "e", email: "zen@b.co", user_metadata: {} }).nom === "zen");
 
     // On remet tout comme avant (pas de compte, pas de faux client).
     definirClientPourTests(null, null);

@@ -205,8 +205,8 @@ function afficherMessage(message, type, texte) {
     message.textContent = texte;
 }
 
-// Les boutons Google et Apple : ils ne simulent rien. Google viendra quand
-// l'identifiant OAuth sera créé ; Apple avec l'appli iPhone (Capacitor).
+// Les boutons Google et Apple. Google est branché sur Supabase ; Apple viendra
+// avec l'appli iPhone (« Sign in with Apple » demande le compte Apple Developer).
 function creerBoutonsExternes(message) {
     const zone = creerElement("div", "connexions-externes");
     for (const service of ["Google", "Apple"]) {
@@ -214,8 +214,19 @@ function creerBoutonsExternes(message) {
         bouton.type = "button";
         bouton.append(creerElement("span", "icone-externe " + service.toLowerCase(), service === "Google" ? "G" : ""),
             document.createTextNode("Continue with " + service));
-        bouton.addEventListener("click", () => {
-            afficherMessage(message, "info", "Coming soon: signing in with " + service + " isn't ready yet. Use your email for now.");
+        bouton.addEventListener("click", async () => {
+            if (service === "Apple") {
+                afficherMessage(message, "info", "Coming soon: Sign in with Apple will arrive with the iPhone app. Use Google or your email for now.");
+                return;
+            }
+            bouton.disabled = true;
+            afficherMessage(message, "info", "Opening Google…");
+            const resultat = await connecterAvecGoogle();
+            if (!resultat.ok) {
+                bouton.disabled = false;
+                afficherMessage(message, "erreur", resultat.erreur);
+            }
+            // Sinon, le navigateur part vers Google, puis revient connecté.
         });
         zone.append(bouton);
     }
