@@ -162,6 +162,12 @@ Sur Mac, Chrome (site Netlify) :
 - [ ] V15 · bloque les notifications de Yogia dans Chrome → la carte explique comment les autoriser à nouveau.
 - [ ] V15 · « Log out » → la ligne de cet appareil disparaît de `push_abonnements`.
 
+L'invitation de fin de séance (site Netlify, connecté, rappels pas encore activés) :
+- [ ] V15 · termine une séance Practice → la carte « Nice practice! Want a gentle reminder tomorrow around this time? » apparaît sous le lecteur.
+- [ ] V15 · « Yes, remind me » → le navigateur demande la permission → Allow → « Done! See you tomorrow on the mat. » ; le lendemain, le rappel arrive vers la même heure (ou à 18:00 si c'était pendant les heures calmes).
+- [ ] V15 · avec un autre compte : « Not now » → la carte disparaît et ne revient pas à la séance suivante (elle reviendra dans 14 jours, et plus jamais après 2 « Not now »).
+- [ ] V15 · rappels déjà activés → plus d'invitation à la fin des séances.
+
 Sur Mac, Safari (site Netlify) :
 - [ ] V15 · « Turn on reminders » → Safari demande la permission → « Send a test notification » → la notification arrive.
 

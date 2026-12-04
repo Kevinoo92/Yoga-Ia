@@ -2768,7 +2768,8 @@ main > .version-appli {
     margin-top: 16px;
 }
 
-.boutons-rappels button:disabled {
+.boutons-rappels button:disabled,
+.reglages-rappels button:disabled {
     opacity: 0.55;
     cursor: not-allowed;
 }
@@ -2791,4 +2792,39 @@ main > .version-appli {
 .boutons-rappels .lien-bouton {
     min-height: 44px;
     padding: 0 4px;
+}
+
+/* « Customize » : les réglages des rappels, repliés par défaut */
+.personnaliser-rappels {
+    margin-top: 16px;
+    border-top: 1px solid var(--couleur-bordure);
+    padding-top: 8px;
+}
+
+.personnaliser-rappels > summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--couleur-accent);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* L'invitation aux rappels, à la fin d'une séance Practice */
+.invitation-rappel {
+    margin: 16px 0;
+    padding: 16px 20px;
+    border: 1px solid var(--couleur-bordure);
+    border-left: 4px solid var(--couleur-touche);
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-carte);
+    box-shadow: var(--ombre);
+}
+
+.invitation-rappel p {
+    margin: 0 0 4px;
+}
+
+.invitation-rappel .boutons-rappels {
+    margin-top: 12px;
 }

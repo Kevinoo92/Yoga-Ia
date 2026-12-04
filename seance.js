@@ -264,6 +264,8 @@ function terminerSeance() {
         if (resultat && resultat.enAttente) {
             texteRespiration.textContent = "Well done! You're offline: your session is saved on this device and will sync later.";
         }
+        // Le bon moment pour proposer les rappels de pratique (voir rappels.js).
+        proposerRappelApresSeance(document.querySelector(".lecteur")).catch(() => { /* pas grave */ });
     }).catch((erreur) => {
         texteRespiration.textContent = "Well done! (Your session couldn't be saved: " + erreur.message + ")";
     });

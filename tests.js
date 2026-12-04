@@ -406,6 +406,17 @@ verifier("Reminders: 'auto' sends at the learned time",
     decider("2026-12-04T11:15:00Z", { seances: troisMidis }).envoyer === true &&
     decider("2026-12-04T17:00:00Z", { seances: troisMidis }).raison === "pas-l-heure");
 
+verifier("Reminders: with only one recent session, 'auto' means tomorrow at the same time",
+    decider("2026-12-04T07:15:00Z", { seances: [seanceA("2026-12-03T07:20:00Z")] }).envoyer === true &&
+    decider("2026-12-04T17:00:00Z", { seances: [seanceA("2026-12-03T07:20:00Z")] }).raison === "pas-l-heure");
+verifier("Reminders: the session-end invite shows only when it can help, and not too often",
+    doitProposerRappel({ diagnostic: "possible", abonne: false, refus: { nombre: 0 }, maintenant: "2026-12-04T10:00:00Z" }) &&
+    !doitProposerRappel({ diagnostic: "possible", abonne: true, refus: { nombre: 0 }, maintenant: "2026-12-04T10:00:00Z" }) &&
+    !doitProposerRappel({ diagnostic: "refuse", abonne: false, refus: { nombre: 0 }, maintenant: "2026-12-04T10:00:00Z" }) &&
+    !doitProposerRappel({ diagnostic: "developpement", abonne: false, refus: { nombre: 0 }, maintenant: "2026-12-04T10:00:00Z" }) &&
+    !doitProposerRappel({ diagnostic: "possible", abonne: false, refus: { nombre: 1, dernier: "2026-11-25T10:00:00Z" }, maintenant: "2026-12-04T10:00:00Z" }) &&
+    doitProposerRappel({ diagnostic: "possible", abonne: false, refus: { nombre: 1, dernier: "2026-11-15T10:00:00Z" }, maintenant: "2026-12-04T10:00:00Z" }) &&
+    !doitProposerRappel({ diagnostic: "possible", abonne: false, refus: { nombre: 2, dernier: "2026-10-01T10:00:00Z" }, maintenant: "2026-12-04T10:00:00Z" }));
 const tardLeSoir = [seanceA("2026-11-28T21:30:00Z"), seanceA("2026-11-30T21:40:00Z"), seanceA("2026-12-02T21:45:00Z")];
 verifier("Reminders: a learned time inside the quiet hours (22:45) falls back to 18:00",
     decider("2026-12-04T17:00:00Z", { seances: tardLeSoir }).envoyer === true);

@@ -447,7 +447,7 @@ function cleImportRefuse(profil) {
 // ce que ce compte avait laissé dans ce navigateur.
 
 const PREFIXES_DONNEES_DU_COMPTE = ["iaYoga.copie.flows.", "iaYoga.copie.seances.", "iaYoga.fileAttente.",
-    "iaYoga.importRefuse.", "iaYoga.mesFlows.", "iaYoga.seances.", "iaYoga.rappels."];
+    "iaYoga.importRefuse.", "iaYoga.mesFlows.", "iaYoga.seances.", "iaYoga.rappels.", "iaYoga.rappels.refus."];
 
 function effacerDonneesLocalesDuCompte(profil) {
     for (const prefixe of PREFIXES_DONNEES_DU_COMPTE) effacerStockage(prefixe + profil.id);

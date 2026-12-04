@@ -41,6 +41,19 @@ function diagnosticNotifications(appareil) {
     return "possible";
 }
 
+// L'invitation de fin de séance (« Want a gentle reminder tomorrow? ») : seulement
+// si elle peut marcher sur cet appareil, si les rappels ne sont pas déjà actifs,
+// et sans insister : 14 jours d'attente après un « Not now », plus rien après 2.
+const INVITATION_RAPPEL = { JOURS_ENTRE_DEUX: 14, MAXIMUM_REFUS: 2 };
+
+function doitProposerRappel(etat) {
+    if (etat.diagnostic !== "possible" || etat.abonne) return false;
+    const refus = etat.refus || { nombre: 0 };
+    if (refus.nombre >= INVITATION_RAPPEL.MAXIMUM_REFUS) return false;
+    if (!refus.dernier) return true;
+    return (Date.parse(etat.maintenant) - Date.parse(refus.dernier)) / 86400000 >= INVITATION_RAPPEL.JOURS_ENTRE_DEUX;
+}
+
 const TEXTES_DIAGNOSTIC = {
     "non-connecte": "Log in (top right) to turn on practice reminders.",
     "ios-installer": "On iPhone and iPad, reminders work once Yogia is on your Home Screen (iOS 16.4 or later): " +
@@ -224,8 +237,8 @@ async function afficherCarteRappels(carte, seances) {
 
     carte.replaceChildren();
     carte.append(elementRappel("h2", "", "Practice reminders"));
-    carte.append(elementRappel("p", "compteur", "A gentle nudge at the right moment: one a day at most, " +
-        "never during your quiet hours, and never once you've practised."));
+    carte.append(elementRappel("p", "compteur", "Turn them on and Yogia picks the right moment: one a day at most, " +
+        "at your usual practice time, never at night, and never once you've practised."));
 
     const message = elementRappel("p", "message-connexion");
     message.setAttribute("aria-live", "polite");
@@ -235,6 +248,10 @@ async function afficherCarteRappels(carte, seances) {
     if (diagnostic === "non-connecte") return;
 
     // Les réglages
+    // Les réglages sont repliés : un seul clic suffit (« Turn on reminders »), avec des
+    // réglages par défaut intelligents. Ceux qui veulent personnaliser ouvrent « Customize ».
+    const repli = elementRappel("details", "personnaliser-rappels");
+    repli.append(elementRappel("summary", "", "Customize: time, days, quiet hours"));
     const reglages = elementRappel("div", "reglages-rappels");
 
     const appris = heureApprise(seances || [], fuseauDeCetAppareil(), new Date().toISOString());
@@ -275,7 +292,7 @@ async function afficherCarteRappels(carte, seances) {
     });
 
     reglages.append(ligneHeures, jours, types);
-    carte.append(reglages);
+    repli.append(reglages);
 
     function preferencesDuFormulaire() {
         return completerPreferences({
@@ -293,7 +310,8 @@ async function afficherCarteRappels(carte, seances) {
     const principal = elementRappel("button", "bouton-principal", actif ? "Save settings" : "Turn on reminders");
     principal.type = "button";
     principal.disabled = diagnostic !== "possible";
-    boutons.append(principal);
+    // Rappels déjà actifs : « Save settings » va avec les réglages, dans « Customize ».
+    if (actif) reglages.append(principal); else boutons.append(principal);
 
     async function agir(bouton, action, texteReussite) {
         bouton.disabled = true;
@@ -343,5 +361,55 @@ async function afficherCarteRappels(carte, seances) {
         });
         boutons.append(test, arreter);
     }
-    carte.append(boutons);
+    carte.append(boutons, repli);
+}
+
+// --- L'invitation à la fin d'une séance Practice ---
+// C'est le meilleur moment pour proposer les rappels : la personne vient de pratiquer.
+// Un seul clic sur « Yes, remind me » : la permission est demandée, avec les réglages
+// par défaut (l'heure « auto » : demain à la même heure, puis l'heure habituelle).
+
+function cleRefusInvitation(profil) {
+    return "iaYoga.rappels.refus." + (profil ? profil.id : "invite");
+}
+
+async function proposerRappelApresSeance(apres) {
+    const profil = await utilisateurConnecte();
+    if (!profil || document.getElementById("invitation-rappel")) return;
+    const diagnostic = diagnosticNotifications(etatDeCetAppareil(profil));
+    const abonnement = diagnostic === "possible" ? await abonnementDeCetAppareil().catch(() => null) : null;
+    const refus = lireStockage(cleRefusInvitation(profil), { nombre: 0 });
+    const abonne = Boolean(abonnement) && lireReglagesRappels(profil).actif;
+    if (!doitProposerRappel({ diagnostic, abonne, refus, maintenant: new Date().toISOString() })) return;
+
+    const carte = elementRappel("aside", "invitation-rappel");
+    carte.id = "invitation-rappel";
+    carte.setAttribute("aria-live", "polite");
+    const texte = elementRappel("p", "", "Nice practice! Want a gentle reminder tomorrow around this time?");
+    const detail = elementRappel("p", "compteur", "One a day at most, never at night, and never once you've practised.");
+    const boutons = elementRappel("div", "boutons-rappels");
+    const oui = elementRappel("button", "bouton-principal", "Yes, remind me");
+    oui.type = "button";
+    const non = elementRappel("button", "lien-bouton", "Not now");
+    non.type = "button";
+    boutons.append(oui, non);
+    carte.append(texte, detail, boutons);
+    apres.after(carte);
+
+    oui.addEventListener("click", async () => {
+        oui.disabled = true;
+        let resultat;
+        try {
+            resultat = await activerRappels(completerPreferences({ heure: "auto" }));
+        } catch (erreur) {
+            resultat = { ok: false, erreur: "Something went wrong: " + erreur.message };
+        }
+        texte.textContent = resultat.ok ? "Done! See you tomorrow on the mat. 🌿" : resultat.erreur;
+        detail.textContent = resultat.ok ? "You can change or turn off reminders on your Dashboard." : "";
+        boutons.remove();
+    });
+    non.addEventListener("click", () => {
+        ecrireStockage(cleRefusInvitation(profil), { nombre: (refus.nombre || 0) + 1, dernier: new Date().toISOString() });
+        carte.remove();
+    });
 }

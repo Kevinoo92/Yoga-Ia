@@ -31,7 +31,8 @@ import * as webpush from "jsr:@negrel/webpush@0.5.0";
 // - au plus UNE notification par jour ;
 // - rien pendant les heures calmes (par défaut de 21 h à 8 h, heure locale) ;
 // - rien si la personne a déjà pratiqué aujourd'hui ;
-// - l'heure : celle choisie, ou celle apprise (l'heure habituelle de ses séances) ;
+// - l'heure : celle choisie, ou celle apprise (l'heure habituelle de ses séances,
+//   ou celle de la dernière séance au début) ;
 // - le soir, un message de série si elle a pratiqué au moins 2 jours d'affilée ;
 // - après 3 jours sans pratique, un « retour en douceur », puis de plus en plus
 //   espacé (5 jours, puis 10), et plus rien après 3 rappels sans réponse.
@@ -165,11 +166,16 @@ function deciderRappel(etat) {
         .sort((a, b) => (a.date < b.date ? -1 : 1));
 
     const appris = heureApprise(seances, fuseau, etat.maintenant);
-    // En « auto », une heure apprise tombée dans les heures calmes (séances tard le
-    // soir) n'est pas utilisée : on garde alors l'heure par défaut.
+    // En « auto » : l'heure apprise ; avec moins de 3 séances récentes, l'heure de la
+    // dernière (« demain à la même heure ») ; sans séance, l'heure par défaut.
+    // Une heure tombée dans les heures calmes (séances tard le soir) n'est pas utilisée.
     const parDefaut = enMinutes(REGLAGES_RAPPELS.HEURE_PAR_DEFAUT);
-    const apprisUtilisable = appris !== null && !estHeureCalme(appris, p.calmeDebut, p.calmeFin);
-    const cible = p.heure === "auto" ? (apprisUtilisable ? appris : parDefaut) : enMinutes(p.heure);
+    let estimee = appris;
+    if (estimee === null && derniere !== null && joursSansPratique < REGLAGES_RAPPELS.JOURS_POUR_APPRENDRE) {
+        estimee = Math.round(partiesLocales(derniere, fuseau).minutes / 15) * 15;
+    }
+    const apprisUtilisable = estimee !== null && !estHeureCalme(estimee, p.calmeDebut, p.calmeFin);
+    const cible = p.heure === "auto" ? (apprisUtilisable ? estimee : parDefaut) : enMinutes(p.heure);
 
     let type, heureVisee = cible;
     if (joursSansPratique !== null && joursSansPratique >= REGLAGES_RAPPELS.JOURS_AVANT_RETOUR) {
