@@ -2508,9 +2508,25 @@ html {
     transform: translateX(-50%);
 }
 
+/* Le bandeau est un « popover » (dans la couche du dessus) : on retire les
+   réglages par défaut du navigateur pour garder notre placement. */
+.bandeau-mise-a-jour[popover] {
+    inset: auto;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    color: var(--couleur-texte);
+}
+
 @media (max-width: 700px) {
     /* Au-dessus de la barre d'onglets */
     .bandeau-mise-a-jour {
+        bottom: calc(var(--hauteur-onglets) + env(safe-area-inset-bottom) + 10px);
+    }
+
+    .bandeau-mise-a-jour[popover] {
         bottom: calc(var(--hauteur-onglets) + env(safe-area-inset-bottom) + 10px);
     }
 }
@@ -2612,4 +2628,167 @@ main > .version-appli {
 
 .fenetre-suppression .bouton-secondaire.bouton-large {
     margin-top: 8px;
+}
+
+/* ==========================================================
+   Version 15 : les rappels de pratique (notifications)
+   ========================================================== */
+
+.carte-rappels {
+    margin-top: 20px;
+}
+
+.carte-rappels > .compteur {
+    margin: 0 0 4px;
+}
+
+.reglages-rappels {
+    display: grid;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+/* L'heure et les heures calmes, côte à côte */
+.ligne-reglages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+}
+
+.reglage-rappel {
+    display: grid;
+    gap: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.reglage-rappel select {
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 10px;
+    background-color: var(--couleur-carte);
+    color: var(--couleur-texte);
+    font: inherit;
+    font-weight: 400;
+}
+
+.jours-rappels,
+.types-rappels {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.jours-rappels legend,
+.types-rappels legend {
+    margin-bottom: 6px;
+    padding: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Les jours : des pastilles à cocher */
+.jours-rappels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pastille-jour {
+    position: relative;
+}
+
+.pastille-jour input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.pastille-jour span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 999px;
+    background-color: var(--couleur-carte);
+    color: var(--couleur-texte);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background-color var(--transition), border-color var(--transition);
+}
+
+.pastille-jour input:checked + span {
+    border-color: var(--couleur-accent);
+    background-color: var(--couleur-accent);
+    color: var(--couleur-sur-accent);
+}
+
+.pastille-jour input:focus-visible + span {
+    outline: 3px solid color-mix(in srgb, var(--couleur-accent) 50%, var(--couleur-carte));
+    outline-offset: 2px;
+}
+
+/* Les types de rappels : une case et deux lignes de texte */
+.type-rappel {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 0;
+    cursor: pointer;
+}
+
+.type-rappel input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--couleur-accent);
+}
+
+.type-rappel > span {
+    display: grid;
+    gap: 2px;
+}
+
+.type-rappel .compteur {
+    font-size: 0.8rem;
+}
+
+.boutons-rappels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-top: 16px;
+}
+
+.boutons-rappels button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+    .ligne-reglages .reglage-rappel:first-child {
+        flex-basis: 100%;
+    }
+
+    .ligne-reglages .reglage-rappel {
+        flex: 1 1 120px;
+    }
+
+    .boutons-rappels .bouton-principal,
+    .boutons-rappels .bouton-secondaire {
+        flex: 1 1 100%;
+    }
+}
+
+.boutons-rappels .lien-bouton {
+    min-height: 44px;
+    padding: 0 4px;
 }

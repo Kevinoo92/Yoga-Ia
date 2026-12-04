@@ -11,3 +11,6 @@ node_modules/
 
 # Les captures d'écran de vérification (faites pendant le développement)
 captures/
+
+# Les secrets (clés VAPID, secret du réveil) : jamais dans le dépôt
+secrets-local.txt

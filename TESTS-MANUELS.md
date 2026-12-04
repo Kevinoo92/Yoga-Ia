@@ -140,3 +140,46 @@ Avant : `supabase/migrations/002_nom_google.sql` exécuté, l'identifiant OAuth 
 - [ ] V14 · « Log out », puis « Continue with Google » à nouveau → reconnecté sans retaper de mot de passe.
 - [ ] V14 · « Continue with Apple » → toujours « Coming soon ».
 - [ ] V14 · « Delete my account » marche aussi pour un compte Google (avec un compte Google de test, si tu en as un).
+
+## Notifications : les rappels de pratique (V15)
+
+Avant : `003_rappels.sql` exécuté, la fonction `envoyer-rappels` déployée, ses 3 secrets rangés, le secret du réveil dans le coffre-fort (Vault), puis `004_cron_rappels.sql` exécuté (voir les explications de la version 15). Les notifications ne marchent **que sur le site Netlify** (en local, le service worker est coupé).
+
+En local (`npx serve`) :
+- [ ] V15 · Dashboard, déconnecté → la carte « Practice reminders » dit « Log in (top right) to turn on practice reminders ».
+- [ ] V15 · Dashboard, connecté → la carte montre les réglages, avec le message « Reminders only work on the online version… » et le bouton grisé.
+- [ ] V15 · aucune page ne demande la permission des notifications toute seule au chargement.
+
+Sur Mac, Chrome (site Netlify) :
+- [ ] V15 · Dashboard → « Turn on reminders » → Chrome demande la permission → Allow → « Reminders are on for this device ».
+- [ ] V15 · Supabase → Table Editor → `push_abonnements` : une ligne, avec ton fuseau (par exemple Europe/Paris).
+- [ ] V15 · « Send a test notification » → la notification « Yogia » arrive en quelques secondes (vérifie que les notifications de Chrome sont autorisées dans Réglages Système → Notifications).
+- [ ] V15 · clic sur la notification → Yogia s'ouvre sur la page Practice.
+- [ ] V15 · change l'heure (par exemple dans 30 minutes, arrondie à la demi-heure), décoche un jour, « Save settings » → « Saved ».
+- [ ] V15 · à l'heure choisie (sans avoir pratiqué aujourd'hui), le rappel arrive (à 15 minutes près) ; `rappels_envois` a une nouvelle ligne.
+- [ ] V15 · fais une séance, puis attends l'heure le lendemain : pas de 2ᵉ rappel le même jour, et aucun rappel un jour où tu as déjà pratiqué.
+- [ ] V15 · « Turn off » → « Reminders are off » ; la ligne a disparu de `push_abonnements`.
+- [ ] V15 · bloque les notifications de Yogia dans Chrome → la carte explique comment les autoriser à nouveau.
+- [ ] V15 · « Log out » → la ligne de cet appareil disparaît de `push_abonnements`.
+
+Sur Mac, Safari (site Netlify) :
+- [ ] V15 · « Turn on reminders » → Safari demande la permission → « Send a test notification » → la notification arrive.
+
+Sur iPhone (iOS 16.4 ou plus) :
+- [ ] V15 · dans Safari, sans installer → la carte explique « Add to Home Screen ».
+- [ ] V15 · installée sur l'écran d'accueil, ouverte depuis l'icône → « Turn on reminders » → Allow → « Send a test notification » → la notification arrive, même appli fermée.
+- [ ] V15 · toucher la notification → Yogia s'ouvre.
+
+Le bandeau de mise à jour :
+- [ ] V15 · publie une nouvelle version, ouvre le site avec une fenêtre ouverte (par exemple « Log in ») → le bandeau « A new version of Yogia is available » reste visible **au-dessus** de la fenêtre, et « Reload » marche.
+
+## Avant le lancement public
+
+À faire avant d'ouvrir Yogia à tout le monde (et avant de la faire payer) :
+- [ ] Google : une adresse email d'assistance dédiée (pas ton adresse personnelle) dans Google Auth Platform → Branding.
+- [ ] Google : publier l'écran de consentement (« Publish app », passer de « Testing » à « In production »).
+- [ ] Faire relire Privacy et Terms par un professionnel du droit, puis retirer le bandeau « Draft » des deux pages.
+- [ ] Un vrai service d'emails (par exemple Resend) branché sur Supabase : l'envoi par défaut est limité à quelques emails par heure.
+- [ ] Les offres payantes : Supabase Pro (pas de mise en pause du projet, sauvegardes) et une offre Netlify adaptée au trafic.
+- [ ] L'adresse de contact des notifications (secret `VAPID_CONTACT`) : une adresse dédiée à Yogia.
+- [ ] Ouvrir le site au public (retirer l'accès privé de Netlify).

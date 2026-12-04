@@ -63,13 +63,38 @@ if ("serviceWorker" in navigator) {
 }
 
 // --- 2. Le bandeau « New version available » ---
+// Le bandeau doit rester visible et cliquable même quand une fenêtre (dialog)
+// est ouverte par-dessus la page. Deux outils pour ça :
+// - « popover » : le bandeau passe dans la « couche du dessus » du navigateur,
+//   au-dessus de tout le reste ;
+// - une fenêtre « modale » rend le reste de la page inactif : quand une fenêtre
+//   s'ouvre, on range donc le bandeau DANS cette fenêtre, et on le ressort à sa fermeture.
+
+let bandeauMiseAJour = null;
+
+function placerBandeauMiseAJour() {
+    const bandeau = bandeauMiseAJour;
+    if (!bandeau) return;
+    const fenetresOuvertes = document.querySelectorAll("dialog[open]");
+    const parent = fenetresOuvertes.length > 0 ? fenetresOuvertes[fenetresOuvertes.length - 1] : document.body;
+    const avecPopover = typeof bandeau.showPopover === "function";
+    if (bandeau.parentElement === parent && (!avecPopover || bandeau.matches(":popover-open"))) return;
+    if (avecPopover && bandeau.isConnected && bandeau.matches(":popover-open")) bandeau.hidePopover();
+    parent.append(bandeau);
+    // On le remontre après la fenêtre : il passe ainsi au-dessus d'elle.
+    if (avecPopover) bandeau.showPopover();
+}
+
+// On surveille l'ouverture et la fermeture des fenêtres de la page.
+const surveillantFenetres = new MutationObserver(() => placerBandeauMiseAJour());
 
 function proposerMiseAJour(nouveauServiceWorker) {
-    if (document.getElementById("bandeau-mise-a-jour")) return;
+    if (bandeauMiseAJour) return;
     const bandeau = document.createElement("div");
     bandeau.id = "bandeau-mise-a-jour";
     bandeau.className = "bandeau-mise-a-jour";
     bandeau.setAttribute("role", "status");
+    if (typeof bandeau.showPopover === "function") bandeau.popover = "manual";
     const texte = document.createElement("span");
     texte.textContent = "A new version of Yogia is available.";
     const bouton = document.createElement("button");
@@ -87,9 +112,15 @@ function proposerMiseAJour(nouveauServiceWorker) {
     plusTard.type = "button";
     plusTard.className = "lien-bouton";
     plusTard.textContent = "Later";
-    plusTard.addEventListener("click", () => bandeau.remove());
+    plusTard.addEventListener("click", () => {
+        surveillantFenetres.disconnect();
+        bandeau.remove();
+        bandeauMiseAJour = null;
+    });
     bandeau.append(texte, bouton, plusTard);
-    document.body.append(bandeau);
+    bandeauMiseAJour = bandeau;
+    placerBandeauMiseAJour();
+    surveillantFenetres.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
 }
 
 // --- 3. L'indicateur « Offline » dans la bannière ---

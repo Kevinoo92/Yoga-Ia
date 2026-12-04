@@ -266,14 +266,14 @@ verifier("Offline: 'Failed to fetch' is a network error, 'Invalid login' is not"
 // Un faux client qui imite la petite partie de supabase-js qu'on utilise :
 // from(table).select() / insert() / delete() / eq() / order() / single().
 function creerFauxClient(idUtilisateur) {
-    const tables = { flows: [], seances: [], profiles: [] };
+    const tables = { flows: [], seances: [], profiles: [], push_abonnements: [], rappels_envois: [] };
     let compteur = 0;
     function requete(nomTable) {
-        let operation = "select", valeurs = [], filtres = [], tri = null, une = false, renvoyer = false;
+        let operation = "select", valeurs = [], filtres = [], tri = null, une = false, renvoyer = false, optionsUpsert = {};
         const constructeur = {
             select() { if (operation === "select") operation = "select"; else renvoyer = true; return constructeur; },
             insert(v) { operation = "insert"; valeurs = [].concat(v); return constructeur; },
-            upsert(v) { operation = "upsert"; valeurs = [].concat(v); return constructeur; },
+            upsert(v, options) { operation = "upsert"; valeurs = [].concat(v); optionsUpsert = options || {}; return constructeur; },
             delete() { operation = "delete"; return constructeur; },
             eq(colonne, valeur) { filtres.push([colonne, valeur]); return constructeur; },
             order(colonne, options) { tri = [colonne, options && options.ascending !== false]; return constructeur; },
@@ -288,6 +288,20 @@ function creerFauxClient(idUtilisateur) {
             // Comme RLS : on ne voit que ses propres lignes.
             const visibles = () => table.filter((l) => l.user_id === idUtilisateur &&
                 filtres.every(([c, v]) => l[c] === v));
+            if (operation === "upsert" && optionsUpsert.onConflict) {
+                // « onConflict » : la ligne qui a la même valeur (par exemple le même endpoint)
+                // est mise à jour au lieu d'être ajoutée. Comme RLS : pas celle d'un autre compte.
+                const colonne = optionsUpsert.onConflict;
+                for (const v of valeurs) {
+                    const existante = table.find((l) => l[colonne] === v[colonne]);
+                    if (existante && existante.user_id !== idUtilisateur) {
+                        return { data: null, error: { message: "new row violates row-level security policy" } };
+                    }
+                    if (existante) Object.assign(existante, v);
+                    else table.push({ id: "id-" + (++compteur), user_id: idUtilisateur, ...v });
+                }
+                return { data: null, error: null };
+            }
             if (operation === "upsert") {
                 // Comme « ignoreDuplicates » : une ligne dont l'id existe déjà n'est pas ajoutée.
                 const nouvelles = valeurs.filter((v) => !table.some((l) => l.id === v.id))
@@ -319,7 +333,7 @@ function creerFauxClient(idUtilisateur) {
         // La fausse Edge Function : « reponseFonction » dit ce qu'elle doit répondre.
         reponseFonction: { data: { ok: true }, error: null },
         appelsFonction: [],
-        functions: { invoke: async (nom) => { client.appelsFonction.push(nom); return client.reponseFonction; } },
+        functions: { invoke: async (nom, options) => { client.appelsFonction.push(nom); client.optionsFonction = options; return client.reponseFonction; } },
         auth: {
             signOut: async () => ({ error: null }),
             // La fausse connexion Google : on note simplement ce qui a été demandé.
@@ -328,6 +342,147 @@ function creerFauxClient(idUtilisateur) {
     };
     return client;
 }
+
+// --- Les règles des rappels de pratique (version 15) ---
+// Repère : en décembre, Paris est à UTC+1 ; le 4 décembre 2026 est un vendredi.
+function profilActuelTest() { return { id: "utilisateur-1" }; }
+function decider(maintenant, options) {
+    return deciderRappel({ maintenant, fuseau: "Europe/Paris", preferences: {}, seances: [], envois: [], ...options });
+}
+function seanceA(date, flowId, titre) { return { date, flowId: flowId || "sun-b", titre: titre || "Sun Salutation B" }; }
+
+verifier("Reminders: hours are converted both ways (07:30 ↔ 450 minutes)",
+    enMinutes("07:30") === 450 && enTexteHeure(450) === "07:30" && enTexteHeure(1440 + 15) === "00:15");
+const minuitParis = partiesLocales("2026-12-04T23:30:00Z", "Europe/Paris");
+const soirNewYork = partiesLocales("2026-12-04T23:30:00Z", "America/New_York");
+const matinTokyo = partiesLocales("2026-12-04T23:30:00Z", "Asia/Tokyo");
+verifier("Reminders: the same instant is read in each person's time zone (Paris, New York, Tokyo)",
+    minuitParis.jour === "2026-12-05" && minuitParis.minutes === 30 &&
+    soirNewYork.jour === "2026-12-04" && soirNewYork.minutes === 18 * 60 + 30 &&
+    matinTokyo.jour === "2026-12-05" && matinTokyo.minutes === 8 * 60 + 30);
+verifier("Reminders: an unknown time zone falls back to UTC without crashing",
+    partiesLocales("2026-12-04T10:00:00Z", "Mars/Olympus").minutes === 600);
+verifier("Reminders: quiet hours can go past midnight (21:00 → 08:00)",
+    estHeureCalme(enMinutes("22:00"), "21:00", "08:00") && estHeureCalme(enMinutes("07:59"), "21:00", "08:00") &&
+    !estHeureCalme(enMinutes("08:00"), "21:00", "08:00") && !estHeureCalme(enMinutes("12:00"), "21:00", "08:00") &&
+    estHeureCalme(enMinutes("13:30"), "13:00", "14:00") && !estHeureCalme(enMinutes("13:30"), "10:00", "10:00"));
+verifier("Reminders: missing settings get the defaults (18:00 auto, every day, 21:00–08:00)",
+    completerPreferences({ types: { serie: false } }).types.quotidien === true &&
+    completerPreferences({}).calmeDebut === "21:00" && completerPreferences(null).jours.length === 7);
+
+verifier("Reminders: a daily reminder at 18:00 by default",
+    decider("2026-12-04T17:00:00Z").envoyer === true && decider("2026-12-04T17:00:00Z").type === "quotidien");
+verifier("Reminders: sent within the 15 minutes after the time, not before or after",
+    decider("2026-12-04T17:14:00Z").envoyer && decider("2026-12-04T16:59:00Z").raison === "pas-l-heure" &&
+    decider("2026-12-04T17:15:00Z").raison === "pas-l-heure");
+verifier("Reminders: the same UTC instant is 18:00 in Tokyo but 10:00 in Paris",
+    deciderRappel({ maintenant: "2026-12-04T09:00:00Z", fuseau: "Asia/Tokyo" }).envoyer === true &&
+    decider("2026-12-04T09:00:00Z").raison === "pas-l-heure");
+verifier("Reminders: summer time is handled (18:00 in Paris on 29 March 2026 = 16:00 UTC)",
+    decider("2026-03-29T16:00:00Z").envoyer === true && decider("2026-03-29T17:00:00Z").raison === "pas-l-heure");
+verifier("Reminders: nothing if you've already practised today",
+    decider("2026-12-04T17:00:00Z", { seances: [seanceA("2026-12-04T07:00:00Z")] }).raison === "deja-pratique");
+verifier("Reminders: at most one a day",
+    decider("2026-12-04T17:00:00Z", { envois: [{ date: "2026-12-04T08:00:00Z", type: "quotidien" }] }).raison === "deja-envoye-aujourdhui");
+verifier("Reminders: nothing during quiet hours",
+    decider("2026-12-04T21:30:00Z", { preferences: { heure: "22:30" } }).raison === "heures-calmes" &&
+    decider("2026-12-04T05:00:00Z", { preferences: { heure: "06:00" } }).raison === "heures-calmes");
+verifier("Reminders: a chosen time inside the quiet hours is never used",
+    decider("2026-12-04T16:00:00Z", { preferences: { heure: "18:30", calmeDebut: "18:00" } }).raison === "heure-dans-le-calme");
+verifier("Reminders: your own time is respected (07:30)",
+    decider("2026-12-04T06:30:00Z", { preferences: { heure: "07:30", calmeFin: "07:00" } }).envoyer === true);
+verifier("Reminders: turned off, or not on this day of the week",
+    decider("2026-12-04T17:00:00Z", { preferences: { actif: false } }).raison === "desactive" &&
+    decider("2026-12-04T17:00:00Z", { preferences: { jours: [1, 2, 3, 4] } }).raison === "jour-exclu" &&
+    decider("2026-12-04T17:00:00Z", { preferences: { jours: [5] } }).envoyer === true);
+
+const troisMidis = [seanceA("2026-11-28T11:00:00Z"), seanceA("2026-11-30T11:10:00Z"), seanceA("2026-12-02T11:30:00Z")];
+verifier("Reminders: the usual time is learned (median of the last 14 days, to the quarter hour)",
+    heureApprise(troisMidis, "Europe/Paris", "2026-12-04T10:00:00Z") === enMinutes("12:15"));
+verifier("Reminders: at least 3 sessions are needed to learn, and older than 14 days don't count",
+    heureApprise(troisMidis.slice(0, 2), "Europe/Paris", "2026-12-04T10:00:00Z") === null &&
+    heureApprise(troisMidis, "Europe/Paris", "2026-12-20T10:00:00Z") === null);
+verifier("Reminders: 'auto' sends at the learned time",
+    decider("2026-12-04T11:15:00Z", { seances: troisMidis }).envoyer === true &&
+    decider("2026-12-04T17:00:00Z", { seances: troisMidis }).raison === "pas-l-heure");
+
+const tardLeSoir = [seanceA("2026-11-28T21:30:00Z"), seanceA("2026-11-30T21:40:00Z"), seanceA("2026-12-02T21:45:00Z")];
+verifier("Reminders: a learned time inside the quiet hours (22:45) falls back to 18:00",
+    decider("2026-12-04T17:00:00Z", { seances: tardLeSoir }).envoyer === true);
+const serieDeDeux = [seanceA("2026-12-02T17:00:00Z"), seanceA("2026-12-03T17:00:00Z")];
+verifier("Reminders: the current streak counts days in a row up to yesterday",
+    serieEnCours(serieDeDeux, "Europe/Paris", "2026-12-04T10:00:00Z") === 2 &&
+    serieEnCours([seanceA("2026-12-01T17:00:00Z")], "Europe/Paris", "2026-12-04T10:00:00Z") === 0);
+const decisionSerie = decider("2026-12-04T18:30:00Z", { seances: serieDeDeux });
+verifier("Reminders: a streak of 2+ days gets an evening message (19:30, not before)",
+    decisionSerie.envoyer && decisionSerie.type === "serie" && decisionSerie.heureVisee === "19:30" &&
+    decider("2026-12-04T17:00:00Z", { seances: serieDeDeux }).raison === "pas-l-heure");
+verifier("Reminders: the streak message waits for a later chosen time (20:00)",
+    decider("2026-12-04T19:00:00Z", { seances: serieDeDeux, preferences: { heure: "20:00" } }).type === "serie");
+verifier("Reminders: without the streak type, it's a normal daily reminder",
+    decider("2026-12-04T17:00:00Z", { seances: serieDeDeux, preferences: { types: { serie: false } } }).type === "quotidien");
+
+const loin = [seanceA("2026-11-25T17:00:00Z")];
+const retourEnvoye = (date) => ({ date, type: "retour" });
+verifier("Reminders: after 3 days off, a gentle return message",
+    decider("2026-12-04T17:00:00Z", { seances: [seanceA("2026-12-01T17:00:00Z")] }).type === "retour" &&
+    decider("2026-12-04T17:00:00Z", { seances: [seanceA("2026-12-02T17:00:00Z")] }).type === "quotidien");
+verifier("Reminders: the 2nd return waits 5 days",
+    decider("2026-12-04T17:00:00Z", { seances: loin, envois: [retourEnvoye("2026-12-01T17:00:00Z")] }).raison === "espacement" &&
+    decider("2026-12-06T17:00:00Z", { seances: loin, envois: [retourEnvoye("2026-12-01T17:00:00Z")] }).type === "retour");
+verifier("Reminders: the 3rd return waits 10 days",
+    decider("2026-12-08T17:00:00Z", { seances: loin, envois: [retourEnvoye("2026-11-28T17:00:00Z"), retourEnvoye("2026-12-03T17:00:00Z")] }).raison === "espacement" &&
+    decider("2026-12-13T17:00:00Z", { seances: loin, envois: [retourEnvoye("2026-11-28T17:00:00Z"), retourEnvoye("2026-12-03T17:00:00Z")] }).type === "retour");
+verifier("Reminders: nothing more after 3 unanswered return messages",
+    decider("2026-12-30T17:00:00Z", { seances: loin, envois: ["2026-11-28", "2026-12-03", "2026-12-13"].map((j) => retourEnvoye(j + "T17:00:00Z")) }).raison === "trop-sans-reponse");
+verifier("Reminders: practising again resets the count (old reminders don't count any more)",
+    decider("2026-12-04T17:00:00Z", { seances: [...loin, seanceA("2026-12-02T17:00:00Z")],
+        envois: ["2026-11-28", "2026-11-30", "2026-12-01"].map((j) => retourEnvoye(j + "T17:00:00Z")) }).type === "quotidien");
+verifier("Reminders: someone who never practised gets 3 daily reminders at most",
+    decider("2026-12-04T17:00:00Z", { envois: ["2026-12-01", "2026-12-02", "2026-12-03"].map((j) => ({ date: j + "T17:00:00Z", type: "quotidien" })) }).raison === "trop-sans-reponse");
+verifier("Reminders: a type you turned off is never sent",
+    decider("2026-12-04T17:00:00Z", { seances: loin, preferences: { types: { retour: false } } }).raison === "type-desactive" &&
+    decider("2026-12-04T17:00:00Z", { preferences: { types: { quotidien: false } } }).raison === "type-desactive");
+
+// Une journée entière, vérifiée toutes les 15 minutes comme le fera Supabase : un seul envoi.
+const envoisJournee = [];
+for (let quart = 0; quart < 96; quart++) {
+    const instant = new Date(Date.parse("2026-12-03T23:00:00Z") + quart * 15 * 60000).toISOString();
+    const decision = decider(instant, { envois: envoisJournee });
+    if (decision.envoyer) envoisJournee.push({ date: instant, type: decision.type });
+}
+verifier("Reminders: a whole day checked every 15 minutes sends exactly one reminder, at 18:00",
+    envoisJournee.length === 1 && partiesLocales(envoisJournee[0].date, "Europe/Paris").minutes === 18 * 60);
+
+const contenuSerie = contenuRappel("serie", serieDeDeux, "2026-12-04T18:30:00Z", "Europe/Paris");
+const contenuNouveau = contenuRappel("quotidien", [], "2026-12-04T17:00:00Z", "Europe/Paris");
+verifier("Reminders: the message suggests your last flow and opens it in Practice",
+    contenuSerie.url === "seance.html?flow=sun-b" && contenuSerie.body.includes("Sun Salutation B") &&
+    contenuSerie.body.includes("2") && contenuSerie.tag === "yogia-rappel");
+verifier("Reminders: without sessions, the suggested flow is Sun Salutation A",
+    contenuNouveau.url === "seance.html?flow=sun-a" && contenuNouveau.body.includes("Sun Salutation A"));
+verifier("Reminders: every message is filled in (no {flow} or {serie} left)",
+    Object.keys(MESSAGES_RAPPELS).every((type) => [0, 1, 2].every((jour) => {
+        const texte = contenuRappel(type, serieDeDeux, new Date(Date.parse("2026-12-04T17:00:00Z") + jour * 86400000).toISOString(), "Europe/Paris").body;
+        return !texte.includes("{") && texte.length > 10;
+    })));
+
+// --- Les rappels côté appli ---
+const octetsCle = cleEnOctets(CLE_PUBLIQUE_NOTIFICATIONS);
+verifier("Reminders: the public notification key is a valid P-256 key (65 bytes, starts with 4)",
+    octetsCle.length === 65 && octetsCle[0] === 4);
+verifier("Reminders: iPhone and iPad are recognised (even an iPad that says it's a Mac)",
+    estAppareilIOS("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)", "iPhone", 5) &&
+    estAppareilIOS("Mozilla/5.0 (Macintosh)", "MacIntel", 5) && !estAppareilIOS("Mozilla/5.0 (Macintosh)", "MacIntel", 0));
+const appareilOk = { connecte: true, ios: false, installe: false, pushPossible: true, serviceWorkerActif: true, permission: "default" };
+verifier("Reminders: what the card proposes depends on the device",
+    diagnosticNotifications(appareilOk) === "possible" &&
+    diagnosticNotifications({ ...appareilOk, connecte: false }) === "non-connecte" &&
+    diagnosticNotifications({ ...appareilOk, ios: true, pushPossible: false }) === "ios-installer" &&
+    diagnosticNotifications({ ...appareilOk, ios: true, installe: true }) === "possible" &&
+    diagnosticNotifications({ ...appareilOk, pushPossible: false }) === "non-supporte" &&
+    diagnosticNotifications({ ...appareilOk, serviceWorkerActif: false }) === "developpement" &&
+    diagnosticNotifications({ ...appareilOk, permission: "denied" }) === "refuse");
 
 async function testsAsynchrones() {
     const faux = creerFauxClient("utilisateur-1");
@@ -439,6 +594,54 @@ async function testsAsynchrones() {
         profilDepuisUtilisateur({ id: "g", email: "a@b.co", user_metadata: { full_name: "Kim Lee" } }).nom === "Kim Lee" &&
         profilDepuisUtilisateur({ id: "g", email: "a@b.co", user_metadata: { name: "Sam" } }).nom === "Sam" &&
         profilDepuisUtilisateur({ id: "e", email: "zen@b.co", user_metadata: {} }).nom === "zen");
+
+    // --- Les rappels de pratique (version 15) : l'abonnement dans Supabase ---
+    definirClientPourTests(faux, { id: "utilisateur-1", email: "test@example.com", nom: "Test" });
+    verifier("Reminders: turning them on is refused when nobody is logged in",
+        await (async () => { definirClientPourTests(faux, null); const r = await enregistrerAbonnement({ endpoint: "x", keys: {} }, {}, "UTC");
+            definirClientPourTests(faux, { id: "utilisateur-1", email: "test@example.com", nom: "Test" }); return !r.ok && r.erreur === "Log in first."; })());
+    const abonnementTest = { endpoint: "https://push.example.com/appareil-1", keys: { p256dh: "cle-p256dh", auth: "secret-auth" } };
+    const reglagesTest = completerPreferences({ heure: "07:30", jours: [1, 2, 3] });
+    const enregistre = await enregistrerAbonnement(abonnementTest, reglagesTest, "Europe/Paris");
+    verifier("Reminders: turning them on saves this device (address, keys, time zone, settings)",
+        enregistre.ok && faux.tables.push_abonnements.length === 1 &&
+        faux.tables.push_abonnements[0].fuseau === "Europe/Paris" &&
+        faux.tables.push_abonnements[0].p256dh === "cle-p256dh" &&
+        faux.tables.push_abonnements[0].preferences.heure === "07:30");
+    await enregistrerAbonnement(abonnementTest, { ...reglagesTest, heure: "auto" }, "Europe/Paris");
+    verifier("Reminders: saving again updates the same device instead of adding a copy",
+        faux.tables.push_abonnements.length === 1 && faux.tables.push_abonnements[0].preferences.heure === "auto");
+    verifier("Reminders: the settings are also kept in this browser",
+        lireReglagesRappels(profilActuelTest()).heure === "auto");
+    faux.tables.push_abonnements.push({ id: "autre", user_id: "quelqu-un-d-autre", endpoint: "https://push.example.com/autre" });
+    const refuse = await enregistrerAbonnement({ ...abonnementTest, endpoint: "https://push.example.com/autre" }, reglagesTest, "UTC");
+    verifier("Reminders: another account's device can't be taken over (RLS)", !refuse.ok && refuse.erreur.includes("couldn't be saved"));
+    const retire = await retirerAbonnement(abonnementTest.endpoint);
+    verifier("Reminders: turning them off removes only this device",
+        retire.ok && faux.tables.push_abonnements.length === 1 && faux.tables.push_abonnements[0].id === "autre");
+    await enregistrerAbonnement(abonnementTest, reglagesTest, "Europe/Paris");
+    faux.tables.rappels_envois.push({ id: 1, user_id: "utilisateur-1", type: "quotidien", envoye_le: "2026-12-03T17:00:00Z" });
+    const exportRappels = (await exporterMesDonnees()).reminders;
+    verifier("Export my data: includes the reminder settings and the reminders sent (not the device keys)",
+        exportRappels.devices.length === 1 && exportRappels.devices[0].timeZone === "Europe/Paris" &&
+        exportRappels.sent[0].type === "quotidien" && !JSON.stringify(exportRappels).includes("secret-auth"));
+    faux.tables.push_abonnements = [];
+
+    faux.appelsFonction = [];
+    faux.reponseFonction = { data: { ok: true, envoyes: 1 }, error: null };
+    const testEnvoye = await demanderNotificationTest();
+    verifier("Reminders: 'Send a test notification' calls the 'envoyer-rappels' function in test mode",
+        testEnvoye.ok && faux.appelsFonction[0] === "envoyer-rappels" && faux.optionsFonction.body.mode === "test");
+    faux.reponseFonction = { data: null, error: { message: "Edge Function returned a non-2xx status code",
+        context: { status: 400, json: async () => ({ erreur: "Turn on reminders on this device first." }) } } };
+    const testRefuse = await demanderNotificationTest();
+    verifier("Reminders: the function's own message is shown when the test can't be sent",
+        !testRefuse.ok && testRefuse.erreur === "Turn on reminders on this device first.");
+    faux.reponseFonction = { data: null, error: { message: "Not found", context: { status: 404, json: async () => ({}) } } };
+    const testAbsent = await demanderNotificationTest();
+    verifier("Reminders: a clear message if the function isn't deployed yet",
+        !testAbsent.ok && testAbsent.erreur.includes("'envoyer-rappels' function is missing"));
+    faux.reponseFonction = { data: { ok: true }, error: null };
 
     // On remet tout comme avant (pas de compte, pas de faux client).
     definirClientPourTests(null, null);

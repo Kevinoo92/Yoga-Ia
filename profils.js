@@ -228,7 +228,26 @@ async function changerMotDePasse(motDePasse) {
     return { ok: true };
 }
 
+// Cet appareil ne doit plus recevoir les rappels du compte (déconnexion,
+// suppression du compte) : on oublie son abonnement aux notifications.
+// « avecBase » : faut-il aussi retirer la ligne dans Supabase ?
+async function oublierRappelsDeCetAppareil(avecBase) {
+    try {
+        if (!("serviceWorker" in navigator)) return;
+        const enregistrement = await navigator.serviceWorker.getRegistration();
+        const abonnement = enregistrement && await enregistrement.pushManager.getSubscription();
+        if (!abonnement) return;
+        if (avecBase && clientSupabase) {
+            await clientSupabase.from("push_abonnements").delete().eq("endpoint", abonnement.endpoint);
+        }
+        await abonnement.unsubscribe();
+    } catch (erreur) {
+        // pas de réseau : la fonction des rappels retirera l'adresse quand elle ne marchera plus
+    }
+}
+
 async function seDeconnecter() {
+    await oublierRappelsDeCetAppareil(true);
     if (clientSupabase) await clientSupabase.auth.signOut();
     memoriserCompte(null);
 }
@@ -428,7 +447,7 @@ function cleImportRefuse(profil) {
 // ce que ce compte avait laissé dans ce navigateur.
 
 const PREFIXES_DONNEES_DU_COMPTE = ["iaYoga.copie.flows.", "iaYoga.copie.seances.", "iaYoga.fileAttente.",
-    "iaYoga.importRefuse.", "iaYoga.mesFlows.", "iaYoga.seances."];
+    "iaYoga.importRefuse.", "iaYoga.mesFlows.", "iaYoga.seances.", "iaYoga.rappels."];
 
 function effacerDonneesLocalesDuCompte(profil) {
     for (const prefixe of PREFIXES_DONNEES_DU_COMPTE) effacerStockage(prefixe + profil.id);
@@ -454,6 +473,7 @@ async function supprimerMonCompte() {
         return { ok: false, erreur: message };
     }
     effacerDonneesLocalesDuCompte(profil);
+    await oublierRappelsDeCetAppareil(false); // les lignes sont déjà parties avec le compte
     try {
         await clientSupabase.auth.signOut({ scope: "local" }); // le compte n'existe plus : on oublie juste la session
     } catch (erreur) {
@@ -473,7 +493,27 @@ async function exporterMesDonnees() {
         account: profil ? { email: profil.email, name: profil.nom } : null,
         flows: await lireMesFlows(),
         sessions: await lireSeances(),
+        reminders: await lireMesRappels(profil),
     };
+}
+
+// Les rappels de pratique : les réglages de chaque appareil abonné et
+// l'historique des rappels envoyés (null si on n'est pas connecté ou sans réseau).
+async function lireMesRappels(profil) {
+    if (!profil || !clientSupabase) return null;
+    try {
+        const [appareils, envois] = await Promise.all([
+            clientSupabase.from("push_abonnements").select("fuseau, preferences, created_at, updated_at"),
+            clientSupabase.from("rappels_envois").select("type, envoye_le"),
+        ]);
+        if (appareils.error || envois.error) return null;
+        return {
+            devices: appareils.data.map((a) => ({ timeZone: a.fuseau, settings: a.preferences, since: a.created_at, updated: a.updated_at })),
+            sent: envois.data.map((e) => ({ type: e.type, date: e.envoye_le })),
+        };
+    } catch (erreur) {
+        return null;
+    }
 }
 
 function telechargerJson(nomFichier, donnees) {

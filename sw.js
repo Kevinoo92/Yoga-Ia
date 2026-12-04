@@ -79,3 +79,52 @@ async function auPremierUsage(requete) {
     if (reponse.ok && (reponse.type === "cors" || reponse.type === "basic")) cache.put(requete, reponse.clone());
     return reponse;
 }
+
+// 5. Les rappels de pratique (notifications Web Push, voir rappels.js).
+// La fonction « envoyer-rappels » envoie un petit texte JSON :
+// { title, body, url, tag }. On l'affiche, même si Yogia est fermée.
+self.addEventListener("push", (evenement) => {
+    let contenu = {};
+    try {
+        contenu = evenement.data ? evenement.data.json() : {};
+    } catch (erreur) {
+        contenu = { body: evenement.data ? evenement.data.text() : "" };
+    }
+    evenement.waitUntil(self.registration.showNotification(contenu.title || "Yogia", {
+        body: contenu.body || "A few calm minutes are waiting for you.",
+        icon: "icone-192.png",
+        badge: "icone-192.png",
+        tag: contenu.tag || "yogia-rappel", // un nouveau rappel remplace l'ancien
+        data: { url: adresseDuRappel(contenu.url) },
+    }));
+});
+
+// On n'ouvre que des pages de Yogia (jamais une adresse venue d'ailleurs).
+function adresseDuRappel(url) {
+    try {
+        const adresse = new URL(url || "dashboard.html", self.registration.scope);
+        return adresse.origin === self.location.origin ? adresse.href : self.registration.scope;
+    } catch (erreur) {
+        return self.registration.scope;
+    }
+}
+
+// Un clic sur la notification : on reprend une fenêtre de Yogia déjà ouverte
+// (en l'emmenant sur la bonne page), ou on en ouvre une nouvelle.
+self.addEventListener("notificationclick", (evenement) => {
+    evenement.notification.close();
+    const adresse = (evenement.notification.data && evenement.notification.data.url) || self.registration.scope;
+    evenement.waitUntil((async () => {
+        const fenetres = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+        for (const fenetre of fenetres) {
+            if (new URL(fenetre.url).origin === self.location.origin && "focus" in fenetre) {
+                await fenetre.focus();
+                // Jamais au milieu d'une séance : sur la page Practice, on ne change pas de page.
+                const enSeance = new URL(fenetre.url).pathname.endsWith("seance.html");
+                if (!enSeance && "navigate" in fenetre) return fenetre.navigate(adresse).catch(() => undefined);
+                return undefined;
+            }
+        }
+        return self.clients.openWindow(adresse);
+    })());
+});

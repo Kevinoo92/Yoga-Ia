@@ -14,6 +14,10 @@ async function afficherDashboard() {
     }
     const profil = profilActuel();
 
+    // La carte « Practice reminders » (voir rappels.js)
+    afficherCarteRappels(document.getElementById("carte-rappels"), seances)
+        .catch((erreur) => console.warn("Reminders:", erreur));
+
     // --- Le titre et le message pour les invités ---
 
     document.getElementById("titre-dashboard").textContent =
