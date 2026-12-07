@@ -1,6 +1,6 @@
 # Yogia
 
-Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), des flows (enchaînements), un lecteur de séance avec une voix et un pantin animé, une vérification de l'alignement à la caméra, des comptes, un tableau de bord avec des statistiques et des rappels de pratique (notifications) et un créateur de flow par IA (Claude).
+Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), des flows (enchaînements, dont 4 séances complètes de 10 à 20 minutes), un lecteur de séance avec une voix et un pantin animé, une vérification de l'alignement à la caméra, des comptes, un tableau de bord avec des statistiques et des rappels de pratique (notifications) et un créateur de flow par IA (Claude).
 
 ## Stack
 
@@ -16,16 +16,18 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` + `bibliotheque.js` | Page Poses : la bibliothèque, ses filtres (dont Static / Dynamic), les modes « choisir une posture » (`?pour=alignement`) et le sélecteur compact « ajouter à un flow » (`?pour=flow` : le dessin ajoute la posture et ramène au flow avec `flow.html?creer=1&ajoute=1`, le nom ouvre la fiche avec « + Add to my flow »), et le lien direct `?posture=id` |
-| `flow.html` + `flow.js` | Page Flows : la vitrine (bannière cliquable pour replier, titre qui lance le flow) et la fenêtre de création (`?creer=1` la rouvre) |
-| `seance.html` + `seance.js` | Page Practice : le lecteur (nom sanskrit, conseils, posture suivante), la voix et le carrousel « Up next » |
+| `index.html` + `bibliotheque.js` | Page Poses : la bibliothèque, ses filtres (Level, Type, Position, Series, Movement ; repliés derrière « Filters » sur téléphone), la recherche (`recherche.js`) avec « Did you mean…? », les modes « choisir une posture » (`?pour=alignement`) et le sélecteur compact « ajouter à un flow » (`?pour=flow` : le dessin ajoute la posture et ramène au flow avec `flow.html?creer=1&ajoute=1`, le nom ouvre la fiche avec « + Add to my flow »), et le lien direct `?posture=id` |
+| `flow.html` + `flow.js` | Page Flows : la vitrine en 3 groupes (Complete sessions, Short sequences, Your flows ; chaque carte a son niveau, sa durée et ses zones, `resumeFlow`), et la fenêtre de création (`?creer=1` la rouvre ; le bouton « Create a new flow » propose « Continue / Start fresh » s'il reste un brouillon) |
+| `seance.html` + `seance.js` | Page Practice : le lecteur (nom sanskrit, conseils, posture suivante), le choix des tours (`?tours=3`, `repeterFlow`), le cercle de respiration, ⏮ ⏭ et le clavier (Espace, flèches), le temps restant, l'écran toujours allumé (Wake Lock), le mode « focus » sur téléphone (classe `seance-active`), le bilan de fin (badges, série, « How do you feel? »), `?posture=id` pour pratiquer une seule posture (`flowPourPosture`), la voix et le carrousel « Up next » |
 | `seance-camera.js` | La caméra de la page Practice (module ES) |
 | `camera.html` + `camera.js` | Page Alignment : vérifie la posture choisie (`?posture=id`) (module ES) |
-| `dashboard.html` + `dashboard.js` | Page Dashboard : les statistiques de l'utilisateur |
-| `donnees.js` | Les données : postures (`niveau`, `tenue`, `conseils`, `bienfaits`, `alignementCles`, `precautions`, `zones`, `deuxCotes`, et pour les dynamiques `dynamique`, `avatarB`, `phases`), `NIVEAUX`, `ZONES`, `FLOWS_DE_BASE`, `trouverPosture` |
+| `dashboard.html` + `dashboard.js` | Page Progress (nommée « Progress » partout dans l'interface, le fichier garde son nom) : l'accueil avant la première séance, les chiffres, le calendrier de 12 semaines, l'objectif du mois (gardé dans le navigateur), les ressentis, les badges, les 7 derniers jours, les postures préférées, l'historique et les rappels |
+| `progres-regles.js` | Les calculs de Progress et du bilan de fin, en fonctions pures (testées) : `serieActuelle`, `meilleureSerie`, `minutesDuMois`, `calendrierPratique`, `BADGES` (10 badges, avec `description` et `aGagner`), `badgesGagnes`, `nouveauxBadges`, `HUMEURS`, `resumeHumeurs` |
+| `recherche.js` | La recherche de postures, en fonctions pures (testées) : nom, sanskrit, catégories, niveau, zones et bienfaits, mots de tous les jours (`SYNONYMES_RECHERCHE` : back, legs…), mots vides ignorés, `distanceEdition` et `suggestionRecherche` (« warior » → Warrior) |
+| `donnees.js` | Les données (les flows de base utilisent `etapeDeBase`, `deuxCotesDeBase` et `SALUTATION_DOUCE` ; `complete: true` = séance complète) : postures (`niveau`, `tenue`, `conseils`, `bienfaits`, `alignementCles`, `precautions`, `zones`, `deuxCotes`, et pour les dynamiques `dynamique`, `avatarB`, `phases`), `NIVEAUX`, `ZONES`, `FLOWS_DE_BASE`, `trouverPosture` |
 | `flows.js` | Les flows : lecture et écriture (async : en ligne si connecté, sinon localStorage), durées (`etapeTenue`, `tenuePourNiveau`), générateur par niveau (gardé et testé, mais sans onglet depuis la V16 : la fenêtre de création a « Pick poses » et « ✨ Ask AI »), carrousel partagé (`creerCadreDefilant`), repli, brouillon de création (sessionStorage) |
 | `conseils-flow.js` | La boîte « Flow advice » : `conseilsPourFlow` (fonctions pures, testées) |
-| `fiche-posture.js` | La fiche détaillée d'une posture (`ouvrirFiche`), utilisée par Poses, Flows et Practice |
+| `fiche-posture.js` | La fiche détaillée d'une posture (`ouvrirFiche`), utilisée par Poses, Flows et Practice : flèches ‹ › (et clavier) avec `options.liste`, « ▶ Practice this pose », « + Add to a new flow / my draft flow », et `options.sansActions` pendant une séance |
 | `config.js` | L'adresse Supabase, la clé publique, `CLE_PUBLIQUE_NOTIFICATIONS` (clé publique VAPID ; la clé privée n'est que dans Supabase) et `ADRESSE_RETOUR` (où revenir après un email, à adapter pour Capacitor) |
 | `profils.js` | Les comptes avec Supabase Auth (`creerCompte`, `connecterAvecEmail`, `envoyerLienMotDePasse`, `changerMotDePasse`, `seDeconnecter`, `profilActuel`, `utilisateurConnecte`), les séances (`lireSeances`, `enregistrerSeance`, async), l'import des données locales et « Export my data » |
 | `privacy.html`, `terms.html` | Les pages Confidentialité et Conditions d'utilisation : brouillons avec des champs `[À COMPLÉTER]` à remplir par Kevin, à faire relire avant l'ouverture au public et la monétisation |
@@ -66,9 +68,9 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 - Noms de variables et commentaires **en français**, textes de l'interface **en anglais**.
 - Indentation de 4 espaces.
 - Thème « Océan calme » : fond `#f3f7f8`, texte `#1f3437`, accent bleu-vert `#2f6f73`, touche pêche `#e8b4a0`, avec un mode sombre automatique (`prefers-color-scheme`). Toutes les couleurs sont des variables dans le `:root` de `style.css` : ne jamais écrire une couleur en dur ailleurs. Vérifier le contraste (au moins 4,5:1) pour toute nouvelle couleur de texte.
-- Sur téléphone (moins de 700 px) : barre d'onglets en bas (créée par `entete.js`, `.barre-onglets`), bannière compacte, cartes en 2 colonnes, fenêtres en feuille qui monte du bas, commandes de Practice collées en bas. Respecter `env(safe-area-inset-*)` (encoche de l'iPhone) et des zones tactiles d'au moins 44 px. Chaque page a `viewport-fit=cover` et les balises PWA dans son `<head>`.
+- Sur téléphone (moins de 700 px) : barre d'onglets en bas (créée par `entete.js`, `.barre-onglets` : Poses, Flows, Practice, Align, Progress), bannière compacte, cartes en 2 colonnes, fenêtres en feuille qui monte du bas, commandes de Practice collées en bas, et pendant une séance le mode « focus » (sans bannière, onglets ni carrousel). Au doigt (`pointer: coarse`), les boutons du créateur font 42 px au moins. Respecter `env(safe-area-inset-*)` (encoche de l'iPhone) et des zones tactiles d'au moins 44 px. Chaque page a `viewport-fit=cover` et les balises PWA dans son `<head>`.
 - Chaque page commence par un en-tête `.entete-page` (titre + phrase d'accroche `.accroche`, cercles et vague en CSS).
-- `DUREE_RESPIRATION` vaut 2,5 secondes (dans `flows.js`).
+- `DUREE_RESPIRATION` vaut 2,5 secondes (dans `flows.js`) : 240 respirations = 10 minutes. Le cercle de respiration de Practice (`@keyframes respirer`, 2.5s dans `style.css`) doit suivre la même valeur.
 - Durées cohérentes : transitions des salutations 1 respiration (Adho Mukha Svanasana 5), postures debout, assises et torsions 5, étirements profonds 8 à 10, inversions et Savasana 10 et plus.
 - Les textes des postures (conseils, bienfaits, précautions) sont rédigés par nous, prudents et sans promesse médicale : ne pas recopier de livre ou de site.
 - Vue de face : `avatarFace` (avec `epaule2`, `hanche2`) et `vueParDefaut`. Entre deux vues différentes, le pantin apparaît en fondu au lieu de se déformer.
@@ -96,7 +98,8 @@ Une appli web de yoga : une bibliothèque de 70 postures (dont 8 dynamiques), de
 
 ## Pistes pour la suite
 
-- « Sign in with Apple » avec l'appli iPhone.
+- « Sign in with Apple » avec l'appli iPhone (ajouter « Apple » à `SERVICES_EXTERNES` dans `entete.js` ; le bouton est caché d'ici là).
+- Idées de la revue de l'interface (7 décembre 2026), pas encore faites : une page d'accueil « Today » (série, séance conseillée selon l'heure), un petit quiz au premier lancement (niveau, but, temps), « Today's pose », des programmes sur plusieurs jours (contenu payant possible), des sons d'ambiance doux, le pantin coloré sur la partie travaillée, un réglage du rythme de respiration.
 - Un vrai service d'emails (par exemple Resend) : l'envoi par défaut de Supabase est limité à quelques emails par heure.
 - La liste « Avant le lancement public » est à la fin de `TESTS-MANUELS.md` (email d'assistance Google, publication de l'écran de consentement, relecture juridique et retrait du bandeau Draft, Resend, offres Supabase Pro et Netlify, ouverture du site).
 - Compléter les `[À COMPLÉTER]` de privacy.html et terms.html (nom légal, pays, email, région Supabase), puis les faire relire.

@@ -608,6 +608,104 @@ verifier("AI: titles and tips are kept short (40 characters, 4 tips at most)",
 verifier("AI: the instructions to the AI include our safety rules and durations",
     consigneSystemeIA().includes("not a doctor") && consigneSystemeIA().includes("2.5 seconds") && consigneSystemeIA().includes("ONLY the poses"));
 
+// Test 19 : version 18, les tours, le temps restant, le résumé d'un flow et les séances complètes.
+const sunA3 = repeterFlow(FLOWS_DE_BASE[0], 3);
+verifier("Rounds: 3 rounds of Sun Salutation A keep the starting position only once",
+    sunA3.etapes.length === 11 + 10 * 2 && sunA3.etapes.filter((e) => e.respiration === "Starting position").length === 1 &&
+    sunA3.tours === 3 && sunA3.etapes[sunA3.etapes.length - 1].tour === 3);
+verifier("Rounds: 1 round returns the same flow, and silly values are kept between 1 and 10",
+    repeterFlow(FLOWS_DE_BASE[0], 1) === FLOWS_DE_BASE[0] && repeterFlow(FLOWS_DE_BASE[0], 99).tours === 10 &&
+    repeterFlow(FLOWS_DE_BASE[0], "abc") === FLOWS_DE_BASE[0]);
+verifier("Rounds: the original flow is not changed", FLOWS_DE_BASE[0].etapes.length === 11 && !FLOWS_DE_BASE[0].etapes[0].tour);
+const etapesTest = [{ respirations: 2 }, { respirations: 4 }, {}];
+verifier("Time left: the rest of the current step plus all the next ones",
+    tempsRestantFlow(etapesTest, 0, 3) === 3 + 5 * DUREE_RESPIRATION && tempsRestantFlow(etapesTest, 2, 1) === 1);
+verifier("Time left is shown like a stopwatch", formaterChrono(125) === "2:05" && formaterChrono(0.2) === "0:01" && formaterChrono(-4) === "0:00");
+const resumeHanches = resumeFlow(FLOWS_DE_BASE.find((f) => f.id === "hip-opening"));
+verifier("Flow card: the level is the hardest pose, and the main body part comes first",
+    resumeHanches.niveau === "Intermediate" && resumeHanches.zones[0] === "hips" && resumeHanches.zones.length === 2);
+verifier("Flow card: a Beginner session is labelled Beginner",
+    resumeFlow(FLOWS_DE_BASE.find((f) => f.id === "morning-wake-up")).niveau === "Beginner");
+const arbre = flowPourPosture(trouverPosture("vrksasana"));
+verifier("Practice this pose: a two-sided pose gets a right side, then a left side, held longer",
+    arbre.etapes.length === 2 && coteEtape(arbre.etapes[0]) === "R" && coteEtape(arbre.etapes[1]) === "L" &&
+    arbre.etapes[0].respirations >= 8 && arbre.id === "pose-vrksasana");
+verifier("Practice this pose: a transition pose is held at least 8 breaths",
+    flowPourPosture(trouverPosture("urdhva-hastasana")).etapes[0].respirations === 8);
+const completes = FLOWS_DE_BASE.filter((f) => f.complete);
+verifier("There are at least 4 complete sessions of about 10 to 20 minutes",
+    completes.length >= 4 && completes.every((f) => dureeFlow(f) >= 9.5 * 60 && dureeFlow(f) <= 20 * 60));
+verifier("Complete sessions end with a long Savasana and both sides follow each other (Right, then Left)",
+    completes.every((f) => f.etapes[f.etapes.length - 1].posture === "savasana" && f.etapes[f.etapes.length - 1].respirations >= 20 &&
+        f.etapes.every((e, i) => coteEtape(e) !== "R" || (f.etapes[i + 1] && coteEtape(f.etapes[i + 1]) === "L" && f.etapes[i + 1].posture === e.posture))));
+verifier("The Beginner sessions only use Beginner poses",
+    ["morning-wake-up", "evening-unwind", "gentle-back"].every((id) =>
+        FLOWS_DE_BASE.find((f) => f.id === id).etapes.every((e) => trouverPosture(e.posture).niveau === "Beginner")));
+
+// Test 20 : la recherche de postures (recherche.js).
+const noms = (liste) => liste.map((p) => p.id);
+verifier("Search: by English or Sanskrit name, without accents or capitals",
+    noms(rechercherPostures(POSTURES, "Tree")).includes("vrksasana") && noms(rechercherPostures(POSTURES, "ADHO")).includes("chien-tete-en-bas"));
+verifier("Search: by body part, even in everyday words (hamstring, legs, back)",
+    rechercherPostures(POSTURES, "hamstring").length > 5 && rechercherPostures(POSTURES, "legs").length > 5 &&
+    noms(rechercherPostures(POSTURES, "back")).includes("bhujangasana"));
+verifier("Search: empty words are ignored (a pose for my hips = hips)",
+    rechercherPostures(POSTURES, "a pose for my hips").length === rechercherPostures(POSTURES, "hips").length);
+verifier("Search: several words narrow the list, or widen it if no pose has them all",
+    rechercherPostures(POSTURES, "hips standing").every((p) => p.position === "Standing") &&
+    rechercherPostures(POSTURES, "tree headstand").length === 2);
+verifier("Search: an empty search shows every pose", rechercherPostures(POSTURES, "  ").length === POSTURES.length);
+verifier("Search: the edit distance counts the letters to change",
+    distanceEdition("warior", "warrior") === 1 && distanceEdition("chair", "chair") === 0 && distanceEdition("kitten", "sitting") === 3);
+verifier("Search: a typo gets a suggestion (warior → Warrior), nonsense gets none",
+    suggestionRecherche("warior", POSTURES) === "Warrior" && suggestionRecherche("zzzzzzzz", POSTURES) === null &&
+    suggestionRecherche("", POSTURES) === null);
+
+// Test 21 : la page Progress et l'écran de fin (progres-regles.js). Les dates sont à l'heure de l'appareil.
+const midi = (annee, mois, jour, heure = 12) => new Date(annee, mois - 1, jour, heure, 0, 0);
+const seancesTest = [
+    { date: midi(2026, 12, 1).toISOString(), secondes: 600, postures: ["samasthiti", "savasana"] },
+    { date: midi(2026, 12, 2).toISOString(), secondes: 300, postures: ["samasthiti"] },
+    { date: midi(2026, 12, 3, 7).toISOString(), secondes: 300, postures: ["vrksasana"] },
+    { date: midi(2026, 12, 5).toISOString(), secondes: 120, postures: ["vrksasana"] },
+    { date: midi(2026, 12, 6).toISOString(), secondes: 60, postures: [] },
+];
+verifier("Streak: counts the days in a row up to today, or yesterday if not practised yet today",
+    serieActuelle(seancesTest, midi(2026, 12, 6, 20)) === 2 && serieActuelle(seancesTest, midi(2026, 12, 7, 9)) === 2 &&
+    serieActuelle(seancesTest, midi(2026, 12, 8, 9)) === 0);
+verifier("Best streak: the longest run of days, ever", meilleureSerie(seancesTest) === 3 && meilleureSerie([]) === 0);
+verifier("Best streak works across the end of a month",
+    meilleureSerie([{ date: midi(2026, 11, 30).toISOString() }, { date: midi(2026, 12, 1).toISOString() }]) === 2);
+verifier("Minutes of the month: only this month's sessions",
+    minutesDuMois(seancesTest, midi(2026, 12, 20)) === 23 && minutesDuMois(seancesTest, midi(2027, 1, 2)) === 0);
+const calendrierTest = calendrierPratique(seancesTest, midi(2026, 12, 7), 12); // le 7 décembre 2026 est un lundi
+const derniereSemaine = calendrierTest[calendrierTest.length - 1];
+const avantDerniere = calendrierTest[calendrierTest.length - 2];
+verifier("Calendar: 12 weeks of 7 days, starting on a Monday, today in the last week",
+    calendrierTest.length === 12 && calendrierTest.every((s) => s.length === 7) &&
+    new Date(calendrierTest[0][0].jour + "T12:00:00").getDay() === 1 && derniereSemaine[0].jour === "2026-12-07" &&
+    derniereSemaine[1].futur && !derniereSemaine[0].futur);
+verifier("Calendar: each day has its minutes and a colour level",
+    avantDerniere[0].jour === "2026-11-30" && avantDerniere[1].minutes === 10 && avantDerniere[1].niveau === 2 &&
+    avantDerniere[6].niveau === 1 && avantDerniere[4].niveau === 0);
+const badgesTest = badgesGagnes(seancesTest).map((b) => b.id);
+verifier("Badges: first practice, 5 sessions, 3 days in a row, a 10-minute session and the early bird",
+    ["premiere", "cinq", "serie3", "complete", "matin"].every((id) => badgesTest.includes(id)) &&
+    !badgesTest.includes("dix") && !badgesTest.includes("serie7"));
+verifier("Badges: only the badges won by the last session are celebrated",
+    nouveauxBadges(seancesTest.slice(0, 4), seancesTest).map((b) => b.id).join(",") === "cinq" &&
+    nouveauxBadges([], []).length === 0);
+verifier("Every badge says how to earn it and what it means",
+    BADGES.every((b) => b.titre && b.description && b.aGagner && b.icone));
+const humeursTest = [
+    { date: midi(2026, 12, 6).toISOString(), humeur: "calme" },
+    { date: midi(2026, 12, 5).toISOString(), humeur: "calme" },
+    { date: midi(2026, 10, 1).toISOString(), humeur: "fatigue" },
+];
+const resumeHumeursTest = resumeHumeurs(humeursTest, midi(2026, 12, 7));
+verifier("Feelings: only the last 30 days are counted",
+    resumeHumeursTest.length === 1 && resumeHumeursTest[0].id === "calme" && resumeHumeursTest[0].nombre === 2);
+
 async function testsAsynchrones() {
     const faux = creerFauxClient("utilisateur-1");
     definirClientPourTests(faux, { id: "utilisateur-1", email: "test@example.com", nom: "Test" });

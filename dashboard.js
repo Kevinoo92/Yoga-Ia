@@ -21,7 +21,7 @@ async function afficherDashboard() {
     // --- Le titre et le message pour les invités ---
 
     document.getElementById("titre-dashboard").textContent =
-        profil ? "Hello " + profil.nom + " 👋" : "Your dashboard";
+        profil ? "Hello " + profil.nom + " 👋" : "Your progress";
     if (!profil) {
         const message = document.getElementById("message-invite");
         message.hidden = false;
@@ -38,20 +38,8 @@ async function afficherDashboard() {
             String(d.getDate()).padStart(2, "0");
     }
 
-    // La série en cours : combien de jours d'affilée, jusqu'à aujourd'hui ou hier.
-    function calculerSerie(listeSeances) {
-        const jours = new Set(listeSeances.map((s) => jour(s.date)));
-        const curseur = new Date();
-        if (!jours.has(jour(curseur))) {
-            curseur.setDate(curseur.getDate() - 1); // pas encore pratiqué aujourd'hui
-        }
-        let serie = 0;
-        while (jours.has(jour(curseur))) {
-            serie++;
-            curseur.setDate(curseur.getDate() - 1);
-        }
-        return serie;
-    }
+    // La série en cours : serieActuelle (progres-regles.js, testée).
+    const maintenant = new Date();
 
     // Compte combien de fois chaque valeur apparaît, et renvoie les plus fréquentes.
     function lesPlusFrequents(valeurs, combien) {
@@ -75,7 +63,7 @@ async function afficherDashboard() {
     const TUILES = [
         { valeur: seances.length, libelle: "Sessions" },
         { valeur: minutesTotales, libelle: "Minutes practised" },
-        { valeur: calculerSerie(seances), libelle: "Day streak 🔥" },
+        { valeur: serieActuelle(seances, maintenant), libelle: "Day streak 🔥" },
         { valeur: posturesDifferentes, libelle: "Different poses" },
     ];
 
@@ -88,6 +76,71 @@ async function afficherDashboard() {
         libelle.textContent = tuile.libelle;
         carte.append(valeur, libelle);
         return carte;
+    }));
+
+    // --- Avant la première séance : un accueil au lieu de cartes vides ---
+
+    const sansSeance = seances.length === 0;
+    document.body.classList.toggle("progres-vide", sansSeance);
+    if (sansSeance) afficherAccueil(document.getElementById("accueil-progres"));
+
+    // --- Le calendrier des 12 dernières semaines ---
+
+    const calendrier = document.getElementById("calendrier");
+    const NOMS_MINUTES = (j) => j.futur ? "" : j.minutes > 0 ? j.minutes + " min" : "no practice";
+    calendrier.replaceChildren(...calendrierPratique(seances, maintenant, 12).map((semaine) => {
+        const colonne = document.createElement("div");
+        colonne.className = "semaine-calendrier";
+        colonne.append(...semaine.map((j) => {
+            const casePratique = document.createElement("span");
+            casePratique.className = "case-calendrier niveau-" + j.niveau + (j.futur ? " futur" : "") +
+                (j.jour === jourLocal(maintenant) ? " aujourdhui" : "");
+            casePratique.title = new Date(j.jour + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" }) +
+                (j.futur ? "" : ": " + NOMS_MINUTES(j));
+            return casePratique;
+        }));
+        return colonne;
+    }));
+    calendrier.setAttribute("role", "img");
+    calendrier.setAttribute("aria-label", "Practice calendar: " + new Set(seances.map((s) => jourLocal(s.date))).size + " days with practice");
+
+    // --- L'objectif du mois (réglable, gardé dans ce navigateur) ---
+
+    afficherObjectif(document.getElementById("objectif-mois"), minutesDuMois(seances, maintenant));
+
+    // --- Le ressenti des 30 derniers jours (« How do you feel? » à la fin d'une séance) ---
+
+    const ressentis = resumeHumeurs(lireStockage(cleUtilisateur("iaYoga.humeurs"), []), maintenant);
+    const zoneRessentis = document.getElementById("ressentis");
+    if (ressentis.length > 0) {
+        const titreRessentis = document.createElement("p");
+        titreRessentis.className = "compteur";
+        titreRessentis.textContent = "After your sessions, you felt:";
+        const liste = document.createElement("p");
+        liste.className = "liste-ressentis";
+        liste.textContent = ressentis.map((r) => r.icone + " " + r.texte + " × " + r.nombre).join("   ");
+        zoneRessentis.replaceChildren(titreRessentis, liste);
+    }
+
+    // --- Les badges ---
+
+    const gagnes = new Set(badgesGagnes(seances).map((b) => b.id));
+    document.getElementById("badges").replaceChildren(...BADGES.map((badge) => {
+        const element = document.createElement("li");
+        const obtenu = gagnes.has(badge.id);
+        element.className = "badge-progres" + (obtenu ? " obtenu" : "");
+        const icone = document.createElement("span");
+        icone.className = "icone-badge";
+        icone.textContent = badge.icone;
+        icone.setAttribute("aria-hidden", "true");
+        const titre = document.createElement("strong");
+        titre.textContent = badge.titre;
+        const detail = document.createElement("span");
+        detail.className = "compteur";
+        detail.textContent = obtenu ? badge.description : badge.aGagner;
+        element.setAttribute("aria-label", badge.titre + (obtenu ? ": earned" : ": not earned yet"));
+        element.append(icone, titre, detail);
+        return element;
     }));
 
     // --- Le graphique des 7 derniers jours ---
@@ -174,9 +227,83 @@ async function afficherDashboard() {
         historique.before(favori);
     }
 
+    // L'accueil, avant la première séance : deux séances conseillées et un grand bouton.
+    function afficherAccueil(zone) {
+        const titre = document.createElement("h2");
+        titre.textContent = "Welcome to your practice 🌿";
+        const texte = document.createElement("p");
+        texte.textContent = "Your calendar, streaks and badges will appear here after your first session. A good place to start:";
+        const choix = document.createElement("div");
+        choix.className = "choix-accueil";
+        for (const id of ["morning-wake-up", "evening-unwind"]) {
+            const flow = FLOWS_DE_BASE.find((f) => f.id === id);
+            if (!flow) continue;
+            const carte = document.createElement("a");
+            carte.className = "carte-accueil";
+            carte.href = "seance.html?flow=" + encodeURIComponent(flow.id);
+            const nom = document.createElement("strong");
+            nom.textContent = flow.titre;
+            const details = document.createElement("span");
+            details.className = "compteur";
+            details.textContent = Math.round(dureeFlow(flow) / 60) + " min · " + resumeFlow(flow).niveau;
+            carte.append(nom, details);
+            choix.append(carte);
+        }
+        const bouton = document.createElement("a");
+        bouton.className = "bouton-principal grand-bouton";
+        bouton.href = "seance.html?flow=morning-wake-up";
+        bouton.textContent = "▶ Start your first practice";
+        zone.replaceChildren(titre, texte, choix, bouton);
+        zone.hidden = false;
+    }
+
+    // L'objectif du mois : une barre qui se remplit, et un choix de 30 à 300 minutes.
+    function afficherObjectif(zone, minutes) {
+        const cle = cleUtilisateur("iaYoga.objectifMois");
+        const objectif = Number(lireStockage(cle, 60)) || 60;
+        const texte = document.createElement("p");
+        texte.className = "texte-objectif";
+        const valeur = document.createElement("strong");
+        valeur.textContent = minutes + " min";
+        texte.append(valeur, document.createTextNode(" of your " + objectif + "-minute goal"));
+        const barre = document.createElement("div");
+        barre.className = "barre barre-objectif";
+        barre.setAttribute("role", "progressbar");
+        barre.setAttribute("aria-valuemin", "0");
+        barre.setAttribute("aria-valuemax", String(objectif));
+        barre.setAttribute("aria-valuenow", String(Math.min(minutes, objectif)));
+        barre.setAttribute("aria-label", "Monthly goal");
+        const rempli = document.createElement("div");
+        rempli.className = "progression";
+        rempli.style.width = Math.min(100, minutes / objectif * 100) + "%";
+        barre.append(rempli);
+        const bravo = document.createElement("p");
+        bravo.className = "compteur";
+        bravo.textContent = minutes >= objectif ? "🎉 Goal reached this month. Beautiful." :
+            (objectif - minutes) + " min to go. A little each day is enough.";
+        const etiquette = document.createElement("label");
+        etiquette.className = "compteur choix-objectif";
+        etiquette.textContent = "Monthly goal ";
+        const choix = document.createElement("select");
+        choix.className = "choix-posture";
+        for (const nombre of [30, 60, 120, 200, 300]) {
+            const option = document.createElement("option");
+            option.value = String(nombre);
+            option.textContent = nombre + " min";
+            choix.append(option);
+        }
+        choix.value = String(objectif);
+        choix.addEventListener("change", () => {
+            ecrireStockage(cle, Number(choix.value));
+            afficherObjectif(zone, minutes);
+        });
+        etiquette.append(choix);
+        zone.replaceChildren(texte, barre, bravo, etiquette);
+    }
+
     function texteVide(texte) {
         const element = document.createElement("li");
-        element.className = "compteur";
+        element.className = "compteur vide"; // .vide : sans numéro ni puce devant
         element.textContent = texte;
         return element;
     }

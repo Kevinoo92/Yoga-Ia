@@ -4,9 +4,19 @@ Les tests automatiques (`tests.html`) vérifient les calculs et les données. Ce
 
 **Avant de commencer :** dans le Terminal, dans le dossier Yoga-Ia, lance `npx serve`, puis ouvre les adresses ci-dessous (elles commencent toutes par `http://localhost:3000/`). Si une page montre une ancienne version, recharge avec Cmd + Maj + R.
 
+## À tester dès que possible
+
+Ce qui est installé mais pas encore essayé pour de vrai (à cocher, puis à retirer de cette liste) :
+- [ ] V17 · le bilan d'alignement par IA, avec la vraie caméra et le vrai Claude (en local, connecté) : voir la section « Le bilan d'alignement par IA (V17) » plus bas. Avant : `006_ia_alignement.sql` exécuté, `conseil-alignement-ia` déployée, `creer-flow-ia` recollée.
+- [ ] V17 · les conseils sont-ils justes pour la posture ? Essayer Chair Pose, Warrior II et Downward-Facing Dog, une fois bien placé et une fois exprès mal placé.
+- [ ] V17 · Supabase → `ia_utilisations` : les lignes « alignement » apparaissent, et les flows par IA marchent toujours.
+- [ ] Côtés R/L · sur téléphone : les pastilles R / L, le bouton R/L du créateur et le pantin en miroir dans Practice.
+- [ ] V18 · sur ton vrai téléphone : l'écran ne s'éteint plus pendant une séance, et le mode « focus » (voir la section V18).
+- [ ] Une fois tout bon en local : un seul push, puis un coup d'œil à Netlify → Usage (les crédits).
+
 ## 0. Les tests automatiques
 
-- [ ] `tests.html` → la page affiche « 115 tests passed, 0 failed ».
+- [ ] `tests.html` → la page affiche « 233 tests passed, 0 failed ».
 
 ## Poses (`index.html`)
 
@@ -216,6 +226,37 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] V17 · les conseils sont prudents (pas de diagnostic, jamais « va plus loin si ça fait mal »).
 - [ ] V17 · le 11ᵉ bilan en 24 heures → « You've used your 10 AI checks for today. Come back tomorrow! » ; les flows par IA restent possibles (limites séparées).
 - [ ] V17 · Supabase → Table Editor → `ia_utilisations` : une ligne de type « alignement » par bilan, sans les angles ni la réponse.
+
+## Une interface plus agréable et complète (V18)
+
+**Practice**
+- [ ] V18 · `seance.html?flow=sun-a&tours=3` → « 3 rounds » est choisi, le compteur dit « Round 1 of 3 · Step 1 of 31 · … · 1:48 left ».
+- [ ] V18 · pendant la séance, un cercle derrière le pantin gonfle et dégonfle au rythme de la respiration ; il ne bouge pas avec « Réduire les animations » (réglages d'accessibilité).
+- [ ] V18 · ⏮ et ⏭ passent à la posture précédente ou suivante ; sur ordinateur, Espace = Start / Pause, flèches ← → = posture précédente / suivante.
+- [ ] V18 · sur téléphone, Start → la bannière, la barre d'onglets et « Up next » disparaissent, le pantin grandit ; Pause → tout revient.
+- [ ] V18 · sur téléphone, une tenue longue (Savasana) : l'écran ne se met pas en veille.
+- [ ] V18 · à la fin : 🎉, « Well done! », les minutes et les postures, la série (dès 2 jours), les nouveaux badges, « How do you feel? » (3 choix), « ↻ Practice again », « Back to flows », « See my progress → ».
+- [ ] V18 · une fiche ouverte pendant la séance n'a pas de bouton qui fait quitter la page.
+
+**Flows**
+- [ ] V18 · la page Flows a 3 groupes : Complete sessions (Morning Wake-Up 10 min, Evening Unwind 12 min, Gentle Back Care 10 min, Strong & Steady 18 min), Short sequences, Your flows.
+- [ ] V18 · chaque carte a le niveau (pêche), la durée, le nombre d'étapes et 2 parties du corps ; sur téléphone, ▶ Play est à droite du titre.
+- [ ] V18 · avec un ancien brouillon, « Create a new flow » → « You have an unsaved draft… » avec « Continue » et « Start fresh ».
+- [ ] V18 · au téléphone, les boutons ‹ ✕ › du créateur sont faciles à toucher (42 px).
+
+**Poses**
+- [ ] V18 · le filtre « Level » (Beginner, Intermediate, Advanced) marche avec les autres.
+- [ ] V18 · recherche : « hips », « back », « hamstring », « a pose for my legs » trouvent des postures ; « warior » propose « Did you mean Warrior? ».
+- [ ] V18 · sur téléphone, les filtres sont rangés derrière « Filters » (« Filters (2) » quand 2 sont choisis) et la recherche reste en haut en défilant.
+- [ ] V18 · les conseils d'une carte montrent le premier conseil sur 2 lignes entières.
+- [ ] V18 · fiche : ‹ 3 / 70 › (et les flèches du clavier) passe à la posture voisine ; « ▶ Practice this pose » lance le lecteur avec cette posture (des deux côtés si besoin) ; « + Add to a new flow » ouvre le créateur avec la posture.
+- [ ] V18 · la croix ✕ des fenêtres fait 44 px.
+
+**Progress et connexion**
+- [ ] V18 · le menu et l'onglet du bas disent « Progress », la page « Your progress ».
+- [ ] V18 · sans séance : « Welcome to your practice 🌿 », deux séances conseillées et « ▶ Start your first practice », sans cartes vides.
+- [ ] V18 · après des séances : le calendrier (12 semaines, aujourd'hui entouré en pêche), « This month » avec l'objectif réglable (30 à 300 min), les ressentis, les badges (gagnés en couleur, les autres en gris avec la façon de les gagner).
+- [ ] V18 · la fenêtre de connexion n'a plus de bouton « Continue with Apple ».
 
 ## Avant le lancement public
 

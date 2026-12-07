@@ -405,7 +405,7 @@ async function proposerRappelApresSeance(apres) {
             resultat = { ok: false, erreur: "Something went wrong: " + erreur.message };
         }
         texte.textContent = resultat.ok ? "Done! See you tomorrow on the mat. 🌿" : resultat.erreur;
-        detail.textContent = resultat.ok ? "You can change or turn off reminders on your Dashboard." : "";
+        detail.textContent = resultat.ok ? "You can change or turn off reminders on your Progress page." : "";
         boutons.remove();
     });
     non.addEventListener("click", () => {

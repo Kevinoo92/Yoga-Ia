@@ -95,6 +95,68 @@ function dureeFlow(flow) {
     return total;
 }
 
+// --- Les tours, le temps restant et le résumé d'un flow (version 18, fonctions pures) ---
+
+// Répète un flow « tours » fois (par exemple 3 salutations au soleil d'affilée).
+// La position de départ (« Starting position ») n'est gardée qu'au premier tour.
+// Chaque étape reçoit son numéro de tour, pour afficher « Round 2 of 3 ».
+function repeterFlow(flow, tours) {
+    const nombre = Math.max(1, Math.min(10, Math.round(Number(tours) || 1)));
+    if (nombre === 1) return flow;
+    const etapes = [];
+    for (let tour = 1; tour <= nombre; tour++) {
+        flow.etapes.forEach((etape, index) => {
+            if (tour > 1 && index === 0 && etape.respiration === "Starting position") return;
+            etapes.push({ ...etape, tour });
+        });
+    }
+    return { ...flow, etapes, tours: nombre };
+}
+
+// Combien de secondes reste-t-il, de l'étape « index » (déjà entamée) jusqu'à la fin ?
+// « restantEtape » : les secondes qui restent dans l'étape en cours.
+function tempsRestantFlow(etapes, index, restantEtape) {
+    let total = Math.max(0, restantEtape);
+    for (let i = index + 1; i < etapes.length; i++) {
+        total += (etapes[i].respirations || 1) * DUREE_RESPIRATION;
+    }
+    return total;
+}
+
+// 125 secondes → « 2:05 » (minutes et secondes, comme un chronomètre).
+function formaterChrono(secondes) {
+    const total = Math.max(0, Math.ceil(secondes));
+    return Math.floor(total / 60) + ":" + String(total % 60).padStart(2, "0");
+}
+
+// Le résumé d'un flow pour sa carte : le niveau (celui de la posture la plus difficile)
+// et les 2 parties du corps les plus travaillées (en respirations).
+function resumeFlow(flow) {
+    let niveau = 0;
+    const parZone = {};
+    for (const etape of flow.etapes) {
+        const posture = trouverPosture(etape.posture);
+        if (!posture) continue;
+        niveau = Math.max(niveau, NIVEAUX.indexOf(posture.niveau));
+        for (const zone of posture.zones || []) {
+            parZone[zone] = (parZone[zone] || 0) + (etape.respirations || 1);
+        }
+    }
+    const zones = Object.entries(parZone).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([zone]) => zone);
+    return { niveau: NIVEAUX[niveau], zones };
+}
+
+// Un petit flow pour pratiquer UNE posture (bouton « ▶ Practice this pose » de la fiche) :
+// une tenue plus longue que d'habitude, des deux côtés si la posture en a deux.
+function flowPourPosture(posture) {
+    const respirations = posture.dynamique ? posture.tenue * 2 : Math.max(8, posture.tenue * 2);
+    const etape = etapeTenue(posture, respirations);
+    const etapes = posture.deuxCotes
+        ? [{ ...etape, note: "Right side" }, { ...etape, note: "Left side" }]
+        : [etape];
+    return { id: "pose-" + posture.id, titre: posture.nom, description: "Practise one pose", etapes };
+}
+
 // --- Les durées ---
 
 // Une étape « tenue » : la posture et son nombre de respirations.

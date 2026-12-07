@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Yogia: dashboard</title>
+    <title>Yogia: progress</title>
     <link rel="stylesheet" href="style.css">
     <!-- L'appli installable sur l'écran d'accueil (PWA) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -23,16 +23,45 @@
         <!-- L'en-tête de la page : un cadre avec le titre et une petite phrase -->
         <header class="entete-page">
             <div class="textes-entete">
-                <h1 id="titre-dashboard">Dashboard</h1>
+                <h1 id="titre-dashboard">Your progress</h1>
                 <p class="accroche">Your practice, day after day.</p>
             </div>
         </header>
         <p id="message-invite" class="bandeau-info" hidden></p>
 
+        <!-- Avant la première séance : un accueil avec un grand bouton (rempli par dashboard.js) -->
+        <section id="accueil-progres" class="carte-dashboard accueil-progres" hidden></section>
+
         <!-- Les chiffres clés -->
         <section id="tuiles" class="tuiles"></section>
 
-        <div class="grille-dashboard">
+        <div class="grille-dashboard avec-seances">
+            <!-- Le calendrier des 12 dernières semaines, comme des petits carrés -->
+            <section class="carte-dashboard">
+                <h2>Your practice calendar</h2>
+                <div id="calendrier" class="calendrier"></div>
+                <p class="compteur legende-calendrier">
+                    <span>Less</span>
+                    <span class="case-calendrier niveau-0"></span><span class="case-calendrier niveau-1"></span><span class="case-calendrier niveau-2"></span><span class="case-calendrier niveau-3"></span>
+                    <span>More</span>
+                </p>
+            </section>
+
+            <!-- L'objectif du mois -->
+            <section class="carte-dashboard">
+                <h2>This month</h2>
+                <div id="objectif-mois" class="objectif-mois"></div>
+                <div id="ressentis" class="ressentis"></div>
+            </section>
+        </div>
+
+        <!-- Les badges : gagnés en couleur, à gagner en gris -->
+        <section class="carte-dashboard">
+            <h2>Badges</h2>
+            <ul id="badges" class="badges"></ul>
+        </section>
+
+        <div class="grille-dashboard avec-seances">
             <!-- Les minutes des 7 derniers jours -->
             <section class="carte-dashboard">
                 <h2>Last 7 days</h2>
@@ -47,7 +76,7 @@
         </div>
 
         <!-- Les dernières séances -->
-        <section class="carte-dashboard">
+        <section class="carte-dashboard avec-seances">
             <h2>Recent sessions</h2>
             <ul id="historique" class="historique"></ul>
         </section>
@@ -70,6 +99,7 @@
     <script src="flows.js"></script>
     <script src="rappels-regles.js"></script>
     <script src="rappels.js"></script>
+    <script src="progres-regles.js"></script>
     <script src="dashboard.js"></script>
     <!-- Le mode hors-ligne et le numéro de version -->
     <script src="version.js"></script>

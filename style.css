@@ -3221,3 +3221,668 @@ svg.miroir {
     color: var(--couleur-texte-doux);
     cursor: pointer;
 }
+
+/* ==========================================================
+   Version 18 : une interface plus agréable et complète
+   ========================================================== */
+
+/* ----- Practice : le flow et le nombre de tours (rounds) ----- */
+
+.reglages-seance {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.choix-tours {
+    width: auto;
+    min-width: 0;
+}
+
+/* ----- Practice : le guide de respiration ----- */
+/* Un cercle derrière le pantin : il gonfle pendant l'inspiration et dégonfle
+   pendant l'expiration. Une respiration complète dure DUREE_RESPIRATION (2,5 s). */
+
+.zone-scene {
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+
+.zone-scene .scene {
+    position: relative; /* le pantin passe devant le cercle */
+}
+
+.guide-respiration {
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--couleur-accent-clair) 55%, transparent 72%);
+    border: 2px solid color-mix(in srgb, var(--couleur-accent) 25%, transparent);
+    transform: scale(0.72);
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.guide-respiration.respire {
+    animation: respirer 2.5s ease-in-out infinite;
+}
+
+@keyframes respirer {
+    0% { transform: scale(0.72); opacity: 0.55; }
+    50% { transform: scale(1.06); opacity: 1; }
+    100% { transform: scale(0.72); opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .guide-respiration.respire {
+        animation: none;
+        transform: scale(0.9);
+    }
+}
+
+/* Sur ordinateur, un pantin plus grand */
+@media (min-width: 801px) {
+    .scene .avatar {
+        height: 240px;
+    }
+
+    .guide-respiration {
+        width: 250px;
+        height: 250px;
+    }
+}
+
+/* ----- Practice : la ligne ⏮ Start ⏭ ----- */
+
+.ligne-lecture {
+    display: flex;
+    flex: 1 1 100%;
+    gap: 8px;
+    justify-content: center;
+    align-items: stretch;
+}
+
+.ligne-lecture #bouton-lecture {
+    flex: 0 1 220px;
+}
+
+.lecteur .commandes .ligne-lecture .bouton-saut {
+    flex: 0 0 60px;
+    min-width: 52px;
+    min-height: 44px;
+    padding: 0;
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+/* ----- Practice : le bilan de fin de séance ----- */
+
+.fin-seance {
+    padding: 8px 0 4px;
+    animation: apparaitre-bilan 0.5s ease-out;
+}
+
+@keyframes apparaitre-bilan {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+.fete-fin {
+    margin: 0;
+    font-size: 2.6rem;
+}
+
+.fin-seance h2 {
+    margin: 0;
+}
+
+.chiffres-fin {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 14px 0;
+}
+
+.chiffre-fin {
+    display: flex;
+    flex-direction: column;
+    min-width: 96px;
+    padding: 10px 14px;
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-accent-clair);
+}
+
+.chiffre-fin strong {
+    font-size: 1.6rem;
+    color: var(--couleur-accent);
+}
+
+.recompenses-fin {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.serie-fin,
+.badge-fin {
+    margin: 0;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background-color: var(--couleur-touche-claire);
+    color: var(--couleur-texte);
+}
+
+.badge-fin {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.ressenti-fin p {
+    margin: 16px 0 8px;
+    font-weight: 600;
+}
+
+.choix-ressenti {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.bouton-ressenti {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+}
+
+.bouton-ressenti[aria-pressed="true"] {
+    background-color: var(--couleur-accent);
+    border-color: var(--couleur-accent);
+    color: var(--couleur-sur-accent);
+}
+
+.icone-ressenti {
+    font-size: 1.2rem;
+}
+
+.boutons-fin {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+/* Une fois la séance finie, le bilan a ses propres boutons : on cache les commandes,
+   la barre de progression et l'aperçu de la posture suivante. */
+.seance-terminee .lecteur .commandes,
+.seance-terminee .lecteur .barre,
+.seance-terminee #compteur,
+.seance-terminee .apercu-suivant {
+    display: none;
+}
+
+/* ----- Practice : le mode « focus » sur téléphone ----- */
+/* Pendant la séance, on ne garde que l'essentiel : le pantin, la respiration et Pause. */
+
+@media (max-width: 700px) {
+    .seance-active .banniere,
+    .seance-active .entete-page,
+    .seance-active .barre-onglets,
+    .seance-active .suite-flow,
+    .seance-active .pied-page,
+    .seance-active .astuces-posture {
+        display: none;
+    }
+
+    /* La caméra reste visible seulement si elle est allumée */
+    .seance-active .panneau-camera:not(:has(.cadre-camera.allumee)) {
+        display: none;
+    }
+
+    .seance-active {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .seance-active .page {
+        padding-top: calc(12px + env(safe-area-inset-top));
+    }
+
+    /* Le lecteur prend tout l'écran, l'étape au milieu, les commandes en bas */
+    .seance-active .lecteur {
+        display: flex;
+        flex-direction: column;
+        min-height: calc(100svh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    }
+
+    .seance-active #contenu-etape {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding-top: 70px; /* la place de l'aperçu « Next », dans le coin */
+    }
+
+    .seance-active .scene .avatar {
+        height: min(36vh, 280px);
+    }
+
+    .seance-active .guide-respiration {
+        width: min(42vh, 300px);
+        height: min(42vh, 300px);
+    }
+
+    .seance-active .grande-respiration {
+        font-size: 1.6rem;
+    }
+
+    .seance-active .lecteur .commandes {
+        bottom: calc(env(safe-area-inset-bottom) + 8px);
+    }
+
+    .choix-flow {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .ligne-lecture #bouton-lecture {
+        flex: 1 1 auto;
+    }
+}
+
+/* ----- Poses : la recherche, le bouton « Filters » et les conseils des cartes ----- */
+
+.ligne-recherche {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.ligne-recherche .recherche {
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+/* Sur ordinateur, les filtres sont toujours visibles : pas besoin du bouton */
+.bouton-filtres {
+    display: none;
+}
+
+.bouton-filtres.actif {
+    border-color: var(--couleur-accent);
+    background-color: var(--couleur-accent-clair);
+}
+
+.puce[aria-pressed="true"] {
+    font-weight: 600;
+}
+
+/* Fermés, les conseils d'une carte montrent seulement le premier, sur 2 lignes entières
+   (au lieu d'une ligne coupée au milieu) */
+.conseils-carte:not(.ouvert) ul {
+    max-height: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+
+.conseils-carte:not(.ouvert) li:not(:first-child) {
+    display: none;
+}
+
+.conseils-carte:not(.ouvert) li:first-child {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+}
+
+@media (max-width: 700px) {
+    .bouton-filtres {
+        display: inline-flex;
+        align-items: center;
+        flex: 0 0 auto;
+    }
+
+    /* Les filtres sont repliés derrière le bouton « Filters » */
+    .filtres:not(.ouverts) #groupes-filtres {
+        display: none;
+    }
+
+    /* La recherche reste en haut quand on fait défiler (si les filtres sont repliés) */
+    .filtres:not(.ouverts) {
+        position: sticky;
+        top: calc(56px + env(safe-area-inset-top));
+        z-index: 6;
+        padding: 10px 12px;
+    }
+
+    .filtres .resume-filtres {
+        margin: 6px 0 0;
+    }
+}
+
+/* ----- La fiche d'une posture : les flèches ‹ › et les actions ----- */
+
+.navigation-fiche {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 0 48px 10px;
+}
+
+.navigation-fiche .bouton-secondaire {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    font-size: 1.3rem;
+}
+
+.actions-fiche {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.actions-fiche > * {
+    min-height: 44px;
+}
+
+/* La croix pour fermer : au moins 44 × 44 px, partout */
+.bouton-fermer,
+dialog.fenetre .bouton-fermer {
+    width: 44px;
+    height: 44px;
+    font-size: 1.1rem;
+}
+
+/* ----- Flows : les groupes, les étiquettes et le bouton ▶ Play ----- */
+
+.titre-groupe-flows {
+    margin: 22px 4px 2px;
+    font-size: 1.15rem;
+}
+
+.titre-groupe-flows:first-child {
+    margin-top: 4px;
+}
+
+.texte-groupe-flows {
+    margin: 0 4px 10px;
+}
+
+.etiquettes-flow {
+    margin-top: 6px;
+}
+
+.ligne-flow .description-flow {
+    margin: 8px 0 4px 40px; /* alignée avec le titre, après le bouton ▾ */
+    font-size: 0.85rem;
+}
+
+.ligne-flow.repliee .description-flow {
+    display: none;
+}
+
+.bouton-supprimer-flow {
+    font-size: 0.85rem;
+}
+
+@media (max-width: 600px) {
+    /* ▾, le titre et ▶ Play sur la même ligne : moins de place perdue */
+    .entete-flow {
+        flex-wrap: nowrap;
+        align-items: flex-start;
+    }
+
+    .entete-flow .boutons-flow {
+        width: auto;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+    }
+
+    .entete-flow .boutons-flow .bouton-principal {
+        min-height: 44px;
+        padding: 6px 14px;
+        white-space: nowrap;
+    }
+
+    .ligne-flow .description-flow {
+        margin-left: 0;
+    }
+}
+
+/* ----- Le créateur de flow : le bandeau du brouillon et des boutons assez grands ----- */
+
+.reprise-brouillon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 12px;
+}
+
+.reprise-brouillon p {
+    margin: 0;
+}
+
+.boutons-reprise {
+    display: flex;
+    gap: 8px;
+}
+
+/* Au doigt (téléphone, tablette) : des boutons d'au moins 42 px, et des cartes un peu plus larges */
+@media (pointer: coarse) {
+    .carte-brouillon {
+        flex-basis: 156px;
+    }
+
+    .petit-bouton {
+        width: 42px;
+        height: 42px;
+        font-size: 1rem;
+    }
+
+    .carte-brouillon input {
+        min-height: 40px;
+        width: 56px;
+        font-size: 16px;
+    }
+}
+
+/* ----- Progress : l'accueil, le calendrier, l'objectif du mois et les badges ----- */
+
+/* Avant la première séance, les cartes de statistiques vides sont cachées */
+.progres-vide .avec-seances,
+.progres-vide .tuiles {
+    display: none;
+}
+
+li.vide {
+    list-style: none;
+}
+
+.accueil-progres {
+    text-align: center;
+}
+
+.accueil-progres h2 {
+    margin-top: 0;
+}
+
+.choix-accueil {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin: 14px 0 18px;
+}
+
+.carte-accueil {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-accent-clair);
+    color: var(--couleur-texte);
+    text-decoration: none;
+    transition: box-shadow var(--transition), transform var(--transition);
+}
+
+.carte-accueil:hover {
+    box-shadow: var(--ombre-survol);
+    transform: translateY(-2px);
+}
+
+.grand-bouton {
+    display: inline-flex;
+    min-height: 52px;
+    padding: 12px 26px;
+    font-size: 1.1rem;
+}
+
+/* Le calendrier : une colonne par semaine, une case par jour (lundi en haut) */
+.calendrier {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+.semaine-calendrier {
+    display: grid;
+    grid-template-rows: repeat(7, 1fr);
+    gap: 4px;
+}
+
+.case-calendrier {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background-color: var(--couleur-neutre-fond);
+}
+
+.case-calendrier.niveau-1 { background-color: color-mix(in srgb, var(--couleur-accent) 35%, var(--couleur-carte)); }
+.case-calendrier.niveau-2 { background-color: color-mix(in srgb, var(--couleur-accent) 65%, var(--couleur-carte)); }
+.case-calendrier.niveau-3 { background-color: var(--couleur-accent); }
+
+.case-calendrier.futur {
+    background-color: transparent;
+    border: 1px dashed var(--couleur-bordure);
+}
+
+.case-calendrier.aujourdhui {
+    outline: 2px solid var(--couleur-touche);
+    outline-offset: 1px;
+}
+
+.legende-calendrier {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 8px 0 0;
+}
+
+.legende-calendrier .case-calendrier {
+    width: 12px;
+    height: 12px;
+}
+
+/* L'objectif du mois */
+.texte-objectif {
+    margin: 0 0 8px;
+}
+
+.texte-objectif strong {
+    font-size: 1.5rem;
+    color: var(--couleur-accent);
+}
+
+.barre-objectif {
+    height: 12px;
+    margin-top: 0;
+}
+
+.choix-objectif {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.choix-objectif select {
+    width: auto;
+    padding: 6px 12px;
+}
+
+.liste-ressentis {
+    margin: 4px 0 0;
+    font-size: 1.05rem;
+}
+
+/* Les badges : gagnés en couleur, à gagner en gris */
+.badges {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.badge-progres {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 12px 8px;
+    border: 1px dashed var(--couleur-bordure);
+    border-radius: var(--arrondi);
+    text-align: center;
+}
+
+/* Pas encore gagné : l'icône est grisée (le texte garde un bon contraste) */
+.badge-progres .icone-badge {
+    font-size: 1.8rem;
+    filter: grayscale(1);
+    opacity: 0.45;
+}
+
+.badge-progres.obtenu {
+    border-style: solid;
+    border-color: var(--couleur-touche);
+    background-color: var(--couleur-touche-claire);
+    opacity: 1;
+}
+
+.badge-progres.obtenu .icone-badge {
+    filter: none;
+    opacity: 1;
+}
+
+@media (max-width: 700px) {
+    .badges {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .case-calendrier {
+        width: 14px;
+        height: 14px;
+    }
+}

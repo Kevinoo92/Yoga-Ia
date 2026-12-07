@@ -17,6 +17,12 @@ const zoneSuite = document.getElementById("zone-suite");
 const apercuSuivant = document.getElementById("apercu-suivant");
 const astucesPosture = document.getElementById("astuces-posture");
 const zoneVue = document.getElementById("zone-vue");
+const choixTours = document.getElementById("choix-tours");
+const contenuEtape = document.getElementById("contenu-etape");
+const finSeance = document.getElementById("fin-seance");
+const guideRespiration = document.getElementById("guide-respiration");
+const boutonPrecedent = document.getElementById("bouton-precedent");
+const boutonSuivant = document.getElementById("bouton-suivant");
 
 // Le bouton « Side / Front » : il change la vue de la posture en cours.
 const choixVueSeance = creerChoixVue("profil", (vue) => {
@@ -27,7 +33,9 @@ zoneVue.append(choixVueSeance);
 let bandeSuite = null;        // la bande de cartes du carrousel « Up next »
 
 // L'« état » du lecteur : tout ce qui change pendant la séance.
-let flow = FLOWS_DE_BASE[0];
+let flowBase = FLOWS_DE_BASE[0]; // le flow choisi
+let tours = 1;                   // combien de fois on l'enchaîne (« rounds »)
+let flow = FLOWS_DE_BASE[0];     // le flow joué : flowBase répété « tours » fois
 let indexEtape = 0;          // l'étape en cours (0 = la première)
 let tempsRestant = 0;        // secondes restantes pour cette étape
 let minuteur = null;         // le minuteur, quand la séance tourne
@@ -82,6 +90,11 @@ function afficherEtape(index) {
     indexEtape = index;
     const etape = flow.etapes[index];
     const posture = trouverPosture(etape.posture);
+    afficherBilan(false);
+    // Le cercle de respiration repart du début (petit = début de l'inspiration).
+    guideRespiration.classList.remove("respire");
+    void guideRespiration.offsetWidth; // petite astuce : force le navigateur à relancer l'animation
+    guideRespiration.classList.toggle("respire", minuteur !== null);
 
     texteRespiration.textContent = etape.respiration;
     nomPosture.textContent = posture.nom + " ⓘ";
@@ -138,6 +151,7 @@ function ouvrirFicheSeance(idPosture) {
     const enCours = minuteur !== null;
     if (enCours) mettreEnPause();
     ouvrirFiche(idPosture, {
+        sansActions: true, // pendant une séance, aucun bouton ne fait quitter la page
         surFermeture: () => {
             if (enCours) demarrer();
         },
@@ -197,11 +211,15 @@ function postureEnCours() {
 }
 
 function mettreAJourCompteur() {
+    if (indexEtape < 0) return;
     const total = flow.etapes.length;
-    compteur.textContent = "Step " + (indexEtape + 1) + " of " + total +
-        " · " + Math.ceil(tempsRestant) + " s";
-    // La barre avance au fil des étapes et du temps qui passe.
     const etape = flow.etapes[indexEtape];
+    // « Round 2 of 3 · Step 14 of 31 · 4 s · 6:12 left »
+    const tour = flow.tours > 1 && etape.tour ? "Round " + etape.tour + " of " + flow.tours + " · " : "";
+    compteur.textContent = tour + "Step " + (indexEtape + 1) + " of " + total +
+        " · " + Math.ceil(tempsRestant) + " s · " +
+        formaterChrono(tempsRestantFlow(flow.etapes, indexEtape, tempsRestant)) + " left";
+    // La barre avance au fil des étapes et du temps qui passe.
     const avancement = (indexEtape + 1 - tempsRestant / dureeEtape(etape)) / total;
     barreProgression.style.width = (avancement * 100) + "%";
 }
@@ -240,6 +258,7 @@ function demarrer() {
     boutonLecture.textContent = "Pause";
     const etape = flow.etapes[indexEtape];
     parler(texteAnnonce(etape, trouverPosture(etape.posture)));
+    entrerEnPratique(true);
 }
 
 function mettreEnPause() {
@@ -247,39 +266,206 @@ function mettreEnPause() {
     clearInterval(minuteur);
     minuteur = null;
     boutonLecture.textContent = "Resume";
+    entrerEnPratique(false);
 }
 
-function terminerSeance() {
+// --- Pendant la pratique : l'écran reste allumé, et le mode « focus » sur téléphone ---
+// « Wake Lock » demande au navigateur de ne pas éteindre l'écran : pendant une tenue
+// de 10 respirations, on ne touche pas le téléphone, et il se mettrait en veille.
+let verrouEcran = null;
+
+async function garderEcranAllume(oui) {
+    try {
+        if (oui && !verrouEcran && "wakeLock" in navigator && document.visibilityState === "visible") {
+            verrouEcran = await navigator.wakeLock.request("screen");
+            verrouEcran.addEventListener("release", () => { verrouEcran = null; });
+        } else if (!oui && verrouEcran) {
+            await verrouEcran.release();
+            verrouEcran = null;
+        }
+    } catch (erreur) {
+        // Batterie faible ou navigateur trop ancien : l'écran pourra s'éteindre, tant pis.
+        verrouEcran = null;
+    }
+}
+
+// Le navigateur relâche le verrou quand on change d'onglet : on le redemande au retour.
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && minuteur !== null) garderEcranAllume(true);
+});
+
+// En pratique : le cercle de respiration tourne, l'écran reste allumé, et sur téléphone
+// la page passe en mode « focus » (sans bannière ni onglets, un grand pantin).
+function entrerEnPratique(oui) {
+    garderEcranAllume(oui);
+    guideRespiration.classList.toggle("respire", oui);
+    const avant = document.body.classList.contains("seance-active");
+    document.body.classList.toggle("seance-active", oui);
+    if (oui && !avant && window.matchMedia("(max-width: 700px)").matches) {
+        document.querySelector(".lecteur").scrollIntoView({ block: "start" });
+    }
+}
+
+// --- Les boutons ⏮ ⏭ : la posture précédente ou suivante ---
+function sauterEtape(decalage) {
+    const depart = indexEtape < 0 ? (decalage > 0 ? -1 : flow.etapes.length) : indexEtape;
+    const cible = Math.max(0, Math.min(flow.etapes.length - 1, depart + decalage));
+    if (cible === indexEtape) return;
+    arreterVoix();
+    if (indexEtape < 0 && minuteur === null) boutonLecture.textContent = "Start";
+    afficherEtape(cible);
+}
+boutonPrecedent.addEventListener("click", () => sauterEtape(-1));
+boutonSuivant.addEventListener("click", () => sauterEtape(1));
+
+// Au clavier (ordinateur) : Espace = lecture / pause, flèches = posture précédente / suivante.
+document.addEventListener("keydown", (evenement) => {
+    if (evenement.target.closest("input, select, textarea, button, a, [role=button], dialog") ||
+        evenement.altKey || evenement.ctrlKey || evenement.metaKey) return;
+    if (evenement.key === " ") {
+        evenement.preventDefault();
+        boutonLecture.click();
+    } else if (evenement.key === "ArrowRight") {
+        sauterEtape(1);
+    } else if (evenement.key === "ArrowLeft") {
+        sauterEtape(-1);
+    }
+});
+
+async function terminerSeance() {
     mettreEnPause();
     tempsRestant = 0;
     mettreAJourCompteur();
-    texteRespiration.textContent = "Well done, practice complete!";
+    barreProgression.style.width = "100%";
     boutonLecture.textContent = "Start";
     parler("Well done. Your practice is complete.");
-    // On enregistre la séance pour le Dashboard (en ligne si tu es connecté).
-    enregistrerSeance({
-        flowId: flow.id,
-        titre: flow.titre,
+    indexEtape = -1; // au prochain « Start », on repart du début
+    const seance = {
+        flowId: flowBase.id,
+        titre: flowBase.titre + (tours > 1 ? " × " + tours : ""),
         secondes: Math.round(dureeFlow(flow)),
         postures: flow.etapes.map((etape) => etape.posture),
-    }).then((resultat) => {
+    };
+    // Les séances d'avant, pour fêter la série et les nouveaux badges.
+    const avant = await lireSeances().catch(() => null);
+    const bilan = construireBilan(seance);
+    afficherBilan(true);
+    // On enregistre la séance pour la page Progress (en ligne si tu es connecté).
+    try {
+        const resultat = await enregistrerSeance(seance);
         if (resultat && resultat.enAttente) {
-            texteRespiration.textContent = "Well done! You're offline: your session is saved on this device and will sync later.";
+            bilan.message("You're offline: your session is saved on this device and will sync later.");
         }
+        if (avant) bilan.recompenses(avant, [...avant, { ...seance, date: new Date().toISOString() }]);
         // Le bon moment pour proposer les rappels de pratique (voir rappels.js).
-        proposerRappelApresSeance(document.querySelector(".lecteur")).catch(() => { /* pas grave */ });
-    }).catch((erreur) => {
-        texteRespiration.textContent = "Well done! (Your session couldn't be saved: " + erreur.message + ")";
-    });
-    indexEtape = -1; // au prochain « Start », on repart du début
+        proposerRappelApresSeance(bilan.dernier).catch(() => { /* pas grave */ });
+    } catch (erreur) {
+        bilan.message("Your session couldn't be saved: " + erreur.message);
+    }
 }
 
-function choisirFlow(id) {
+// Montre (ou cache) le bilan à la place de l'étape en cours.
+function afficherBilan(visible) {
+    finSeance.hidden = !visible;
+    contenuEtape.hidden = visible;
+    document.body.classList.toggle("seance-terminee", visible);
+}
+
+// Le bilan de fin de séance : une petite fête, le temps, les postures, la série,
+// les badges gagnés, « How do you feel? », puis « Practice again » et « Back to flows ».
+function construireBilan(seance) {
+    const element = (balise, classe, texte) => {
+        const e = document.createElement(balise);
+        if (classe) e.className = classe;
+        if (texte !== undefined) e.textContent = texte;
+        return e;
+    };
+    const fete = element("p", "fete-fin", "🎉");
+    fete.setAttribute("aria-hidden", "true");
+    const titre = element("h2", "", "Well done!");
+    const sousTitre = element("p", "compteur", seance.titre + " is complete.");
+    const chiffres = element("div", "chiffres-fin");
+    const minutes = Math.max(1, Math.round(seance.secondes / 60));
+    const differentes = new Set(seance.postures).size;
+    for (const [valeur, libelle] of [[minutes, minutes === 1 ? "minute" : "minutes"], [differentes, differentes === 1 ? "pose" : "poses"]]) {
+        const tuile = element("div", "chiffre-fin");
+        tuile.append(element("strong", "", String(valeur)), element("span", "", libelle));
+        chiffres.append(tuile);
+    }
+    const message = element("p", "compteur message-fin");
+    message.hidden = true;
+    const recompenses = element("div", "recompenses-fin");
+
+    // « How do you feel? » : gardé seulement sur cet appareil.
+    const ressenti = element("div", "ressenti-fin");
+    const question = element("p", "", "How do you feel?");
+    const choix = element("div", "choix-ressenti");
+    for (const humeur of HUMEURS) {
+        const bouton = element("button", "bouton-secondaire bouton-ressenti");
+        bouton.type = "button";
+        bouton.setAttribute("aria-pressed", "false");
+        bouton.append(element("span", "icone-ressenti", humeur.icone), document.createTextNode(humeur.texte));
+        bouton.addEventListener("click", () => {
+            enregistrerHumeur(seance.flowId, humeur.id);
+            choix.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === bouton)));
+            question.textContent = "Thank you. Noted on your Progress page.";
+        });
+        choix.append(bouton);
+    }
+    ressenti.append(question, choix);
+
+    const boutons = element("div", "boutons-fin");
+    const encore = element("button", "bouton-principal", "↻ Practice again");
+    encore.type = "button";
+    encore.addEventListener("click", () => {
+        afficherEtape(0);
+        demarrer();
+    });
+    const retour = element("a", "bouton-secondaire", "Back to flows");
+    retour.href = "flow.html";
+    const progres = element("a", "lien-bouton", "See my progress →");
+    progres.href = "dashboard.html";
+    boutons.append(encore, retour, progres);
+
+    finSeance.replaceChildren(fete, titre, sousTitre, chiffres, message, recompenses, ressenti, boutons);
+    return {
+        dernier: boutons,
+        message(texte) {
+            message.hidden = false;
+            message.textContent = texte;
+        },
+        // La série et les nouveaux badges, une fois la séance enregistrée.
+        recompenses(seancesAvant, seancesApres) {
+            const serie = serieActuelle(seancesApres, new Date());
+            if (serie >= 2) recompenses.append(element("p", "serie-fin", "🔥 " + serie + " days in a row"));
+            for (const badge of nouveauxBadges(seancesAvant, seancesApres)) {
+                const carte = element("p", "badge-fin");
+                carte.append(element("span", "icone-badge", badge.icone), element("strong", "", "New badge: " + badge.titre));
+                recompenses.append(carte);
+            }
+        },
+    };
+}
+
+// Le ressenti est gardé dans ce navigateur (jamais envoyé en ligne), pour la page Progress.
+const CLE_HUMEURS = "iaYoga.humeurs";
+
+function enregistrerHumeur(flowId, humeur) {
+    const cle = cleUtilisateur(CLE_HUMEURS);
+    const liste = lireStockage(cle, []).filter((h) => Date.now() - new Date(h.date).getTime() > 60 * 1000 || h.flowId !== flowId);
+    liste.push({ date: new Date().toISOString(), flowId, humeur });
+    ecrireStockage(cle, liste.slice(-200)); // on garde les 200 derniers, pas plus
+}
+
+function choisirFlow(id, nombreTours = tours) {
     mettreEnPause();
     boutonLecture.textContent = "Start";
-    flow = listeFlows.find((unFlow) => unFlow.id === id) || FLOWS_DE_BASE[0];
-    choixFlow.value = flow.id;
-    titreSeance.textContent = flow.titre;
+    flowBase = flowsDisponibles().find((unFlow) => unFlow.id === id) || FLOWS_DE_BASE[0];
+    tours = Number(nombreTours) || 1;
+    flow = repeterFlow(flowBase, tours);
+    choixFlow.value = flowBase.id;
+    choixTours.value = String(tours);
+    titreSeance.textContent = flowBase.titre;
     construireSuite();
     afficherEtape(0);
 }
@@ -288,8 +474,18 @@ function choisirFlow(id) {
 // (qui arrivent d'internet si tu es connecté : voir chargerFlows plus bas).
 let listeFlows = FLOWS_DE_BASE;
 
+// « seance.html?posture=vrksasana » (bouton « ▶ Practice this pose » de la fiche) :
+// un petit flow pour cette seule posture, en tête de la liste.
+const parametresPage = new URLSearchParams(window.location.search);
+const postureSeule = trouverPosture(parametresPage.get("posture") || "");
+const flowPosture = postureSeule ? flowPourPosture(postureSeule) : null;
+
+function flowsDisponibles() {
+    return flowPosture ? [flowPosture, ...listeFlows] : listeFlows;
+}
+
 function remplirChoixFlow() {
-    choixFlow.replaceChildren(...listeFlows.map((unFlow) => {
+    choixFlow.replaceChildren(...flowsDisponibles().map((unFlow) => {
         const option = document.createElement("option");
         option.value = unFlow.id;
         option.textContent = unFlow.titre;
@@ -297,6 +493,7 @@ function remplirChoixFlow() {
     }));
 }
 choixFlow.addEventListener("change", () => choisirFlow(choixFlow.value));
+choixTours.addEventListener("change", () => choisirFlow(flowBase.id, choixTours.value));
 
 // Les clics sur les boutons.
 boutonLecture.addEventListener("click", () => {
@@ -329,12 +526,12 @@ function etapeEnCours() {
     return { index: indexEtape, etape: flow.etapes[Math.max(0, indexEtape)] };
 }
 
-// Au chargement : le flow demandé dans l'adresse (seance.html?flow=...),
-// sinon le premier de la liste.
+// Au chargement : le flow demandé dans l'adresse (seance.html?flow=...&tours=3),
+// sinon la posture demandée (?posture=...), sinon le premier de la liste.
 // On affiche tout de suite les flows de base, puis on ajoute les tiens.
-const parametres = new URLSearchParams(window.location.search);
+const parametres = parametresPage;
 remplirChoixFlow();
-choisirFlow(parametres.get("flow") || FLOWS_DE_BASE[0].id);
+choisirFlow(parametres.get("flow") || (flowPosture ? flowPosture.id : FLOWS_DE_BASE[0].id), parametres.get("tours") || 1);
 
 async function chargerFlows() {
     try {
@@ -342,12 +539,12 @@ async function chargerFlows() {
     } catch (erreur) {
         listeFlows = FLOWS_DE_BASE;
     }
-    const enCours = flow.id;
+    const enCours = flowBase.id;
     remplirChoixFlow();
     // Le flow demandé dans l'adresse est peut-être un des tiens, arrivé seulement maintenant.
     const demande = parametres.get("flow");
     if (demande && demande !== enCours && listeFlows.some((unFlow) => unFlow.id === demande) && minuteur === null) {
-        choisirFlow(demande);
+        choisirFlow(demande, tours);
     } else {
         choixFlow.value = enCours;
     }

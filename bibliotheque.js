@@ -49,6 +49,7 @@ function adresseAlignement(posture) {
 
 // Les groupes de filtres. « champ » est le nom de l'information dans chaque posture.
 const GROUPES = [
+    { titre: "Level", champ: "niveau", valeurs: NIVEAUX },
     { titre: "Type", champ: "types", valeurs: TYPES },
     { titre: "Position", champ: "position", valeurs: POSITIONS },
     { titre: "Series", champ: "series", valeurs: SERIES },
@@ -83,6 +84,8 @@ for (const groupe of GROUPES) {
     for (const valeur of groupe.valeurs) {
         const puce = document.createElement("button");
         puce.className = "puce";
+        puce.type = "button";
+        puce.setAttribute("aria-pressed", "false");
         puce.textContent = valeur;
         puce.addEventListener("click", () => {
             const choix = filtresChoisis[groupe.champ];
@@ -92,6 +95,7 @@ for (const groupe of GROUPES) {
                 choix.add(valeur);
             }
             puce.classList.toggle("active", choix.has(valeur));
+            puce.setAttribute("aria-pressed", String(choix.has(valeur)));
             afficherPostures();
         });
         ligne.append(puce);
@@ -102,7 +106,8 @@ for (const groupe of GROUPES) {
 // --- Le filtrage ---
 
 // Une posture est gardée si, pour chaque groupe où quelque chose est choisi,
-// elle a au moins une des valeurs choisies.
+// elle a au moins une des valeurs choisies. (La recherche par mots est à part :
+// voir rechercherPostures dans recherche.js.)
 function correspondAuxFiltres(posture) {
     for (const groupe of GROUPES) {
         const choix = filtresChoisis[groupe.champ];
@@ -114,12 +119,27 @@ function correspondAuxFiltres(posture) {
             return false;
         }
     }
-    const texte = champRecherche.value.trim().toLowerCase();
-    if (texte !== "") {
-        const nomComplet = (posture.nom + " " + posture.nomSanskrit).toLowerCase();
-        if (!nomComplet.includes(texte)) return false;
-    }
     return true;
+}
+
+// Combien de filtres sont choisis (pour le bouton « Filters (2) » du téléphone).
+function nombreFiltresChoisis() {
+    return GROUPES.reduce((total, groupe) => total + filtresChoisis[groupe.champ].size, 0);
+}
+
+// Sur téléphone, les filtres sont repliés derrière le bouton « Filters ».
+const boutonFiltres = document.getElementById("bouton-filtres");
+const sectionFiltres = document.querySelector(".filtres");
+boutonFiltres.addEventListener("click", () => {
+    const ouvert = !sectionFiltres.classList.contains("ouverts");
+    sectionFiltres.classList.toggle("ouverts", ouvert);
+    boutonFiltres.setAttribute("aria-expanded", String(ouvert));
+});
+
+function afficherBoutonFiltres() {
+    const nombre = nombreFiltresChoisis();
+    boutonFiltres.textContent = nombre > 0 ? "Filters (" + nombre + ")" : "Filters";
+    boutonFiltres.classList.toggle("actif", nombre > 0);
 }
 
 // --- L'affichage des cartes ---
@@ -151,7 +171,7 @@ function creerCarteCompacte(posture) {
     details.textContent = posture.niveau + (posture.dynamique ? " · Dynamic" : "");
     nom.append(titre, details);
     // La fiche s'ouvre par-dessus le sélecteur : en la fermant, on y revient.
-    nom.addEventListener("click", () => ouvrirFiche(posture.id, { ajout: () => ajouterEtRevenir(posture) }));
+    nom.addEventListener("click", () => ouvrirFicheListe(posture, { ajout: (choisie) => ajouterEtRevenir(choisie) }));
 
     carte.append(image, nom);
     return carte;
@@ -212,7 +232,7 @@ function creerCarte(posture) {
         if (modeChoix) {
             window.location.href = adresseAlignement(posture);
         } else {
-            ouvrirFiche(posture.id);
+            ouvrirFicheListe(posture);
         }
     };
     carte.addEventListener("click", (evenement) => {
@@ -266,12 +286,26 @@ function creerConseils(posture) {
     return zone;
 }
 
-// Quand aucune posture ne correspond : un petit pantin au repos et un bouton pour tout effacer.
+// Quand aucune posture ne correspond : un petit pantin au repos, le mot le plus
+// proche (« Did you mean Warrior? ») et un bouton pour tout effacer.
 function creerEtatVide() {
     const zone = document.createElement("div");
     zone.className = "etat-vide";
     const texte = document.createElement("p");
     texte.textContent = "No pose matches these filters. Take a breath and try other ones.";
+    const suggestion = suggestionRecherche(champRecherche.value, POSTURES_AFFICHEES);
+    if (suggestion) {
+        const proposition = document.createElement("button");
+        proposition.type = "button";
+        proposition.className = "bouton-principal";
+        proposition.textContent = "Did you mean " + suggestion + "?";
+        proposition.addEventListener("click", () => {
+            champRecherche.value = suggestion;
+            afficherPostures();
+        });
+        zone.append(dessinerPosture(trouverPosture("padmasana")), texte, proposition);
+        return zone;
+    }
     const bouton = document.createElement("button");
     bouton.type = "button";
     bouton.className = "bouton-secondaire";
@@ -281,17 +315,31 @@ function creerEtatVide() {
     return zone;
 }
 
+// Les postures visibles en ce moment (gardées pour les flèches ‹ › de la fiche).
+let posturesVisibles = POSTURES_AFFICHEES;
+
 function afficherPostures() {
-    const visibles = POSTURES_AFFICHEES.filter(correspondAuxFiltres);
+    const visibles = rechercherPostures(POSTURES_AFFICHEES.filter(correspondAuxFiltres), champRecherche.value);
+    posturesVisibles = visibles;
     grille.replaceChildren(...(visibles.length > 0 ? visibles.map(creerCarte) : [creerEtatVide()]));
     compteur.textContent = visibles.length + " of " + POSTURES_AFFICHEES.length + " poses";
+    afficherBoutonFiltres();
+}
+
+// La fiche s'ouvre avec la liste des postures visibles : ses flèches ‹ › passent
+// à la posture voisine sans fermer la fenêtre.
+function ouvrirFicheListe(posture, options = {}) {
+    ouvrirFiche(posture.id, { ...options, liste: posturesVisibles.map((p) => p.id) });
 }
 
 champRecherche.addEventListener("input", afficherPostures);
 
 boutonEffacer.addEventListener("click", () => {
     for (const groupe of GROUPES) filtresChoisis[groupe.champ].clear();
-    for (const puce of document.querySelectorAll(".puce")) puce.classList.remove("active");
+    for (const puce of document.querySelectorAll(".puce")) {
+        puce.classList.remove("active");
+        puce.setAttribute("aria-pressed", "false");
+    }
     champRecherche.value = "";
     afficherPostures();
 });

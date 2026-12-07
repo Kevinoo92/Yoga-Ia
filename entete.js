@@ -7,7 +7,7 @@ const LIENS_MENU = [
     { href: "flow.html", texte: "Flows" },
     { href: "seance.html", texte: "Practice" },
     { href: "camera.html", texte: "Alignment" },
-    { href: "dashboard.html", texte: "Dashboard" },
+    { href: "dashboard.html", texte: "Progress" },
 ];
 
 // La barre d'onglets en bas de l'écran, sur téléphone (comme une vraie appli).
@@ -18,7 +18,7 @@ const ONGLETS_MOBILE = [
     { href: "flow.html", texte: "Flows", icone: '<path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0"/>' },
     { href: "seance.html", texte: "Practice", icone: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" class="plein"/>' },
     { href: "camera.html", texte: "Align", icone: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" class="plein"/>' },
-    { href: "dashboard.html", texte: "Profile", icone: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>' },
+    { href: "dashboard.html", texte: "Progress", icone: '<path d="M4 20h16"/><rect x="5" y="12" width="3" height="5" rx="1"/><rect x="10.5" y="8" width="3" height="9" rx="1"/><rect x="16" y="4" width="3" height="13" rx="1"/>' },
 ];
 
 function construireOngletsMobile(pageActuelle) {
@@ -114,7 +114,7 @@ function creerZoneCompte() {
     menuProfil.hidden = true;
 
     const email = creerElement("p", "email-profil", profil.email);
-    const lienDashboard = creerElement("a", "", "My dashboard");
+    const lienDashboard = creerElement("a", "", "My progress");
     lienDashboard.href = "dashboard.html";
 
     // « Export my data » : un fichier avec tous tes flows et tes séances (RGPD).
@@ -205,11 +205,15 @@ function afficherMessage(message, type, texte) {
     message.textContent = texte;
 }
 
-// Les boutons Google et Apple. Google est branché sur Supabase ; Apple viendra
-// avec l'appli iPhone (« Sign in with Apple » demande le compte Apple Developer).
+// Les boutons de connexion externes. Seul Google est branché sur Supabase.
+// « Apple » viendra avec l'appli iPhone (« Sign in with Apple » demande le compte
+// Apple Developer) : on l'ajoutera à SERVICES_EXTERNES ce jour-là. Un bouton
+// qui répond « bientôt » inquiète plus qu'il n'aide, donc on ne le montre pas.
+const SERVICES_EXTERNES = ["Google"];
+
 function creerBoutonsExternes(message) {
     const zone = creerElement("div", "connexions-externes");
-    for (const service of ["Google", "Apple"]) {
+    for (const service of SERVICES_EXTERNES) {
         const bouton = creerElement("button", "bouton-externe");
         bouton.type = "button";
         bouton.append(creerElement("span", "icone-externe " + service.toLowerCase(), service === "Google" ? "G" : ""),

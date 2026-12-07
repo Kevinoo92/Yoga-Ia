@@ -2332,6 +2332,36 @@ const POSTURES = [
 // « respirations » indique combien de respirations on reste dans la posture
 // (s'il n'est pas précisé, on compte une seule respiration).
 // Les flows que tu crées toi-même sont enregistrés à part (voir flows.js).
+// Une étape d'un flow de base : la posture, combien de respirations, et le côté s'il y en a un.
+// (Le texte affiché est fabriqué ici : « Hold for 8 breaths », « Repeat 10 times »…)
+function etapeDeBase(id, respirations, note) {
+    const dynamique = ["cat-cow", "arm-sweeps", "chair-rises", "forward-fold-lifts", "plank-to-down-dog",
+        "cobra-child", "bird-dog", "bridge-lifts"].includes(id);
+    const texte = dynamique ? "Repeat " + respirations + " times" :
+        respirations === 1 ? "1 breath" :
+            (id === "savasana" ? "Rest" : "Hold") + " for " + respirations + " breaths";
+    return note ? { posture: id, respiration: texte, respirations, note } : { posture: id, respiration: texte, respirations };
+}
+
+// Les deux côtés d'une posture, l'un après l'autre (droite puis gauche).
+function deuxCotesDeBase(id, respirations) {
+    return [etapeDeBase(id, respirations, "Right side"), etapeDeBase(id, respirations, "Left side")];
+}
+
+// Une salutation douce, sans Chaturanga : planche, cobra, chien tête en bas.
+const SALUTATION_DOUCE = [
+    { posture: "urdhva-hastasana", respiration: "Inhale" },
+    { posture: "uttanasana", respiration: "Exhale" },
+    { posture: "ardha-uttanasana", respiration: "Inhale" },
+    { posture: "phalakasana", respiration: "Exhale, then 3 breaths", respirations: 3 },
+    { posture: "bhujangasana", respiration: "Inhale, then 3 breaths", respirations: 3 },
+    { posture: "chien-tete-en-bas", respiration: "Exhale, then 5 breaths", respirations: 5 },
+    { posture: "ardha-uttanasana", respiration: "Inhale" },
+    { posture: "uttanasana", respiration: "Exhale" },
+    { posture: "urdhva-hastasana", respiration: "Inhale" },
+    { posture: "samasthiti", respiration: "Exhale" },
+];
+
 const FLOWS_DE_BASE = [
     {
         id: "sun-a",
@@ -2425,6 +2455,98 @@ const FLOWS_DE_BASE = [
             { posture: "gomukhasana", respiration: "Hold for 8 breaths", respirations: 8 },
             { posture: "supta-matsyendrasana", respiration: "Hold for 8 breaths", respirations: 8 },
             { posture: "savasana", respiration: "Rest for 10 breaths", respirations: 10 },
+        ],
+    },
+    // --- Les séances complètes (version 18) : 10 à 20 minutes, du début à la fin.
+    // Avec DUREE_RESPIRATION = 2,5 s : 240 respirations = 10 minutes. ---
+    {
+        id: "morning-wake-up",
+        complete: true, // une séance complète (rangée à part sur la page Flows)
+        titre: "Morning Wake-Up",
+        description: "Ten gentle minutes to wake up the whole body: warm-ups, two easy salutations and standing poses.",
+        etapes: [
+            { posture: "samasthiti", respiration: "Arrive and breathe", respirations: 6 },
+            etapeDeBase("arm-sweeps", 12),
+            etapeDeBase("chair-rises", 12),
+            ...SALUTATION_DOUCE,
+            ...SALUTATION_DOUCE,
+            ...deuxCotesDeBase("virabhadrasana-2", 12),
+            ...deuxCotesDeBase("utthita-trikonasana", 12),
+            ...deuxCotesDeBase("vrksasana", 12),
+            etapeDeBase("prasarita-padottanasana", 12),
+            etapeDeBase("cat-cow", 12),
+            etapeDeBase("bridge-lifts", 12),
+            ...deuxCotesDeBase("supta-matsyendrasana", 12),
+            etapeDeBase("savasana", 48),
+        ],
+    },
+    {
+        id: "evening-unwind",
+        complete: true, // une séance complète (rangée à part sur la page Flows)
+        titre: "Evening Unwind",
+        description: "A slow floor sequence to let the day go: long, soft stretches and a long rest.",
+        etapes: [
+            etapeDeBase("balasana", 18),
+            etapeDeBase("cat-cow", 14),
+            etapeDeBase("cobra-child", 12),
+            ...deuxCotesDeBase("anjaneyasana", 15),
+            ...deuxCotesDeBase("janu-sirsasana", 15),
+            etapeDeBase("paschimottanasana", 18),
+            etapeDeBase("baddha-konasana", 18),
+            ...deuxCotesDeBase("supta-padangusthasana", 15),
+            ...deuxCotesDeBase("supta-matsyendrasana", 15),
+            etapeDeBase("setu-bandha-sarvangasana", 12),
+            etapeDeBase("savasana", 80),
+        ],
+    },
+    {
+        id: "gentle-back",
+        complete: true, // une séance complète (rangée à part sur la page Flows)
+        titre: "Gentle Back Care",
+        description: "Easy movements to mobilise and relax the spine. Go gently and stop if anything hurts.",
+        etapes: [
+            etapeDeBase("balasana", 15),
+            etapeDeBase("cat-cow", 16),
+            ...deuxCotesDeBase("bird-dog", 12),
+            etapeDeBase("cobra-child", 12),
+            etapeDeBase("bhujangasana", 9),
+            etapeDeBase("salabhasana", 9),
+            etapeDeBase("balasana", 12),
+            etapeDeBase("bridge-lifts", 14),
+            ...deuxCotesDeBase("supta-padangusthasana", 15),
+            ...deuxCotesDeBase("supta-matsyendrasana", 15),
+            etapeDeBase("savasana", 66),
+        ],
+    },
+    {
+        id: "strong-steady",
+        complete: true, // une séance complète (rangée à part sur la page Flows)
+        titre: "Strong & Steady",
+        description: "A complete standing practice for strength and balance, with a calm floor finish.",
+        etapes: [
+            { posture: "samasthiti", respiration: "Arrive and breathe", respirations: 6 },
+            ...SALUTATION_DOUCE,
+            ...SALUTATION_DOUCE,
+            ...deuxCotesDeBase("guerrier-1", 12),
+            ...deuxCotesDeBase("virabhadrasana-2", 12),
+            ...deuxCotesDeBase("utthita-parsvakonasana", 12),
+            ...deuxCotesDeBase("utthita-trikonasana", 12),
+            ...deuxCotesDeBase("virabhadrasana-3", 8),
+            ...deuxCotesDeBase("ardha-chandrasana", 8),
+            ...deuxCotesDeBase("garudasana", 8),
+            etapeDeBase("utkatasana", 12),
+            etapeDeBase("malasana", 12),
+            etapeDeBase("phalakasana", 12),
+            ...deuxCotesDeBase("vasisthasana", 8),
+            etapeDeBase("navasana", 8),
+            etapeDeBase("chien-tete-en-bas", 12),
+            etapeDeBase("bhujangasana", 9),
+            etapeDeBase("balasana", 12),
+            etapeDeBase("paschimottanasana", 15),
+            ...deuxCotesDeBase("ardha-matsyendrasana", 12),
+            etapeDeBase("setu-bandha-sarvangasana", 12),
+            ...deuxCotesDeBase("supta-matsyendrasana", 12),
+            etapeDeBase("savasana", 80),
         ],
     },
 ];

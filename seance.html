@@ -26,7 +26,16 @@
                 <h1 id="titre-seance">Practice</h1>
                 <p class="accroche">Breathe in, breathe out.</p>
             </div>
-            <select id="choix-flow" class="choix-posture choix-flow" aria-label="Choose a flow"></select>
+            <div class="reglages-seance">
+                <select id="choix-flow" class="choix-posture choix-flow" aria-label="Choose a flow"></select>
+                <!-- Combien de fois enchaîner le flow (par exemple 3 salutations au soleil) -->
+                <select id="choix-tours" class="choix-posture choix-tours" aria-label="How many rounds">
+                    <option value="1">1 round</option>
+                    <option value="2">2 rounds</option>
+                    <option value="3">3 rounds</option>
+                    <option value="5">5 rounds</option>
+                </select>
+            </div>
         </header>
 
         <!-- Deux colonnes : le pantin à gauche, la caméra à droite -->
@@ -36,19 +45,29 @@
                 <div id="apercu-suivant" class="apercu-suivant" role="button" tabindex="0"
                     aria-label="Next pose: see details"></div>
 
-                <!-- Le pantin est dessiné ici par seance.js -->
-                <div id="scene" class="scene"></div>
-                <!-- Le bouton « Side / Front », pour les postures qui ont une vue de face -->
-                <div id="zone-vue" class="ligne-vue"></div>
+                <!-- L'étape en cours (cachée à la fin de la séance, remplacée par le bilan) -->
+                <div id="contenu-etape">
+                    <div class="zone-scene">
+                        <!-- Le guide de respiration : un cercle qui gonfle (inspire) et dégonfle (expire) -->
+                        <div id="guide-respiration" class="guide-respiration" aria-hidden="true"></div>
+                        <!-- Le pantin est dessiné ici par seance.js -->
+                        <div id="scene" class="scene"></div>
+                    </div>
+                    <!-- Le bouton « Side / Front », pour les postures qui ont une vue de face -->
+                    <div id="zone-vue" class="ligne-vue"></div>
 
-                <p id="respiration" class="grande-respiration"></p>
-                <!-- Le nom est un bouton : il ouvre la fiche détaillée de la posture -->
-                <h2 class="nom-posture">
-                    <button id="nom-posture" class="lien-fiche" type="button"></button>
-                </h2>
-                <p id="details-posture" class="sanskrit-posture"></p>
-                <!-- 2 ou 3 conseils pour bien réaliser la posture -->
-                <ul id="astuces-posture" class="astuces-posture"></ul>
+                    <p id="respiration" class="grande-respiration"></p>
+                    <!-- Le nom est un bouton : il ouvre la fiche détaillée de la posture -->
+                    <h2 class="nom-posture">
+                        <button id="nom-posture" class="lien-fiche" type="button"></button>
+                    </h2>
+                    <p id="details-posture" class="sanskrit-posture"></p>
+                    <!-- 2 ou 3 conseils pour bien réaliser la posture -->
+                    <ul id="astuces-posture" class="astuces-posture"></ul>
+                </div>
+
+                <!-- Le bilan de fin de séance (rempli par seance.js) -->
+                <section id="fin-seance" class="fin-seance" hidden aria-live="polite"></section>
 
                 <div class="barre">
                     <div id="progression" class="progression"></div>
@@ -56,7 +75,12 @@
                 <p id="compteur" class="compteur"></p>
 
                 <div class="commandes">
-                    <button id="bouton-lecture" class="bouton-principal">Start</button>
+                    <!-- La ligne principale : précédente, lecture, suivante -->
+                    <div class="ligne-lecture">
+                        <button id="bouton-precedent" class="bouton-secondaire bouton-saut" type="button" aria-label="Previous pose" title="Previous pose (←)">⏮</button>
+                        <button id="bouton-lecture" class="bouton-principal" type="button">Start</button>
+                        <button id="bouton-suivant" class="bouton-secondaire bouton-saut" type="button" aria-label="Next pose" title="Next pose (→)">⏭</button>
+                    </div>
                     <button id="bouton-recommencer" class="bouton-secondaire">Restart</button>
                     <button id="bouton-voix" class="bouton-secondaire" aria-pressed="true">🔊 Voice on</button>
                     <button id="bouton-coaching" class="bouton-secondaire" aria-pressed="true">🎯 Live coaching on</button>
@@ -106,6 +130,7 @@
     <script src="fiche-posture.js"></script>
     <script src="rappels-regles.js"></script>
     <script src="rappels.js"></script>
+    <script src="progres-regles.js"></script>
     <script src="seance.js"></script>
     <!-- Le mode hors-ligne et le numéro de version -->
     <script src="version.js"></script>

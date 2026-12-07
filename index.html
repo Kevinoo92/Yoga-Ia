@@ -42,7 +42,13 @@
 
         <!-- Les filtres sont ajoutés ici par bibliotheque.js -->
         <section class="filtres">
-            <input id="recherche" class="recherche" type="search" placeholder="Search a pose…">
+            <div class="ligne-recherche">
+                <input id="recherche" class="recherche" type="search" placeholder="Search: a pose, hips, back…"
+                    aria-label="Search a pose">
+                <!-- Sur téléphone, les filtres sont rangés derrière ce bouton -->
+                <button id="bouton-filtres" class="bouton-secondaire bouton-filtres" type="button"
+                    aria-expanded="false" aria-controls="groupes-filtres">Filters</button>
+            </div>
             <div id="groupes-filtres"></div>
             <p class="resume-filtres">
                 <span id="compteur-postures"></span>
@@ -68,6 +74,7 @@
     <script src="entete.js"></script>
     <script src="flows.js"></script>
     <script src="fiche-posture.js"></script>
+    <script src="recherche.js"></script>
     <script src="bibliotheque.js"></script>
     <!-- Le mode hors-ligne et le numéro de version -->
     <script src="version.js"></script>

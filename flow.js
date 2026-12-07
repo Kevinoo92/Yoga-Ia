@@ -44,12 +44,30 @@ function creerLigneFlow(flow) {
     lienTitre.textContent = flow.titre;
     lienTitre.title = "Start this flow";
     titre.append(lienTitre);
+    // Les étiquettes : le niveau (en pêche), la durée, puis les parties du corps les plus travaillées.
+    const resume = resumeFlow(flow);
+    const etiquettes = document.createElement("div");
+    etiquettes.className = "etiquettes etiquettes-flow";
+    const niveau = document.createElement("span");
+    niveau.className = "badge niveau";
+    niveau.textContent = resume.niveau;
+    const duree = document.createElement("span");
+    duree.className = "badge clair";
+    duree.textContent = "⏱ " + formaterDuree(dureeFlow(flow)) + " · " + flow.etapes.length + " steps";
+    etiquettes.append(niveau, duree, ...resume.zones.map((zone) => {
+        const badge = document.createElement("span");
+        badge.className = "badge clair";
+        badge.textContent = zone.charAt(0).toUpperCase() + zone.slice(1);
+        return badge;
+    }));
+    textes.append(titre, etiquettes);
+
+    // La description, sur toute la largeur sous l'en-tête.
     const infos = document.createElement("p");
-    infos.className = "compteur";
-    infos.textContent = flow.etapes.length + " steps · " + formaterDuree(dureeFlow(flow)) +
-        (flow.description ? " · " + flow.description : "") +
+    infos.className = "compteur description-flow";
+    infos.textContent = (flow.description || "") +
         (flow.enAttente ? " · Saved on this device, will sync when you're back online" : "");
-    textes.append(titre, infos);
+    infos.hidden = infos.textContent === "";
 
     const boutons = document.createElement("div");
     boutons.className = "boutons-flow";
@@ -60,12 +78,14 @@ function creerLigneFlow(flow) {
     jouer.className = "bouton-principal";
     jouer.href = "seance.html?flow=" + encodeURIComponent(flow.id);
     jouer.textContent = "▶ Play";
+    jouer.setAttribute("aria-label", "Play " + flow.titre);
     boutons.append(jouer);
 
     if (flow.personnel) {
         const supprimer = document.createElement("button");
-        supprimer.className = "bouton-secondaire";
+        supprimer.className = "lien-bouton bouton-supprimer-flow";
         supprimer.textContent = "Delete";
+        supprimer.setAttribute("aria-label", "Delete " + flow.titre);
         supprimer.addEventListener("click", async () => {
             supprimer.disabled = true;
             try {
@@ -106,7 +126,7 @@ function creerLigneFlow(flow) {
         });
     });
 
-    ligne.append(entete, cadre);
+    ligne.append(entete, infos, cadre);
     return ligne;
 }
 
@@ -121,7 +141,25 @@ async function afficherVitrine() {
         flowsAffiches = FLOWS_DE_BASE;
         afficherErreurVitrine(erreur);
     }
-    vitrine.replaceChildren(...flowsAffiches.map(creerLigneFlow));
+    // Trois groupes : les séances complètes, les enchaînements courts, puis tes flows.
+    const groupes = [
+        { titre: "Complete sessions", texte: "10 to 20 minutes, from warm-up to rest.", flows: flowsAffiches.filter((f) => f.complete) },
+        { titre: "Short sequences", texte: "A few minutes each. Tip: in Practice, choose 3 rounds.", flows: flowsAffiches.filter((f) => !f.complete && !f.personnel) },
+        { titre: "Your flows", texte: "", flows: flowsAffiches.filter((f) => f.personnel) },
+    ];
+    vitrine.replaceChildren(...groupes.filter((g) => g.flows.length > 0).flatMap((groupe) => {
+        const titre = document.createElement("h2");
+        titre.className = "titre-groupe-flows";
+        titre.textContent = groupe.titre;
+        const elements = [titre];
+        if (groupe.texte) {
+            const texte = document.createElement("p");
+            texte.className = "compteur texte-groupe-flows";
+            texte.textContent = groupe.texte;
+            elements.push(texte);
+        }
+        return [...elements, ...groupe.flows.map(creerLigneFlow)];
+    }));
     afficherBoutonToutReplier();
 }
 
@@ -173,16 +211,60 @@ const listeConseilsFlow = document.getElementById("liste-conseils-flow");
 
 // On ouvre la fenêtre en reprenant le brouillon s'il y en a un
 // (par exemple au retour de la bibliothèque).
-function ouvrirCreation() {
+// « proposerReprise » : avec le bouton « Create a new flow », un ancien brouillon
+// n'est pas repris en silence : on demande « Continue » ou « Start fresh ».
+function ouvrirCreation(proposerReprise = false) {
     const sauvegarde = lireBrouillon();
     brouillon = sauvegarde ? sauvegarde.etapes : [];
     champNom.value = sauvegarde ? sauvegarde.nom : "";
     message.textContent = "";
     afficherBrouillon();
+    afficherReprise(proposerReprise && sauvegarde && sauvegarde.etapes.length > 0 ? sauvegarde : null);
     fenetre.showModal();
 }
 
-document.getElementById("bouton-nouveau").addEventListener("click", ouvrirCreation);
+document.getElementById("bouton-nouveau").addEventListener("click", () => ouvrirCreation(true));
+
+// Le petit bandeau « You have an unsaved draft » en haut de la fenêtre.
+function afficherReprise(sauvegarde) {
+    let bandeau = document.getElementById("reprise-brouillon");
+    if (!sauvegarde) {
+        if (bandeau) bandeau.remove();
+        return;
+    }
+    if (!bandeau) {
+        bandeau = document.createElement("div");
+        bandeau.id = "reprise-brouillon";
+        bandeau.className = "bandeau-info reprise-brouillon";
+        fenetre.querySelector("h2").after(bandeau);
+    }
+    const texte = document.createElement("p");
+    const nombre = sauvegarde.etapes.length;
+    texte.textContent = "You have an unsaved draft" + (sauvegarde.nom ? " “" + sauvegarde.nom + "”" : "") +
+        " (" + nombre + (nombre === 1 ? " pose" : " poses") + ").";
+    const continuer = document.createElement("button");
+    continuer.type = "button";
+    continuer.className = "bouton-principal";
+    continuer.textContent = "Continue";
+    continuer.addEventListener("click", () => afficherReprise(null));
+    const recommencer = document.createElement("button");
+    recommencer.type = "button";
+    recommencer.className = "bouton-secondaire";
+    recommencer.textContent = "Start fresh";
+    recommencer.addEventListener("click", () => {
+        effacerBrouillon();
+        brouillon = [];
+        champNom.value = "";
+        niveauBrouillon = "Intermediate";
+        afficherBrouillon();
+        afficherReprise(null);
+        champNom.focus();
+    });
+    const boutons = document.createElement("div");
+    boutons.className = "boutons-reprise";
+    boutons.append(continuer, recommencer);
+    bandeau.replaceChildren(texte, boutons);
+}
 
 // « Cancel » abandonne le brouillon.
 document.getElementById("bouton-annuler").addEventListener("click", () => {
