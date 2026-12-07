@@ -39,6 +39,8 @@ function creerDessinFiche(posture) {
 
 // options.surFermeture : une fonction appelée quand la fiche se ferme
 // (la page Practice s'en sert pour relancer la séance).
+// options.ajout : une fonction ; s'il y en a une, la fiche montre un bouton
+// « + Add to my flow » (le sélecteur de postures du créateur de flow).
 function ouvrirFiche(idPosture, options = {}) {
     const posture = trouverPosture(idPosture);
     if (!posture) return;
@@ -109,8 +111,18 @@ function ouvrirFiche(idPosture, options = {}) {
     }
     fenetre.append(titre, sanskrit, etiquettes, description, tenue, colonnes);
 
-    // Les postures avec des règles d'alignement peuvent être vérifiées à la caméra.
-    if (posture.alignement) {
+    if (options.ajout) {
+        const ajouter = document.createElement("button");
+        ajouter.type = "button";
+        ajouter.className = "bouton-principal bouton-ajout-fiche";
+        ajouter.textContent = "+ Add to my flow";
+        ajouter.addEventListener("click", options.ajout);
+        fenetre.append(ajouter);
+    }
+
+    // Les postures avec des règles d'alignement peuvent être vérifiées à la caméra
+    // (pas depuis le sélecteur du créateur de flow, pour ne pas quitter la création).
+    if (posture.alignement && !options.ajout) {
         const lien = document.createElement("a");
         lien.className = "bouton-secondaire";
         lien.href = "camera.html?posture=" + encodeURIComponent(posture.id);

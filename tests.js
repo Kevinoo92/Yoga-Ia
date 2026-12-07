@@ -87,6 +87,33 @@ verifier("Alignment falls back to a pose with tips for an unknown id",
 verifier("Practice carousel: steps before, at and after the current one",
     etatEtape(1, 3) === "passee" && etatEtape(3, 3) === "en-cours" && etatEtape(5, 3) === "a-venir");
 
+// Test 7 bis : le glisser-déposer des postures dans la création d'un flow.
+verifier("Drag and drop: a pose moves forward, backward, and the list is copied", (() => {
+    const liste = ["a", "b", "c", "d"];
+    const enAvant = deplacerElement(liste, 0, 2).join("");
+    const enArriere = deplacerElement(liste, 3, 0).join("");
+    return enAvant === "bcad" && enArriere === "dabc" && liste.join("") === "abcd";
+})());
+verifier("Drag and drop: out-of-range places stay inside the list",
+    deplacerElement(["a", "b", "c"], 1, 99).join("") === "acb" &&
+    deplacerElement(["a", "b", "c"], 1, -5).join("") === "bac" &&
+    deplacerElement(["a", "b"], 7, 0).join("") === "ab");
+verifier("Drag and drop: the drop place depends on the other cards' centres", (() => {
+    const milieux = [50, 150, 250, 350]; // 4 cartes de 100 px
+    return placeDeDepot(milieux, 10, 2) === 0 &&      // tout au début
+        placeDeDepot(milieux, 200, 0) === 1 &&        // après la carte b
+        placeDeDepot(milieux, 400, 1) === 3 &&        // tout à la fin
+        placeDeDepot(milieux, 240, 2) === 2;          // la carte c reste à sa place
+})());
+
+verifier("Drag and drop: the other cards make room for the dragged pose", (() => {
+    const avancer = decalagesPourDepot(4, 1, 2).join(",");     // b va après c : c recule
+    const reculer = decalagesPourDepot(4, 3, 0).join(",");     // d va au début : a, b, c avancent
+    const depuisListe = decalagesPourDepot(3, -1, 1).join(","); // nouvelle posture en 2e place
+    const ailleurs = decalagesPourDepot(3, -1, null).join(",");  // pas au-dessus du flow
+    return avancer === "0,,-1,0" && reculer === "1,1,1," && depuisListe === "0,1,1" && ailleurs === "0,0,0";
+})());
+
 // Test 8 : la connexion (vérifications simples, sans toucher aux vrais comptes).
 verifier("A valid email is accepted, spaces and capitals are ignored", emailValide("  Kevin@Example.com "));
 verifier("An email without @ or without a dot is refused", !emailValide("kevin.example.com") && !emailValide("kevin@example"));
@@ -495,6 +522,47 @@ verifier("Reminders: what the card proposes depends on the device",
     diagnosticNotifications({ ...appareilOk, serviceWorkerActif: false }) === "developpement" &&
     diagnosticNotifications({ ...appareilOk, permission: "denied" }) === "refuse");
 
+// --- Le créateur de flow par IA (version 16) ---
+const reponseIA = (etapes, extra) => ({ titre: "Gentle Back Care", description: "A soft flow.", etapes, conseils: ["Move slowly.", "Stop if anything hurts."], ...extra });
+const etapeIA = (posture, respirations, cote) => ({ posture, respirations, cote: cote || "none" });
+verifier("AI: the request is checked and cleaned before sending",
+    validerDemandeIA({ demande: "  gentle   flow  ", niveau: "Advanced", minutes: "20" }).demande === "gentle flow" &&
+    validerDemandeIA({ demande: "ok flow", niveau: "Expert", minutes: 999 }).niveau === "Beginner" &&
+    validerDemandeIA({ demande: "ok flow", minutes: 999 }).minutes === 15 &&
+    !validerDemandeIA({ demande: "a" }).ok && !validerDemandeIA({ demande: "x".repeat(301) }).ok);
+const schemaIA = schemaFlowIA(POSTURES.map((p) => p.id));
+verifier("AI: the answer format only allows Yogia's " + POSTURES.length + " poses",
+    schemaIA.properties.etapes.items.properties.posture.enum.length === POSTURES.length &&
+    schemaIA.additionalProperties === false && schemaIA.properties.etapes.items.additionalProperties === false);
+verifier("AI: the catalogue sent to the AI has one line per pose, with levels and cautions",
+    catalogueIA(POSTURES).split("\n").length === POSTURES.length && catalogueIA(POSTURES).includes("cat-cow | Cat-Cow | Beginner"));
+verifier("AI: the person's text is kept apart from our instructions",
+    messageUtilisateurIA({ demande: "relax <b>now</b>", niveau: "Beginner", minutes: 10 }, "x").includes("<request>relax bnow/b</request>"));
+const flowIA = validerFlowIA(reponseIA([etapeIA("cat-cow", 6), etapeIA("pose-inventee", 5), etapeIA("savasana", 12)]), POSTURES, "Beginner");
+verifier("AI: unknown poses are removed, and the flow starts with Samasthiti and ends with Savasana",
+    flowIA.ok && flowIA.flow.etapes.map((e) => e.posture).join(",") === "samasthiti,cat-cow,savasana" &&
+    flowIA.flow.etapes[2].respirations === 12 && flowIA.corrections === 1);
+verifier("AI: the steps have the same shape as the other flows (texts, breaths)",
+    flowIA.flow.etapes[1].respiration === etapeTenue(trouverPosture("cat-cow"), 6).respiration &&
+    dureeFlow(flowIA.flow) === (1 + 6 + 12) * DUREE_RESPIRATION);
+const poseAvancee = POSTURES.find((p) => p.niveau === "Advanced");
+verifier("AI: a pose too hard for the chosen level is removed",
+    validerFlowIA(reponseIA([etapeIA("cat-cow", 6), etapeIA(poseAvancee.id, 5)]), POSTURES, "Beginner").flow.etapes.every((e) => e.posture !== poseAvancee.id) &&
+    validerFlowIA(reponseIA([etapeIA(poseAvancee.id, 5)]), POSTURES, "Advanced").flow.etapes.some((e) => e.posture === poseAvancee.id));
+verifier("AI: breath counts are kept between 1 and 30",
+    validerFlowIA(reponseIA([etapeIA("cat-cow", 500), etapeIA("cat-cow", 0)]), POSTURES, "Beginner").flow.etapes.slice(1, 3).map((e) => e.respirations).join(",") === "30,1");
+const deuxCotesIA = POSTURES.find((p) => p.deuxCotes && p.niveau === "Beginner");
+verifier("AI: two-sided poses get a 'Right side' / 'Left side' note",
+    validerFlowIA(reponseIA([etapeIA(deuxCotesIA.id, 5, "right"), etapeIA(deuxCotesIA.id, 5, "left")]), POSTURES, "Beginner")
+        .flow.etapes.slice(1, 3).map((e) => e.note).join(",") === "Right side,Left side");
+verifier("AI: an empty or broken answer is refused with a clear message",
+    !validerFlowIA(null, POSTURES, "Beginner").ok && !validerFlowIA(reponseIA([etapeIA("pose-inventee", 5)]), POSTURES, "Beginner").ok);
+const longIA = validerFlowIA(reponseIA([etapeIA("cat-cow", 5)], { titre: "T".repeat(80), conseils: ["a", "b", "c", "d", "e", "f"] }), POSTURES, "Beginner");
+verifier("AI: titles and tips are kept short (40 characters, 4 tips at most)",
+    longIA.flow.titre.length === 40 && longIA.conseils.length === 4);
+verifier("AI: the instructions to the AI include our safety rules and durations",
+    consigneSystemeIA().includes("not a doctor") && consigneSystemeIA().includes("2.5 seconds") && consigneSystemeIA().includes("ONLY the poses"));
+
 async function testsAsynchrones() {
     const faux = creerFauxClient("utilisateur-1");
     definirClientPourTests(faux, { id: "utilisateur-1", email: "test@example.com", nom: "Test" });
@@ -652,6 +720,31 @@ async function testsAsynchrones() {
     const testAbsent = await demanderNotificationTest();
     verifier("Reminders: a clear message if the function isn't deployed yet",
         !testAbsent.ok && testAbsent.erreur.includes("'envoyer-rappels' function is missing"));
+    faux.reponseFonction = { data: { ok: true }, error: null };
+
+    // --- Le créateur de flow par IA (version 16) ---
+    definirClientPourTests(faux, null);
+    verifier("AI: reserved for logged-in people", (await demanderFlowIA({ demande: "gentle flow" })).erreur === "Log in to create flows with AI.");
+    definirClientPourTests(faux, { id: "utilisateur-1", email: "test@example.com", nom: "Test" });
+    faux.appelsFonction = [];
+    faux.reponseFonction = { data: { ok: true, restants: 4, conseils: ["Breathe slowly."],
+        flow: { titre: "Calm Evening", description: "", etapes: [{ posture: "samasthiti", respiration: "Starting position" },
+            { posture: "cat-cow", respiration: "Repeat 6 times", respirations: 6 }, { posture: "pose-inventee", respirations: 4 }] } }, error: null };
+    const resultatIA = await demanderFlowIA({ demande: "calm evening flow", niveau: "Beginner", minutes: 10 });
+    verifier("AI: asks the 'creer-flow-ia' function with the cleaned request, and checks the answer again",
+        resultatIA.ok && faux.appelsFonction[0] === "creer-flow-ia" && faux.optionsFonction.body.demande === "calm evening flow" &&
+        faux.optionsFonction.body.minutes === 10 && resultatIA.flow.etapes.map((e) => e.posture).join(",") === "samasthiti,cat-cow,savasana" &&
+        resultatIA.restants === 4 && resultatIA.conseils[0] === "Breathe slowly.");
+    faux.appelsFonction = [];
+    const tropCourt = await demanderFlowIA({ demande: "a" });
+    verifier("AI: a request that is too short isn't sent", !tropCourt.ok && faux.appelsFonction.length === 0);
+    faux.reponseFonction = { data: null, error: { message: "Edge Function returned a non-2xx status code",
+        context: { status: 429, json: async () => ({ erreur: "You've used your 5 AI flows for today. Come back tomorrow!" }) } } };
+    verifier("AI: the daily limit message from the server is shown",
+        (await demanderFlowIA({ demande: "calm evening flow" })).erreur.includes("5 AI flows for today"));
+    faux.reponseFonction = { data: null, error: { message: "Not found", context: { status: 404, json: async () => ({}) } } };
+    verifier("AI: a clear message if the function isn't deployed yet",
+        (await demanderFlowIA({ demande: "calm evening flow" })).erreur.includes("'creer-flow-ia' function is missing"));
     faux.reponseFonction = { data: { ok: true }, error: null };
 
     // On remet tout comme avant (pas de compte, pas de faux client).

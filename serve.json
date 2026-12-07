@@ -1,0 +1,42 @@
+{
+    "cleanUrls": false,
+    "rewrites": [
+        {
+            "source": "/",
+            "destination": "/index.html"
+        },
+        {
+            "source": "/flow",
+            "destination": "/flow.html"
+        },
+        {
+            "source": "/seance",
+            "destination": "/seance.html"
+        },
+        {
+            "source": "/camera",
+            "destination": "/camera.html"
+        },
+        {
+            "source": "/dashboard",
+            "destination": "/dashboard.html"
+        },
+        {
+            "source": "/privacy",
+            "destination": "/privacy.html"
+        },
+        {
+            "source": "/terms",
+            "destination": "/terms.html"
+        },
+        {
+            "source": "/tests",
+            "destination": "/tests.html"
+        },
+        {
+            "source": "/index",
+            "destination": "/index.html"
+        }
+    ],
+    "directoryListing": false
+}

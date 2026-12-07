@@ -24,14 +24,23 @@ const texteBandeauFlow = document.getElementById("texte-bandeau-flow");
 function afficherBandeauFlow() {
     const brouillon = lireBrouillon();
     const nombre = brouillon ? brouillon.etapes.length : 0;
-    texteBandeauFlow.textContent = "Adding poses to your new flow: " + nombre +
-        (nombre === 1 ? " pose" : " poses") + " so far. Click « + Add » on the poses you want.";
+    texteBandeauFlow.textContent = "Your flow: " + nombre + (nombre === 1 ? " pose" : " poses") +
+        ". Tap a picture to add that pose, or a name to see its details.";
 }
 
+// Dans ce mode, la page devient un « sélecteur » : des cartes compactes (dessin et nom),
+// beaucoup plus de postures à l'écran.
 if (modeFlow) {
-    document.getElementById("titre-bibliotheque").textContent = "Add poses to your flow";
+    document.getElementById("titre-bibliotheque").textContent = "Add a pose to your flow";
+    document.body.classList.add("selecteur-flow");
     document.getElementById("bandeau-flow").hidden = false;
     afficherBandeauFlow();
+}
+
+// On ajoute la posture au brouillon et on revient au flow en création.
+function ajouterEtRevenir(posture) {
+    ajouterAuBrouillon(posture);
+    window.location.href = "flow.html?creer=1&ajoute=1";
 }
 
 function adresseAlignement(posture) {
@@ -115,7 +124,41 @@ function correspondAuxFiltres(posture) {
 
 // --- L'affichage des cartes ---
 
+// La carte compacte du sélecteur : le dessin ajoute la posture, le nom ouvre sa fiche.
+function creerCarteCompacte(posture) {
+    const carte = document.createElement("article");
+    carte.className = "carte-compacte";
+
+    const image = document.createElement("button");
+    image.type = "button";
+    image.className = "image-ajout";
+    image.setAttribute("aria-label", "Add " + posture.nom + " to your flow");
+    const plus = document.createElement("span");
+    plus.className = "plus-ajout";
+    plus.setAttribute("aria-hidden", "true");
+    plus.textContent = "+";
+    image.append(dessinerPosture(posture), plus);
+    image.addEventListener("click", () => ajouterEtRevenir(posture));
+
+    const nom = document.createElement("button");
+    nom.type = "button";
+    nom.className = "nom-compact";
+    nom.setAttribute("aria-label", posture.nom + ": see details");
+    const titre = document.createElement("strong");
+    titre.textContent = posture.nom;
+    const details = document.createElement("span");
+    details.className = "compteur";
+    details.textContent = posture.niveau + (posture.dynamique ? " · Dynamic" : "");
+    nom.append(titre, details);
+    // La fiche s'ouvre par-dessus le sélecteur : en la fermant, on y revient.
+    nom.addEventListener("click", () => ouvrirFiche(posture.id, { ajout: () => ajouterEtRevenir(posture) }));
+
+    carte.append(image, nom);
+    return carte;
+}
+
 function creerCarte(posture) {
+    if (modeFlow) return creerCarteCompacte(posture);
     const carte = document.createElement("article");
     carte.className = "carte-posture";
 
@@ -153,22 +196,6 @@ function creerCarte(posture) {
         lien.textContent = modeChoix ? "Choose this pose" : "🎯 Check alignment";
         carte.append(lien);
     }
-    // Mode « ajouter à un flow » : un bouton pour ajouter la posture au brouillon.
-    if (modeFlow) {
-        const ajouter = document.createElement("button");
-        ajouter.type = "button";
-        ajouter.className = "bouton-principal bouton-ajouter-flow";
-        ajouter.textContent = "+ Add to flow";
-        ajouter.addEventListener("click", (evenement) => {
-            evenement.stopPropagation(); // le clic ne doit pas aussi ouvrir la fiche
-            ajouterAuBrouillon(posture);
-            afficherBandeauFlow();
-            const fois = lireBrouillon().etapes.filter((etape) => etape.posture === posture.id).length;
-            ajouter.textContent = "✓ Added" + (fois > 1 ? " ×" + fois : "") + ", add again";
-        });
-        carte.append(ajouter);
-    }
-
     // Le badge « Dynamic » dans le coin de la carte.
     if (posture.dynamique) {
         const ruban = document.createElement("span");

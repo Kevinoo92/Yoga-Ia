@@ -127,6 +127,8 @@ function convientAuNiveau(posture, niveau) {
 }
 
 // --- Le générateur de flows ---
+// (Son onglet « Generate » a été retiré le 7 décembre 2026 au profit de l'IA ;
+// la fonction reste, testée, pour un futur flow « hors-ligne » ou pour les invités.)
 // Il choisit des postures au hasard parmi celles du type et du niveau demandés,
 // puis les range dans un ordre logique : debout, puis assis, puis au sol.
 const ORDRE_POSITIONS = { Standing: 0, Seated: 1, Floor: 2 };
@@ -218,6 +220,42 @@ function creerCadreDefilant(elements) {
     cadre.className = "cadre-carrousel";
     cadre.append(precedent, carrousel, suivant);
     return cadre;
+}
+
+// --- Glisser-déposer (fonctions pures, testées) ---
+// Renvoie une NOUVELLE liste où l'élément n° « de » a été déplacé à la place « vers ».
+// « vers » est compté dans la liste sans l'élément déplacé (0 = tout au début).
+function deplacerElement(liste, de, vers) {
+    const copie = liste.slice();
+    if (de < 0 || de >= copie.length) return copie;
+    const [element] = copie.splice(de, 1);
+    copie.splice(Math.max(0, Math.min(copie.length, vers)), 0, element);
+    return copie;
+}
+
+// Où lâcher la carte n° « de » ? « milieux » = le centre (en x) de chaque carte,
+// « x » = la position du doigt ou de la souris. On compte les AUTRES cartes
+// dont le centre est à gauche du doigt : c'est la nouvelle place.
+function placeDeDepot(milieux, x, de) {
+    return milieux.filter((milieu, index) => index !== de && milieu < x).length;
+}
+
+// Pendant un glissement, de combien de places chaque carte doit s'écarter ?
+// « nombre » cartes, « de » = la carte glissée (-1 si elle vient de la liste
+// des postures), « vers » = la place visée. Renvoie, pour chaque carte, -1
+// (une place à gauche), 0 ou +1 (à droite) ; null pour la carte glissée.
+function decalagesPourDepot(nombre, de, vers) {
+    const decalages = [];
+    for (let index = 0; index < nombre; index++) {
+        if (index === de) {
+            decalages.push(null);
+            continue;
+        }
+        const sansElle = de >= 0 && index > de ? index - 1 : index; // sa place sans la carte glissée
+        const arrivee = vers === null || sansElle < vers ? sansElle : sansElle + 1;
+        decalages.push(arrivee - index);
+    }
+    return decalages;
 }
 
 // Le carrousel des étapes d'un flow (pages Flows et Practice).

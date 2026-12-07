@@ -162,14 +162,12 @@ const listeCreation = document.getElementById("etapes-creation");
 const message = document.getElementById("message-creation");
 const choixPostures = document.getElementById("choix-postures");
 const rechercheCreation = document.getElementById("recherche-creation");
-const choixFocus = document.getElementById("focus");
-const choixNiveau = document.getElementById("niveau");
 const resumeCreation = document.getElementById("resume-creation");
-const curseurNombre = document.getElementById("nombre");
-const valeurNombre = document.getElementById("valeur-nombre");
 
 // Le flow en cours de création : une liste d'étapes.
 let brouillon = [];
+// Le niveau du flow, pour la boîte « Flow advice » (choisi dans l'onglet IA).
+let niveauBrouillon = "Intermediate";
 
 const listeConseilsFlow = document.getElementById("liste-conseils-flow");
 
@@ -179,7 +177,6 @@ function ouvrirCreation() {
     const sauvegarde = lireBrouillon();
     brouillon = sauvegarde ? sauvegarde.etapes : [];
     champNom.value = sauvegarde ? sauvegarde.nom : "";
-    champNom.dataset.genere = "";
     message.textContent = "";
     afficherBrouillon();
     fenetre.showModal();
@@ -202,16 +199,41 @@ function sauvegarderBrouillon() {
 // Avant d'aller dans la bibliothèque, on enregistre le brouillon.
 document.getElementById("lien-bibliotheque").addEventListener("click", sauvegarderBrouillon);
 
-// Les onglets « Pick poses » / « Generate »
+// Les onglets « Pick poses » / « ✨ Ask AI »
 for (const onglet of document.querySelectorAll(".onglet")) {
     onglet.addEventListener("click", () => {
         for (const autre of document.querySelectorAll(".onglet")) {
             autre.classList.toggle("actif", autre === onglet);
         }
         document.getElementById("panneau-choisir").hidden = onglet.dataset.onglet !== "choisir";
-        document.getElementById("panneau-generer").hidden = onglet.dataset.onglet !== "generer";
+        document.getElementById("panneau-ia").hidden = onglet.dataset.onglet !== "ia";
+        if (onglet.dataset.onglet === "ia") preparerPanneauIA();
     });
 }
+
+// L'onglet « ✨ Ask AI » (voir ia.js) : réservé aux personnes connectées.
+async function preparerPanneauIA() {
+    const panneau = document.getElementById("panneau-ia");
+    const profil = await utilisateurConnecte();
+    const etat = profil ? "connecte" : "invite";
+    if (panneau.dataset.etat === etat) return; // déjà prêt : on garde ce qui a été écrit
+    panneau.dataset.etat = etat;
+    if (profil) construirePanneauIA(panneau, remplirBrouillonAvecIA);
+    else construirePanneauIAInvite(panneau);
+}
+
+// Le flow proposé par l'IA remplace le brouillon (on peut encore le modifier).
+function remplirBrouillonAvecIA(flow, niveau) {
+    brouillon = flow.etapes.map((etape) => ({ ...etape }));
+    champNom.value = flow.titre;
+    niveauBrouillon = niveau;
+    message.textContent = "";
+    afficherBrouillon();
+    listeCreation.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// Après une connexion ou une déconnexion, l'onglet sera refait.
+window.addEventListener("yogia:compte", () => { document.getElementById("panneau-ia").dataset.etat = ""; });
 
 // Onglet 1 : le carrousel des postures à ajouter
 function creerMiniPosture(posture) {
@@ -226,7 +248,10 @@ function creerMiniPosture(posture) {
     niveau.className = "niveau-mini";
     niveau.textContent = posture.niveau;
     bouton.append(dessinerPosture(posture), nom, niveau);
+    // On peut aussi la faire glisser jusqu'à l'endroit voulu dans le flow.
+    brancherGlisser(bouton, { type: "liste", posture });
     bouton.addEventListener("click", () => {
+        if (Date.now() - finDernierGlisser < 400) return; // c'était un glissement, pas un clic
         // La posture est ajoutée avec sa tenue conseillée (voir donnees.js).
         brouillon.push(etapeTenue(posture, posture.tenue));
         afficherBrouillon();
@@ -252,27 +277,6 @@ function afficherChoixPostures() {
 }
 rechercheCreation.addEventListener("input", afficherChoixPostures);
 afficherChoixPostures();
-
-// Onglet 2 : le générateur
-for (const focus of ["Any", ...TYPES]) {
-    const option = document.createElement("option");
-    option.value = focus;
-    option.textContent = focus === "Any" ? "Any type" : focus;
-    choixFocus.append(option);
-}
-curseurNombre.addEventListener("input", () => {
-    valeurNombre.textContent = curseurNombre.value;
-});
-document.getElementById("bouton-generer").addEventListener("click", () => {
-    brouillon = genererEtapes(choixFocus.value, Number(curseurNombre.value), choixNiveau.value);
-    if (champNom.value.trim() === "" || champNom.dataset.genere === "oui") {
-        // Exemple : « Beginner hip opening flow ».
-        champNom.value = choixNiveau.value + " " +
-            (choixFocus.value === "Any" ? "" : choixFocus.value.toLowerCase() + " ") + "flow";
-        champNom.dataset.genere = "oui"; // on pourra le remplacer à la prochaine génération
-    }
-    afficherBrouillon();
-});
 
 // Le flow en cours : chaque étape peut monter, descendre, changer de durée ou être retirée.
 function deplacer(index, decalage) {
@@ -336,18 +340,215 @@ function creerCarteBrouillon(etape, index) {
         creerBouton("›", "Move " + posture.nom + " later", () => deplacer(index, 1)));
 
     carte.append(numero, dessinerPosture(posture), nom, ligneRespirations, boutons);
+    brancherGlisser(carte, { type: "flow", index });
     return carte;
 }
+
+// --- Glisser-déposer ---
+// Deux façons de glisser une posture :
+// - une posture DU FLOW, pour changer sa place (la carte suit le doigt) ;
+// - une posture de la liste « Pick poses », pour l'ajouter à l'endroit voulu
+//   (une copie de sa carte, le « fantôme », suit le doigt).
+// Pendant le glissement, les postures du flow s'écartent pour faire de la place.
+// À la souris : on clique et on déplace. Au doigt : on appuie un instant (appui long),
+// puis on glisse ; un glissement rapide fait simplement défiler les postures.
+// Les boutons ‹ › restent là (clavier, lecteurs d'écran).
+const APPUI_LONG = 300;      // millisecondes avant de pouvoir glisser au doigt
+const SEUIL_SOURIS = 6;      // pixels avant de commencer à glisser à la souris
+const BORD_DEFILEMENT = 48;  // près d'un bord, la bande (ou la fenêtre) défile toute seule
+let glisse = null;           // le glissement en cours (ou null)
+let finDernierGlisser = 0;   // pour ne pas compter le « clic » qui suit un glissement
+
+// « source » : { type: "flow", index } ou { type: "liste", posture }
+function brancherGlisser(element, source) {
+    element.addEventListener("pointerdown", (evenement) => {
+        // On ne glisse pas depuis les boutons ‹ ✕ › ou la case des respirations.
+        if (evenement.button !== 0 || evenement.target.closest("input, .boutons-brouillon")) return;
+        glisse = {
+            element, source, id: evenement.pointerId, type: evenement.pointerType,
+            departX: evenement.clientX, departY: evenement.clientY,
+            x: evenement.clientX, y: evenement.clientY,
+            actif: false, minuterie: null, vers: null,
+        };
+        if (evenement.pointerType === "touch") {
+            const enAttente = glisse;
+            glisse.minuterie = setTimeout(() => commencerGlisser(enAttente), APPUI_LONG);
+        }
+    });
+}
+
+function commencerGlisser(etat) {
+    if (glisse !== etat) return;
+    etat.actif = true;
+    etat.bande = listeCreation.querySelector(".carrousel");
+    etat.cartes = etat.bande ? [...etat.bande.querySelectorAll(".carte-brouillon")] : [];
+    // Le centre de chaque carte AVANT le glissement (mesuré dans la bande, sans le défilement).
+    const defilement = etat.bande ? etat.bande.scrollLeft : 0;
+    etat.centres = etat.cartes.map((carte) => {
+        const cadre = carte.getBoundingClientRect();
+        return cadre.left + cadre.width / 2 + defilement;
+    });
+    // La largeur d'une place (carte + espace) : de combien les cartes s'écartent.
+    etat.pas = etat.centres.length > 1 ? etat.centres[1] - etat.centres[0] :
+        (etat.cartes[0] ? etat.cartes[0].offsetWidth + 8 : 120);
+    etat.defilementDepart = defilement;
+    if (etat.bande) etat.bande.classList.add("en-glissement");
+    if (etat.source.type === "flow") etat.element.classList.add("en-deplacement");
+    else creerFantome(etat);
+    fenetre.classList.add("glissement-en-cours");
+    if (navigator.vibrate) navigator.vibrate(10);
+    boucleGlisser(etat);
+}
+
+// Le fantôme : une copie de la carte de la liste, qui suit le doigt.
+function creerFantome(etat) {
+    const fantome = etat.element.cloneNode(true);
+    fantome.classList.add("fantome-posture");
+    fantome.style.width = etat.element.offsetWidth + "px";
+    fantome.style.left = "0px";
+    fantome.style.top = "0px";
+    fantome.setAttribute("aria-hidden", "true");
+    fenetre.append(fantome); // dans la fenêtre, pour rester au-dessus d'elle
+    // Selon le navigateur, « position: fixed » part de l'écran ou de la fenêtre :
+    // on mesure où tombe le point (0, 0) pour placer le fantôme au bon endroit.
+    const origine = fantome.getBoundingClientRect();
+    etat.fantome = fantome;
+    etat.origineFantome = { x: origine.left, y: origine.top };
+}
+
+// Tant qu'on glisse près d'un bord, la bande (ou la fenêtre) avance doucement.
+function boucleGlisser(etat) {
+    if (glisse !== etat || !etat.actif) return;
+    if (etat.bande) {
+        const cadre = etat.bande.getBoundingClientRect();
+        const dessus = etat.y > cadre.top - 40 && etat.y < cadre.bottom + 40;
+        if (dessus && etat.x < cadre.left + BORD_DEFILEMENT) etat.bande.scrollLeft -= 6;
+        else if (dessus && etat.x > cadre.right - BORD_DEFILEMENT) etat.bande.scrollLeft += 6;
+    }
+    const cadreFenetre = fenetre.getBoundingClientRect();
+    if (etat.y < cadreFenetre.top + BORD_DEFILEMENT) fenetre.scrollTop -= 8;
+    else if (etat.y > cadreFenetre.bottom - BORD_DEFILEMENT) fenetre.scrollTop += 8;
+    suivreGlisser(etat);
+    requestAnimationFrame(() => boucleGlisser(etat));
+}
+
+// La carte (ou le fantôme) suit le doigt, et les autres s'écartent.
+function suivreGlisser(etat) {
+    const defilement = etat.bande ? etat.bande.scrollLeft : 0;
+    const de = etat.source.type === "flow" ? etat.source.index : -1;
+    if (etat.source.type === "flow") {
+        const decalage = etat.x - etat.departX + (defilement - etat.defilementDepart);
+        etat.element.style.transform = "translateX(" + decalage + "px)";
+        etat.vers = placeDeDepot(etat.centres.map((c) => c - defilement), etat.x, de);
+    } else {
+        const largeur = etat.fantome.offsetWidth;
+        const hauteur = etat.fantome.offsetHeight;
+        etat.fantome.style.transform = "translate(" + (etat.x - etat.origineFantome.x - largeur / 2) + "px, " +
+            (etat.y - etat.origineFantome.y - hauteur / 2) + "px)";
+        // Le fantôme ne compte que s'il est au-dessus du flow en cours.
+        const zone = listeCreation.getBoundingClientRect();
+        const dessus = etat.y > zone.top - 30 && etat.y < zone.bottom + 30;
+        etat.vers = dessus ? placeDeDepot(etat.centres.map((c) => c - defilement), etat.x, de) : null;
+        listeCreation.classList.toggle("zone-depot", dessus);
+    }
+    const decalages = decalagesPourDepot(etat.cartes.length, de, etat.vers);
+    etat.cartes.forEach((carte, index) => {
+        if (decalages[index] === null) return;
+        carte.style.transform = decalages[index] === 0 ? "" : "translateX(" + decalages[index] * etat.pas + "px)";
+    });
+}
+
+function finirGlisser(lacher) {
+    const etat = glisse;
+    glisse = null;
+    if (!etat) return;
+    clearTimeout(etat.minuterie);
+    if (!etat.actif) return;
+    finDernierGlisser = Date.now();
+    fenetre.classList.remove("glissement-en-cours");
+    listeCreation.classList.remove("zone-depot");
+    // Où était la carte au moment du lâcher : la nouvelle carte partira de là.
+    const depart = (etat.fantome || etat.element).getBoundingClientRect();
+    if (etat.fantome) etat.fantome.remove();
+
+    let nouvellePlace = null;
+    if (lacher && etat.vers !== null) {
+        if (etat.source.type === "flow" && etat.vers !== etat.source.index) {
+            const nouvelOrdre = deplacerElement(brouillon, etat.source.index, etat.vers);
+            brouillon.splice(0, brouillon.length, ...nouvelOrdre);
+            nouvellePlace = etat.vers;
+        } else if (etat.source.type === "liste") {
+            const posture = etat.source.posture;
+            brouillon.splice(etat.vers, 0, etapeTenue(posture, posture.tenue));
+            nouvellePlace = etat.vers;
+        }
+    }
+    if (nouvellePlace === null) {
+        // Rien ne change (ou glissement annulé) : tout revient à sa place, en douceur.
+        if (etat.bande) etat.bande.classList.remove("en-glissement");
+        etat.element.classList.remove("en-deplacement");
+        etat.element.style.transform = "";
+        for (const carte of etat.cartes) carte.style.transform = "";
+        return;
+    }
+    afficherBrouillon();
+    poserEnDouceur(nouvellePlace, depart);
+}
+
+// La carte posée glisse de l'endroit du lâcher jusqu'à sa place (au lieu de sauter).
+function poserEnDouceur(index, depart) {
+    const carte = listeCreation.querySelectorAll(".carte-brouillon")[index];
+    if (!carte) return;
+    const arrivee = carte.getBoundingClientRect();
+    carte.style.transition = "none";
+    carte.style.transform = "translate(" + (depart.left - arrivee.left) + "px, " + (depart.top - arrivee.top) + "px)";
+    carte.getBoundingClientRect(); // le navigateur prend en compte la position de départ
+    carte.style.transition = "";
+    carte.style.transform = "";
+}
+
+document.addEventListener("pointermove", (evenement) => {
+    if (!glisse || evenement.pointerId !== glisse.id) return;
+    glisse.x = evenement.clientX;
+    glisse.y = evenement.clientY;
+    const distance = Math.hypot(evenement.clientX - glisse.departX, evenement.clientY - glisse.departY);
+    if (!glisse.actif) {
+        if (glisse.type === "touch") {
+            // Le doigt bouge avant la fin de l'appui long : c'est un défilement.
+            if (distance > 10) finirGlisser(false);
+        } else if (distance > SEUIL_SOURIS) {
+            commencerGlisser(glisse);
+        }
+        return;
+    }
+    evenement.preventDefault();
+    suivreGlisser(glisse);
+});
+document.addEventListener("pointerup", (evenement) => {
+    if (glisse && evenement.pointerId === glisse.id) finirGlisser(true);
+});
+document.addEventListener("pointercancel", (evenement) => {
+    if (glisse && evenement.pointerId === glisse.id) finirGlisser(false);
+});
+// Au doigt, pendant un glissement, on empêche la page et la bande de défiler.
+document.addEventListener("touchmove", (evenement) => {
+    if (glisse && glisse.actif) evenement.preventDefault();
+}, { passive: false });
+// Pas de menu « Copier / Enregistrer l'image » pendant l'appui long.
+document.addEventListener("contextmenu", (evenement) => {
+    if (glisse && evenement.target.closest(".carte-brouillon, .mini-posture")) evenement.preventDefault();
+});
 
 // « 8 poses · 3 min » au-dessus du flow en cours.
 function afficherResumeCreation() {
     resumeCreation.textContent = brouillon.length === 0 ? "" :
-        brouillon.length + " poses · " + formaterDuree(dureeFlow({ etapes: brouillon }));
+        brouillon.length + (brouillon.length === 1 ? " pose · " : " poses · ") + formaterDuree(dureeFlow({ etapes: brouillon })) +
+        (brouillon.length > 1 ? " · Drag a pose to move it" : "");
 }
 
 // Les conseils de la boîte « Flow advice » (calculés par conseils-flow.js).
 function afficherConseilsFlow() {
-    const conseils = conseilsPourFlow(brouillon, choixNiveau.value);
+    const conseils = conseilsPourFlow(brouillon, niveauBrouillon);
     listeConseilsFlow.replaceChildren(...conseils.map((conseil) => {
         const element = document.createElement("li");
         element.className = "conseil-flow " + conseil.type;
@@ -382,14 +583,13 @@ function brouillonModifie() {
     afficherConseilsFlow();
 }
 
-choixNiveau.addEventListener("change", afficherConseilsFlow);
 
 function afficherBrouillon() {
     brouillonModifie();
     if (brouillon.length === 0) {
         const vide = document.createElement("p");
         vide.className = "compteur";
-        vide.textContent = "No poses yet: pick some above or generate a flow.";
+        vide.textContent = "No poses yet: pick some above or ask the AI.";
         listeCreation.replaceChildren(vide);
         return;
     }
@@ -434,6 +634,18 @@ window.addEventListener("yogia:compte", afficherVitrine);
 window.addEventListener("yogia:synchronise", afficherVitrine);
 
 // « flow.html?creer=1 » : on revient de la bibliothèque, on rouvre la création.
-if (new URLSearchParams(window.location.search).get("creer") === "1") {
+// « &ajoute=1 » : une posture vient d'être ajoutée : on la montre (à la fin du flow).
+const parametres = new URLSearchParams(window.location.search);
+if (parametres.get("creer") === "1") {
     ouvrirCreation();
+    if (parametres.get("ajoute") === "1") {
+        const bande = listeCreation.querySelector(".carrousel");
+        const cartes = listeCreation.querySelectorAll(".carte-brouillon");
+        if (bande && cartes.length > 0) {
+            bande.scrollLeft = bande.scrollWidth;
+            cartes[cartes.length - 1].classList.add("carte-ajoutee");
+        }
+        // On retire « ajoute=1 » de l'adresse : un rechargement ne remontrera pas l'effet.
+        history.replaceState(null, "", "flow.html?creer=1");
+    }
 }

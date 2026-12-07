@@ -26,9 +26,9 @@ Les tests automatiques (`tests.html`) vérifient les calculs et les données. Ce
 - [ ] V6 · `flow.html` → un clic sur le titre en gras d'un flow lance ce flow dans Practice.
 - [ ] V6 · `flow.html` → un clic sur une posture du carrousel ouvre sa fiche.
 - [ ] V5 · `flow.html` → « Create a new flow » : les postures défilent en carrousel, un clic en ajoute une au flow en cours.
-- [ ] V5 · `flow.html` → onglet « Generate », niveau « Beginner » : seulement des postures Beginner, tenues 3 à 5 respirations.
+- [ ] V5 · (l'onglet « Generate » a été retiré en V16 : la fenêtre de création n'a plus que « Pick poses » et « ✨ Ask AI ».)
 - [ ] V6 · `flow.html` → ajoute Cobra Pose seule : la boîte « Flow advice » propose un échauffement et Child's Pose ; « + Add Child's Pose » l'insère juste après.
-- [ ] V6 · `flow.html` → « 📚 Browse full library », ajoute 2 postures avec « + Add to flow », puis « Back to my flow » : le brouillon et son nom sont toujours là.
+- [ ] V6 · `flow.html` → « 📚 Browse full library » → le sélecteur compact : un clic sur le dessin d'une posture ramène au flow, avec la posture ajoutée à la fin (elle s'allume un instant) ; le brouillon et son nom sont toujours là.
 - [ ] V5 · `flow.html` → « Save flow » : le nouveau flow apparaît en bas de la liste, avec un bouton « Delete ».
 
 ## Practice (`seance.html`)
@@ -179,6 +179,28 @@ Sur iPhone (iOS 16.4 ou plus) :
 Le bandeau de mise à jour :
 - [ ] V15 · publie une nouvelle version, ouvre le site avec une fenêtre ouverte (par exemple « Log in ») → le bandeau « A new version of Yogia is available » reste visible **au-dessus** de la fenêtre, et « Reload » marche.
 
+## Le créateur de flow par IA (V16)
+
+Avant : `005_ia.sql` exécuté, la fonction `creer-flow-ia` déployée (coller `supabase/functions/creer-flow-ia/index.ts`), et le secret `ANTHROPIC_API_KEY` rangé dans Supabase → Edge Functions → Secrets (voir les explications de la version 16). Marche en local et sur Netlify.
+
+- [ ] V16 · déconnecté : Flows → « Create a new flow » → onglet « ✨ Ask AI » → le message « Log in (top right) to create flows with AI… ».
+- [ ] V16 · connecté : l'onglet montre la zone « Your wish », 4 idées, Level, Duration et « ✨ Create my flow ».
+- [ ] V16 · clique une idée, puis « Create my flow » → « The AI is designing your flow… » → après environ 20 s, le flow remplit le brouillon, avec un nom et la boîte « ✨ Tips from the AI ».
+- [ ] V16 · le flow commence par Equal Standing et finit par Corpse Pose ; les postures à deux côtés ont « Right side » puis « Left side » ; la durée affichée est proche de celle choisie.
+- [ ] V16 · un flow Beginner ne contient aucune posture Intermediate ou Advanced.
+- [ ] V16 · modifie le flow (retire une posture), puis « Save flow » → il apparaît dans la liste, et se lance dans Practice.
+- [ ] V16 · une demande qui parle d'une douleur (« my knee hurts ») → des postures douces, et un conseil qui dit d'arrêter si ça fait mal / de demander à un professionnel de santé.
+- [ ] V16 · une demande hors sujet (« write me a poem ») → soit un flow normal, soit un message clair : jamais un poème.
+- [ ] V16 · la 6ᵉ création en 24 heures → « You've used your 5 AI flows for today. Come back tomorrow! ».
+- [ ] V16 · Supabase → Table Editor → `ia_utilisations` : une ligne par création, sans le texte de la demande.
+- [ ] V16 · console.anthropic.com → Usage : le coût par création (quelques centimes).
+- [ ] V16 · glisser-déposer (ordinateur) : dans la fenêtre de création, attrape une posture à la souris et pose-la ailleurs → un trait bleu-vert montre où elle va, puis l'ordre et les numéros changent.
+- [ ] V16 · glisser-déposer (téléphone) : un glissement rapide fait défiler les postures ; un appui long (un tiers de seconde) attrape la posture, puis on la glisse ; près du bord, la bande défile toute seule.
+- [ ] V16 · glisser-déposer : pendant qu'on glisse, les autres postures s'écartent en douceur pour faire de la place ; au lâcher, la posture glisse jusqu'à sa place.
+- [ ] V16 · glisser depuis la liste « Pick poses » jusqu'au flow (le flow s'entoure de pointillés) → la posture est ajoutée à l'endroit du lâcher ; lâchée ailleurs → rien n'est ajouté ; un simple clic l'ajoute toujours à la fin.
+- [ ] V16 · glisser-déposer : les boutons ‹ ✕ › et la case des respirations marchent toujours ; l'ordre est gardé après un passage par le sélecteur.
+- [ ] V16 · sélecteur (`index.html?pour=flow`) : cartes compactes (dessin, nom, niveau), 3 par ligne sur téléphone ; un clic sur le nom ouvre la fiche, avec « + Add to my flow » (et sans « Check alignment ») ; en fermant la fiche, on revient au sélecteur.
+
 ## Avant le lancement public
 
 À faire avant d'ouvrir Yogia à tout le monde (et avant de la faire payer) :
@@ -188,4 +210,5 @@ Le bandeau de mise à jour :
 - [ ] Un vrai service d'emails (par exemple Resend) branché sur Supabase : l'envoi par défaut est limité à quelques emails par heure.
 - [ ] Les offres payantes : Supabase Pro (pas de mise en pause du projet, sauvegardes) et une offre Netlify adaptée au trafic.
 - [ ] L'adresse de contact des notifications (secret `VAPID_CONTACT`) : une adresse dédiée à Yogia.
+- [ ] Anthropic : un plafond de dépense mensuel dans console.anthropic.com (Limits), et vérifier le coût réel par création d'un flow par IA.
 - [ ] Ouvrir le site au public (retirer l'accès privé de Netlify).

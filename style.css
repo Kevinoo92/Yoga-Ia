@@ -802,6 +802,72 @@ button:disabled {
     text-align: center;
 }
 
+/* Glisser-déposer : on attrape la carte (appui long au doigt) */
+.carte-brouillon {
+    cursor: grab;
+    touch-action: pan-x;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.carte-brouillon input {
+    user-select: auto;
+    -webkit-user-select: auto;
+}
+
+.carte-brouillon.en-deplacement {
+    z-index: 2;
+    cursor: grabbing;
+    border-color: var(--couleur-accent);
+    box-shadow: var(--ombre-survol);
+    transition: none;
+}
+
+/* Les postures de la liste « Pick poses » peuvent aussi être glissées */
+.mini-posture {
+    touch-action: pan-x;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* Le fantôme : la copie de la carte qui suit le doigt */
+.fantome-posture {
+    position: fixed;
+    z-index: 20;
+    margin: 0;
+    pointer-events: none;
+    border-color: var(--couleur-accent);
+    box-shadow: var(--ombre-survol);
+    opacity: 0.92;
+    cursor: grabbing;
+}
+
+/* Le flow en cours s'entoure quand on peut y lâcher une posture */
+#etapes-creation {
+    border-radius: 12px;
+    outline: 2px dashed transparent;
+    outline-offset: 2px;
+    transition: outline-color var(--transition);
+}
+
+#etapes-creation.zone-depot {
+    outline-color: var(--couleur-accent);
+}
+
+/* Pendant un glissement, rien ne se sélectionne dans la fenêtre */
+.glissement-en-cours {
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grabbing;
+}
+
+/* Pendant un glissement, pas d'aimantation du défilement */
+.carrousel.en-glissement {
+    scroll-snap-type: none;
+}
+
 .ligne-respirations {
     display: flex;
     align-items: center;
@@ -2827,4 +2893,231 @@ main > .version-appli {
 
 .invitation-rappel .boutons-rappels {
     margin-top: 12px;
+}
+
+/* ==========================================================
+   Version 16 : le créateur de flow par IA
+   ========================================================== */
+
+.onglet-ia {
+    white-space: nowrap;
+}
+
+.demande-ia {
+    width: 100%;
+    min-height: 80px;
+    resize: vertical;
+    font: inherit;
+}
+
+/* Les idées en un clic */
+.idees-ia {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 12px;
+}
+
+.pastille-idee {
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 999px;
+    background-color: var(--couleur-accent-clair);
+    color: var(--couleur-accent);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color var(--transition);
+}
+
+.pastille-idee:hover {
+    border-color: var(--couleur-accent);
+}
+
+#panneau-ia .ligne-reglages {
+    margin-bottom: 8px;
+}
+
+#panneau-ia .bouton-principal {
+    width: 100%;
+    margin-top: 4px;
+}
+
+#panneau-ia .bouton-principal:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.conseils-ia {
+    margin-top: 12px;
+    border-left: 4px solid var(--couleur-touche);
+}
+
+.conseils-ia ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+#panneau-ia .reglage-rappel {
+    display: grid;
+    flex: 1 1 120px;
+    gap: 4px;
+    margin: 0;
+}
+
+/* ----- Le sélecteur de postures du créateur de flow (index.html?pour=flow) ----- */
+/* Des cartes compactes : le dessin (ajoute la posture) et le nom (ouvre la fiche) */
+
+.selecteur-flow .accroche {
+    display: none;
+}
+
+.selecteur-flow .entete-page {
+    padding-top: 16px;
+    padding-bottom: 16px;
+}
+
+.selecteur-flow .bandeau-choix {
+    position: sticky; /* le bouton « Back to my flow » reste visible */
+    top: 72px;
+    z-index: 3;
+}
+
+.selecteur-flow .grille-postures {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+}
+
+.carte-compacte {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 12px;
+    background-color: var(--couleur-carte);
+    box-shadow: var(--ombre);
+}
+
+.image-ajout {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    min-height: 96px;
+    padding: 8px;
+    border: none;
+    background-color: var(--couleur-fond);
+    cursor: copy;
+    transition: background-color var(--transition);
+}
+
+.image-ajout svg {
+    width: 100%;
+    max-width: 110px;
+    height: auto;
+}
+
+.image-ajout:hover,
+.image-ajout:focus-visible {
+    background-color: var(--couleur-accent-clair);
+}
+
+/* Le petit « + » dans le coin de l'image */
+.plus-ajout {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background-color: var(--couleur-accent);
+    color: var(--couleur-sur-accent);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.nom-compact {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 44px;
+    padding: 8px 10px 10px;
+    border: none;
+    border-top: 1px solid var(--couleur-bordure);
+    background: none;
+    color: var(--couleur-texte);
+    font: inherit;
+    font-size: 0.85rem;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nom-compact:hover strong,
+.nom-compact:focus-visible strong {
+    color: var(--couleur-accent);
+    text-decoration: underline;
+}
+
+.bouton-ajout-fiche {
+    margin-top: 12px;
+}
+
+/* La posture qui vient d'être ajoutée depuis le sélecteur s'allume un instant */
+.carte-brouillon.carte-ajoutee {
+    animation: carte-ajoutee 1.6s ease-out;
+}
+
+@keyframes carte-ajoutee {
+    0%, 40% {
+        border-color: var(--couleur-accent);
+        background-color: var(--couleur-accent-clair);
+    }
+}
+
+@media (max-width: 699px) {
+    .selecteur-flow .grille-postures {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    /* Sur téléphone, le bandeau suffit : on gagne la place de l'en-tête */
+    .selecteur-flow .entete-page {
+        display: none;
+    }
+
+    .selecteur-flow .bandeau-choix {
+        top: 8px;
+        flex-wrap: nowrap;
+        padding: 10px 12px;
+        font-size: 0.85rem;
+    }
+
+    .selecteur-flow .bandeau-choix .bouton-principal {
+        flex-shrink: 0;
+        padding: 10px 14px;
+    }
+
+    .image-ajout {
+        min-height: 80px;
+        padding: 6px;
+    }
+
+    .nom-compact {
+        padding: 6px 8px 8px;
+        font-size: 0.78rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carte-brouillon.carte-ajoutee {
+        animation: none;
+    }
+}
+
+/* Le nom du flow, en haut de la fenêtre de création, au-dessus des onglets */
+.champ-nom-flow {
+    margin-bottom: 14px;
 }

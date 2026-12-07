@@ -43,41 +43,30 @@
     <dialog id="fenetre-creation" class="fenetre">
         <h2>New flow</h2>
 
+        <!-- Le nom du flow, en haut : on le voit quel que soit l'onglet -->
+        <label for="nom-flow">Flow name</label>
+        <input id="nom-flow" class="recherche champ-nom-flow" type="text" placeholder="My morning flow">
+
         <div class="onglets">
             <button class="onglet actif" data-onglet="choisir">Pick poses</button>
-            <button class="onglet" data-onglet="generer">Generate</button>
+            <button class="onglet onglet-ia" data-onglet="ia">✨ Ask AI</button>
         </div>
 
         <!-- Onglet 1 : choisir les postures dans la bibliothèque -->
         <section id="panneau-choisir" class="panneau">
             <input id="recherche-creation" class="recherche" type="search" placeholder="Search a pose…">
             <div class="ligne-aide-creation">
-                <p class="compteur aide-creation">Click a pose to add it to your flow.</p>
+                <p class="compteur aide-creation">Click a pose to add it, or drag it to the right place in your flow.</p>
                 <a id="lien-bibliotheque" class="bouton-secondaire petit" href="index.html?pour=flow">📚 Browse full library</a>
             </div>
             <!-- Le carrousel des postures, fabriqué par flow.js -->
             <div id="choix-postures" class="choix-postures"></div>
         </section>
 
-        <!-- Onglet 2 : générer un flow automatiquement -->
-        <section id="panneau-generer" class="panneau" hidden>
-            <label for="focus">Focus</label>
-            <select id="focus" class="choix-posture"></select>
-            <label for="niveau">Level</label>
-            <select id="niveau" class="choix-posture">
-                <option value="Beginner">Beginner: easier poses, shorter holds</option>
-                <option value="Intermediate" selected>Intermediate</option>
-                <option value="Advanced">Advanced: all poses, longer holds</option>
-            </select>
-            <label for="nombre">Number of poses: <strong id="valeur-nombre">6</strong></label>
-            <input id="nombre" type="range" min="3" max="12" value="6">
-            <button id="bouton-generer" class="bouton-secondaire">Generate</button>
-            <p class="compteur">The generated flow appears below: you can still edit it.</p>
-        </section>
+        <!-- Onglet 2 : demander un flow à l'IA (rempli par ia.js) -->
+        <section id="panneau-ia" class="panneau" hidden></section>
 
         <!-- Le flow en cours de création -->
-        <label for="nom-flow">Flow name</label>
-        <input id="nom-flow" class="recherche" type="text" placeholder="My morning flow">
         <p id="resume-creation" class="compteur"></p>
         <!-- Le flow en cours, en carrousel : une petite carte par étape -->
         <div id="etapes-creation" class="etapes-creation"></div>
@@ -108,6 +97,8 @@
     <script src="flows.js"></script>
     <script src="conseils-flow.js"></script>
     <script src="fiche-posture.js"></script>
+    <script src="ia-regles.js"></script>
+    <script src="ia.js"></script>
     <script src="flow.js"></script>
     <!-- Le mode hors-ligne et le numéro de version -->
     <script src="version.js"></script>
