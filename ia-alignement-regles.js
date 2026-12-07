@@ -1,0 +1,207 @@
+// Les règles des conseils d'alignement par IA (version 17), en fonctions « pures ».
+// Elles sont utilisées :
+// - par l'appli (préparer le résumé des angles, revérifier la réponse, tests) ;
+// - par l'Edge Function « conseil-alignement-ia », qui en reçoit une copie exacte
+//   (voir scripts/creer-fonction-ia.js), avec les règles d'alignement des postures.
+//
+// La promesse « la vidéo ne quitte jamais l'appareil » reste vraie : l'appli
+// n'envoie QUE des nombres (les angles du corps, mesurés pendant quelques secondes),
+// jamais d'image. Et l'IA fait un bilan après la vérification, pas en temps réel :
+// le coach vocal local reste le temps réel.
+
+const LIMITES_ALIGNEMENT_IA = {
+    PAR_JOUR: 10,            // bilans par personne, sur 24 heures
+    DUREE_SECONDES: 8,       // le temps pendant lequel on garde la posture
+    ECHANTILLONS_MIN: 6,     // il faut au moins 6 mesures (environ 3 secondes visibles)
+    ECHANTILLONS_MAX: 200,
+    POINTS_MAX: 3,           // au plus 3 corrections dans le bilan
+};
+
+// Les angles mesurés des deux côtés du corps (voir mesuresCompletes dans alignement.js),
+// avec leur nom pour l'IA.
+const NOMS_ANGLES_IA = {
+    genouGauche: "left knee (hip-knee-ankle)",
+    genouDroit: "right knee (hip-knee-ankle)",
+    hancheGauche: "left hip (shoulder-hip-knee)",
+    hancheDroite: "right hip (shoulder-hip-knee)",
+    coudeGauche: "left elbow (shoulder-elbow-wrist)",
+    coudeDroit: "right elbow (shoulder-elbow-wrist)",
+    epauleGauche: "left shoulder (hip-shoulder-elbow)",
+    epauleDroite: "right shoulder (hip-shoulder-elbow)",
+};
+
+// Les mesures des règles d'alignement (donnees.js), avec leur nom pour l'IA.
+const NOMS_MESURES_IA = {
+    genou: "knee (best visible side)",
+    hanche: "hip (best visible side)",
+    coude: "elbow (best visible side)",
+    epaule: "shoulder (best visible side)",
+    genouLePlusPlie: "front knee (the more bent one)",
+    genouLePlusTendu: "back knee (the straighter one)",
+};
+
+// Les parties du corps que l'IA peut citer (imposées par le schéma).
+const ZONES_ALIGNEMENT_IA = ["knees", "hips", "shoulders", "arms", "back", "legs", "balance", "breathing"];
+
+// La valeur du milieu d'une liste de nombres (la « médiane ») : moins sensible
+// qu'une moyenne aux mesures ratées d'une seule image.
+function mediane(nombres) {
+    if (nombres.length === 0) return null;
+    const tries = [...nombres].sort((a, b) => a - b);
+    const milieu = Math.floor(tries.length / 2);
+    return tries.length % 2 === 1 ? tries[milieu] : Math.round((tries[milieu - 1] + tries[milieu]) / 2);
+}
+
+// Transforme les mesures prises pendant la vérification en un petit résumé de nombres.
+// « echantillons » : [{ angles: { genouGauche: 172, … }, regles: [{ mesure, angle, statut }] }]
+// Renvoie { nombre, angles: { nom: { mediane, min, max } }, regles: [{ mesure, mediane, partOk }] }.
+function resumerEchantillons(echantillons) {
+    const angles = {};
+    for (const nom of Object.keys(NOMS_ANGLES_IA)) {
+        const valeurs = echantillons.map((e) => e.angles && e.angles[nom])
+            .filter((v) => typeof v === "number" && Number.isFinite(v));
+        // On ne garde un angle que s'il a été vu au moins une fois sur deux.
+        if (valeurs.length * 2 < echantillons.length || valeurs.length === 0) continue;
+        angles[nom] = { mediane: mediane(valeurs), min: Math.round(Math.min(...valeurs)), max: Math.round(Math.max(...valeurs)) };
+    }
+    const mesures = [...new Set(echantillons.flatMap((e) => (e.regles || []).map((r) => r.mesure)))];
+    const regles = mesures.map((mesure) => {
+        const vus = echantillons.flatMap((e) => (e.regles || []).filter((r) => r.mesure === mesure && typeof r.angle === "number"));
+        return {
+            mesure,
+            mediane: mediane(vus.map((r) => r.angle)),
+            partOk: vus.length === 0 ? 0 : Math.round(100 * vus.filter((r) => r.statut === "ok").length / vus.length),
+        };
+    });
+    return { nombre: echantillons.length, angles, regles };
+}
+
+function estAngle(valeur) {
+    return Number.isInteger(valeur) && valeur >= 0 && valeur <= 180;
+}
+
+// Vérifie (et nettoie) ce que l'appli envoie : une posture connue, et seulement des nombres.
+// « postures » : les postures qui ont des règles d'alignement.
+function validerResumeIA(entree, postures) {
+    const posture = postures.find((p) => p.id === (entree && entree.posture));
+    if (!posture || !Array.isArray(posture.alignement)) return { ok: false, erreur: "This pose can't be checked with AI yet." };
+    const resume = entree.resume || {};
+    const nombre = Number(resume.nombre);
+    if (!Number.isInteger(nombre) || nombre < LIMITES_ALIGNEMENT_IA.ECHANTILLONS_MIN) {
+        return { ok: false, erreur: "I couldn't see you well enough. Step back so your whole body is in the picture, then try again." };
+    }
+    const angles = {};
+    for (const [nom, valeur] of Object.entries(resume.angles || {})) {
+        if (!(nom in NOMS_ANGLES_IA)) continue; // un nom inconnu est ignoré
+        if (!valeur || !estAngle(valeur.mediane) || !estAngle(valeur.min) || !estAngle(valeur.max)) {
+            return { ok: false, erreur: "The measurements look wrong. Please try again." };
+        }
+        angles[nom] = { mediane: valeur.mediane, min: valeur.min, max: valeur.max };
+    }
+    const mesuresPosture = posture.alignement.map((r) => r.mesure);
+    const regles = [];
+    for (const regle of (Array.isArray(resume.regles) ? resume.regles : [])) {
+        if (!regle || !mesuresPosture.includes(regle.mesure)) continue;
+        const partOk = Number(regle.partOk);
+        if ((regle.mediane !== null && !estAngle(regle.mediane)) || !Number.isInteger(partOk) || partOk < 0 || partOk > 100) {
+            return { ok: false, erreur: "The measurements look wrong. Please try again." };
+        }
+        regles.push({ mesure: regle.mesure, mediane: regle.mediane, partOk });
+    }
+    if (Object.keys(angles).length === 0 && regles.every((r) => r.mediane === null)) {
+        return { ok: false, erreur: "I couldn't see you well enough. Step back so your whole body is in the picture, then try again." };
+    }
+    return { ok: true, posture, resume: { nombre: Math.min(nombre, LIMITES_ALIGNEMENT_IA.ECHANTILLONS_MAX), angles, regles } };
+}
+
+// Le « schéma » : la forme exacte de la réponse attendue de Claude.
+function schemaConseilAlignementIA() {
+    return {
+        type: "object",
+        properties: {
+            resume: { type: "string", description: "One or two short sentences: how the pose looks overall." },
+            points: {
+                type: "array",
+                description: "Up to 3 corrections, the most useful first. Empty if the pose looks good.",
+                items: {
+                    type: "object",
+                    properties: {
+                        zone: { type: "string", enum: ZONES_ALIGNEMENT_IA },
+                        conseil: { type: "string", description: "One short, practical instruction the person can feel in their body." },
+                    },
+                    required: ["zone", "conseil"],
+                    additionalProperties: false,
+                },
+            },
+            encouragement: { type: "string", description: "One short, kind sentence." },
+        },
+        required: ["resume", "points", "encouragement"],
+        additionalProperties: false,
+    };
+}
+
+// La consigne donnée à Claude (le « system prompt »).
+function consigneAlignementIA() {
+    return [
+        "You are the yoga teacher inside Yogia, a yoga app. The person just held a pose in front of their camera for a few seconds.",
+        "You never see any image: the app only sends you joint angles, measured in 2D from the camera, over those seconds.",
+        "",
+        "How to read the numbers:",
+        "- Angles are in degrees, from 0 to 180. 180 means a fully straight joint (for a knee or an elbow) or a fully open hip.",
+        "- Shoulder angle (hip-shoulder-elbow): about 0 = arm along the body, 90 = arm forward or sideways, 180 = arm overhead.",
+        "- Each angle has a median and a min-max range. A wide range means the person was moving or unsteady.",
+        "- For each alignment rule of the pose, you get the median and the share of time it was inside the target range.",
+        "- 2D measurements depend on the camera angle: stay modest, and never pretend to be precise to the degree.",
+        "",
+        "Your answer:",
+        "- A short overall summary, then up to 3 corrections, the most useful first, then one encouraging sentence.",
+        "- Write simple, kind, practical instructions the person can feel (\"press the back heel down\"), not numbers.",
+        "- If a rule was inside its range most of the time, say what is already good instead of inventing a problem.",
+        "- If left and right differ a lot, you may mention it gently.",
+        "",
+        "Safety, always:",
+        "- You are not a doctor. Never diagnose anything or promise a medical result.",
+        "- Respect the pose's cautions. Never push the person to go deeper into a stretch: suggest easing off if something hurts.",
+        "- English only, no markdown.",
+    ].join("\n");
+}
+
+// Le message envoyé à Claude : la posture, ses règles, et les nombres mesurés.
+function messageAlignementIA(posture, resume) {
+    const lignes = ["Pose: " + posture.nom];
+    if (posture.alignementCles && posture.alignementCles.length) lignes.push("Key alignment points: " + posture.alignementCles.join(" "));
+    if (posture.precautions && posture.precautions.length) lignes.push("Cautions: " + posture.precautions.join(" "));
+    lignes.push("", "Alignment rules (target range) and what was measured:");
+    for (const regle of posture.alignement) {
+        const mesure = resume.regles.find((r) => r.mesure === regle.mesure);
+        const vu = !mesure || mesure.mediane === null ? "not visible" :
+            "median " + mesure.mediane + "°, inside the range " + mesure.partOk + "% of the time";
+        lignes.push("- " + NOMS_MESURES_IA[regle.mesure] + ": target " + regle.min + "° to " + regle.max + "°; " + vu);
+    }
+    lignes.push("", "All joint angles over " + resume.nombre + " measurements (median, min to max):");
+    const noms = Object.keys(resume.angles);
+    if (noms.length === 0) lignes.push("- none visible");
+    for (const nom of noms) {
+        const a = resume.angles[nom];
+        lignes.push("- " + NOMS_ANGLES_IA[nom] + ": " + a.mediane + "° (" + a.min + "° to " + a.max + "°)");
+    }
+    return lignes.join("\n");
+}
+
+// Vérifie la réponse de Claude (longueurs, nombre de points, zones connues).
+function validerConseilAlignementIA(reponse) {
+    if (!reponse || typeof reponse.resume !== "string" || !Array.isArray(reponse.points)) {
+        return { ok: false, erreur: "The AI's answer was incomplete. Please try again." };
+    }
+    const couper = (texte, longueur) => {
+        const propre = String(texte || "").replace(/\s+/g, " ").trim();
+        return propre.length > longueur ? propre.slice(0, longueur - 1).trimEnd() + "…" : propre;
+    };
+    const points = reponse.points
+        .filter((p) => p && ZONES_ALIGNEMENT_IA.includes(p.zone) && String(p.conseil || "").trim() !== "")
+        .slice(0, LIMITES_ALIGNEMENT_IA.POINTS_MAX)
+        .map((p) => ({ zone: p.zone, conseil: couper(p.conseil, 200) }));
+    const resume = couper(reponse.resume, 240);
+    if (resume === "") return { ok: false, erreur: "The AI's answer was incomplete. Please try again." };
+    return { ok: true, conseil: { resume, points, encouragement: couper(reponse.encouragement, 160) } };
+}

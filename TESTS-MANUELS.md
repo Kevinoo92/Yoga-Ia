@@ -199,7 +199,23 @@ Avant : `005_ia.sql` exécuté, la fonction `creer-flow-ia` déployée (coller `
 - [ ] V16 · glisser-déposer : pendant qu'on glisse, les autres postures s'écartent en douceur pour faire de la place ; au lâcher, la posture glisse jusqu'à sa place.
 - [ ] V16 · glisser depuis la liste « Pick poses » jusqu'au flow (le flow s'entoure de pointillés) → la posture est ajoutée à l'endroit du lâcher ; lâchée ailleurs → rien n'est ajouté ; un simple clic l'ajoute toujours à la fin.
 - [ ] V16 · glisser-déposer : les boutons ‹ ✕ › et la case des respirations marchent toujours ; l'ordre est gardé après un passage par le sélecteur.
+- [ ] V16 · côtés : les postures « Right side » / « Left side » ont une pastille pêche R ou L (vitrine des flows, Practice, créateur) ; dans le créateur, une posture à deux côtés a un bouton « R/L » qui passe à R, puis L, puis sans côté.
+- [ ] V16 · côté gauche : le pantin est dessiné en miroir (cartes, aperçu « Next ») ; dans Practice (Sun Salutation B), il se retourne en douceur au passage de « right leg forward » à « left leg forward ».
 - [ ] V16 · sélecteur (`index.html?pour=flow`) : cartes compactes (dessin, nom, niveau), 3 par ligne sur téléphone ; un clic sur le nom ouvre la fiche, avec « + Add to my flow » (et sans « Check alignment ») ; en fermant la fiche, on revient au sélecteur.
+
+## Le bilan d'alignement par IA (V17)
+
+Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` déployée (coller `supabase/functions/conseil-alignement-ia/index.ts`), et `creer-flow-ia/index.ts` recollé. Même secret `ANTHROPIC_API_KEY`. Marche en local et sur Netlify.
+
+- [ ] V17 · déconnecté : Alignment → la carte « ✨ AI feedback » dit « Log in (top right) to get AI feedback on your pose. », sans bouton.
+- [ ] V17 · connecté, caméra éteinte : le bouton « ✨ Turn on the camera first » est grisé ; caméra allumée → « ✨ Check my pose with AI ».
+- [ ] V17 · tiens la posture : « Hold still… 8 s » descend jusqu'à 0, puis « The AI is reading your angles… N s », puis « ✨ Your AI summary » (un résumé, au plus 3 points, une phrase d'encouragement) et « N AI checks left today. ».
+- [ ] V17 · « What was sent to the AI » : seulement des nombres (angles en degrés), aucune image.
+- [ ] V17 · hors du cadre pendant le compte à rebours → « I couldn't see you well enough… », et rien n'est compté.
+- [ ] V17 · voix allumée : le bilan est lu à voix haute ; le coach vocal en direct marche toujours pendant la vérification.
+- [ ] V17 · les conseils sont prudents (pas de diagnostic, jamais « va plus loin si ça fait mal »).
+- [ ] V17 · le 11ᵉ bilan en 24 heures → « You've used your 10 AI checks for today. Come back tomorrow! » ; les flows par IA restent possibles (limites séparées).
+- [ ] V17 · Supabase → Table Editor → `ia_utilisations` : une ligne de type « alignement » par bilan, sans les angles ni la réponse.
 
 ## Avant le lancement public
 

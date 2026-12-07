@@ -306,7 +306,7 @@ async function gererRequete(requete: Request): Promise<Response> {
 
     const depuis = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
     const { count, error: erreurCompte } = await admin.from("ia_utilisations")
-        .select("id", { count: "exact", head: true }).eq("user_id", idPersonne).gte("created_at", depuis);
+        .select("id", { count: "exact", head: true }).eq("user_id", idPersonne).eq("type", "flow").gte("created_at", depuis);
     if (erreurCompte) return reponse({ erreur: "Something went wrong. Please try again." }, 500, origine);
     const dejaUtilisees = count || 0;
     if (dejaUtilisees >= LIMITES_IA.CREATIONS_PAR_JOUR) {

@@ -42,7 +42,7 @@
             </div>
 
             <p id="statut" class="compteur">
-                The video stays on your device: nothing is sent over the internet.
+                The video stays on your device: it is never sent over the internet.
             </p>
 
             <!-- La vidéo de la caméra, avec un calque de dessin (canvas) par-dessus -->
@@ -53,6 +53,9 @@
 
             <!-- Les conseils, mis à jour en direct -->
             <ul id="conseils" class="conseils"></ul>
+
+            <!-- Le bilan par IA (ia-alignement.js) : seulement des angles, jamais l'image -->
+            <section id="bilan-ia" class="zone-bilan-ia" aria-label="AI feedback"></section>
 
             <div class="commandes">
                 <button id="bouton-camera" class="bouton-principal">Turn on camera</button>
@@ -77,6 +80,9 @@
     <script src="coach.js"></script>
     <script src="entete.js"></script>
     <script src="flows.js"></script>
+    <!-- Le bilan d'alignement par IA (version 17) -->
+    <script src="ia-alignement-regles.js"></script>
+    <script src="ia-alignement.js"></script>
     <!-- Le mode hors-ligne et le numéro de version -->
     <script src="version.js"></script>
     <script src="hors-ligne.js"></script>

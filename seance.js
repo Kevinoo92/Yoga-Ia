@@ -93,6 +93,8 @@ function afficherEtape(index) {
     tempsRestant = dureeEtape(etape);
     // La vue par défaut de la posture, et le bouton « Side / Front » si elle a une vue de face.
     const vue = vueParDefaut(posture);
+    // Côté gauche : le pantin se retourne (dessiné en miroir).
+    scene.classList.toggle("miroir", coteEtape(etape) === "L");
     animerPantin(avatarSelonVue(posture, vue), vue);
     choixVueSeance.choisir(vue);
     zoneVue.hidden = !aUneVueDeFace(posture) || Boolean(posture.dynamique);
@@ -127,7 +129,7 @@ function afficherApercuSuivant(index) {
     titre.textContent = "Next";
     const nom = document.createElement("strong");
     nom.textContent = posture.nom;
-    apercuSuivant.replaceChildren(titre, dessinerPosture(posture), nom);
+    apercuSuivant.replaceChildren(titre, dessinerEtape(posture, suivante), nom);
 }
 
 // --- La fiche détaillée ---

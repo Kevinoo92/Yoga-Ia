@@ -25,7 +25,11 @@ document.getElementById("sanskrit-posture-choisie").textContent = postureChoisie
 brancherBoutonsVoix(document.getElementById("bouton-voix"), document.getElementById("bouton-coaching"));
 const coach = creerCoach(performance.now() / 1000);
 
-function recevoirResultats(resultats) {
+// Le bilan par IA (ia-alignement.js) : il reçoit les angles, seulement pendant une vérification.
+const bilanIA = creerBilanIA(document.getElementById("bilan-ia"), postureChoisie);
+
+function recevoirResultats(resultats, angles) {
+    bilanIA.recevoir(resultats, angles);
     if (voixActive && coachingActif) {
         const phrase = analyserPourCoach(coach, resultats, performance.now() / 1000, voixOccupee());
         if (phrase) parler(phrase);
@@ -50,6 +54,7 @@ boutonCamera.addEventListener("click", async () => {
             surResultats: recevoirResultats,
         });
         boutonCamera.hidden = true;
+        bilanIA.cameraPrete();
         // Le coach commence à compter à partir du moment où la caméra est allumée.
         reinitialiserCoach(coach, performance.now() / 1000);
     } catch (erreur) {

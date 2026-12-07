@@ -114,6 +114,51 @@ verifier("Drag and drop: the other cards make room for the dragged pose", (() =>
     return avancer === "0,,-1,0" && reculer === "1,1,1," && depuisListe === "0,1,1" && ailleurs === "0,0,0";
 })());
 
+verifier("Sides: R / L are read from the step note",
+    coteEtape({ note: "Right side" }) === "R" && coteEtape({ note: "left leg forward" }) === "L" &&
+    coteEtape({ note: "Bright light" }) === null && coteEtape({}) === null);
+verifier("Sides: the side button goes none → R → L → none",
+    coteSuivant(null) === "R" && coteSuivant("R") === "L" && coteSuivant("L") === null);
+
+// --- Le bilan d'alignement par IA (version 17) : les règles pures ---
+verifier("AI alignment: the median ignores one bad measurement",
+    mediane([170, 172, 171, 20, 173]) === 171 && mediane([10, 20]) === 15 && mediane([]) === null);
+const resumeTest = resumerEchantillons([
+    { angles: { genouGauche: 170, coudeDroit: null }, regles: [{ mesure: "genou", angle: 170, statut: "ok" }] },
+    { angles: { genouGauche: 160, coudeDroit: null }, regles: [{ mesure: "genou", angle: 160, statut: "a-corriger" }] },
+    { angles: { genouGauche: 175, coudeDroit: 90 }, regles: [{ mesure: "genou", angle: 175, statut: "ok" }] },
+    { angles: { genouGauche: 172 }, regles: [{ mesure: "genou", angle: 172, statut: "ok" }] },
+]);
+verifier("AI alignment: the summary keeps median, min and max, and drops angles seen too rarely",
+    resumeTest.nombre === 4 && resumeTest.angles.genouGauche.mediane === 171 && resumeTest.angles.genouGauche.min === 160 &&
+    resumeTest.angles.genouGauche.max === 175 && !("coudeDroit" in resumeTest.angles) &&
+    resumeTest.regles[0].mesure === "genou" && resumeTest.regles[0].partOk === 75);
+const posturesAlignementTest = posturesCorrigeables();
+const resumeValide = { nombre: 10, angles: { genouGauche: { mediane: 120, min: 110, max: 130 }, inconnu: { mediane: 1, min: 1, max: 1 } },
+    regles: [{ mesure: "genou", mediane: 120, partOk: 80 }, { mesure: "coude", mediane: 170, partOk: 100 }] };
+const valide = validerResumeIA({ posture: "utkatasana", resume: resumeValide }, posturesAlignementTest);
+verifier("AI alignment: the server check keeps only known angles and the pose's own rules",
+    valide.ok && Object.keys(valide.resume.angles).join(",") === "genouGauche" && valide.resume.regles.map((r) => r.mesure).join(",") === "genou");
+verifier("AI alignment: wrong numbers, too few measurements or an unknown pose are refused",
+    !validerResumeIA({ posture: "utkatasana", resume: { ...resumeValide, angles: { genouGauche: { mediane: 400, min: 1, max: 2 } } } }, posturesAlignementTest).ok &&
+    !validerResumeIA({ posture: "utkatasana", resume: { ...resumeValide, nombre: 2 } }, posturesAlignementTest).ok &&
+    !validerResumeIA({ posture: "pose-inventee", resume: resumeValide }, posturesAlignementTest).ok);
+verifier("AI alignment: the message to Claude has the target ranges and the measured numbers",
+    messageAlignementIA(trouverPosture("utkatasana"), valide.resume).includes("target 90° to 140°; median 120°, inside the range 80% of the time") &&
+    messageAlignementIA(trouverPosture("utkatasana"), valide.resume).includes("left knee (hip-knee-ankle): 120° (110° to 130°)"));
+verifier("AI alignment: the schema only allows known body zones",
+    schemaConseilAlignementIA().properties.points.items.properties.zone.enum.join(",") === ZONES_ALIGNEMENT_IA.join(","));
+const conseilVerifie = validerConseilAlignementIA({ resume: "  Good   pose. ", encouragement: "Well done!",
+    points: [{ zone: "knees", conseil: "a" }, { zone: "hips", conseil: "b" }, { zone: "arms", conseil: "c" }, { zone: "back", conseil: "d" }] });
+verifier("AI alignment: the answer is cleaned and limited to 3 corrections",
+    conseilVerifie.ok && conseilVerifie.conseil.resume === "Good pose." && conseilVerifie.conseil.points.length === 3 &&
+    !validerConseilAlignementIA({ resume: "", points: [] }).ok);
+verifier("AI alignment: both sides are measured from the camera points",
+    (() => {
+        const mesures = mesuresCompletes(pantinVersPoints(trouverPosture("samasthiti").avatar));
+        return mesures.genouGauche >= 165 && mesures.genouDroit >= 165 && Object.keys(mesures).length === 8;
+    })());
+
 // Test 8 : la connexion (vérifications simples, sans toucher aux vrais comptes).
 verifier("A valid email is accepted, spaces and capitals are ignored", emailValide("  Kevin@Example.com "));
 verifier("An email without @ or without a dot is refused", !emailValide("kevin.example.com") && !emailValide("kevin@example"));
@@ -745,6 +790,39 @@ async function testsAsynchrones() {
     faux.reponseFonction = { data: null, error: { message: "Not found", context: { status: 404, json: async () => ({}) } } };
     verifier("AI: a clear message if the function isn't deployed yet",
         (await demanderFlowIA({ demande: "calm evening flow" })).erreur.includes("'creer-flow-ia' function is missing"));
+    faux.reponseFonction = { data: { ok: true }, error: null };
+
+    // --- Le bilan d'alignement par IA (version 17) ---
+    // Tous les textes d'un objet (pour vérifier qu'on n'envoie que des nombres
+    // et des noms de mesures, jamais autre chose).
+    const textesDans = (valeur) => typeof valeur === "string" ? [valeur] :
+        valeur && typeof valeur === "object" ? Object.values(valeur).flatMap(textesDans) : [];
+    const chaise = trouverPosture("utkatasana");
+    const resumeChaise = resumerEchantillons(Array.from({ length: 8 }, () => ({
+        angles: { genouGauche: 120, genouDroit: 122, epauleGauche: 150 },
+        regles: [{ mesure: "genou", angle: 121, statut: "ok" }, { mesure: "epaule", angle: 150, statut: "ok" }],
+    })));
+    definirClientPourTests(faux, null);
+    verifier("AI alignment: reserved for logged-in people",
+        (await demanderConseilAlignementIA(chaise, resumeChaise)).erreur === "Log in to get AI feedback.");
+    definirClientPourTests(faux, { id: "utilisateur-1", email: "test@example.com", nom: "Test" });
+    faux.appelsFonction = [];
+    faux.reponseFonction = { data: { ok: true, restants: 9, conseil: { resume: "Nice chair.", encouragement: "Keep going!",
+        points: [{ zone: "knees", conseil: "Sit back a little more." }, { zone: "nose", conseil: "Unknown zone." }] } }, error: null };
+    const bilan = await demanderConseilAlignementIA(chaise, resumeChaise);
+    const envoi = faux.optionsFonction.body;
+    verifier("AI alignment: only the pose id and numbers are sent to 'conseil-alignement-ia'",
+        bilan.ok && faux.appelsFonction[0] === "conseil-alignement-ia" && envoi.posture === "utkatasana" &&
+        Object.keys(envoi).join(",") === "posture,resume" && envoi.resume.angles.genouGauche.mediane === 120 &&
+        textesDans(envoi.resume).every((texte) => texte === "genou" || texte === "epaule"));
+    verifier("AI alignment: the answer is checked again (unknown zones removed)",
+        bilan.conseil.points.length === 1 && bilan.conseil.points[0].zone === "knees" && bilan.restants === 9);
+    faux.appelsFonction = [];
+    const tropPeu = await demanderConseilAlignementIA(chaise, resumerEchantillons([{ angles: { genouGauche: 120 }, regles: [] }]));
+    verifier("AI alignment: too few measurements → nothing is sent", !tropPeu.ok && faux.appelsFonction.length === 0);
+    faux.reponseFonction = { data: null, error: { message: "Not found", context: { status: 404, json: async () => ({}) } } };
+    verifier("AI alignment: a clear message if the function isn't deployed yet",
+        (await demanderConseilAlignementIA(chaise, resumeChaise)).erreur.includes("'conseil-alignement-ia' function is missing"));
     faux.reponseFonction = { data: { ok: true }, error: null };
 
     // On remet tout comme avant (pas de compte, pas de faux client).

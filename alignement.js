@@ -111,6 +111,26 @@ function verifierPosture(points, posture, largeur = 1, hauteur = 1) {
     });
 }
 
+// Tous les angles, des deux côtés du corps, arrondis (null si le côté est caché).
+// Ils servent au bilan par IA (version 17) : ce sont ces nombres, et seulement eux,
+// qui partent sur internet, jamais l'image.
+function mesuresCompletes(points, largeur = 1, hauteur = 1) {
+    const angle = (a, b, c) => {
+        const mesure = angleCote(points, a, b, c, largeur, hauteur);
+        return mesure === null ? null : Math.round(mesure.angle);
+    };
+    return {
+        genouGauche: angle(P.hancheGauche, P.genouGauche, P.chevilleGauche),
+        genouDroit: angle(P.hancheDroite, P.genouDroit, P.chevilleDroite),
+        hancheGauche: angle(P.epauleGauche, P.hancheGauche, P.genouGauche),
+        hancheDroite: angle(P.epauleDroite, P.hancheDroite, P.genouDroit),
+        coudeGauche: angle(P.epauleGauche, P.coudeGauche, P.poignetGauche),
+        coudeDroit: angle(P.epauleDroite, P.coudeDroit, P.poignetDroit),
+        epauleGauche: angle(P.hancheGauche, P.epauleGauche, P.coudeGauche),
+        epauleDroite: angle(P.hancheDroite, P.epauleDroite, P.coudeDroit),
+    };
+}
+
 // Les postures qui ont des règles d'alignement : seules celles-ci peuvent être corrigées.
 function posturesCorrigeables() {
     return POSTURES.filter((posture) => posture.alignement);

@@ -683,6 +683,45 @@ button:disabled {
     opacity: 0.5;
 }
 
+/* La pastille du côté (R = droite, L = gauche), en haut à droite de la carte */
+.badge-cote {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border-radius: 11px;
+    background-color: var(--couleur-touche);
+    color: var(--couleur-sur-touche);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* Dans le créateur de flow, c'est un bouton (zone tactile agrandie sans changer le dessin) */
+.bouton-cote {
+    border: none;
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.bouton-cote::after {
+    content: "";
+    position: absolute;
+    inset: -11px;
+}
+
+.bouton-cote.sans-cote {
+    border: 1px dashed var(--couleur-bordure);
+    background-color: var(--couleur-carte);
+    color: var(--couleur-texte-doux);
+}
+
 .fleche {
     position: absolute;
     top: 50%;
@@ -3120,4 +3159,65 @@ main > .version-appli {
 /* Le nom du flow, en haut de la fenêtre de création, au-dessus des onglets */
 .champ-nom-flow {
     margin-bottom: 14px;
+}
+
+/* Le côté gauche : le pantin est dessiné en miroir (retourné de gauche à droite) */
+svg.miroir {
+    transform: scaleX(-1);
+}
+
+/* Dans Practice, le pantin se retourne en douceur quand on change de côté */
+.scene {
+    transition: transform 0.5s ease;
+}
+
+.scene.miroir {
+    transform: scaleX(-1);
+}
+
+/* ----- V17 : le bilan d'alignement par IA (page Alignment) ----- */
+
+.zone-bilan-ia {
+    margin: 16px 0;
+    padding: 16px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-carte);
+}
+
+.zone-bilan-ia h2 {
+    margin: 0 0 4px;
+    font-size: 1.1rem;
+}
+
+.zone-bilan-ia .bouton-principal {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 8px;
+}
+
+.bilan-ia {
+    margin-top: 12px;
+    text-align: left; /* un bilan se lit mieux aligné à gauche */
+}
+
+.bilan-ia li {
+    margin-bottom: 6px;
+}
+
+.encouragement-ia {
+    color: var(--couleur-accent);
+    font-weight: 600;
+}
+
+.bilan-ia details {
+    margin-top: 8px;
+}
+
+.bilan-ia summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    color: var(--couleur-texte-doux);
+    cursor: pointer;
 }

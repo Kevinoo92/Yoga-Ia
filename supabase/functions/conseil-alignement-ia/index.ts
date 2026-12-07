@@ -1,0 +1,380 @@
+// ============================================================
+// Edge Function « conseil-alignement-ia » : un bilan d'alignement par Claude (V17).
+//
+// Fichier fabriqué par scripts/creer-fonction-ia.js à partir de source.ts :
+//    c'est CE fichier qu'on colle dans Supabase. Il contient une copie
+//    des règles (ia-alignement-regles.js) et des postures (donnees.js). Ne pas le modifier à la main.
+//
+// Ce que la fonction reçoit : UNIQUEMENT des nombres (les angles du corps mesurés
+// pendant quelques secondes à la caméra) et l'identifiant de la posture.
+// Jamais d'image : la vidéo ne quitte jamais l'appareil.
+//
+// Le chemin d'une demande :
+// 1. on vérifie que la personne est connectée (son jeton) ;
+// 2. on vérifie les nombres et la limite du jour (table ia_utilisations, type « alignement ») ;
+// 3. on demande à Claude un bilan, dans une forme imposée (schéma JSON) ;
+// 4. on revérifie la réponse ; 5. on compte l'utilisation (sans rien garder d'autre).
+//
+// Le secret ANTHROPIC_API_KEY est le même que pour « creer-flow-ia ».
+// ============================================================
+
+import { createClient } from "npm:@supabase/supabase-js@2.95.0";
+import Anthropic from "npm:@anthropic-ai/sdk@1.17.0";
+
+// ----- Copie de ia-alignement-regles.js (ne pas modifier ici : modifier ia-alignement-regles.js) -----
+// Les règles des conseils d'alignement par IA (version 17), en fonctions « pures ».
+// Elles sont utilisées :
+// - par l'appli (préparer le résumé des angles, revérifier la réponse, tests) ;
+// - par l'Edge Function « conseil-alignement-ia », qui en reçoit une copie exacte
+//   (voir scripts/creer-fonction-ia.js), avec les règles d'alignement des postures.
+//
+// La promesse « la vidéo ne quitte jamais l'appareil » reste vraie : l'appli
+// n'envoie QUE des nombres (les angles du corps, mesurés pendant quelques secondes),
+// jamais d'image. Et l'IA fait un bilan après la vérification, pas en temps réel :
+// le coach vocal local reste le temps réel.
+
+const LIMITES_ALIGNEMENT_IA = {
+    PAR_JOUR: 10,            // bilans par personne, sur 24 heures
+    DUREE_SECONDES: 8,       // le temps pendant lequel on garde la posture
+    ECHANTILLONS_MIN: 6,     // il faut au moins 6 mesures (environ 3 secondes visibles)
+    ECHANTILLONS_MAX: 200,
+    POINTS_MAX: 3,           // au plus 3 corrections dans le bilan
+};
+
+// Les angles mesurés des deux côtés du corps (voir mesuresCompletes dans alignement.js),
+// avec leur nom pour l'IA.
+const NOMS_ANGLES_IA = {
+    genouGauche: "left knee (hip-knee-ankle)",
+    genouDroit: "right knee (hip-knee-ankle)",
+    hancheGauche: "left hip (shoulder-hip-knee)",
+    hancheDroite: "right hip (shoulder-hip-knee)",
+    coudeGauche: "left elbow (shoulder-elbow-wrist)",
+    coudeDroit: "right elbow (shoulder-elbow-wrist)",
+    epauleGauche: "left shoulder (hip-shoulder-elbow)",
+    epauleDroite: "right shoulder (hip-shoulder-elbow)",
+};
+
+// Les mesures des règles d'alignement (donnees.js), avec leur nom pour l'IA.
+const NOMS_MESURES_IA = {
+    genou: "knee (best visible side)",
+    hanche: "hip (best visible side)",
+    coude: "elbow (best visible side)",
+    epaule: "shoulder (best visible side)",
+    genouLePlusPlie: "front knee (the more bent one)",
+    genouLePlusTendu: "back knee (the straighter one)",
+};
+
+// Les parties du corps que l'IA peut citer (imposées par le schéma).
+const ZONES_ALIGNEMENT_IA = ["knees", "hips", "shoulders", "arms", "back", "legs", "balance", "breathing"];
+
+// La valeur du milieu d'une liste de nombres (la « médiane ») : moins sensible
+// qu'une moyenne aux mesures ratées d'une seule image.
+function mediane(nombres) {
+    if (nombres.length === 0) return null;
+    const tries = [...nombres].sort((a, b) => a - b);
+    const milieu = Math.floor(tries.length / 2);
+    return tries.length % 2 === 1 ? tries[milieu] : Math.round((tries[milieu - 1] + tries[milieu]) / 2);
+}
+
+// Transforme les mesures prises pendant la vérification en un petit résumé de nombres.
+// « echantillons » : [{ angles: { genouGauche: 172, … }, regles: [{ mesure, angle, statut }] }]
+// Renvoie { nombre, angles: { nom: { mediane, min, max } }, regles: [{ mesure, mediane, partOk }] }.
+function resumerEchantillons(echantillons) {
+    const angles = {};
+    for (const nom of Object.keys(NOMS_ANGLES_IA)) {
+        const valeurs = echantillons.map((e) => e.angles && e.angles[nom])
+            .filter((v) => typeof v === "number" && Number.isFinite(v));
+        // On ne garde un angle que s'il a été vu au moins une fois sur deux.
+        if (valeurs.length * 2 < echantillons.length || valeurs.length === 0) continue;
+        angles[nom] = { mediane: mediane(valeurs), min: Math.round(Math.min(...valeurs)), max: Math.round(Math.max(...valeurs)) };
+    }
+    const mesures = [...new Set(echantillons.flatMap((e) => (e.regles || []).map((r) => r.mesure)))];
+    const regles = mesures.map((mesure) => {
+        const vus = echantillons.flatMap((e) => (e.regles || []).filter((r) => r.mesure === mesure && typeof r.angle === "number"));
+        return {
+            mesure,
+            mediane: mediane(vus.map((r) => r.angle)),
+            partOk: vus.length === 0 ? 0 : Math.round(100 * vus.filter((r) => r.statut === "ok").length / vus.length),
+        };
+    });
+    return { nombre: echantillons.length, angles, regles };
+}
+
+function estAngle(valeur) {
+    return Number.isInteger(valeur) && valeur >= 0 && valeur <= 180;
+}
+
+// Vérifie (et nettoie) ce que l'appli envoie : une posture connue, et seulement des nombres.
+// « postures » : les postures qui ont des règles d'alignement.
+function validerResumeIA(entree, postures) {
+    const posture = postures.find((p) => p.id === (entree && entree.posture));
+    if (!posture || !Array.isArray(posture.alignement)) return { ok: false, erreur: "This pose can't be checked with AI yet." };
+    const resume = entree.resume || {};
+    const nombre = Number(resume.nombre);
+    if (!Number.isInteger(nombre) || nombre < LIMITES_ALIGNEMENT_IA.ECHANTILLONS_MIN) {
+        return { ok: false, erreur: "I couldn't see you well enough. Step back so your whole body is in the picture, then try again." };
+    }
+    const angles = {};
+    for (const [nom, valeur] of Object.entries(resume.angles || {})) {
+        if (!(nom in NOMS_ANGLES_IA)) continue; // un nom inconnu est ignoré
+        if (!valeur || !estAngle(valeur.mediane) || !estAngle(valeur.min) || !estAngle(valeur.max)) {
+            return { ok: false, erreur: "The measurements look wrong. Please try again." };
+        }
+        angles[nom] = { mediane: valeur.mediane, min: valeur.min, max: valeur.max };
+    }
+    const mesuresPosture = posture.alignement.map((r) => r.mesure);
+    const regles = [];
+    for (const regle of (Array.isArray(resume.regles) ? resume.regles : [])) {
+        if (!regle || !mesuresPosture.includes(regle.mesure)) continue;
+        const partOk = Number(regle.partOk);
+        if ((regle.mediane !== null && !estAngle(regle.mediane)) || !Number.isInteger(partOk) || partOk < 0 || partOk > 100) {
+            return { ok: false, erreur: "The measurements look wrong. Please try again." };
+        }
+        regles.push({ mesure: regle.mesure, mediane: regle.mediane, partOk });
+    }
+    if (Object.keys(angles).length === 0 && regles.every((r) => r.mediane === null)) {
+        return { ok: false, erreur: "I couldn't see you well enough. Step back so your whole body is in the picture, then try again." };
+    }
+    return { ok: true, posture, resume: { nombre: Math.min(nombre, LIMITES_ALIGNEMENT_IA.ECHANTILLONS_MAX), angles, regles } };
+}
+
+// Le « schéma » : la forme exacte de la réponse attendue de Claude.
+function schemaConseilAlignementIA() {
+    return {
+        type: "object",
+        properties: {
+            resume: { type: "string", description: "One or two short sentences: how the pose looks overall." },
+            points: {
+                type: "array",
+                description: "Up to 3 corrections, the most useful first. Empty if the pose looks good.",
+                items: {
+                    type: "object",
+                    properties: {
+                        zone: { type: "string", enum: ZONES_ALIGNEMENT_IA },
+                        conseil: { type: "string", description: "One short, practical instruction the person can feel in their body." },
+                    },
+                    required: ["zone", "conseil"],
+                    additionalProperties: false,
+                },
+            },
+            encouragement: { type: "string", description: "One short, kind sentence." },
+        },
+        required: ["resume", "points", "encouragement"],
+        additionalProperties: false,
+    };
+}
+
+// La consigne donnée à Claude (le « system prompt »).
+function consigneAlignementIA() {
+    return [
+        "You are the yoga teacher inside Yogia, a yoga app. The person just held a pose in front of their camera for a few seconds.",
+        "You never see any image: the app only sends you joint angles, measured in 2D from the camera, over those seconds.",
+        "",
+        "How to read the numbers:",
+        "- Angles are in degrees, from 0 to 180. 180 means a fully straight joint (for a knee or an elbow) or a fully open hip.",
+        "- Shoulder angle (hip-shoulder-elbow): about 0 = arm along the body, 90 = arm forward or sideways, 180 = arm overhead.",
+        "- Each angle has a median and a min-max range. A wide range means the person was moving or unsteady.",
+        "- For each alignment rule of the pose, you get the median and the share of time it was inside the target range.",
+        "- 2D measurements depend on the camera angle: stay modest, and never pretend to be precise to the degree.",
+        "",
+        "Your answer:",
+        "- A short overall summary, then up to 3 corrections, the most useful first, then one encouraging sentence.",
+        "- Write simple, kind, practical instructions the person can feel (\"press the back heel down\"), not numbers.",
+        "- If a rule was inside its range most of the time, say what is already good instead of inventing a problem.",
+        "- If left and right differ a lot, you may mention it gently.",
+        "",
+        "Safety, always:",
+        "- You are not a doctor. Never diagnose anything or promise a medical result.",
+        "- Respect the pose's cautions. Never push the person to go deeper into a stretch: suggest easing off if something hurts.",
+        "- English only, no markdown.",
+    ].join("\n");
+}
+
+// Le message envoyé à Claude : la posture, ses règles, et les nombres mesurés.
+function messageAlignementIA(posture, resume) {
+    const lignes = ["Pose: " + posture.nom];
+    if (posture.alignementCles && posture.alignementCles.length) lignes.push("Key alignment points: " + posture.alignementCles.join(" "));
+    if (posture.precautions && posture.precautions.length) lignes.push("Cautions: " + posture.precautions.join(" "));
+    lignes.push("", "Alignment rules (target range) and what was measured:");
+    for (const regle of posture.alignement) {
+        const mesure = resume.regles.find((r) => r.mesure === regle.mesure);
+        const vu = !mesure || mesure.mediane === null ? "not visible" :
+            "median " + mesure.mediane + "°, inside the range " + mesure.partOk + "% of the time";
+        lignes.push("- " + NOMS_MESURES_IA[regle.mesure] + ": target " + regle.min + "° to " + regle.max + "°; " + vu);
+    }
+    lignes.push("", "All joint angles over " + resume.nombre + " measurements (median, min to max):");
+    const noms = Object.keys(resume.angles);
+    if (noms.length === 0) lignes.push("- none visible");
+    for (const nom of noms) {
+        const a = resume.angles[nom];
+        lignes.push("- " + NOMS_ANGLES_IA[nom] + ": " + a.mediane + "° (" + a.min + "° to " + a.max + "°)");
+    }
+    return lignes.join("\n");
+}
+
+// Vérifie la réponse de Claude (longueurs, nombre de points, zones connues).
+function validerConseilAlignementIA(reponse) {
+    if (!reponse || typeof reponse.resume !== "string" || !Array.isArray(reponse.points)) {
+        return { ok: false, erreur: "The AI's answer was incomplete. Please try again." };
+    }
+    const couper = (texte, longueur) => {
+        const propre = String(texte || "").replace(/\s+/g, " ").trim();
+        return propre.length > longueur ? propre.slice(0, longueur - 1).trimEnd() + "…" : propre;
+    };
+    const points = reponse.points
+        .filter((p) => p && ZONES_ALIGNEMENT_IA.includes(p.zone) && String(p.conseil || "").trim() !== "")
+        .slice(0, LIMITES_ALIGNEMENT_IA.POINTS_MAX)
+        .map((p) => ({ zone: p.zone, conseil: couper(p.conseil, 200) }));
+    const resume = couper(reponse.resume, 240);
+    if (resume === "") return { ok: false, erreur: "The AI's answer was incomplete. Please try again." };
+    return { ok: true, conseil: { resume, points, encouragement: couper(reponse.encouragement, 160) } };
+}
+// ----- Fin de la copie de ia-alignement-regles.js -----
+
+// ----- Les 12 postures, lues dans donnees.js -----
+const POSTURES_ALIGNEMENT_IA = [{"id":"samasthiti","nom":"Equal Standing","alignement":[{"mesure":"genou","min":165,"max":180},{"mesure":"hanche","min":165,"max":180}],"alignementCles":["Feet together or hip-width, weight even.","Hips stacked over the ankles.","Shoulders relaxed over the hips."],"precautions":["Stand with feet apart if balance is difficult."]},{"id":"urdhva-hastasana","nom":"Upward Salute","alignement":[{"mesure":"epaule","min":150,"max":180},{"mesure":"coude","min":160,"max":180},{"mesure":"genou","min":165,"max":180}],"alignementCles":["Arms straight, beside the ears.","Ribs drawn in, lower back long.","Legs straight and active."],"precautions":["Keep the arms wider apart if the shoulders are tight."]},{"id":"utkatasana","nom":"Chair Pose","alignement":[{"mesure":"genou","min":90,"max":140},{"mesure":"epaule","min":140,"max":180}],"alignementCles":["Knees in line with the toes.","Weight in the heels.","Arms in line with the back."],"precautions":["Bend less if the knees hurt.","Rest the hands on the hips if the shoulders are tight."]},{"id":"uttanasana","nom":"Standing Forward Bend","alignement":[{"mesure":"hanche","min":0,"max":60},{"mesure":"genou","min":150,"max":180}],"alignementCles":["Hips above the heels.","Fold from the hips, not the waist.","Neck relaxed."],"precautions":["Bend the knees if the back is sensitive.","Come up slowly if you feel dizzy."]},{"id":"ardha-uttanasana","nom":"Half Standing Forward Bend","alignement":[{"mesure":"hanche","min":60,"max":110},{"mesure":"genou","min":160,"max":180}],"alignementCles":["Back flat, parallel to the floor.","Hips above the heels.","Neck in line with the spine."],"precautions":["Bend the knees to keep the back flat."]},{"id":"chaturanga","nom":"Four-Limbed Staff Pose","alignement":[{"mesure":"coude","min":70,"max":110},{"mesure":"hanche","min":160,"max":180},{"mesure":"genou","min":160,"max":180}],"alignementCles":["Elbows above the wrists, close to the ribs.","Body in one straight line.","Shoulders at elbow height, not lower."],"precautions":["Lower the knees if the shoulders or wrists hurt."]},{"id":"chien-tete-en-haut","nom":"Upward-Facing Dog","alignement":[{"mesure":"coude","min":160,"max":180},{"mesure":"genou","min":150,"max":180}],"alignementCles":["Shoulders above the wrists.","Thighs lifted off the floor.","Shoulders away from the ears."],"precautions":["Do Cobra instead if the lower back or wrists hurt."]},{"id":"chien-tete-en-bas","nom":"Downward-Facing Dog","alignement":[{"mesure":"hanche","min":50,"max":100},{"mesure":"genou","min":150,"max":180},{"mesure":"epaule","min":150,"max":180}],"alignementCles":["Hands shoulder-width, feet hip-width.","Hips high, back long.","Head between the arms."],"precautions":["Rest on the forearms if the wrists hurt.","Avoid with high blood pressure that is not under control."]},{"id":"guerrier-1","nom":"Warrior I","alignement":[{"mesure":"genouLePlusPlie","min":80,"max":120},{"mesure":"genouLePlusTendu","min":155,"max":180},{"mesure":"epaule","min":150,"max":180}],"alignementCles":["Front knee above the ankle.","Hips facing forward.","Back heel grounded."],"precautions":["Shorten the stance if the knees or hips hurt."]},{"id":"virabhadrasana-2","nom":"Warrior II","alignement":[{"mesure":"genouLePlusPlie","min":80,"max":120},{"mesure":"genouLePlusTendu","min":155,"max":180}],"alignementCles":["Front knee above the ankle.","Arms at shoulder height.","Shoulders above the hips."],"precautions":["Shorten the stance if the knees hurt."]},{"id":"dandasana","nom":"Staff Pose","alignement":[{"mesure":"hanche","min":75,"max":110},{"mesure":"genou","min":160,"max":180}],"alignementCles":["Sit on the sit bones.","Legs together, feet flexed.","Spine tall."],"precautions":["Sit on a cushion if the back rounds."]},{"id":"phalakasana","nom":"Plank Pose","alignement":[{"mesure":"hanche","min":160,"max":180},{"mesure":"coude","min":160,"max":180}],"alignementCles":["Shoulders above the wrists.","Body in one straight line.","Belly drawn in."],"precautions":["Lower the knees if the wrists or back hurt."]}];
+
+// Sonnet 5.5, effort « low » : rapide et peu coûteux pour un court bilan.
+const MODELE = "claude-sonnet-5-5";
+
+const ORIGINES_AUTORISEES = [
+    "https://yoga-ia-yvkl.netlify.app",
+    "http://localhost:3000",
+];
+
+function entetesCors(origine: string | null): Record<string, string> {
+    const autorisee = origine !== null && ORIGINES_AUTORISEES.includes(origine);
+    return {
+        "Access-Control-Allow-Origin": autorisee ? origine : ORIGINES_AUTORISEES[0],
+        "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Vary": "Origin",
+    };
+}
+
+function reponse(corps: Record<string, unknown>, statut: number, origine: string | null): Response {
+    return new Response(JSON.stringify(corps), {
+        status: statut,
+        headers: { ...entetesCors(origine), "Content-Type": "application/json" },
+    });
+}
+
+function lireCleSecrete(): string | undefined {
+    const cles = Deno.env.get("SUPABASE_SECRET_KEYS");
+    if (cles) {
+        try {
+            const dictionnaire = JSON.parse(cles);
+            if (dictionnaire.default) return dictionnaire.default;
+        } catch (_erreur) {
+            // format inattendu : on essaie l'ancien nom
+        }
+    }
+    return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+}
+
+// Demande le bilan à Claude. Renvoie l'objet JSON de la réponse, ou une erreur claire.
+async function demanderAClaude(claude: Anthropic, posture: any, resume: any): Promise<{ ok: boolean; reponse?: any; erreur?: string }> {
+    const message = await claude.beta.messages.create({
+        model: MODELE,
+        max_tokens: 4000,
+        // Si les filtres de sécurité de Claude refusent, Anthropic réessaie
+        // automatiquement avec le modèle de secours recommandé.
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        output_config: {
+            effort: "low",
+            format: { type: "json_schema", schema: schemaConseilAlignementIA() },
+        },
+        system: consigneAlignementIA(),
+        messages: [{ role: "user", content: messageAlignementIA(posture, resume) }],
+    });
+    if (message.stop_reason === "refusal") {
+        return { ok: false, erreur: "The AI can't help with this check. Please try again." };
+    }
+    if (message.stop_reason === "max_tokens") {
+        return { ok: false, erreur: "The AI's answer was too long. Please try again." };
+    }
+    const texte = message.content.filter((bloc: any) => bloc.type === "text").map((bloc: any) => bloc.text).join("");
+    try {
+        return { ok: true, reponse: JSON.parse(texte) };
+    } catch (_erreur) {
+        return { ok: false, erreur: "The AI's answer couldn't be read. Please try again." };
+    }
+}
+
+async function gererRequete(requete: Request): Promise<Response> {
+    const origine = requete.headers.get("Origin");
+    if (requete.method === "OPTIONS") return new Response("ok", { headers: entetesCors(origine) });
+    if (requete.method !== "POST") return reponse({ erreur: "Use POST." }, 405, origine);
+
+    const cleSecrete = lireCleSecrete();
+    const adresse = Deno.env.get("SUPABASE_URL");
+    const cleIA = Deno.env.get("ANTHROPIC_API_KEY");
+    if (!cleSecrete || !adresse || !cleIA) {
+        // On dit QUEL réglage manque (jamais sa valeur) : c'est plus facile à corriger.
+        const manquant = !cleIA ? "ANTHROPIC_API_KEY" : !cleSecrete ? "SUPABASE_SECRET_KEYS" : "SUPABASE_URL";
+        console.log("IA alignement : secret manquant", manquant);
+        return reponse({ erreur: "The AI isn't set up on the server yet (missing secret: " + manquant + ")." }, 500, origine);
+    }
+    const admin = createClient(adresse, cleSecrete, { auth: { persistSession: false, autoRefreshToken: false } });
+
+    // 1. Qui demande ?
+    const jeton = (requete.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    const { data: donnees, error: erreurJeton } = await admin.auth.getUser(jeton);
+    if (!jeton || erreurJeton || !donnees.user) return reponse({ erreur: "Log in to get AI feedback." }, 401, origine);
+    const idPersonne = donnees.user.id;
+
+    // 2. Les nombres, et la limite du jour.
+    let corps: any = {};
+    try {
+        corps = await requete.json();
+    } catch (_erreur) {
+        // corps vide : la vérification ci-dessous répondra
+    }
+    const demande = validerResumeIA(corps, POSTURES_ALIGNEMENT_IA);
+    if (!demande.ok) return reponse({ erreur: demande.erreur }, 400, origine);
+
+    const depuis = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    const { count, error: erreurCompte } = await admin.from("ia_utilisations")
+        .select("id", { count: "exact", head: true }).eq("user_id", idPersonne).eq("type", "alignement").gte("created_at", depuis);
+    if (erreurCompte) return reponse({ erreur: "Something went wrong. Please try again." }, 500, origine);
+    const dejaUtilisees = count || 0;
+    if (dejaUtilisees >= LIMITES_ALIGNEMENT_IA.PAR_JOUR) {
+        return reponse({ erreur: "You've used your " + LIMITES_ALIGNEMENT_IA.PAR_JOUR + " AI checks for today. Come back tomorrow!", restants: 0 }, 429, origine);
+    }
+
+    // 3. et 4. Claude, puis la vérification de sa réponse.
+    try {
+        const claude = new Anthropic({ apiKey: cleIA });
+        const resultat = await demanderAClaude(claude, demande.posture, demande.resume);
+        if (!resultat.ok) return reponse({ erreur: resultat.erreur }, 502, origine);
+        const verifie = validerConseilAlignementIA(resultat.reponse);
+        if (!verifie.ok) return reponse({ erreur: verifie.erreur }, 502, origine);
+
+        // 5. On compte ce bilan (rien d'autre n'est gardé).
+        await admin.from("ia_utilisations").insert({ user_id: idPersonne, type: "alignement" });
+        console.log("bilan IA", JSON.stringify({ posture: demande.posture.id, points: verifie.conseil.points.length }));
+        return reponse({
+            ok: true,
+            conseil: verifie.conseil,
+            restants: LIMITES_ALIGNEMENT_IA.PAR_JOUR - dejaUtilisees - 1,
+        }, 200, origine);
+    } catch (erreur) {
+        if (erreur instanceof Anthropic.RateLimitError) {
+            console.log("IA alignement : limite d'Anthropic atteinte");
+            return reponse({ erreur: "The AI is very busy right now. Please try again in a minute." }, 503, origine);
+        }
+        if (erreur instanceof Anthropic.AuthenticationError || erreur instanceof Anthropic.PermissionDeniedError) {
+            console.log("IA alignement : clé refusée par Anthropic");
+            return reponse({ erreur: "The AI isn't set up correctly on the server." }, 500, origine);
+        }
+        if (erreur instanceof Anthropic.APIError) {
+            console.log("IA alignement : erreur d'Anthropic", erreur.status);
+            return reponse({ erreur: "The AI couldn't answer. Please try again." }, 502, origine);
+        }
+        console.log("IA alignement : erreur inattendue");
+        return reponse({ erreur: "Something went wrong with the AI. Please try again." }, 500, origine);
+    }
+}
+
+export default { fetch: gererRequete };

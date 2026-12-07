@@ -1,0 +1,171 @@
+// ============================================================
+// Edge Function « conseil-alignement-ia » : un bilan d'alignement par Claude (V17).
+//
+// ⚠️ Ne pas coller CE fichier dans Supabase : coller index.ts, fabriqué par
+//    « node scripts/creer-fonction-ia.js », qui ajoute ici une copie
+//    exacte des règles (ia-alignement-regles.js) et les règles des postures (donnees.js).
+//
+// Ce que la fonction reçoit : UNIQUEMENT des nombres (les angles du corps mesurés
+// pendant quelques secondes à la caméra) et l'identifiant de la posture.
+// Jamais d'image : la vidéo ne quitte jamais l'appareil.
+//
+// Le chemin d'une demande :
+// 1. on vérifie que la personne est connectée (son jeton) ;
+// 2. on vérifie les nombres et la limite du jour (table ia_utilisations, type « alignement ») ;
+// 3. on demande à Claude un bilan, dans une forme imposée (schéma JSON) ;
+// 4. on revérifie la réponse ; 5. on compte l'utilisation (sans rien garder d'autre).
+//
+// Le secret ANTHROPIC_API_KEY est le même que pour « creer-flow-ia ».
+// ============================================================
+
+import { createClient } from "npm:@supabase/supabase-js@2.95.0";
+import Anthropic from "npm:@anthropic-ai/sdk@1.17.0";
+
+// @@REGLES@@
+
+// @@POSTURES@@
+
+// Sonnet 5.5, effort « low » : rapide et peu coûteux pour un court bilan.
+const MODELE = "claude-sonnet-5-5";
+
+const ORIGINES_AUTORISEES = [
+    "https://yoga-ia-yvkl.netlify.app",
+    "http://localhost:3000",
+];
+
+function entetesCors(origine: string | null): Record<string, string> {
+    const autorisee = origine !== null && ORIGINES_AUTORISEES.includes(origine);
+    return {
+        "Access-Control-Allow-Origin": autorisee ? origine : ORIGINES_AUTORISEES[0],
+        "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Vary": "Origin",
+    };
+}
+
+function reponse(corps: Record<string, unknown>, statut: number, origine: string | null): Response {
+    return new Response(JSON.stringify(corps), {
+        status: statut,
+        headers: { ...entetesCors(origine), "Content-Type": "application/json" },
+    });
+}
+
+function lireCleSecrete(): string | undefined {
+    const cles = Deno.env.get("SUPABASE_SECRET_KEYS");
+    if (cles) {
+        try {
+            const dictionnaire = JSON.parse(cles);
+            if (dictionnaire.default) return dictionnaire.default;
+        } catch (_erreur) {
+            // format inattendu : on essaie l'ancien nom
+        }
+    }
+    return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+}
+
+// Demande le bilan à Claude. Renvoie l'objet JSON de la réponse, ou une erreur claire.
+async function demanderAClaude(claude: Anthropic, posture: any, resume: any): Promise<{ ok: boolean; reponse?: any; erreur?: string }> {
+    const message = await claude.beta.messages.create({
+        model: MODELE,
+        max_tokens: 4000,
+        // Si les filtres de sécurité de Claude refusent, Anthropic réessaie
+        // automatiquement avec le modèle de secours recommandé.
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        output_config: {
+            effort: "low",
+            format: { type: "json_schema", schema: schemaConseilAlignementIA() },
+        },
+        system: consigneAlignementIA(),
+        messages: [{ role: "user", content: messageAlignementIA(posture, resume) }],
+    });
+    if (message.stop_reason === "refusal") {
+        return { ok: false, erreur: "The AI can't help with this check. Please try again." };
+    }
+    if (message.stop_reason === "max_tokens") {
+        return { ok: false, erreur: "The AI's answer was too long. Please try again." };
+    }
+    const texte = message.content.filter((bloc: any) => bloc.type === "text").map((bloc: any) => bloc.text).join("");
+    try {
+        return { ok: true, reponse: JSON.parse(texte) };
+    } catch (_erreur) {
+        return { ok: false, erreur: "The AI's answer couldn't be read. Please try again." };
+    }
+}
+
+async function gererRequete(requete: Request): Promise<Response> {
+    const origine = requete.headers.get("Origin");
+    if (requete.method === "OPTIONS") return new Response("ok", { headers: entetesCors(origine) });
+    if (requete.method !== "POST") return reponse({ erreur: "Use POST." }, 405, origine);
+
+    const cleSecrete = lireCleSecrete();
+    const adresse = Deno.env.get("SUPABASE_URL");
+    const cleIA = Deno.env.get("ANTHROPIC_API_KEY");
+    if (!cleSecrete || !adresse || !cleIA) {
+        // On dit QUEL réglage manque (jamais sa valeur) : c'est plus facile à corriger.
+        const manquant = !cleIA ? "ANTHROPIC_API_KEY" : !cleSecrete ? "SUPABASE_SECRET_KEYS" : "SUPABASE_URL";
+        console.log("IA alignement : secret manquant", manquant);
+        return reponse({ erreur: "The AI isn't set up on the server yet (missing secret: " + manquant + ")." }, 500, origine);
+    }
+    const admin = createClient(adresse, cleSecrete, { auth: { persistSession: false, autoRefreshToken: false } });
+
+    // 1. Qui demande ?
+    const jeton = (requete.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    const { data: donnees, error: erreurJeton } = await admin.auth.getUser(jeton);
+    if (!jeton || erreurJeton || !donnees.user) return reponse({ erreur: "Log in to get AI feedback." }, 401, origine);
+    const idPersonne = donnees.user.id;
+
+    // 2. Les nombres, et la limite du jour.
+    let corps: any = {};
+    try {
+        corps = await requete.json();
+    } catch (_erreur) {
+        // corps vide : la vérification ci-dessous répondra
+    }
+    const demande = validerResumeIA(corps, POSTURES_ALIGNEMENT_IA);
+    if (!demande.ok) return reponse({ erreur: demande.erreur }, 400, origine);
+
+    const depuis = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    const { count, error: erreurCompte } = await admin.from("ia_utilisations")
+        .select("id", { count: "exact", head: true }).eq("user_id", idPersonne).eq("type", "alignement").gte("created_at", depuis);
+    if (erreurCompte) return reponse({ erreur: "Something went wrong. Please try again." }, 500, origine);
+    const dejaUtilisees = count || 0;
+    if (dejaUtilisees >= LIMITES_ALIGNEMENT_IA.PAR_JOUR) {
+        return reponse({ erreur: "You've used your " + LIMITES_ALIGNEMENT_IA.PAR_JOUR + " AI checks for today. Come back tomorrow!", restants: 0 }, 429, origine);
+    }
+
+    // 3. et 4. Claude, puis la vérification de sa réponse.
+    try {
+        const claude = new Anthropic({ apiKey: cleIA });
+        const resultat = await demanderAClaude(claude, demande.posture, demande.resume);
+        if (!resultat.ok) return reponse({ erreur: resultat.erreur }, 502, origine);
+        const verifie = validerConseilAlignementIA(resultat.reponse);
+        if (!verifie.ok) return reponse({ erreur: verifie.erreur }, 502, origine);
+
+        // 5. On compte ce bilan (rien d'autre n'est gardé).
+        await admin.from("ia_utilisations").insert({ user_id: idPersonne, type: "alignement" });
+        console.log("bilan IA", JSON.stringify({ posture: demande.posture.id, points: verifie.conseil.points.length }));
+        return reponse({
+            ok: true,
+            conseil: verifie.conseil,
+            restants: LIMITES_ALIGNEMENT_IA.PAR_JOUR - dejaUtilisees - 1,
+        }, 200, origine);
+    } catch (erreur) {
+        if (erreur instanceof Anthropic.RateLimitError) {
+            console.log("IA alignement : limite d'Anthropic atteinte");
+            return reponse({ erreur: "The AI is very busy right now. Please try again in a minute." }, 503, origine);
+        }
+        if (erreur instanceof Anthropic.AuthenticationError || erreur instanceof Anthropic.PermissionDeniedError) {
+            console.log("IA alignement : clé refusée par Anthropic");
+            return reponse({ erreur: "The AI isn't set up correctly on the server." }, 500, origine);
+        }
+        if (erreur instanceof Anthropic.APIError) {
+            console.log("IA alignement : erreur d'Anthropic", erreur.status);
+            return reponse({ erreur: "The AI couldn't answer. Please try again." }, 502, origine);
+        }
+        console.log("IA alignement : erreur inattendue");
+        return reponse({ erreur: "Something went wrong with the AI. Please try again." }, 500, origine);
+    }
+}
+
+export default { fetch: gererRequete };

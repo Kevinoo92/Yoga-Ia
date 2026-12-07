@@ -72,7 +72,8 @@ function dessinerSquelette(contexte, points, resultats) {
 
 // Démarre la caméra et l'analyse.
 // - obtenirPosture() : renvoie la posture à vérifier à cet instant
-// - surResultats(resultats) : reçoit les conseils (ou null si personne n'est visible)
+// - surResultats(resultats, angles) : reçoit les conseils (ou null si personne n'est visible)
+//   et les angles du corps (mesuresCompletes, dans alignement.js)
 export async function demarrerCorrection({ video, calque, obtenirPosture, surResultats }) {
     await chargerDetecteur();
     await allumerCamera(video, calque);
@@ -98,7 +99,8 @@ export async function demarrerCorrection({ video, calque, obtenirPosture, surRes
                 dessinerSquelette(contexte, points, resultats);
                 if (tempsDesConseils) {
                     derniersConseils = maintenant;
-                    surResultats(resultats);
+                    // Les angles des deux côtés : seulement des nombres (pour le bilan par IA).
+                    surResultats(resultats, mesuresCompletes(points, calque.width, calque.height));
                 }
             } else {
                 contexte.clearRect(0, 0, calque.width, calque.height);

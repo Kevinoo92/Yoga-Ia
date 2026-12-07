@@ -339,7 +339,9 @@ function creerCarteBrouillon(etape, index) {
         }),
         creerBouton("›", "Move " + posture.nom + " later", () => deplacer(index, 1)));
 
-    carte.append(numero, dessinerPosture(posture), nom, ligneRespirations, boutons);
+    carte.append(numero, dessinerEtape(posture, etape), nom, ligneRespirations, boutons);
+    // Les postures à faire des deux côtés : un bouton R / L dans le coin.
+    if (posture.deuxCotes) carte.append(creerBoutonCote(etape, posture));
     brancherGlisser(carte, { type: "flow", index });
     return carte;
 }
@@ -363,7 +365,7 @@ let finDernierGlisser = 0;   // pour ne pas compter le « clic » qui suit un gl
 function brancherGlisser(element, source) {
     element.addEventListener("pointerdown", (evenement) => {
         // On ne glisse pas depuis les boutons ‹ ✕ › ou la case des respirations.
-        if (evenement.button !== 0 || evenement.target.closest("input, .boutons-brouillon")) return;
+        if (evenement.button !== 0 || evenement.target.closest("input, .boutons-brouillon, .bouton-cote")) return;
         glisse = {
             element, source, id: evenement.pointerId, type: evenement.pointerType,
             departX: evenement.clientX, departY: evenement.clientY,
@@ -538,6 +540,31 @@ document.addEventListener("touchmove", (evenement) => {
 document.addEventListener("contextmenu", (evenement) => {
     if (glisse && evenement.target.closest(".carte-brouillon, .mini-posture")) evenement.preventDefault();
 });
+
+// Le bouton du côté : un clic fait passer de « aucun côté » à R, puis à L.
+function creerBoutonCote(etape, posture) {
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    function afficher() {
+        const cote = coteEtape(etape);
+        bouton.className = "badge-cote bouton-cote" + (cote ? "" : " sans-cote");
+        bouton.textContent = cote || "R/L";
+        bouton.setAttribute("aria-label", posture.nom + ": " + (cote ? NOMS_COTES[cote] : "no side chosen") + ". Click to change.");
+        bouton.title = cote ? NOMS_COTES[cote] + " (click to change)" : "Choose a side";
+    }
+    bouton.addEventListener("click", () => {
+        const suivant = coteSuivant(coteEtape(etape));
+        if (suivant) etape.note = NOMS_COTES[suivant];
+        else delete etape.note;
+        afficher();
+        // Le pantin de la carte se retourne pour le côté gauche.
+        const dessin = bouton.parentElement && bouton.parentElement.querySelector("svg");
+        if (dessin) dessin.classList.toggle("miroir", suivant === "L");
+        brouillonModifie();
+    });
+    afficher();
+    return bouton;
+}
 
 // « 8 poses · 3 min » au-dessus du flow en cours.
 function afficherResumeCreation() {

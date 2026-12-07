@@ -172,6 +172,40 @@ function changerRepli(id, replie) {
 
 // --- Le carrousel des étapes (pages Flows et Practice) ---
 
+// --- Le côté d'une étape (droite / gauche) ---
+// Le côté est écrit dans la note de l'étape : « Right side », « right leg forward »…
+// coteEtape renvoie "R", "L" ou null (fonction pure, testée).
+function coteEtape(etape) {
+    const note = String((etape && etape.note) || "");
+    if (/\bright\b/i.test(note)) return "R";
+    if (/\bleft\b/i.test(note)) return "L";
+    return null;
+}
+
+// Pour le bouton du créateur de flow : aucun côté → R → L → aucun côté.
+function coteSuivant(cote) {
+    return cote === null ? "R" : cote === "R" ? "L" : null;
+}
+
+const NOMS_COTES = { R: "Right side", L: "Left side" };
+
+// Le dessin d'une étape : pour le côté gauche, le pantin est dessiné en miroir.
+function dessinerEtape(posture, etape) {
+    const dessin = dessinerPosture(posture);
+    if (coteEtape(etape) === "L") dessin.classList.add("miroir");
+    return dessin;
+}
+
+// La petite pastille « R » ou « L » dans le coin d'une carte.
+function creerBadgeCote(cote) {
+    const badge = document.createElement("span");
+    badge.className = "badge-cote";
+    badge.textContent = cote;
+    badge.title = NOMS_COTES[cote];
+    badge.setAttribute("aria-label", NOMS_COTES[cote]);
+    return badge;
+}
+
 function creerCarteEtape(etape, numero) {
     const posture = trouverPosture(etape.posture);
     const carte = document.createElement("article");
@@ -190,7 +224,9 @@ function creerCarteEtape(etape, numero) {
 
     // Le nom sanskrit apparaît au survol de la carte (attribut title).
     carte.title = posture.nomSanskrit;
-    carte.append(numeroEtape, dessinerPosture(posture), nom, respiration);
+    carte.append(numeroEtape, dessinerEtape(posture, etape), nom, respiration);
+    const cote = coteEtape(etape);
+    if (cote) carte.append(creerBadgeCote(cote));
     return carte;
 }
 
