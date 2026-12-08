@@ -16,7 +16,7 @@ Ce qui est installé mais pas encore essayé pour de vrai (à cocher, puis à re
 
 ## 0. Les tests automatiques
 
-- [ ] `tests.html` → la page affiche « 262 tests passed, 0 failed ».
+- [ ] `tests.html` → la page affiche « 264 tests passed, 0 failed ».
 
 ## Poses (`index.html`)
 
@@ -269,7 +269,7 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] V19 · un programme : « ▶ Start day 1 » → à la fin de la séance, « ✓ Day 1 of 7… done » ; de retour sur Today, le rond 1 est plein et « Done for today ✓ » s'affiche.
 
 **Flows et Practice**
-- [ ] V19 · Flows → « Traditional series » → « Ashtanga Primary Series » (environ 68 min : elle utilise la respiration Ashtanga de 8 s ; dans Practice, la liste du rythme passe à « Ashtanga breath (8 s) » pour ce flow, et revient à ton réglage pour les autres) ; « Hamstring Release » est dans « Complete sessions ».
+- [ ] V19 · Flows → « Traditional series » → « Ashtanga Primary Series » (environ 88 min, toute la série dans l'ordre traditionnel : elle utilise la respiration Ashtanga de 8 s ; dans Practice, la liste du rythme passe à « Ashtanga breath (8 s) » pour ce flow, et revient à ton réglage pour les autres) ; « Hamstring Release » est dans « Complete sessions ».
 - [ ] V19 · Practice → « Calm breath (4 s) » : le temps restant s'allonge, le cercle respire plus lentement ; le choix reste après un rechargement.
 - [ ] V19 · « 🔕 Bell off » → « 🔔 Bell on » : une cloche douce tout de suite, puis à chaque posture tenue 3 respirations ou plus (pas pendant les salutations rapides) et à la fin.
 - [ ] V19 · fond sonore « Ocean waves » ou « Soft rain » : il démarre avec Start, s'arrête en douceur avec Pause et à la fin ; il n'empêche pas d'entendre la voix.
@@ -277,6 +277,8 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] V19 · Savasana : à la fin d'une séance, une musique douce démarre (réglage « 🌙 Savasana: soft music », par défaut), s'arrête en douceur avec Pause et à la fin ; « silence » la coupe.
 - [ ] V19 · « 🌙 Savasana: guided + music » (voix allumée) : la voix guide la détente (bras, respiration, jambes, ventre, épaules, visage), sans parler par-dessus l'annonce, puis « Slowly deepen your breath… » avant la fin.
 - [ ] V19 · Flows → « Guided Relaxation » (5 min) : toujours guidée, même si le réglage est sur « soft music ».
+- [ ] V19 · Poses : 141 postures (« 141 of 141 poses »). Les 42 dernières (Bird of Paradise, Crescent Lunge, Standing Bow, Gate, Fire Log, Thunderbolt, Banana, Frog, Tabletop, Lizard, Rabbit, Tiger, Wild Thing, Firefly, Flying Pigeon, Forearm Stand, Peacock, Rooster, Tripod Headstand…) ont un dessin lisible.
+- [ ] V19 · Les 29 premières ajoutées : Les nouvelles (Marichyasana B et D, Kurmasana, Garbha Pindasana, Supta Konasana, Karnapidasana, Pindasana, Uttana Padasana, Yoga Mudra, Utpluthih…, puis Easy Pose, Hero, Happy Baby, Legs Up the Wall, Reverse Warrior, Goddess, Half Splits, Splits, Dolphin, Puppy, Sphinx, Thread the Needle…) ont un dessin lisible, en profil et de face quand il y en a une.
 - [ ] V19 · le pantin : les parties qui travaillent sont en pêche (Practice, fiche avec « In peach: … », Today), en clair et en sombre.
 
 ## Avant le lancement public

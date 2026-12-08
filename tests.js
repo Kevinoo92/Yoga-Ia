@@ -655,7 +655,8 @@ verifier("Search: empty words are ignored (a pose for my hips = hips)",
     rechercherPostures(POSTURES, "a pose for my hips").length === rechercherPostures(POSTURES, "hips").length);
 verifier("Search: several words narrow the list, or widen it if no pose has them all",
     rechercherPostures(POSTURES, "hips standing").every((p) => p.position === "Standing") &&
-    rechercherPostures(POSTURES, "tree headstand").length === 2);
+    ["vrksasana", "sirsasana"].every((id) => rechercherPostures(POSTURES, "tree headstand").some((p) => p.id === id)) &&
+    rechercherPostures(POSTURES, "tree headstand").length < 6);
 verifier("Search: an empty search shows every pose", rechercherPostures(POSTURES, "  ").length === POSTURES.length);
 verifier("Search: the edit distance counts the letters to change",
     distanceEdition("warior", "warrior") === 1 && distanceEdition("chair", "chair") === 0 && distanceEdition("kitten", "sitting") === 3);
@@ -720,8 +721,8 @@ verifier("Primary Series: starts in Samasthiti, ends with a long Savasana, every
         primaire.etapes.slice(i + 1, i + 5).some((suite) => suite.posture === e.posture && coteEtape(suite) === "L")));
 verifier("Primary Series: 5 Sun Salutations A and 3 B (counted by their 5-breath Downward Dogs)",
     primaire.etapes.filter((e) => e.posture === "chien-tete-en-bas" && e.respirations === 5).length === 8);
-verifier("Primary Series: practised with the long Ashtanga breath (8 s), it lasts about an hour",
-    primaire.rythmeConseille === 8 && dureeFlow(primaire) / 60 > 60 && dureeFlow(primaire) / 60 < 80 &&
+verifier("Primary Series: practised with the long Ashtanga breath (8 s), it lasts about 75 to 100 minutes",
+    primaire.rythmeConseille === 8 && dureeFlow(primaire) / 60 > 75 && dureeFlow(primaire) / 60 < 100 &&
     Math.abs(dureeFlow(primaire, 2.5) - respirationsFlow(primaire) * 2.5) < 0.01);
 const guerrierGauche = posturePourCote(trouverPosture("guerrier-1"), "L");
 const guerrierDroit = completerPoints(trouverPosture("guerrier-1").avatar);
@@ -737,6 +738,16 @@ verifier("Breathing pace: a flow's breath count doesn't depend on the pace",
     respirationsFlow(sunA) === 15 && respirationsFlow({ etapes: [{ respirations: 3 }, {}] }) === 4);
 verifier("Every base flow has goals (buts) for the Today page",
     FLOWS_DE_BASE.every((f) => Array.isArray(f.buts) && f.buts.length > 0));
+
+verifier("Primary Series: every pose of the series is in the library and the full seated sequence is there",
+    POSTURES.filter((p) => p.series.includes("Ashtanga Primary Series")).every((p) => primaire.etapes.some((e) => e.posture === p.id)) &&
+    ["marichyasana-b", "marichyasana-d", "bhujapidasana", "kurmasana", "garbha-pindasana", "supta-konasana",
+        "ubhaya-padangusthasana", "urdhva-mukha-paschimottanasana", "setu-bandhasana", "karnapidasana",
+        "urdhva-padmasana", "pindasana", "uttana-padasana", "yoga-mudra", "utpluthih"]
+        .every((id, i, liste) => i === 0 || primaire.etapes.findIndex((e) => e.posture === id) > primaire.etapes.findIndex((e) => e.posture === liste[i - 1])));
+verifier("The library has grown to at least 140 poses, each with tips, benefits and precautions, with no duplicate name",
+    POSTURES.length >= 140 && new Set(POSTURES.map((p) => p.nom.toLowerCase())).size === POSTURES.length && POSTURES.every((p) => p.conseils.length >= 1 && p.bienfaits.length >= 1 && p.precautions.length >= 1 &&
+        NIVEAUX.includes(p.niveau) && p.zones.every((z) => ZONES.includes(z))));
 
 // Test 23 : la page Today (accueil-regles.js). L'heure est passée en paramètre.
 const matin = new Date(2026, 11, 8, 7, 30);
