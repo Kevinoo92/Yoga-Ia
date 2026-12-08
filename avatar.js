@@ -109,6 +109,55 @@ function dessinerAvatar(avatar) {
     return svg;
 }
 
+// --- Le côté gauche (version 19) ---
+// Avant, le pantin du côté gauche était retourné (en miroir) : il regardait alors
+// de l'autre côté, et l'enchaînement perdait sa logique. Maintenant :
+// - de profil, il regarde toujours du même côté : on échange seulement ses deux
+//   jambes et ses deux bras (la jambe de devant passe derrière, et l'inverse),
+//   comme si on regardait la personne du même endroit ;
+// - de face, on le retourne (une image miroir), ce qui est juste de face.
+const PAIRES_MEMBRES = [["coude", "coude2"], ["main", "main2"], ["genou", "genou2"], ["cheville", "cheville2"], ["pied", "pied2"]];
+
+function avatarEstDeFace(avatar) {
+    return Boolean(avatar && (avatar.epaule2 || avatar.hanche2));
+}
+
+function avatarPourCote(avatar, cote) {
+    if (cote !== "L" || !avatar) return avatar;
+    const points = completerPoints(avatar);
+    if (avatarEstDeFace(avatar)) {
+        const miroir = {};
+        for (const nom in points) miroir[nom] = [100 - points[nom][0], points[nom][1]];
+        return miroir;
+    }
+    const echange = { ...points };
+    for (const [un, deux] of PAIRES_MEMBRES) {
+        echange[un] = points[deux];
+        echange[deux] = points[un];
+    }
+    return echange;
+}
+
+// La même posture, avec ses dessins préparés pour ce côté (« R », « L » ou null).
+function posturePourCote(posture, cote) {
+    if (cote !== "L" || !posture) return posture;
+    return {
+        ...posture,
+        avatar: avatarPourCote(posture.avatar, cote),
+        avatarB: posture.avatarB ? avatarPourCote(posture.avatarB, cote) : posture.avatarB,
+        avatarFace: posture.avatarFace ? avatarPourCote(posture.avatarFace, cote) : posture.avatarFace,
+    };
+}
+
+// --- Les parties du corps travaillées (version 19) ---
+// On écrit les zones de la posture (« hips hamstrings ») sur le cadre qui contient
+// le pantin : style.css colore alors en pêche les membres concernés. Comme c'est
+// le cadre qui porte l'information, elle reste quand le pantin est redessiné.
+function marquerZonesTravaillees(cadre, posture) {
+    cadre.dataset.zones = (posture && posture.zones || []).join(" ");
+    cadre.classList.add("avec-zones");
+}
+
 // --- Les deux vues : de profil et de face ---
 
 // La posture peut-elle se voir de face ?

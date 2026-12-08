@@ -143,8 +143,9 @@ async function afficherVitrine() {
     }
     // Trois groupes : les séances complètes, les enchaînements courts, puis tes flows.
     const groupes = [
-        { titre: "Complete sessions", texte: "10 to 20 minutes, from warm-up to rest.", flows: flowsAffiches.filter((f) => f.complete) },
-        { titre: "Short sequences", texte: "A few minutes each. Tip: in Practice, choose 3 rounds.", flows: flowsAffiches.filter((f) => !f.complete && !f.personnel) },
+        { titre: "Complete sessions", texte: "From warm-up to rest: 10 to 20 minutes at the quick breathing pace.", flows: flowsAffiches.filter((f) => f.complete) },
+        { titre: "Traditional series", texte: "The classic Ashtanga sequence with its long, slow breath. For experienced practitioners.", flows: flowsAffiches.filter((f) => f.traditionnel) },
+        { titre: "Short sequences", texte: "A few minutes each. Tip: in Practice, choose 3 rounds.", flows: flowsAffiches.filter((f) => !f.complete && !f.traditionnel && !f.personnel) },
         { titre: "Your flows", texte: "", flows: flowsAffiches.filter((f) => f.personnel) },
     ];
     vitrine.replaceChildren(...groupes.filter((g) => g.flows.length > 0).flatMap((groupe) => {
@@ -639,9 +640,9 @@ function creerBoutonCote(etape, posture) {
         if (suivant) etape.note = NOMS_COTES[suivant];
         else delete etape.note;
         afficher();
-        // Le pantin de la carte se retourne pour le côté gauche.
-        const dessin = bouton.parentElement && bouton.parentElement.querySelector("svg");
-        if (dessin) dessin.classList.toggle("miroir", suivant === "L");
+        // Le pantin de la carte change de jambe pour le côté gauche.
+        const dessin = bouton.parentElement && bouton.parentElement.querySelector("svg, .avatar-dynamique");
+        if (dessin) dessin.replaceWith(dessinerEtape(posture, etape));
         brouillonModifie();
     });
     afficher();

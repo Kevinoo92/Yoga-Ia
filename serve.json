@@ -3,7 +3,11 @@
     "rewrites": [
         {
             "source": "/",
-            "destination": "/index.html"
+            "destination": "/accueil.html"
+        },
+        {
+            "source": "/accueil",
+            "destination": "/accueil.html"
         },
         {
             "source": "/flow",

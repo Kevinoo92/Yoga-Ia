@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Yogia: today</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- L'appli installable sur l'écran d'accueil (PWA) -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="theme-color" content="#f3f7f8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#10201f" media="(prefers-color-scheme: dark)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Yogia">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+
+<body>
+    <main class="page page-today">
+        <!-- L'en-tête : le bonjour selon l'heure, et la série en cours (remplis par accueil.js) -->
+        <header class="entete-page">
+            <div class="textes-entete">
+                <h1 id="titre-today">Today</h1>
+                <p id="accroche-today" class="accroche">A few calm minutes, just for you.</p>
+            </div>
+        </header>
+
+        <!-- Le petit quiz du premier lancement (3 questions, on peut le passer) -->
+        <section id="quiz" class="carte-dashboard quiz" hidden aria-live="polite"></section>
+
+        <div class="grille-today">
+            <!-- La séance conseillée pour aujourd'hui -->
+            <section id="seance-conseillee" class="carte-dashboard carte-today"></section>
+            <!-- La posture du jour -->
+            <section id="posture-du-jour" class="carte-dashboard carte-today"></section>
+        </div>
+
+        <!-- Les programmes sur plusieurs jours -->
+        <section class="carte-dashboard">
+            <h2>Programs</h2>
+            <p class="compteur">A few days in a row, one short session a day. Your progress stays on this device.</p>
+            <div id="programmes" class="programmes"></div>
+        </section>
+
+        <p class="compteur lien-quiz"><button type="button" id="refaire-quiz" class="lien-bouton">Change my answers (level, goal, time)</button></p>
+    </main>
+
+    <script src="donnees.js"></script>
+    <script src="avatar.js"></script>
+    <!-- Supabase (les comptes et la base en ligne), version exacte, avec son empreinte
+         « integrity » : le navigateur refuse le fichier s'il a été modifié -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"
+        integrity="sha384-8ljL080xacUYrqBXUJRcP68fd1dVCh9qK/xi9QMzxUgOVNycXp0s6mBZAjBMp9W0"
+        crossorigin="anonymous"></script>
+    <script src="config.js"></script>
+    <script src="hors-ligne-regles.js"></script>
+    <script src="profils.js"></script>
+    <script src="entete.js"></script>
+    <script src="flows.js"></script>
+    <script src="fiche-posture.js"></script>
+    <script src="progres-regles.js"></script>
+    <script src="accueil-regles.js"></script>
+    <script src="accueil.js"></script>
+    <!-- Le mode hors-ligne et le numéro de version -->
+    <script src="version.js"></script>
+    <script src="hors-ligne.js"></script>
+</body>
+
+</html>

@@ -10,13 +10,13 @@ Ce qui est installé mais pas encore essayé pour de vrai (à cocher, puis à re
 - [ ] V17 · le bilan d'alignement par IA, avec la vraie caméra et le vrai Claude (en local, connecté) : voir la section « Le bilan d'alignement par IA (V17) » plus bas. Avant : `006_ia_alignement.sql` exécuté, `conseil-alignement-ia` déployée, `creer-flow-ia` recollée.
 - [ ] V17 · les conseils sont-ils justes pour la posture ? Essayer Chair Pose, Warrior II et Downward-Facing Dog, une fois bien placé et une fois exprès mal placé.
 - [ ] V17 · Supabase → `ia_utilisations` : les lignes « alignement » apparaissent, et les flows par IA marchent toujours.
-- [ ] Côtés R/L · sur téléphone : les pastilles R / L, le bouton R/L du créateur et le pantin en miroir dans Practice.
+- [ ] Côtés R/L · sur téléphone : les pastilles R / L, le bouton R/L du créateur, et dans Practice le pantin qui change de jambe (sans se retourner) au côté gauche.
 - [ ] V18 · sur ton vrai téléphone : l'écran ne s'éteint plus pendant une séance, et le mode « focus » (voir la section V18).
 - [ ] Une fois tout bon en local : un seul push, puis un coup d'œil à Netlify → Usage (les crédits).
 
 ## 0. Les tests automatiques
 
-- [ ] `tests.html` → la page affiche « 233 tests passed, 0 failed ».
+- [ ] `tests.html` → la page affiche « 262 tests passed, 0 failed ».
 
 ## Poses (`index.html`)
 
@@ -210,7 +210,7 @@ Avant : `005_ia.sql` exécuté, la fonction `creer-flow-ia` déployée (coller `
 - [ ] V16 · glisser depuis la liste « Pick poses » jusqu'au flow (le flow s'entoure de pointillés) → la posture est ajoutée à l'endroit du lâcher ; lâchée ailleurs → rien n'est ajouté ; un simple clic l'ajoute toujours à la fin.
 - [ ] V16 · glisser-déposer : les boutons ‹ ✕ › et la case des respirations marchent toujours ; l'ordre est gardé après un passage par le sélecteur.
 - [ ] V16 · côtés : les postures « Right side » / « Left side » ont une pastille pêche R ou L (vitrine des flows, Practice, créateur) ; dans le créateur, une posture à deux côtés a un bouton « R/L » qui passe à R, puis L, puis sans côté.
-- [ ] V16 · côté gauche : le pantin est dessiné en miroir (cartes, aperçu « Next ») ; dans Practice (Sun Salutation B), il se retourne en douceur au passage de « right leg forward » à « left leg forward ».
+- [ ] V16 (revu en V19) · côté gauche : de profil, le pantin regarde toujours du même côté, la jambe de devant devient celle de derrière (cartes, aperçu « Next ») ; dans Practice (Sun Salutation B), il change de jambe en douceur de « right leg forward » à « left leg forward ». De face (Triangle…), il est dessiné en miroir.
 - [ ] V16 · sélecteur (`index.html?pour=flow`) : cartes compactes (dessin, nom, niveau), 3 par ligne sur téléphone ; un clic sur le nom ouvre la fiche, avec « + Add to my flow » (et sans « Check alignment ») ; en fermant la fiche, on revient au sélecteur.
 
 ## Le bilan d'alignement par IA (V17)
@@ -257,6 +257,27 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] V18 · sans séance : « Welcome to your practice 🌿 », deux séances conseillées et « ▶ Start your first practice », sans cartes vides.
 - [ ] V18 · après des séances : le calendrier (12 semaines, aujourd'hui entouré en pêche), « This month » avec l'objectif réglable (30 à 300 min), les ressentis, les badges (gagnés en couleur, les autres en gris avec la façon de les gagner).
 - [ ] V18 · la fenêtre de connexion n'a plus de bouton « Continue with Apple ».
+
+## Les idées inventives (V19)
+
+**Today (la page d'accueil)**
+- [ ] V19 · l'adresse du site (`/`) et le logo ouvrent Today ; sur téléphone, la barre d'onglets montre Today, Poses, Flows, Align, Progress.
+- [ ] V19 · premier passage : le quiz pose 3 questions (une à la fois) ; « Skip » le ferme ; « Change my answers » le rouvre.
+- [ ] V19 · le titre dit « Good morning / afternoon / evening » selon l'heure (avec ton prénom si tu es connecté), et ta série.
+- [ ] V19 · « Today's session » change selon ton but, ton temps et l'heure ; un débutant ne se voit jamais proposer une séance Advanced ; « ▶ Start » ouvre Practice avec le bon flow et le bon nombre de tours.
+- [ ] V19 · « Today's pose » : la même toute la journée, une autre demain ; « Learn more » ouvre la fiche, « ▶ Practise it » ouvre Practice.
+- [ ] V19 · un programme : « ▶ Start day 1 » → à la fin de la séance, « ✓ Day 1 of 7… done » ; de retour sur Today, le rond 1 est plein et « Done for today ✓ » s'affiche.
+
+**Flows et Practice**
+- [ ] V19 · Flows → « Traditional series » → « Ashtanga Primary Series » (environ 68 min : elle utilise la respiration Ashtanga de 8 s ; dans Practice, la liste du rythme passe à « Ashtanga breath (8 s) » pour ce flow, et revient à ton réglage pour les autres) ; « Hamstring Release » est dans « Complete sessions ».
+- [ ] V19 · Practice → « Calm breath (4 s) » : le temps restant s'allonge, le cercle respire plus lentement ; le choix reste après un rechargement.
+- [ ] V19 · « 🔕 Bell off » → « 🔔 Bell on » : une cloche douce tout de suite, puis à chaque posture tenue 3 respirations ou plus (pas pendant les salutations rapides) et à la fin.
+- [ ] V19 · fond sonore « Ocean waves » ou « Soft rain » : il démarre avec Start, s'arrête en douceur avec Pause et à la fin ; il n'empêche pas d'entendre la voix.
+- [ ] V19 · la liste « Voice » : « automatic » choisit la plus belle voix anglaise de l'appareil ; en changer fait entendre une phrase d'essai. Sur iPhone : Réglages → Accessibilité → Contenu énoncé → Voix → Anglais → télécharger une voix « Premium » ou « Enhanced » (par exemple Ava), puis la choisir dans Yogia.
+- [ ] V19 · Savasana : à la fin d'une séance, une musique douce démarre (réglage « 🌙 Savasana: soft music », par défaut), s'arrête en douceur avec Pause et à la fin ; « silence » la coupe.
+- [ ] V19 · « 🌙 Savasana: guided + music » (voix allumée) : la voix guide la détente (bras, respiration, jambes, ventre, épaules, visage), sans parler par-dessus l'annonce, puis « Slowly deepen your breath… » avant la fin.
+- [ ] V19 · Flows → « Guided Relaxation » (5 min) : toujours guidée, même si le réglage est sur « soft music ».
+- [ ] V19 · le pantin : les parties qui travaillent sont en pêche (Practice, fiche avec « In peach: … », Today), en clair et en sombre.
 
 ## Avant le lancement public
 

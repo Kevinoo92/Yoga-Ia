@@ -633,8 +633,10 @@ verifier("Practice this pose: a two-sided pose gets a right side, then a left si
 verifier("Practice this pose: a transition pose is held at least 8 breaths",
     flowPourPosture(trouverPosture("urdhva-hastasana")).etapes[0].respirations === 8);
 const completes = FLOWS_DE_BASE.filter((f) => f.complete);
-verifier("There are at least 4 complete sessions of about 10 to 20 minutes",
-    completes.length >= 4 && completes.every((f) => dureeFlow(f) >= 9.5 * 60 && dureeFlow(f) <= 20 * 60));
+// Compté en respirations (240 = 10 min au rythme d'origine de 2,5 s), pour ne pas
+// dépendre du rythme choisi dans ce navigateur.
+verifier("There are at least 4 complete sessions of about 10 to 20 minutes (at 2.5 s a breath)",
+    completes.length >= 4 && completes.every((f) => respirationsFlow(f) >= 228 && respirationsFlow(f) <= 480));
 verifier("Complete sessions end with a long Savasana and both sides follow each other (Right, then Left)",
     completes.every((f) => f.etapes[f.etapes.length - 1].posture === "savasana" && f.etapes[f.etapes.length - 1].respirations >= 20 &&
         f.etapes.every((e, i) => coteEtape(e) !== "R" || (f.etapes[i + 1] && coteEtape(f.etapes[i + 1]) === "L" && f.etapes[i + 1].posture === e.posture))));
@@ -705,6 +707,104 @@ const humeursTest = [
 const resumeHumeursTest = resumeHumeurs(humeursTest, midi(2026, 12, 7));
 verifier("Feelings: only the last 30 days are counted",
     resumeHumeursTest.length === 1 && resumeHumeursTest[0].id === "calme" && resumeHumeursTest[0].nombre === 2);
+
+// Test 22 : la Série 1 d'Ashtanga et le rythme de respiration (version 19).
+const primaire = FLOWS_DE_BASE.find((f) => f.id === "ashtanga-primary");
+verifier("The Ashtanga Primary Series exists, is 'traditional', and only uses known poses",
+    Boolean(primaire) && primaire.traditionnel === true && !primaire.complete &&
+    primaire.etapes.every((e) => trouverPosture(e.posture)));
+verifier("Primary Series: starts in Samasthiti, ends with a long Savasana, every right side has its left side",
+    primaire.etapes[0].posture === "samasthiti" && primaire.etapes[primaire.etapes.length - 1].posture === "savasana" &&
+    primaire.etapes[primaire.etapes.length - 1].respirations >= 20 &&
+    primaire.etapes.every((e, i) => coteEtape(e) !== "R" ||
+        primaire.etapes.slice(i + 1, i + 5).some((suite) => suite.posture === e.posture && coteEtape(suite) === "L")));
+verifier("Primary Series: 5 Sun Salutations A and 3 B (counted by their 5-breath Downward Dogs)",
+    primaire.etapes.filter((e) => e.posture === "chien-tete-en-bas" && e.respirations === 5).length === 8);
+verifier("Primary Series: practised with the long Ashtanga breath (8 s), it lasts about an hour",
+    primaire.rythmeConseille === 8 && dureeFlow(primaire) / 60 > 60 && dureeFlow(primaire) / 60 < 80 &&
+    Math.abs(dureeFlow(primaire, 2.5) - respirationsFlow(primaire) * 2.5) < 0.01);
+const guerrierGauche = posturePourCote(trouverPosture("guerrier-1"), "L");
+const guerrierDroit = completerPoints(trouverPosture("guerrier-1").avatar);
+verifier("Left side, side view: the figure faces the same way, the legs swap (front leg ↔ back leg)",
+    guerrierGauche.avatar.genou[0] === guerrierDroit.genou2[0] && guerrierGauche.avatar.genou2[0] === guerrierDroit.genou[0] &&
+    guerrierGauche.avatar.tete[0] === guerrierDroit.tete[0] && posturePourCote(trouverPosture("guerrier-1"), "R") === trouverPosture("guerrier-1"));
+const triangle = trouverPosture("utthita-trikonasana");
+verifier("Left side, front view: the figure is mirrored",
+    posturePourCote(triangle, "L").avatarFace.tete[0] === 100 - triangle.avatarFace.tete[0]);
+verifier("Breathing pace: only 2.5, 4, 5 or 8 seconds are allowed (anything else → 2.5)",
+    rythmeValide("8") === 8 && rythmeValide("4") === 4 && rythmeValide(5) === 5 && rythmeValide("12") === 2.5 && rythmeValide(null) === 2.5);
+verifier("Breathing pace: a flow's breath count doesn't depend on the pace",
+    respirationsFlow(sunA) === 15 && respirationsFlow({ etapes: [{ respirations: 3 }, {}] }) === 4);
+verifier("Every base flow has goals (buts) for the Today page",
+    FLOWS_DE_BASE.every((f) => Array.isArray(f.buts) && f.buts.length > 0));
+
+// Test 23 : la page Today (accueil-regles.js). L'heure est passée en paramètre.
+const matin = new Date(2026, 11, 8, 7, 30);
+const soir = new Date(2026, 11, 8, 21, 0);
+verifier("Today: the greeting follows the time of day",
+    salutationSelonHeure(matin) === "Good morning" && salutationSelonHeure(new Date(2026, 11, 8, 14)) === "Good afternoon" &&
+    salutationSelonHeure(soir) === "Good evening");
+verifier("Today: unknown quiz answers are replaced by the defaults",
+    JSON.stringify(validerReponsesQuiz({ niveau: "Expert", but: "detente", temps: 7 })) ===
+    JSON.stringify({ niveau: "Beginner", but: "detente", temps: 10 }) &&
+    validerReponsesQuiz(null).niveau === "Beginner");
+const conseilDebutant = seanceConseillee(FLOWS_DE_BASE, { niveau: "Beginner", but: "detente", temps: 10 }, soir);
+verifier("Today: a beginner who wants to relax in the evening gets a calm Beginner flow",
+    conseilDebutant && conseilDebutant.flow.buts.includes("detente") && resumeFlow(conseilDebutant.flow).niveau === "Beginner" &&
+    !conseilDebutant.flow.traditionnel);
+verifier("Today: a short flow is suggested in several rounds",
+    [matin, soir].every((quand) => {
+        const conseil = seanceConseillee([sunA], { niveau: "Advanced", temps: 5 }, quand);
+        return conseil.tours >= 2 && conseil.tours <= 5;
+    }));
+verifier("Today: the Primary Series is only suggested to advanced practitioners",
+    seanceConseillee([primaire, sunA], { niveau: "Intermediate", temps: 20 }, matin).flow.id === "sun-a");
+verifier("Today: the same day gives the same suggestion",
+    seanceConseillee(FLOWS_DE_BASE, null, matin).flow.id === seanceConseillee(FLOWS_DE_BASE, null, new Date(2026, 11, 8, 9)).flow.id);
+const poseDuJour = postureDuJour(POSTURES, matin, "Beginner");
+verifier("Today's pose: the same all day, within the person's level",
+    poseDuJour && poseDuJour.id === postureDuJour(POSTURES, soir, "Beginner").id && poseDuJour.niveau === "Beginner");
+verifier("Programs: every day uses an existing flow",
+    PROGRAMMES.every((p) => p.jours.length >= 5 && p.jours.every((j) => FLOWS_DE_BASE.some((f) => f.id === j.flow))));
+const programmeTest = PROGRAMMES[0];
+let suiviTest = marquerJourProgramme(null, 0, new Date(2026, 11, 7, 8));
+suiviTest = marquerJourProgramme(suiviTest, 0, new Date(2026, 11, 8, 8)); // le même jour : pas de doublon
+suiviTest = marquerJourProgramme(suiviTest, 1, new Date(2026, 11, 8, 8));
+const etatTest = etatProgramme(programmeTest, suiviTest, matin);
+verifier("Programs: days are counted once, and the next day is the first one not done",
+    suiviTest.faits.length === 2 && etatTest.faits === 2 && etatTest.prochain === 2 && etatTest.faitAujourdhui && !etatTest.termine);
+verifier("Programs: not started → day 1; all done → finished",
+    etatProgramme(programmeTest, null, matin).prochain === 0 &&
+    etatProgramme(programmeTest, { faits: programmeTest.jours.map((_, jour) => ({ jour, date: "2026-12-01T08:00:00" })) }, matin).termine);
+verifier("Programs: the Practice address carries the flow, the rounds and the day",
+    adresseJourProgramme(PROGRAMMES[2], 0) === "seance.html?flow=sun-a&tours=3&programme=morning-7&jour=0");
+
+// Test 24 : les sons doux (sons.js) et la voix la plus naturelle (voix.js).
+verifier("Sounds: bell and background off by default, soft music in Savasana on; unknown settings are ignored",
+    JSON.stringify(validerReglageSons(null)) === JSON.stringify({ cloche: false, ambiance: "aucune", savasana: "musique" }) &&
+    validerReglageSons({ savasana: "guidee" }).savasana === "guidee" && validerReglageSons({ savasana: "rock" }).savasana === "musique" &&
+    validerReglageSons({ cloche: true, ambiance: "disco" }).ambiance === "aucune" &&
+    validerReglageSons({ cloche: true, ambiance: "vagues" }).cloche === true);
+verifier("Sounds: the bell rings only for holds of 3 breaths or more",
+    doitSonnerCloche({ respirations: 5 }) && !doitSonnerCloche({ respirations: 1 }) && !doitSonnerCloche({}) && !doitSonnerCloche(null));
+const guidee = phrasesSavasanaGuidee(100); // 40 respirations de 2,5 s
+verifier("Guided Savasana: starts after the announcement, phrases at least 12 s apart, the wake-up 15 s before the end",
+    guidee.length >= 4 && guidee[0].temps === 8 && guidee[guidee.length - 1].temps === 85 &&
+    guidee[guidee.length - 1].texte.includes("roll onto your side") &&
+    guidee.every((p, i) => i === 0 || p.temps - guidee[i - 1].temps >= 11));
+verifier("Guided Savasana: nothing for a very short rest, all 7 phrases for a long one",
+    phrasesSavasanaGuidee(25).length === 0 && phrasesSavasanaGuidee(300).length === PHRASES_SAVASANA.length + 1);
+const voixTest = [
+    { name: "Albert", lang: "en-US", localService: true },
+    { name: "Thomas", lang: "fr-FR", localService: true },
+    { name: "Samantha", lang: "en-US", localService: true },
+    { name: "Ava (Premium)", lang: "en-US", localService: true },
+    { name: "Google US English", lang: "en-US", localService: false },
+];
+verifier("Voice: the most natural English voice is chosen (Premium, Enhanced, Natural…)",
+    meilleureVoix(voixTest).name === "Ava (Premium)" && meilleureVoix(voixTest.slice(0, 3)).name === "Samantha");
+verifier("Voice: novelty and non-English voices are never chosen",
+    meilleureVoix(voixTest.slice(0, 2)) === null && voixAnglaisesTriees(voixTest).every((v) => v.name !== "Albert" && v.lang.startsWith("en")));
 
 async function testsAsynchrones() {
     const faux = creerFauxClient("utilisateur-1");

@@ -26,7 +26,8 @@ const boutonSuivant = document.getElementById("bouton-suivant");
 
 // Le bouton « Side / Front » : il change la vue de la posture en cours.
 const choixVueSeance = creerChoixVue("profil", (vue) => {
-    const posture = trouverPosture(flow.etapes[Math.max(0, indexEtape)].posture);
+    const etape = flow.etapes[Math.max(0, indexEtape)];
+    const posture = posturePourCote(trouverPosture(etape.posture), coteEtape(etape));
     animerPantin(avatarSelonVue(posture, vue), vue);
 });
 zoneVue.append(choixVueSeance);
@@ -106,15 +107,19 @@ function afficherEtape(index) {
     tempsRestant = dureeEtape(etape);
     // La vue par défaut de la posture, et le bouton « Side / Front » si elle a une vue de face.
     const vue = vueParDefaut(posture);
-    // Côté gauche : le pantin se retourne (dessiné en miroir).
-    scene.classList.toggle("miroir", coteEtape(etape) === "L");
-    animerPantin(avatarSelonVue(posture, vue), vue);
+    // Côté gauche : le pantin garde le même sens, mais change de jambe et de bras.
+    const postureCote = posturePourCote(posture, coteEtape(etape));
+    // Les parties du corps qui travaillent, en pêche sur le pantin.
+    marquerZonesTravaillees(scene, posture);
+    preparerSavasana(etape, posture);
+    animerPantin(avatarSelonVue(postureCote, vue), vue);
     choixVueSeance.choisir(vue);
     zoneVue.hidden = !aUneVueDeFace(posture) || Boolean(posture.dynamique);
     mettreAJourCompteur();
     mettreAJourSuite();
-    // La voix annonce l'étape seulement pendant la séance.
+    // La voix (et la cloche) annoncent l'étape seulement pendant la séance.
     if (minuteur !== null) {
+        if (index > 0) sons.nouvelleEtape(etape);
         parler(texteAnnonce(etape, posture));
     }
 }
@@ -229,7 +234,7 @@ function mettreAJourCompteur() {
 // (chacune dure une demi-respiration).
 function mettreAJourDynamique() {
     const etape = flow.etapes[indexEtape];
-    const posture = trouverPosture(etape.posture);
+    const posture = posturePourCote(trouverPosture(etape.posture), coteEtape(etape));
     if (!posture.dynamique) return;
     const ecoule = dureeEtape(etape) - tempsRestant;
     const phase = Math.floor(ecoule / (DUREE_RESPIRATION / 2)) % 2;
@@ -246,6 +251,7 @@ function tic() {
     if (tempsRestant > 0) {
         mettreAJourCompteur();
         mettreAJourDynamique();
+        direPhraseGuidee();
     } else if (indexEtape < flow.etapes.length - 1) {
         afficherEtape(indexEtape + 1);
     } else {
@@ -253,16 +259,45 @@ function tic() {
     }
 }
 
+// --- Savasana (la relaxation finale) : musique douce et relaxation guidée (sons.js) ---
+let phrasesGuidees = []; // les phrases qui restent à dire pendant ce Savasana
+
+function estSavasana(etape) {
+    return Boolean(etape) && etape.posture === "savasana";
+}
+
+// À chaque nouvelle étape : la musique démarre (ou s'arrête), et on prépare les phrases.
+function preparerSavasana(etape, posture) {
+    const savasana = estSavasana(etape);
+    const guidee = sons.savasanaGuidee() || Boolean(flowBase.savasanaGuidee);
+    phrasesGuidees = savasana && guidee ? phrasesSavasanaGuidee(dureeEtape(etape)) : [];
+    sons.savasana(savasana && minuteur !== null, Boolean(flowBase.savasanaGuidee));
+}
+
+// Pendant la tenue : on dit la phrase dont c'est le moment. Après une pause ou un
+// retour en arrière, les phrases déjà passées depuis plus de 3 s sont oubliées.
+function direPhraseGuidee() {
+    if (phrasesGuidees.length === 0) return;
+    const ecoule = dureeEtape(flow.etapes[indexEtape]) - tempsRestant;
+    while (phrasesGuidees.length > 0 && phrasesGuidees[0].temps < ecoule - 3) phrasesGuidees.shift();
+    if (phrasesGuidees.length > 0 && ecoule >= phrasesGuidees[0].temps) {
+        parler(phrasesGuidees.shift().texte);
+    }
+}
+
 function demarrer() {
     minuteur = setInterval(tic, 100);
     boutonLecture.textContent = "Pause";
+    sons.demarrer();
     const etape = flow.etapes[indexEtape];
+    sons.savasana(estSavasana(etape), Boolean(flowBase.savasanaGuidee));
     parler(texteAnnonce(etape, trouverPosture(etape.posture)));
     entrerEnPratique(true);
 }
 
 function mettreEnPause() {
     arreterVoix();
+    sons.arreter();
     clearInterval(minuteur);
     minuteur = null;
     boutonLecture.textContent = "Resume";
@@ -332,24 +367,45 @@ document.addEventListener("keydown", (evenement) => {
     }
 });
 
+// « seance.html?flow=…&programme=back-5&jour=2 » : une séance d'un programme
+// (page Today). À la fin, on note ce jour comme fait, sur cet appareil.
+function noterJourDeProgramme(bilan) {
+    const parametres = new URLSearchParams(window.location.search);
+    const programme = trouverProgramme(parametres.get("programme") || "");
+    const jour = Number(parametres.get("jour"));
+    if (!programme || !Number.isInteger(jour) || !programme.jours[jour]) return;
+    if (programme.jours[jour].flow !== flowBase.id) return; // la personne a changé de flow
+    const cle = cleUtilisateur("iaYoga.programmes");
+    const donnees = lireStockage(cle, null) || {};
+    const suivis = donnees.suivis || {};
+    suivis[programme.id] = marquerJourProgramme(suivis[programme.id] || null, jour, new Date());
+    ecrireStockage(cle, { actif: programme.id, suivis });
+    const etat = etatProgramme(programme, suivis[programme.id], new Date());
+    bilan.ajouter(etat.termine
+        ? "🎉 You finished the program “" + programme.titre + "”!"
+        : "✓ Day " + (jour + 1) + " of " + etat.total + " of “" + programme.titre + "” done. See you tomorrow.");
+}
+
 async function terminerSeance() {
     mettreEnPause();
     tempsRestant = 0;
     mettreAJourCompteur();
     barreProgression.style.width = "100%";
     boutonLecture.textContent = "Start";
+    sons.fin();
     parler("Well done. Your practice is complete.");
     indexEtape = -1; // au prochain « Start », on repart du début
     const seance = {
         flowId: flowBase.id,
         titre: flowBase.titre + (tours > 1 ? " × " + tours : ""),
-        secondes: Math.round(dureeFlow(flow)),
+        secondes: Math.round(dureeFlow(flow, DUREE_RESPIRATION)),
         postures: flow.etapes.map((etape) => etape.posture),
     };
     // Les séances d'avant, pour fêter la série et les nouveaux badges.
     const avant = await lireSeances().catch(() => null);
     const bilan = construireBilan(seance);
     afficherBilan(true);
+    noterJourDeProgramme(bilan);
     // On enregistre la séance pour la page Progress (en ligne si tu es connecté).
     try {
         const resultat = await enregistrerSeance(seance);
@@ -434,6 +490,10 @@ function construireBilan(seance) {
             message.hidden = false;
             message.textContent = texte;
         },
+        // Une ligne de plus dans les récompenses (par exemple, un jour de programme fait).
+        ajouter(texte) {
+            recompenses.append(element("p", "serie-fin", texte));
+        },
         // La série et les nouveaux badges, une fois la séance enregistrée.
         recompenses(seancesAvant, seancesApres) {
             const serie = serieActuelle(seancesApres, new Date());
@@ -463,6 +523,9 @@ function choisirFlow(id, nombreTours = tours) {
     flowBase = flowsDisponibles().find((unFlow) => unFlow.id === id) || FLOWS_DE_BASE[0];
     tours = Number(nombreTours) || 1;
     flow = repeterFlow(flowBase, tours);
+    // Le rythme : celui conseillé par le flow (Ashtanga : 8 s), sinon le réglage gardé.
+    utiliserRythme(flowBase.rythmeConseille || lireRythme());
+    choixRythme.value = String(DUREE_RESPIRATION);
     choixFlow.value = flowBase.id;
     choixTours.value = String(tours);
     titreSeance.textContent = flowBase.titre;
@@ -495,6 +558,22 @@ function remplirChoixFlow() {
 choixFlow.addEventListener("change", () => choisirFlow(choixFlow.value));
 choixTours.addEventListener("change", () => choisirFlow(flowBase.id, choixTours.value));
 
+// Le rythme de la respiration (version 19) : on reste sur la même étape, en pause.
+const choixRythme = document.getElementById("choix-rythme");
+choixRythme.replaceChildren(...RYTHMES_RESPIRATION.map((rythme) => {
+    const option = document.createElement("option");
+    option.value = String(rythme.secondes);
+    option.textContent = rythme.texte;
+    return option;
+}));
+choixRythme.value = String(DUREE_RESPIRATION);
+choixRythme.addEventListener("change", () => {
+    changerRythme(choixRythme.value);
+    mettreEnPause();
+    boutonLecture.textContent = indexEtape === 0 ? "Start" : "Resume";
+    afficherEtape(indexEtape);
+});
+
 // Les clics sur les boutons.
 boutonLecture.addEventListener("click", () => {
     if (minuteur !== null) {
@@ -516,6 +595,16 @@ boutonRecommencer.addEventListener("click", () => {
 
 // Le bouton de la voix : on l'allume ou on l'éteint.
 brancherBoutonsVoix(boutonVoix, document.getElementById("bouton-coaching"));
+brancherChoixVoix(document.getElementById("choix-voix"));
+// Les sons doux : la cloche et le fond sonore (sons.js).
+const sons = brancherReglagesSons(document.getElementById("bouton-cloche"),
+    document.getElementById("choix-ambiance"), () => minuteur !== null,
+    document.getElementById("choix-savasana"));
+// Si on change le réglage pendant Savasana, on prépare tout de suite les phrases (ou on les retire).
+document.getElementById("choix-savasana").addEventListener("change", () => {
+    const etape = flow.etapes[indexEtape];
+    if (estSavasana(etape)) preparerSavasana(etape, trouverPosture(etape.posture));
+});
 
 // Pour la caméra (seance-camera.js) : la séance tourne-t-elle, et quelle est l'étape ?
 function seanceEnCours() {

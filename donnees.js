@@ -2362,9 +2362,53 @@ const SALUTATION_DOUCE = [
     { posture: "samasthiti", respiration: "Exhale" },
 ];
 
+// Le petit « vinyasa » entre deux postures assises de la Série 1 :
+// Chaturanga, chien tête en haut, chien tête en bas.
+const VINYASA = [
+    { posture: "chaturanga", respiration: "Vinyasa: exhale" },
+    { posture: "chien-tete-en-haut", respiration: "Inhale" },
+    { posture: "chien-tete-en-bas", respiration: "Exhale" },
+];
+
+// Une salutation A (sans la position de départ), et une salutation B.
+const SALUTATION_A = [
+    { posture: "urdhva-hastasana", respiration: "Inhale" },
+    { posture: "uttanasana", respiration: "Exhale" },
+    { posture: "ardha-uttanasana", respiration: "Inhale" },
+    { posture: "chaturanga", respiration: "Exhale" },
+    { posture: "chien-tete-en-haut", respiration: "Inhale" },
+    { posture: "chien-tete-en-bas", respiration: "Exhale, then 5 breaths", respirations: 5 },
+    { posture: "ardha-uttanasana", respiration: "Inhale" },
+    { posture: "uttanasana", respiration: "Exhale" },
+    { posture: "urdhva-hastasana", respiration: "Inhale" },
+    { posture: "samasthiti", respiration: "Exhale" },
+];
+const SALUTATION_B = [
+    { posture: "utkatasana", respiration: "Inhale" },
+    { posture: "uttanasana", respiration: "Exhale" },
+    { posture: "ardha-uttanasana", respiration: "Inhale" },
+    ...VINYASA,
+    { posture: "guerrier-1", respiration: "Inhale", note: "right leg forward" },
+    ...VINYASA,
+    { posture: "guerrier-1", respiration: "Inhale", note: "left leg forward" },
+    ...VINYASA.slice(0, 2),
+    { posture: "chien-tete-en-bas", respiration: "Exhale, then 5 breaths", respirations: 5 },
+    { posture: "ardha-uttanasana", respiration: "Inhale" },
+    { posture: "uttanasana", respiration: "Exhale" },
+    { posture: "utkatasana", respiration: "Inhale" },
+    { posture: "samasthiti", respiration: "Exhale" },
+];
+
+// Répète une liste d'étapes « fois » fois.
+function repeterEtapes(etapes, fois) {
+    return Array.from({ length: fois }, () => etapes).flat();
+}
+
 const FLOWS_DE_BASE = [
     {
         id: "sun-a",
+        buts: ["energie", "force"],
+        moment: "matin",
         titre: "Sun Salutation A",
         description: "The classic Ashtanga warm-up, one movement per breath.",
         etapes: [
@@ -2383,6 +2427,8 @@ const FLOWS_DE_BASE = [
     },
     {
         id: "sun-b",
+        buts: ["energie", "force"],
+        moment: "matin",
         titre: "Sun Salutation B",
         description: "Sun Salutation A plus Chair Pose and Warrior I on both sides.",
         etapes: [
@@ -2409,6 +2455,7 @@ const FLOWS_DE_BASE = [
     },
     {
         id: "ashtanga-standing",
+        buts: ["force", "equilibre", "souplesse"],
         titre: "Ashtanga Standing Sequence",
         description: "The standing poses of the Ashtanga Primary Series.",
         etapes: [
@@ -2430,6 +2477,7 @@ const FLOWS_DE_BASE = [
     },
     {
         id: "ashtanga-finishing",
+        buts: ["souplesse"],
         titre: "Ashtanga Finishing Sequence",
         description: "Backbend, inversions and lotus to close the practice.",
         etapes: [
@@ -2445,6 +2493,8 @@ const FLOWS_DE_BASE = [
     },
     {
         id: "hip-opening",
+        buts: ["souplesse", "detente"],
+        moment: "soir",
         titre: "Hip Opening Flow",
         description: "A gentle sequence to release the hips.",
         etapes: [
@@ -2457,10 +2507,14 @@ const FLOWS_DE_BASE = [
             { posture: "savasana", respiration: "Rest for 10 breaths", respirations: 10 },
         ],
     },
+    // « buts » : à quoi sert le flow (energie, souplesse, force, detente, dos, equilibre) ;
+    // « moment » : le meilleur moment (matin ou soir). Utilisés par la page Today (version 19).
     // --- Les séances complètes (version 18) : 10 à 20 minutes, du début à la fin.
     // Avec DUREE_RESPIRATION = 2,5 s : 240 respirations = 10 minutes. ---
     {
         id: "morning-wake-up",
+        buts: ["energie", "souplesse"],
+        moment: "matin",
         complete: true, // une séance complète (rangée à part sur la page Flows)
         titre: "Morning Wake-Up",
         description: "Ten gentle minutes to wake up the whole body: warm-ups, two easy salutations and standing poses.",
@@ -2482,6 +2536,8 @@ const FLOWS_DE_BASE = [
     },
     {
         id: "evening-unwind",
+        buts: ["detente", "souplesse"],
+        moment: "soir",
         complete: true, // une séance complète (rangée à part sur la page Flows)
         titre: "Evening Unwind",
         description: "A slow floor sequence to let the day go: long, soft stretches and a long rest.",
@@ -2501,6 +2557,7 @@ const FLOWS_DE_BASE = [
     },
     {
         id: "gentle-back",
+        buts: ["dos", "detente"],
         complete: true, // une séance complète (rangée à part sur la page Flows)
         titre: "Gentle Back Care",
         description: "Easy movements to mobilise and relax the spine. Go gently and stop if anything hurts.",
@@ -2520,6 +2577,7 @@ const FLOWS_DE_BASE = [
     },
     {
         id: "strong-steady",
+        buts: ["force", "equilibre"],
         complete: true, // une séance complète (rangée à part sur la page Flows)
         titre: "Strong & Steady",
         description: "A complete standing practice for strength and balance, with a calm floor finish.",
@@ -2547,6 +2605,109 @@ const FLOWS_DE_BASE = [
             etapeDeBase("setu-bandha-sarvangasana", 12),
             ...deuxCotesDeBase("supta-matsyendrasana", 12),
             etapeDeBase("savasana", 80),
+        ],
+    },
+    {
+        id: "hamstring-release",
+        complete: true,
+        buts: ["souplesse", "detente"],
+        titre: "Hamstring Release",
+        description: "Slow, patient forward folds for the back of the legs. Keep the knees soft: no need to touch your toes.",
+        etapes: [
+            { posture: "samasthiti", respiration: "Arrive and breathe", respirations: 6 },
+            etapeDeBase("forward-fold-lifts", 16),
+            etapeDeBase("uttanasana", 16),
+            etapeDeBase("prasarita-padottanasana", 15),
+            etapeDeBase("chien-tete-en-bas", 12),
+            etapeDeBase("dandasana", 6),
+            ...deuxCotesDeBase("janu-sirsasana", 15),
+            etapeDeBase("paschimottanasana", 18),
+            ...deuxCotesDeBase("supta-padangusthasana", 18),
+            ...deuxCotesDeBase("supta-matsyendrasana", 10),
+            etapeDeBase("savasana", 60),
+        ],
+    },
+    // --- Une relaxation guidée (version 19) : 5 minutes de Savasana, toujours guidée par la voix ---
+    {
+        id: "guided-relaxation",
+        savasanaGuidee: true, // la voix guide la détente, même si le réglage est sur « soft music »
+        buts: ["detente"],
+        moment: "soir",
+        titre: "Guided Relaxation",
+        description: "Five quiet minutes lying in Savasana, with soft music and a calm voice guiding you through the body.",
+        etapes: [
+            { posture: "savasana", respiration: "Lie down and let go", respirations: 120 },
+        ],
+    },
+    // --- La Série 1 d'Ashtanga (version 19), dans l'ordre traditionnel, simplifiée :
+    // les postures que Yogia n'a pas encore sont laissées de côté. ---
+    {
+        id: "ashtanga-primary",
+        traditionnel: true, // rangée dans « Traditional series » sur la page Flows
+        // La respiration d'Ashtanga est longue et lente (ujjayi) : environ 8 s pour
+        // une inspiration et une expiration. Practice choisit ce rythme pour ce flow.
+        rythmeConseille: 8,
+        buts: ["force", "souplesse"],
+        titre: "Ashtanga Primary Series",
+        description: "The Primary Series in its traditional order, with the long Ashtanga breath (8 s). Simplified: the poses Yogia doesn't have yet are left out. For experienced practitioners: skip any pose you can't do safely.",
+        etapes: [
+            { posture: "samasthiti", respiration: "Starting position" },
+            // 5 salutations A, puis 3 salutations B
+            ...repeterEtapes(SALUTATION_A, 5),
+            ...repeterEtapes(SALUTATION_B, 3),
+            // Les postures debout
+            etapeDeBase("padangusthasana", 5),
+            etapeDeBase("padahastasana", 5),
+            ...deuxCotesDeBase("utthita-trikonasana", 5),
+            ...deuxCotesDeBase("parivrtta-trikonasana", 5),
+            ...deuxCotesDeBase("utthita-parsvakonasana", 5),
+            ...deuxCotesDeBase("parivrtta-parsvakonasana", 5),
+            etapeDeBase("prasarita-padottanasana", 5),
+            ...deuxCotesDeBase("parsvottanasana", 5),
+            ...deuxCotesDeBase("utthita-hasta-padangusthasana", 5),
+            ...deuxCotesDeBase("ardha-baddha-padmottanasana", 5),
+            etapeDeBase("utkatasana", 5),
+            ...deuxCotesDeBase("guerrier-1", 5),
+            ...deuxCotesDeBase("virabhadrasana-2", 5),
+            ...VINYASA,
+            // Les postures assises, avec un vinyasa entre chacune
+            etapeDeBase("dandasana", 5),
+            etapeDeBase("paschimottanasana", 5),
+            ...VINYASA,
+            etapeDeBase("purvottanasana", 5),
+            ...VINYASA,
+            ...deuxCotesDeBase("ardha-baddha-padma-paschimottanasana", 5),
+            ...VINYASA,
+            ...deuxCotesDeBase("triang-mukhaikapada-paschimottanasana", 5),
+            ...VINYASA,
+            ...deuxCotesDeBase("janu-sirsasana", 5),
+            ...VINYASA,
+            ...deuxCotesDeBase("marichyasana-a", 5),
+            ...VINYASA,
+            ...deuxCotesDeBase("marichyasana-c", 5),
+            ...VINYASA,
+            etapeDeBase("navasana", 5, "Round 1 of 3"),
+            etapeDeBase("navasana", 5, "Round 2 of 3"),
+            etapeDeBase("navasana", 5, "Round 3 of 3"),
+            ...VINYASA,
+            etapeDeBase("baddha-konasana", 5),
+            ...VINYASA,
+            etapeDeBase("upavistha-konasana", 5),
+            ...VINYASA,
+            ...deuxCotesDeBase("supta-padangusthasana", 5),
+            ...VINYASA,
+            // La fin de la pratique
+            etapeDeBase("urdhva-dhanurasana", 5, "Round 1 of 3"),
+            etapeDeBase("urdhva-dhanurasana", 5, "Round 2 of 3"),
+            etapeDeBase("urdhva-dhanurasana", 5, "Round 3 of 3"),
+            etapeDeBase("paschimottanasana", 10),
+            etapeDeBase("salamba-sarvangasana", 15),
+            etapeDeBase("halasana", 10),
+            etapeDeBase("matsyasana", 5),
+            etapeDeBase("sirsasana", 15),
+            etapeDeBase("balasana", 5),
+            etapeDeBase("padmasana", 10),
+            etapeDeBase("savasana", 40),
         ],
     },
 ];

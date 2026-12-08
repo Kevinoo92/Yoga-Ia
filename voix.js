@@ -42,9 +42,84 @@ function voixOccupee() {
     return Boolean(window.speechSynthesis && speechSynthesis.speaking);
 }
 
+// --- Choisir la voix la plus naturelle (version 19) ---
+// Chaque appareil a ses propres voix. Les plus agréables ont souvent un mot
+// dans leur nom : « Natural », « Neural », « Premium », « Enhanced »… On donne
+// une note à chaque voix anglaise et on prend la meilleure (fonctions pures, testées).
+
+const MOTS_VOIX_NATURELLES = ["natural", "neural", "premium", "enhanced", "siri"];
+// Des voix d'Apple et de Microsoft connues pour être douces.
+const VOIX_DOUCES = ["samantha", "ava", "allison", "susan", "zoe", "serena", "karen", "moira", "tessa", "daniel", "aria", "jenny", "libby", "sonia"];
+// Les voix « pour s'amuser » de macOS : jamais pour une séance de yoga.
+const VOIX_A_EVITER = ["albert", "bad news", "bahh", "bells", "boing", "bubbles", "cellos", "good news", "jester", "organ",
+    "superstar", "trinoids", "whisper", "wobble", "zarvox", "fred", "junior", "ralph", "kathy", "grandma", "grandpa", "rocko", "shelley", "flo", "eddy", "reed", "sandy"];
+
+function noteVoix(voix) {
+    if (!voix || !String(voix.lang || "").toLowerCase().startsWith("en")) return -Infinity;
+    const nom = String(voix.name || "").toLowerCase();
+    if (VOIX_A_EVITER.some((mot) => nom.split(/[\s(]+/).join(" ").startsWith(mot))) return -100;
+    let note = 0;
+    if (MOTS_VOIX_NATURELLES.some((mot) => nom.includes(mot))) note += 10;
+    if (VOIX_DOUCES.some((mot) => nom.split(/[^a-z]+/).includes(mot))) note += 4;
+    if (nom.startsWith("google")) note += 2;
+    const langue = String(voix.lang).replace("_", "-");
+    if (langue === "en-US") note += 1.5;
+    else if (langue === "en-GB") note += 1;
+    if (voix.localService) note += 0.5; // une voix de l'appareil marche aussi hors-ligne
+    return note;
+}
+
+// La meilleure voix anglaise d'une liste, ou null.
+function meilleureVoix(liste) {
+    let meilleure = null;
+    for (const voix of liste || []) {
+        if (noteVoix(voix) > -100 && (!meilleure || noteVoix(voix) > noteVoix(meilleure))) meilleure = voix;
+    }
+    return meilleure;
+}
+
+// Les voix anglaises, de la meilleure à la moins bonne (pour la liste « Voice »).
+function voixAnglaisesTriees(liste) {
+    return (liste || []).filter((v) => noteVoix(v) > -100).sort((a, b) => noteVoix(b) - noteVoix(a));
+}
+
+// La voix choisie par la personne (son identifiant), ou "" pour « automatique ».
+const CLE_VOIX_CHOISIE = "iaYoga.voixChoisie";
+
 function choisirVoixAnglaise() {
     const voix = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-    return voix.find((v) => v.lang === "en-US") || voix.find((v) => v.lang.startsWith("en")) || null;
+    const choisie = lireStockage(CLE_VOIX_CHOISIE, "");
+    return (choisie && voix.find((v) => v.voiceURI === choisie)) || meilleureVoix(voix);
+}
+
+// La liste « Voice » de la page Practice : « Automatic (best) », puis les voix anglaises.
+// En changeant, on entend une petite phrase d'essai.
+function brancherChoixVoix(liste) {
+    if (!window.speechSynthesis) {
+        liste.hidden = true;
+        return;
+    }
+    function remplir() {
+        const voix = voixAnglaisesTriees(speechSynthesis.getVoices());
+        const auto = document.createElement("option");
+        auto.value = "";
+        auto.textContent = "🗣️ Voice: automatic" + (voix[0] ? " (" + voix[0].name + ")" : "");
+        liste.replaceChildren(auto, ...voix.map((v) => {
+            const option = document.createElement("option");
+            option.value = v.voiceURI;
+            option.textContent = v.name + " · " + v.lang;
+            return option;
+        }));
+        const choisie = lireStockage(CLE_VOIX_CHOISIE, "");
+        liste.value = voix.some((v) => v.voiceURI === choisie) ? choisie : "";
+    }
+    remplir();
+    // Les voix arrivent parfois un peu après le chargement de la page.
+    speechSynthesis.addEventListener("voiceschanged", remplir);
+    liste.addEventListener("change", () => {
+        ecrireStockage(CLE_VOIX_CHOISIE, liste.value);
+        if (voixActive) parler("Breathe in slowly. And breathe out.");
+    });
 }
 
 function parler(texte) {
@@ -52,7 +127,8 @@ function parler(texte) {
     speechSynthesis.cancel(); // on coupe la phrase précédente
     const phrase = new SpeechSynthesisUtterance(texte);
     phrase.lang = "en-US";
-    phrase.rate = 0.95; // un peu plus lent, plus apaisant
+    phrase.rate = 0.9;  // un peu plus lent, plus apaisant
+    phrase.pitch = 0.95; // un tout petit peu plus grave, plus doux
     const voix = choisirVoixAnglaise();
     if (voix) phrase.voice = voix;
     speechSynthesis.speak(phrase);

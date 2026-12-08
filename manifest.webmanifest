@@ -3,7 +3,7 @@
     "short_name": "Yogia",
     "description": "Yoga poses, flows and live alignment tips.",
     "lang": "en",
-    "start_url": "index.html",
+    "start_url": "accueil.html",
     "scope": "./",
     "display": "standalone",
     "orientation": "portrait",

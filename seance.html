@@ -35,6 +35,8 @@
                     <option value="3">3 rounds</option>
                     <option value="5">5 rounds</option>
                 </select>
+                <!-- Le rythme de la respiration (version 19) -->
+                <select id="choix-rythme" class="choix-posture choix-rythme" aria-label="Breathing pace"></select>
             </div>
         </header>
 
@@ -84,6 +86,13 @@
                     <button id="bouton-recommencer" class="bouton-secondaire">Restart</button>
                     <button id="bouton-voix" class="bouton-secondaire" aria-pressed="true">🔊 Voice on</button>
                     <button id="bouton-coaching" class="bouton-secondaire" aria-pressed="true">🎯 Live coaching on</button>
+                    <!-- Les sons doux (version 19, sons.js) : éteints par défaut -->
+                    <button id="bouton-cloche" class="bouton-secondaire" type="button" aria-pressed="false">🔕 Bell off</button>
+                    <select id="choix-ambiance" class="choix-posture choix-ambiance" aria-label="Background sound"></select>
+                    <!-- Savasana : musique douce (par défaut), relaxation guidée, ou silence -->
+                    <select id="choix-savasana" class="choix-posture choix-savasana" aria-label="Savasana"></select>
+                    <!-- La voix (version 19, voix.js) : automatique = la plus naturelle de l'appareil -->
+                    <select id="choix-voix" class="choix-posture choix-voix" aria-label="Voice"></select>
                 </div>
             </section>
 
@@ -131,6 +140,8 @@
     <script src="rappels-regles.js"></script>
     <script src="rappels.js"></script>
     <script src="progres-regles.js"></script>
+    <script src="accueil-regles.js"></script>
+    <script src="sons.js"></script>
     <script src="seance.js"></script>
     <!-- Le mode hors-ligne et le numéro de version -->
     <script src="version.js"></script>

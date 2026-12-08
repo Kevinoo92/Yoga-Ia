@@ -3,6 +3,7 @@
 // au lieu d'être recopiée dans chaque fichier HTML.
 
 const LIENS_MENU = [
+    { href: "accueil.html", texte: "Today" },
     { href: "index.html", texte: "Poses" },
     { href: "flow.html", texte: "Flows" },
     { href: "seance.html", texte: "Practice" },
@@ -14,9 +15,10 @@ const LIENS_MENU = [
 // Chaque onglet : l'adresse, un libellé court et une petite icône dessinée en SVG
 // (des traits dans un carré de 24 × 24).
 const ONGLETS_MOBILE = [
+    // « Today » (version 19) remplace « Practice » : on lance une séance depuis Today ou Flows.
+    { href: "accueil.html", texte: "Today", icone: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>' },
     { href: "index.html", texte: "Poses", icone: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>' },
     { href: "flow.html", texte: "Flows", icone: '<path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0"/>' },
-    { href: "seance.html", texte: "Practice", icone: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" class="plein"/>' },
     { href: "camera.html", texte: "Align", icone: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" class="plein"/>' },
     { href: "dashboard.html", texte: "Progress", icone: '<path d="M4 20h16"/><rect x="5" y="12" width="3" height="5" rx="1"/><rect x="10.5" y="8" width="3" height="9" rx="1"/><rect x="16" y="4" width="3" height="13" rx="1"/>' },
 ];
@@ -52,13 +54,13 @@ function construireEntete() {
 
     // À gauche : le logo et le nom
     const marque = creerElement("a", "marque");
-    marque.href = "index.html";
+    marque.href = "accueil.html";
     const logo = creerElement("span", "logo", "◎");
     logo.setAttribute("aria-hidden", "true");
     marque.append(logo, document.createTextNode("Yogia"));
 
     // Au milieu : le menu. On repère la page actuelle grâce à l'adresse.
-    let pageActuelle = window.location.pathname.split("/").pop() || "index.html";
+    let pageActuelle = window.location.pathname.split("/").pop() || "accueil.html";
     // Quand on choisit une posture pour la page Alignment (ou pour un flow),
     // le menu reste sur « Alignment » (ou « Flows »).
     const pour = new URLSearchParams(window.location.search).get("pour");

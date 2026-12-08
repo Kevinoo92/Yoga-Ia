@@ -22,6 +22,7 @@ function creerSectionFiche(titre, phrases, classe) {
 function creerDessinFiche(posture) {
     const zone = document.createElement("div");
     zone.className = "dessin-fiche";
+    marquerZonesTravaillees(zone, posture);
     if (!posture.dynamique) {
         zone.append(dessinerPosture(posture));
         return zone;
@@ -170,6 +171,13 @@ function contenuFiche(posture, options, liste, voisine) {
 
     const dessin = creerDessinFiche(posture);
     elements.push(dessin);
+    // La légende des couleurs : en pêche, les parties qui travaillent le plus.
+    if ((posture.zones || []).length > 0) {
+        const legende = document.createElement("p");
+        legende.className = "compteur legende-zones";
+        legende.textContent = "In peach: " + posture.zones.join(", ");
+        elements.push(legende);
+    }
     // Les postures qui ont une vue de face : un bouton « Side / Front ».
     if (aUneVueDeFace(posture) && !posture.dynamique) {
         const choix = creerChoixVue(vueParDefaut(posture), (vue) => {

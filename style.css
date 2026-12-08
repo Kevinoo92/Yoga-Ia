@@ -37,6 +37,8 @@
     --ombre-survol: 0 8px 20px rgba(31, 52, 55, 0.14);
     --arrondi: 14px;
     --transition: 0.2s ease;
+    /* Les parties du corps travaillées, sur le pantin (version 19) : un pêche plus soutenu */
+    --couleur-zone-travaillee: color-mix(in srgb, var(--couleur-touche) 85%, var(--couleur-sur-touche));
     color-scheme: light;
 }
 
@@ -61,6 +63,7 @@
         --couleur-voile: rgba(0, 0, 0, 0.6);
         --couleur-ecran: #0b1717;
         --couleur-touche-claire: color-mix(in srgb, var(--couleur-touche) 14%, var(--couleur-carte));
+        --couleur-zone-travaillee: var(--couleur-touche);
         --ombre: 0 2px 8px rgba(0, 0, 0, 0.3);
         --ombre-survol: 0 8px 20px rgba(0, 0, 0, 0.45);
         color-scheme: dark;
@@ -3161,19 +3164,8 @@ main > .version-appli {
     margin-bottom: 14px;
 }
 
-/* Le côté gauche : le pantin est dessiné en miroir (retourné de gauche à droite) */
-svg.miroir {
-    transform: scaleX(-1);
-}
-
-/* Dans Practice, le pantin se retourne en douceur quand on change de côté */
-.scene {
-    transition: transform 0.5s ease;
-}
-
-.scene.miroir {
-    transform: scaleX(-1);
-}
+/* Le côté gauche (V19) : le pantin n'est plus retourné ; il change de jambe et de bras
+   (posturePourCote, avatar.js), et dans Practice le changement se fait en douceur. */
 
 /* ----- V17 : le bilan d'alignement par IA (page Alignment) ----- */
 
@@ -3267,7 +3259,7 @@ svg.miroir {
 }
 
 .guide-respiration.respire {
-    animation: respirer 2.5s ease-in-out infinite;
+    animation: respirer var(--duree-respiration, 2.5s) ease-in-out infinite; /* suit le rythme choisi (flows.js) */
 }
 
 @keyframes respirer {
@@ -3885,4 +3877,230 @@ li.vide {
         width: 14px;
         height: 14px;
     }
+}
+
+/* ============================================================
+   Version 19 : la page Today, le quiz et les programmes
+   ============================================================ */
+
+.page-today > .carte-dashboard,
+.grille-today {
+    margin-bottom: 16px;
+}
+
+.grille-today {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.carte-today {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.carte-today p {
+    margin: 0;
+}
+
+.nom-today {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--couleur-accent-fonce);
+}
+
+.dessin-today {
+    height: 150px;
+    display: flex;
+    justify-content: center;
+    background: var(--couleur-accent-clair);
+    border-radius: var(--arrondi);
+}
+
+.dessin-today svg {
+    height: 100%;
+    width: auto;
+}
+
+.actions-today {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 10px;
+}
+
+.actions-today a,
+.actions-today button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* Le quiz : une question à la fois, de grands boutons faciles à toucher */
+.quiz {
+    border: 2px solid var(--couleur-touche);
+}
+
+.question-quiz {
+    outline: none;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 6px 0 12px;
+}
+
+.choix-quiz {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.bouton-quiz {
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--arrondi);
+    background: var(--couleur-carte);
+    color: var(--couleur-texte);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--transition), background-color var(--transition);
+}
+
+.bouton-quiz:hover,
+.bouton-quiz:focus-visible {
+    border-color: var(--couleur-accent);
+    background: var(--couleur-accent-clair);
+}
+
+/* Les programmes : une carte par programme, un rond par jour */
+.programmes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+}
+
+.carte-programme {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--arrondi);
+}
+
+.carte-programme.actif {
+    border-color: var(--couleur-accent);
+}
+
+.carte-programme h3,
+.carte-programme p {
+    margin: 0;
+}
+
+.carte-programme .bouton-principal {
+    align-self: flex-start;
+    margin-top: auto;
+}
+
+.jours-programme {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 4px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.jours-programme li {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--couleur-bordure);
+    font-size: 0.8rem;
+    color: var(--couleur-texte-doux);
+}
+
+.jours-programme li.fait {
+    background: var(--couleur-accent);
+    border-color: var(--couleur-accent);
+    color: var(--couleur-sur-accent);
+}
+
+.jours-programme li.prochain {
+    border: 2px solid var(--couleur-touche);
+    color: var(--couleur-texte);
+    font-weight: 700;
+}
+
+.message-programme {
+    font-weight: 600;
+    color: var(--couleur-ok);
+}
+
+.lien-quiz {
+    text-align: center;
+}
+
+@media (max-width: 700px) {
+    .grille-today {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* --- Version 19 : le pantin coloré sur les parties qui travaillent ---
+   Le cadre du pantin porte data-zones="hips hamstrings" (avatar.js) :
+   chaque zone colore ses membres en pêche. */
+.avec-zones .avatar .os,
+.avec-zones .avatar .torse {
+    transition: stroke 0.4s ease, fill 0.4s ease;
+}
+
+[data-zones~="hips"] .avatar .os.cuisse,
+[data-zones~="hamstrings"] .avatar .os.cuisse,
+[data-zones~="knees"] .avatar .os.tibia,
+[data-zones~="shoulders"] .avatar .os.bras,
+[data-zones~="wrists"] .avatar .os.avant-bras,
+[data-zones~="neck"] .avatar .os.cou {
+    stroke: var(--couleur-zone-travaillee);
+}
+
+[data-zones~="hips"] .avatar .os.cuisse.arriere,
+[data-zones~="hamstrings"] .avatar .os.cuisse.arriere,
+[data-zones~="knees"] .avatar .os.tibia.arriere,
+[data-zones~="shoulders"] .avatar .os.bras.arriere,
+[data-zones~="wrists"] .avatar .os.avant-bras.arriere {
+    stroke: color-mix(in srgb, var(--couleur-zone-travaillee) 60%, var(--couleur-carte));
+}
+
+[data-zones~="spine"] .avatar .torse,
+[data-zones~="core"] .avatar .torse {
+    fill: var(--couleur-zone-travaillee);
+    stroke: var(--couleur-zone-travaillee);
+}
+
+.legende-zones {
+    margin: 4px 0 0;
+    text-align: center;
+}
+
+.legende-zones::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--couleur-zone-travaillee);
+}
+
+.quiz .lien-bouton,
+.lien-quiz .lien-bouton {
+    min-height: 44px; /* une zone facile à toucher au doigt */
 }

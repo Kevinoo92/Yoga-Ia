@@ -6,8 +6,64 @@
 // Ces fonctions renvoient des « promesses » (async) : la réponse d'internet
 // prend un petit moment, on l'attend avec « await ».
 
-// Réglage : la durée d'une respiration, en secondes.
-const DUREE_RESPIRATION = 2.5;
+// Réglage : la durée d'une respiration, en secondes (version 19 : on peut la choisir).
+// Les flows sont écrits en nombre de respirations ; la durée réelle en découle.
+// « Quick » (2,5 s) est le rythme d'origine : 240 respirations = 10 minutes.
+const RYTHMES_RESPIRATION = [
+    { secondes: 2.5, texte: "Quick breath (2.5 s)" },
+    { secondes: 4, texte: "Calm breath (4 s)" },
+    { secondes: 5, texte: "Slow breath (5 s)" },
+    { secondes: 8, texte: "Ashtanga breath (8 s)" }, // la respiration longue (ujjayi) de l'Ashtanga
+];
+const CLE_RYTHME = "iaYoga.rythmeRespiration";
+
+// Le rythme gardé dans ce navigateur, ou 2,5 s s'il n'y en a pas (ou s'il est inconnu).
+function rythmeValide(valeur) {
+    const secondes = Number(valeur);
+    return RYTHMES_RESPIRATION.some((r) => r.secondes === secondes) ? secondes : 2.5;
+}
+function lireRythme() {
+    try {
+        return rythmeValide(localStorage.getItem(CLE_RYTHME));
+    } catch (erreur) {
+        return 2.5; // navigateur sans stockage : le rythme d'origine
+    }
+}
+
+let DUREE_RESPIRATION = lireRythme();
+
+// Le cercle de respiration (style.css) suit la même durée, grâce à une variable CSS.
+function appliquerRythmeCSS() {
+    if (typeof document !== "undefined") {
+        document.documentElement.style.setProperty("--duree-respiration", DUREE_RESPIRATION + "s");
+    }
+}
+appliquerRythmeCSS();
+
+// Change le rythme et le garde pour la prochaine fois.
+function changerRythme(secondes) {
+    DUREE_RESPIRATION = rythmeValide(secondes);
+    try {
+        localStorage.setItem(CLE_RYTHME, String(DUREE_RESPIRATION));
+    } catch (erreur) {
+        // pas de stockage : le réglage vaut seulement pour cette page
+    }
+    appliquerRythmeCSS();
+    return DUREE_RESPIRATION;
+}
+
+// Utilise un rythme pour cette page seulement, sans le garder (par exemple le
+// rythme conseillé d'un flow). Le réglage gardé dans le navigateur ne change pas.
+function utiliserRythme(secondes) {
+    DUREE_RESPIRATION = rythmeValide(secondes);
+    appliquerRythmeCSS();
+    return DUREE_RESPIRATION;
+}
+
+// Le nombre de respirations d'un flow (ne dépend pas du rythme choisi).
+function respirationsFlow(flow) {
+    return flow.etapes.reduce((total, etape) => total + (etape.respirations || 1), 0);
+}
 
 // Le nom sous lequel les flows d'un invité sont rangés dans le navigateur.
 const CLE_MES_FLOWS = "iaYoga.mesFlows";
@@ -87,10 +143,13 @@ async function supprimerFlow(id) {
 }
 
 // Durée d'un flow en secondes.
-function dureeFlow(flow) {
+// La durée d'un flow, en secondes. Un flow peut avoir son propre rythme conseillé
+// (« rythmeConseille » : la Série 1 d'Ashtanga se pratique avec une respiration
+// longue de 8 s) ; sinon, c'est le rythme choisi dans Practice.
+function dureeFlow(flow, rythme = flow.rythmeConseille || DUREE_RESPIRATION) {
     let total = 0;
     for (const etape of flow.etapes) {
-        total += (etape.respirations || 1) * DUREE_RESPIRATION;
+        total += (etape.respirations || 1) * rythme;
     }
     return total;
 }
@@ -251,11 +310,10 @@ function coteSuivant(cote) {
 
 const NOMS_COTES = { R: "Right side", L: "Left side" };
 
-// Le dessin d'une étape : pour le côté gauche, le pantin est dessiné en miroir.
+// Le dessin d'une étape : pour le côté gauche, le pantin garde le même sens
+// mais change de jambe et de bras (voir posturePourCote, avatar.js).
 function dessinerEtape(posture, etape) {
-    const dessin = dessinerPosture(posture);
-    if (coteEtape(etape) === "L") dessin.classList.add("miroir");
-    return dessin;
+    return dessinerPosture(posturePourCote(posture, coteEtape(etape)));
 }
 
 // La petite pastille « R » ou « L » dans le coin d'une carte.
