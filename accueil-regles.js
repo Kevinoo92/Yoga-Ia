@@ -4,21 +4,45 @@
 // Tout reste sur cet appareil : les réponses du quiz et les programmes
 // sont gardés dans le navigateur (localStorage), jamais envoyés en ligne.
 
-// --- Le petit quiz du premier lancement ---
-// Trois questions, chacune avec ses réponses possibles.
+// --- Le profil de pratique (version 21, d'après le petit quiz de la V19) ---
+// Huit questions, une à la fois. « multiple » : plusieurs réponses possibles ;
+// « facultative » : on peut la passer. Tout reste dans ce navigateur (iaYoga.quiz) ;
+// les zones à ménager (des données de santé) ne quittent jamais l'appareil.
 const QUESTIONS_QUIZ = [
     {
-        id: "niveau",
-        question: "How much yoga have you done?",
+        id: "experience",
+        question: "How long have you been practising yoga?",
         reponses: [
-            { valeur: "Beginner", texte: "New to yoga" },
-            { valeur: "Intermediate", texte: "I practise sometimes" },
-            { valeur: "Advanced", texte: "I practise a lot" },
+            { valeur: "debut", texte: "I'm new to yoga" },
+            { valeur: "moins-6-mois", texte: "Less than 6 months" },
+            { valeur: "6-mois-2-ans", texte: "6 months to 2 years" },
+            { valeur: "plus-2-ans", texte: "More than 2 years" },
         ],
     },
     {
-        id: "but",
-        question: "What would you like most?",
+        id: "frequence",
+        question: "How often would you like to practise?",
+        reponses: [
+            { valeur: 2, texte: "1–2 times a week" },
+            { valeur: 4, texte: "3–4 times a week" },
+            { valeur: 6, texte: "5 times a week or more" },
+        ],
+    },
+    {
+        id: "temps",
+        question: "How much time do you have for a session?",
+        reponses: [
+            { valeur: 15, texte: "15 minutes" },
+            { valeur: 30, texte: "30 minutes" },
+            { valeur: 60, texte: "1 hour" },
+            { valeur: 90, texte: "More than an hour" },
+        ],
+    },
+    {
+        id: "buts",
+        question: "What brings you to yoga?",
+        aide: "Pick one or more.",
+        multiple: true,
         reponses: [
             { valeur: "souplesse", texte: "More flexibility" },
             { valeur: "detente", texte: "Relax and sleep better" },
@@ -28,27 +52,86 @@ const QUESTIONS_QUIZ = [
         ],
     },
     {
-        id: "temps",
-        question: "How much time do you have on a usual day?",
+        id: "moment",
+        question: "When do you prefer to practise?",
         reponses: [
-            { valeur: 5, texte: "About 5 minutes" },
-            { valeur: 10, texte: "About 10 minutes" },
-            { valeur: 20, texte: "20 minutes or more" },
+            { valeur: "matin", texte: "In the morning" },
+            { valeur: "journee", texte: "During the day" },
+            { valeur: "soir", texte: "In the evening" },
+            { valeur: "variable", texte: "It varies" },
+        ],
+    },
+    {
+        id: "style",
+        question: "Which kind of yoga do you enjoy?",
+        reponses: [
+            { valeur: "hatha", texte: "🪷 Gentle and steady (Hatha)" },
+            { valeur: "vinyasa", texte: "🌊 Dynamic and flowing (Vinyasa)" },
+            { valeur: "les-deux", texte: "A bit of both" },
+        ],
+    },
+    {
+        id: "zones",
+        question: "Is there anything we should go easy on?",
+        aide: "Optional. Saved only on this device, never sent online. We'll suggest gentler options; this doesn't replace a doctor's advice.",
+        multiple: true,
+        facultative: true,
+        reponses: [
+            { valeur: "genoux", texte: "Knees" },
+            { valeur: "dos", texte: "Lower back" },
+            { valeur: "poignets", texte: "Wrists" },
+            { valeur: "cou", texte: "Neck" },
+            { valeur: "grossesse", texte: "Pregnancy" },
+        ],
+    },
+    {
+        id: "pantin",
+        question: "Which figure should show the poses?",
+        aide: "You can change it any time.",
+        reponses: [
+            { valeur: "femme", texte: "Woman" },
+            { valeur: "homme", texte: "Man" },
+            { valeur: "neutre", texte: "Neutral" },
         ],
     },
 ];
 
 // Les réponses par défaut, si la personne passe le quiz (« Skip »).
-const REPONSES_PAR_DEFAUT = { niveau: "Beginner", but: null, temps: 10 };
+const REPONSES_PAR_DEFAUT = {
+    niveau: "Beginner", experience: null, frequence: 4, temps: 15, buts: [], but: null,
+    moment: "variable", style: "les-deux", zones: [], pantin: null,
+};
+
+// Le niveau, d'après l'expérience (et la fréquence pour les plus de 2 ans).
+function niveauSelonProfil(experience, frequence) {
+    if (experience === "6-mois-2-ans") return "Intermediate";
+    if (experience === "plus-2-ans") return frequence >= 6 ? "Advanced" : "Intermediate";
+    return "Beginner";
+}
 
 // Garde seulement des réponses connues ; le reste prend la valeur par défaut.
+// Accepte aussi les anciennes réponses de la V19 ({ niveau, but, temps }).
 function validerReponsesQuiz(reponses) {
-    const propres = { ...REPONSES_PAR_DEFAUT };
+    const propres = { ...REPONSES_PAR_DEFAUT, buts: [], zones: [] };
     if (!reponses || typeof reponses !== "object") return propres;
+    // Les durées d'avant (5, 10 ou 20 minutes) prennent la plus proche d'aujourd'hui.
+    const ANCIENNES_DUREES = { 5: 15, 10: 15, 20: 30 };
     for (const question of QUESTIONS_QUIZ) {
-        const reponse = question.reponses.find((r) => r.valeur === reponses[question.id]);
-        if (reponse) propres[question.id] = reponse.valeur;
+        let valeur = reponses[question.id];
+        if (question.id === "temps" && ANCIENNES_DUREES[valeur]) valeur = ANCIENNES_DUREES[valeur];
+        if (question.multiple) {
+            const liste = Array.isArray(valeur) ? valeur : [];
+            propres[question.id] = question.reponses.map((r) => r.valeur).filter((v) => liste.includes(v));
+        } else {
+            const reponse = question.reponses.find((r) => r.valeur === valeur);
+            if (reponse) propres[question.id] = reponse.valeur;
+        }
     }
+    // L'ancien quiz avait un seul but.
+    if (propres.buts.length === 0 && QUESTIONS_QUIZ[3].reponses.some((r) => r.valeur === reponses.but)) propres.buts = [reponses.but];
+    propres.but = propres.buts[0] || null;
+    if (propres.experience) propres.niveau = niveauSelonProfil(propres.experience, propres.frequence);
+    else if (NIVEAUX.includes(reponses.niveau)) propres.niveau = reponses.niveau;
     return propres;
 }
 
@@ -76,9 +159,10 @@ function nombreDuTexte(texte) {
     return nombre;
 }
 
-// Les minutes d'un flow au rythme d'origine (2,5 s par respiration), ou à son rythme conseillé.
+// Les minutes d'un flow au rythme « Auto » : son rythme conseillé, sinon celui de son
+// style (version 21 : Vinyasa 2,5 s, Hatha 4 s ; voir rythmeDuFlow dans flows.js).
 function minutesDeBase(flow) {
-    return flow.etapes.reduce((total, etape) => total + (etape.respirations || 1), 0) * (flow.rythmeConseille || 2.5) / 60;
+    return respirationsFlow(flow) * rythmeDuFlow(flow, RYTHME_AUTO) / 60;
 }
 
 // Le niveau d'un flow : celui de sa posture la plus difficile (0, 1 ou 2).
@@ -90,52 +174,182 @@ function niveauDuFlow(flow) {
 }
 
 // --- La séance conseillée du jour ---
-// Renvoie { flow, tours, raison } : le flow qui va le mieux avec le but,
-// le moment de la journée et le temps disponible, sans dépasser le niveau.
-// Un flow court est proposé en plusieurs tours (par exemple 3 salutations).
-function seanceConseillee(flows, reponses, maintenant) {
-    const choix = validerReponsesQuiz(reponses);
+// La note d'un flow pour ce profil : buts, moment, style, temps, zones à ménager.
+// Renvoie { score, tours }. Un flow court est proposé en plusieurs tours (5 au plus).
+function noterFlowPourProfil(flow, choix, moment) {
+    const minutes = minutesDeBase(flow);
+    const tours = minutes < 5 ? Math.min(5, Math.max(1, Math.round(choix.temps / minutes))) : 1;
+    let score = 0;
+    if (choix.buts.some((but) => (flow.buts || []).includes(but))) score += 4;
+    if (flow.moment && flow.moment === moment) score += 2;
+    if (flow.moment && flow.moment !== moment && moment !== "journee") score -= 2;
+    if (choix.style !== "les-deux" && styleFlow(flow) === choix.style) score += 2;
+    score -= Math.abs(minutes * tours - choix.temps) / 4;
+    // Les postures qui demandent de l'attention (zones à ménager) : moins de points.
+    if (choix.zones.length > 0) {
+        const concernees = flow.etapes.filter((etape) => zonesAMenagerPour(trouverPosture(etape.posture), choix.zones).length > 0).length;
+        score -= 4 * concernees / Math.max(1, flow.etapes.length);
+    }
+    return { score, tours };
+}
+
+// --- Une séance à la bonne durée (version 21) ---
+// Le flow principal, puis d'autres flows à la suite tant que la séance est trop
+// courte pour le temps choisi (30 min, 1 h…), sans dépasser 4 flows ni en répéter un,
+// et du même style (Vinyasa ou Hatha), pour garder un seul rythme de respiration.
+// Les flows du matin vont au début, ceux du soir (plus calmes) à la fin.
+// Renvoie [{ flow, tours }].
+function composerSeance(principal, toursPrincipal, candidats, choix, moment) {
+    const blocs = [{ flow: principal, tours: toursPrincipal }];
+    let total = minutesDeBase(principal) * toursPrincipal;
+    while (blocs.length < 4) {
+        let meilleur = null;
+        for (const flow of candidats) {
+            if (flow.savasanaGuidee || flow.traditionnel || blocs.some((bloc) => bloc.flow.id === flow.id)) continue;
+            // Même style que le flow principal : toute la séance garde un seul rythme de respiration.
+            if (styleFlow(flow) !== styleFlow(principal)) continue;
+            const minutes = minutesDeBase(flow);
+            if (minutes < 5) continue;
+            // Le score avec le temps qui reste à remplir.
+            const note = noterFlowPourProfil(flow, { ...choix, temps: choix.temps - total }, moment);
+            if (!meilleur || note.score > meilleur.score) meilleur = { flow, minutes, score: note.score };
+        }
+        // On n'ajoute un flow que s'il rapproche du temps choisi.
+        if (!meilleur || Math.abs(total + meilleur.minutes - choix.temps) >= Math.abs(total - choix.temps)) break;
+        blocs.push({ flow: meilleur.flow, tours: 1 });
+        total += meilleur.minutes;
+    }
+    const rang = (flow) => (flow.moment === "matin" ? 0 : flow.moment === "soir" ? 2 : 1);
+    return blocs.map((bloc, index) => ({ ...bloc, index }))
+        .sort((a, b) => rang(a.flow) - rang(b.flow) || a.index - b.index)
+        .map(({ flow, tours }) => ({ flow, tours }));
+}
+
+// Les minutes d'une séance faite de plusieurs blocs.
+// (calculées sur la séance assemblée : un seul rythme pour toute la séance).
+function minutesDesBlocs(blocs) {
+    return minutesDeBase(combinerFlows(blocs));
+}
+
+// Les flows possibles pour ce profil : pas au-dessus de son niveau, et la Série 1
+// seulement pour « Advanced ».
+function flowsPourProfil(flows, choix) {
     const niveauMax = NIVEAUX.indexOf(choix.niveau);
+    const candidats = flows.filter((flow) => niveauDuFlow(flow) <= niveauMax && (!flow.traditionnel || choix.niveau === "Advanced"));
+    return candidats.length > 0 ? candidats : flows;
+}
+
+// Renvoie { flow, tours, minutes, raison } : le flow qui va le mieux avec le profil
+// et le moment de la journée, sans dépasser le niveau.
+// Version 21 : le profil n'est qu'un point de départ. « seances » (l'historique) fait
+// varier les propositions : un flow pratiqué ces 3 derniers jours perd des points.
+function seanceConseillee(flows, reponses, maintenant, seances = []) {
+    const choix = validerReponsesQuiz(reponses);
     const moment = momentDeLaJournee(maintenant);
     const jour = jourLocal(maintenant);
-    const candidats = flows.filter((flow) => niveauDuFlow(flow) <= niveauMax && (!flow.traditionnel || choix.niveau === "Advanced"));
-    const liste = candidats.length > 0 ? candidats : flows;
 
     let meilleur = null;
-    for (const flow of liste) {
-        const minutes = minutesDeBase(flow);
-        // Un flow court : on l'enchaîne plusieurs fois pour remplir le temps (5 tours au plus).
-        const tours = minutes < 5 ? Math.min(5, Math.max(1, Math.round(choix.temps / minutes))) : 1;
-        let score = 0;
-        if (choix.but && (flow.buts || []).includes(choix.but)) score += 4;
-        if (flow.moment && flow.moment === moment) score += 2;
-        if (flow.moment && flow.moment !== moment && moment !== "journee") score -= 2;
-        score -= Math.abs(minutes * tours - choix.temps) / 4;
+    for (const flow of flowsPourProfil(flows, choix)) {
+        const note = noterFlowPourProfil(flow, choix, moment);
         // Un tout petit bonus qui change chaque jour, pour varier les propositions.
-        score += (nombreDuTexte(jour + flow.id) % 100) / 100;
-        if (!meilleur || score > meilleur.score) meilleur = { flow, tours, score };
+        const score = note.score + (nombreDuTexte(jour + flow.id) % 100) / 100 - 3 * foisRecentes(flow.id, seances, maintenant);
+        if (!meilleur || score > meilleur.score) meilleur = { flow, tours: note.tours, score };
     }
     if (!meilleur) return null;
 
     const raisons = [];
-    if (choix.but && (meilleur.flow.buts || []).includes(choix.but)) {
-        raisons.push(QUESTIONS_QUIZ[1].reponses.find((r) => r.valeur === choix.but).texte.toLowerCase());
-    }
+    const butCommun = choix.buts.find((but) => (meilleur.flow.buts || []).includes(but));
+    if (butCommun) raisons.push(QUESTIONS_QUIZ[3].reponses.find((r) => r.valeur === butCommun).texte.toLowerCase());
     if (meilleur.flow.moment === "matin" && moment === "matin") raisons.push("a good start to the day");
     if (meilleur.flow.moment === "soir" && moment === "soir") raisons.push("a calm end to the day");
+    const blocs = composerSeance(meilleur.flow, meilleur.tours, flowsPourProfil(flows, choix), choix, moment);
     return {
         flow: meilleur.flow,
         tours: meilleur.tours,
-        minutes: Math.round(minutesDeBase(meilleur.flow) * meilleur.tours),
+        blocs,
+        minutes: Math.round(minutesDesBlocs(blocs)),
         raison: raisons.length ? "For " + raisons.join(", ") + "." : "A balanced session for today.",
+    };
+}
+
+// Combien de fois ce flow a été pratiqué ces 3 derniers jours (seul ou dans une
+// séance de plusieurs flows à la suite).
+function foisRecentes(idFlow, seances, maintenant) {
+    const limite = new Date(maintenant).getTime() - 3 * 24 * 3600 * 1000;
+    return (seances || []).filter((seance) => {
+        if (!seance || new Date(seance.date).getTime() < limite) return false;
+        const blocs = blocsDeSeanceComposee(seance.flowId);
+        return seance.flowId === idFlow || Boolean(blocs && blocs.some((bloc) => bloc.flow === idFlow));
+    }).length;
+}
+
+// --- Le plan « Your first 2 weeks » (version 21) ---
+// Un programme fabriqué pour ce profil : autant de séances que la personne veut en
+// faire par semaine (2, 3 ou 5), pendant 2 semaines, en variant les flows et en
+// commençant en douceur. Il se range et se suit comme les autres programmes.
+const ID_PLAN_DEPART = "first-2-weeks";
+
+function seancesParSemaine(frequence) {
+    return frequence >= 6 ? 5 : frequence >= 4 ? 3 : 2;
+}
+
+function planDeDepart(flows, reponses) {
+    const choix = validerReponsesQuiz(reponses);
+    const parSemaine = seancesParSemaine(choix.frequence);
+    const total = parSemaine * 2;
+    // Le plan propose de vraies séances de yoga : pas la relaxation guidée seule.
+    // Pas de séance bien plus longue que le temps choisi (la Série 1 dure 88 min).
+    const parDuree = flows.filter((flow) => !flow.savasanaGuidee && minutesDeBase(flow) <= choix.temps * 1.3);
+    const candidats = flowsPourProfil(parDuree.length > 0 ? parDuree : flows.filter((flow) => !flow.savasanaGuidee), choix);
+    const moment = choix.moment === "variable" ? "journee" : choix.moment;
+    const utilisations = {};
+    const jours = [];
+    for (let numero = 0; numero < total; numero++) {
+        let meilleur = null;
+        for (const flow of candidats) {
+            const note = noterFlowPourProfil(flow, choix, moment);
+            let score = note.score - 3 * (utilisations[flow.id] || 0);
+            // Les deux premières séances : plutôt douces (un flow « Beginner »).
+            if (numero < 2 && niveauDuFlow(flow) > 0) score -= 2;
+            if (numero === 0 && flow.traditionnel) continue;
+            if (!meilleur || score > meilleur.score) meilleur = { flow, tours: note.tours, score };
+        }
+        if (!meilleur) break;
+        // Une séance à la bonne durée (plusieurs flows à la suite si besoin).
+        const blocs = composerSeance(meilleur.flow, meilleur.tours, candidats, choix, moment);
+        for (const bloc of blocs) utilisations[bloc.flow.id] = (utilisations[bloc.flow.id] || 0) + 1;
+        const semaine = numero < parSemaine ? 1 : 2;
+        const debut = numero === 0 ? "A gentle start" : numero === total - 1 ? "Notice how far you've come" : "Week " + semaine;
+        jours.push({
+            flow: blocs[0].flow.id,
+            tours: blocs[0].tours,
+            blocs: blocs.map((bloc) => ({ flow: bloc.flow.id, tours: bloc.tours })),
+            texte: debut,
+            minutes: Math.round(minutesDesBlocs(blocs)),
+        });
+    }
+    // La durée annoncée est celle des vraies séances du plan.
+    const durees = jours.map((jour) => jour.minutes);
+    const plusCourte = Math.min(...durees);
+    const plusLongue = Math.max(...durees);
+    const duree = plusLongue - plusCourte <= 4 ? "about " + Math.round((plusCourte + plusLongue) / 2) + " min" : plusCourte + "–" + plusLongue + " min";
+    return {
+        id: ID_PLAN_DEPART,
+        titre: "Your first 2 weeks",
+        description: parSemaine + " sessions a week, " + duree + " each, chosen from your answers. Go at your own pace.",
+        personnel: true,
+        jours,
     };
 }
 
 // --- La posture du jour ---
 // La même toute la journée (et pour tout le monde au même niveau), une autre demain.
-function postureDuJour(postures, maintenant, niveau = "Beginner") {
+// Version 21 : sans les postures qui touchent une zone à ménager (s'il en reste).
+function postureDuJour(postures, maintenant, niveau = "Beginner", zones = []) {
     const niveauMax = Math.max(0, NIVEAUX.indexOf(niveau));
-    const candidates = postures.filter((p) => NIVEAUX.indexOf(p.niveau) <= niveauMax && p.id !== "samasthiti" && p.id !== "savasana");
+    const permises = postures.filter((p) => NIVEAUX.indexOf(p.niveau) <= niveauMax && p.id !== "samasthiti" && p.id !== "savasana");
+    const douces = permises.filter((p) => zonesAMenagerPour(p, zones).length === 0);
+    const candidates = douces.length > 0 ? douces : permises;
     if (candidates.length === 0) return null;
     return candidates[nombreDuTexte(jourLocal(maintenant)) % candidates.length];
 }
@@ -185,7 +399,9 @@ const PROGRAMMES = [
     },
 ];
 
-function trouverProgramme(id) {
+// planPerso : le plan « Your first 2 weeks » gardé dans le navigateur (ou null).
+function trouverProgramme(id, planPerso = null) {
+    if (planPerso && planPerso.id === id) return planPerso;
     return PROGRAMMES.find((programme) => programme.id === id) || null;
 }
 
@@ -219,9 +435,83 @@ function marquerJourProgramme(suivi, jour, date) {
     return { ...base, faits: [...base.faits, { jour, date: new Date(date).toISOString() }] };
 }
 
+// Les blocs d'un jour de programme : [{ flow (id), tours }].
+function blocsDuJour(jour) {
+    return jour.blocs && jour.blocs.length > 0 ? jour.blocs : [{ flow: jour.flow, tours: jour.tours || 1 }];
+}
+
+// L'identifiant de la séance d'un jour : celui du flow, ou d'une séance composée.
+function idSeanceDuJour(jour) {
+    const blocs = blocsDuJour(jour);
+    return blocs.length > 1 ? idSeanceComposee(blocs) : blocs[0].flow;
+}
+
+// La séance d'un jour, prête à jouer (avec ses tours), à partir des flows de base.
+// Renvoie null si un flow manque.
+function seanceDuJour(jour, flows) {
+    const blocs = blocsDuJour(jour).map((bloc) => ({ flow: flows.find((flow) => flow.id === bloc.flow), tours: bloc.tours || 1 }));
+    if (blocs.some((bloc) => !bloc.flow)) return null;
+    return combinerFlows(blocs);
+}
+
 // L'adresse de la séance d'un jour de programme.
 function adresseJourProgramme(programme, jour) {
     const etape = programme.jours[jour];
-    return "seance.html?flow=" + encodeURIComponent(etape.flow) + "&tours=" + (etape.tours || 1) +
+    const blocs = blocsDuJour(etape);
+    const tours = blocs.length > 1 ? 1 : blocs[0].tours;
+    return "seance.html?flow=" + encodeURIComponent(idSeanceDuJour(etape)) + "&tours=" + tours +
         "&programme=" + encodeURIComponent(programme.id) + "&jour=" + jour;
+}
+
+// Le nom des flows d'un jour, pour la carte (« Morning Wake-Up + Evening Unwind »).
+function nomSeanceDuJour(jour, flows) {
+    return blocsDuJour(jour).map((bloc) => {
+        const flow = flows.find((unFlow) => unFlow.id === bloc.flow);
+        return (flow ? flow.titre : bloc.flow) + (bloc.tours > 1 ? " × " + bloc.tours : "");
+    }).join(" + ");
+}
+
+// Le programme en cours, pour le petit rappel en haut de Today :
+// { programme, jour (numéro), total, termine } ou null.
+function programmeEnCours(donnees, maintenant) {
+    if (!donnees || !donnees.actif) return null;
+    const programme = trouverProgramme(donnees.actif, donnees.plan || null);
+    if (!programme) return null;
+    const etat = etatProgramme(programme, (donnees.suivis || {})[programme.id] || null, maintenant);
+    return { programme, jour: etat.prochain, faits: etat.faits, total: etat.total, termine: etat.termine, faitAujourdhui: etat.faitAujourdhui };
+}
+
+// --- Ce qui est gardé dans le navigateur (version 21) ---
+// Ces trois fonctions ne sont pas « pures » : elles lisent et écrivent dans
+// localStorage (lireStockage, ecrireStockage et cleUtilisateur sont dans profils.js).
+// Elles sont partagées par Today (accueil.js) et le questionnaire (bienvenue.js).
+const CLE_QUIZ = "iaYoga.quiz";
+const CLE_PROGRAMMES = "iaYoga.programmes";
+
+// Les réponses du profil : null si la personne n'a jamais vu le questionnaire.
+// { passe: true } si elle l'a passé (on ne le lui impose plus).
+function lireQuiz() {
+    return lireStockage(cleUtilisateur(CLE_QUIZ), null);
+}
+
+// { actif, suivis, plan } : plan est le plan « Your first 2 weeks », ou null.
+function lireProgrammes() {
+    const donnees = lireStockage(cleUtilisateur(CLE_PROGRAMMES), null);
+    if (!donnees || typeof donnees !== "object") return { actif: null, suivis: {}, plan: null };
+    const plan = donnees.plan && Array.isArray(donnees.plan.jours) && donnees.plan.jours.length > 0 ? donnees.plan : null;
+    return { actif: donnees.actif || null, suivis: donnees.suivis || {}, plan };
+}
+
+// Enregistre le profil, applique le pantin et refait le plan « Your first 2 weeks ».
+// Renvoie le plan.
+function enregistrerProfilPratique(reponses) {
+    const propres = validerReponsesQuiz(reponses);
+    ecrireStockage(cleUtilisateur(CLE_QUIZ), propres);
+    if (propres.pantin) changerPantin(propres.pantin);
+    const donnees = lireProgrammes();
+    donnees.plan = planDeDepart(FLOWS_DE_BASE, propres);
+    delete donnees.suivis[ID_PLAN_DEPART];
+    if (!donnees.actif || donnees.actif === ID_PLAN_DEPART) donnees.actif = ID_PLAN_DEPART;
+    ecrireStockage(cleUtilisateur(CLE_PROGRAMMES), donnees);
+    return donnees.plan;
 }

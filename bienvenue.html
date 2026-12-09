@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Yogia: welcome</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- L'appli installable sur l'écran d'accueil (PWA) -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="theme-color" content="#f3f7f8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#10201f" media="(prefers-color-scheme: dark)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Yogia">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+
+<body class="corps-bienvenue">
+    <!-- Le questionnaire du premier lancement (version 21), sur sa propre page :
+         une question à la fois. Today ne l'ouvre qu'une fois, et il ne se refait
+         pas ensuite. Tout reste dans ce navigateur. -->
+    <main class="page page-bienvenue">
+        <header class="entete-page">
+            <div class="textes-entete">
+                <h1 id="titre-bienvenue">Welcome to Yogia</h1>
+                <p id="accroche-bienvenue" class="accroche">A few quick questions to suggest a first plan. Everything else stays yours to explore.</p>
+            </div>
+        </header>
+
+        <section id="questionnaire" class="carte-dashboard questionnaire" aria-live="polite"></section>
+    </main>
+
+    <script src="donnees.js"></script>
+    <script src="avatar.js"></script>
+    <!-- Supabase (les comptes et la base en ligne), version exacte, avec son empreinte
+         « integrity » : le navigateur refuse le fichier s'il a été modifié -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"
+        integrity="sha384-8ljL080xacUYrqBXUJRcP68fd1dVCh9qK/xi9QMzxUgOVNycXp0s6mBZAjBMp9W0"
+        crossorigin="anonymous"></script>
+    <script src="config.js"></script>
+    <script src="hors-ligne-regles.js"></script>
+    <script src="profils.js"></script>
+    <script src="entete.js"></script>
+    <script src="flows.js"></script>
+    <script src="accueil-regles.js"></script>
+    <script src="bienvenue.js"></script>
+    <!-- Le mode hors-ligne et le numéro de version -->
+    <script src="version.js"></script>
+    <script src="hors-ligne.js"></script>
+</body>
+
+</html>

@@ -24,7 +24,8 @@
         <header class="titre-page entete-page">
             <div class="textes-entete">
                 <h1 id="titre-seance">Practice</h1>
-                <p class="accroche">Breathe in, breathe out.</p>
+                <!-- Le style du flow (Vinyasa ou Hatha), rempli par seance.js (version 21) -->
+                <p id="accroche-seance" class="accroche">Breathe in, breathe out.</p>
             </div>
             <div class="reglages-seance">
                 <select id="choix-flow" class="choix-posture choix-flow" aria-label="Choose a flow"></select>
@@ -93,6 +94,9 @@
                     <select id="choix-savasana" class="choix-posture choix-savasana" aria-label="Savasana"></select>
                     <!-- La voix (version 19, voix.js) : automatique = la plus naturelle de l'appareil -->
                     <select id="choix-voix" class="choix-posture choix-voix" aria-label="Voice"></select>
+                    <!-- Le pantin (version 21) : femme, homme ou neutre. Le questionnaire ne se
+                         refait pas : c'est ici qu'on change d'avis. -->
+                    <select id="choix-pantin" class="choix-posture choix-pantin" aria-label="Figure"></select>
                 </div>
             </section>
 

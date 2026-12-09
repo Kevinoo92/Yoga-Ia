@@ -54,7 +54,13 @@ function creerLigneFlow(flow) {
     const duree = document.createElement("span");
     duree.className = "badge clair";
     duree.textContent = "⏱ " + formaterDuree(dureeFlow(flow)) + " · " + flow.etapes.length + " steps";
-    etiquettes.append(niveau, duree, ...resume.zones.map((zone) => {
+    // Le style (version 21) : Vinyasa (enchaîné) ou Hatha (tenues longues).
+    const style = STYLES_FLOW[styleFlow(flow)];
+    const badgeStyle = document.createElement("span");
+    badgeStyle.className = "badge badge-style badge-" + styleFlow(flow);
+    badgeStyle.textContent = style.icone + " " + style.nom;
+    badgeStyle.title = style.texte;
+    etiquettes.append(niveau, badgeStyle, duree, ...resume.zones.map((zone) => {
         const badge = document.createElement("span");
         badge.className = "badge clair";
         badge.textContent = zone.charAt(0).toUpperCase() + zone.slice(1);
@@ -143,12 +149,12 @@ async function afficherVitrine() {
     }
     // Trois groupes : les séances complètes, les enchaînements courts, puis tes flows.
     const groupes = [
-        { titre: "Complete sessions", texte: "From warm-up to rest: 10 to 20 minutes at the quick breathing pace.", flows: flowsAffiches.filter((f) => f.complete) },
+        { titre: "Complete sessions", texte: "From warm-up to rest: 10 to 30 minutes.", flows: flowsAffiches.filter((f) => f.complete) },
         { titre: "Traditional series", texte: "The classic Ashtanga sequence with its long, slow breath. For experienced practitioners.", flows: flowsAffiches.filter((f) => f.traditionnel) },
         { titre: "Short sequences", texte: "A few minutes each. Tip: in Practice, choose 3 rounds.", flows: flowsAffiches.filter((f) => !f.complete && !f.traditionnel && !f.personnel) },
         { titre: "Your flows", texte: "", flows: flowsAffiches.filter((f) => f.personnel) },
     ];
-    vitrine.replaceChildren(...groupes.filter((g) => g.flows.length > 0).flatMap((groupe) => {
+    vitrine.replaceChildren(creerBandeauStyles(), ...groupes.filter((g) => g.flows.length > 0).flatMap((groupe) => {
         const titre = document.createElement("h2");
         titre.className = "titre-groupe-flows";
         titre.textContent = groupe.titre;
@@ -162,6 +168,25 @@ async function afficherVitrine() {
         return [...elements, ...groupe.flows.map(creerLigneFlow)];
     }));
     afficherBoutonToutReplier();
+}
+
+// Le bandeau « Vinyasa ou Hatha ? » en haut de la vitrine (version 21) : les deux styles,
+// expliqués en une phrase, avec leur rythme de respiration en « Auto ».
+function creerBandeauStyles() {
+    const bandeau = document.createElement("section");
+    bandeau.className = "bandeau-styles";
+    bandeau.setAttribute("aria-label", "Yoga styles");
+    for (const [cle, style] of Object.entries(STYLES_FLOW)) {
+        const carte = document.createElement("div");
+        carte.className = "carte-style badge-" + cle;
+        const titre = document.createElement("strong");
+        titre.textContent = style.icone + " " + style.nom;
+        const texte = document.createElement("span");
+        texte.textContent = style.texte + " Breath: " + style.rythme + " s.";
+        carte.append(titre, texte);
+        bandeau.append(carte);
+    }
+    return bandeau;
 }
 
 // Un message en haut de la page si internet ne répond pas.
@@ -654,6 +679,21 @@ function afficherResumeCreation() {
     resumeCreation.textContent = brouillon.length === 0 ? "" :
         brouillon.length + (brouillon.length === 1 ? " pose · " : " poses · ") + formaterDuree(dureeFlow({ etapes: brouillon })) +
         (brouillon.length > 1 ? " · Drag a pose to move it" : "");
+    afficherStyleCreation();
+}
+
+// Le petit bandeau du style dans la création (version 21) : le style se devine
+// d'après les tenues (styleFlow), et on explique comment aller vers l'autre style.
+function afficherStyleCreation() {
+    const zone = document.getElementById("style-creation");
+    if (!zone) return;
+    zone.hidden = brouillon.length < 2;
+    if (zone.hidden) return;
+    const cle = styleFlow({ etapes: brouillon });
+    const style = STYLES_FLOW[cle];
+    zone.className = "style-creation badge-" + cle;
+    zone.textContent = style.icone + " This flow is " + style.nom + ". " + style.texte +
+        (cle === "vinyasa" ? " For Hatha, hold more poses for 5 breaths or more." : " For Vinyasa, link more poses with 1 or 2 breaths.");
 }
 
 // Les conseils de la boîte « Flow advice » (calculés par conseils-flow.js).

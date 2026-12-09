@@ -18,6 +18,64 @@ function creerSectionFiche(titre, phrases, classe) {
     return section;
 }
 
+// Les noms des zones à ménager, pour la note de la fiche.
+const NOMS_ZONES_A_MENAGER = { genoux: "knees", dos: "lower back", poignets: "wrists", cou: "neck", grossesse: "pregnancy" };
+
+function creerNoteZonesAMenager(posture) {
+    if (typeof lireStockage !== "function" || typeof cleUtilisateur !== "function") return null;
+    const profil = lireStockage(cleUtilisateur("iaYoga.quiz"), null);
+    const zones = zonesAMenagerPour(posture, profil && Array.isArray(profil.zones) ? profil.zones : []);
+    if (zones.length === 0) return null;
+    const noms = zones.map((zone) => NOMS_ZONES_A_MENAGER[zone]);
+    const texte = zones.includes("grossesse")
+        ? "You told us you're pregnant: check the precautions below and ask your doctor or midwife before trying this pose."
+        : "You asked to go easy on your " + noms.join(" and ") + ": read the precautions, go gently" +
+            (variantesDePosture(posture.id) && variantesDePosture(posture.id).plusFaciles.length > 0 ? ", or try an easier variation below." : ".");
+    const note = document.createElement("p");
+    note.className = "note-zones-a-menager";
+    note.textContent = "💛 " + texte;
+    return note;
+}
+
+// La section « Variations » : les postures de la même famille (FAMILLES_POSTURES),
+// en deux rangées, « Easier » et « More challenging ». Chaque carte ouvre la fiche
+// de la variante (allerA). Renvoie null si la posture n'a pas de famille.
+function creerSectionVariantes(posture, allerA) {
+    const variantes = variantesDePosture(posture.id);
+    if (!variantes || typeof allerA !== "function") return null;
+    const section = document.createElement("section");
+    section.className = "section-fiche variantes-fiche";
+    const titre = document.createElement("h3");
+    titre.textContent = "Variations · " + variantes.famille;
+    section.append(titre);
+    const groupes = [["Easier", variantes.plusFaciles], ["More challenging", variantes.plusDifficiles]];
+    for (const [nomGroupe, postures] of groupes) {
+        if (postures.length === 0) continue;
+        const sousTitre = document.createElement("p");
+        sousTitre.className = "compteur titre-groupe-variantes";
+        sousTitre.textContent = nomGroupe;
+        const rangee = document.createElement("div");
+        rangee.className = "rangee-variantes";
+        for (const autre of postures) {
+            const carte = document.createElement("button");
+            carte.type = "button";
+            carte.className = "carte-variante";
+            carte.setAttribute("aria-label", autre.nom + ", " + autre.niveau + " (" + nomGroupe.toLowerCase() + ")");
+            const nom = document.createElement("span");
+            nom.className = "nom-variante";
+            nom.textContent = autre.nom;
+            const niveau = document.createElement("span");
+            niveau.className = "badge niveau";
+            niveau.textContent = autre.niveau;
+            carte.append(dessinerPosture(autre), nom, niveau);
+            carte.addEventListener("click", () => allerA(autre.id));
+            rangee.append(carte);
+        }
+        section.append(sousTitre, rangee);
+    }
+    return section;
+}
+
 // Le dessin : un grand pantin, ou les deux formes côte à côte pour une posture dynamique.
 function creerDessinFiche(posture) {
     const zone = document.createElement("div");
@@ -75,8 +133,18 @@ function ouvrirFiche(idPosture, options = {}) {
         fenetre.scrollTop = 0;
     }
 
+    // Un clic sur une variante ouvre sa fiche dans la même fenêtre.
+    function allerA(id) {
+        if (!trouverPosture(id)) return;
+        idActuel = id;
+        remplir(trouverPosture(id));
+        fenetre.scrollTop = 0;
+        const titre = fenetre.querySelector("#titre-fiche");
+        if (titre) titre.focus({ preventScroll: true });
+    }
+
     function remplir(posture) {
-        contenu.replaceChildren(...contenuFiche(posture, options, liste, voisine));
+        contenu.replaceChildren(...contenuFiche(posture, options, liste, voisine, allerA));
     }
     remplir(trouverPosture(idPosture));
 
@@ -104,7 +172,7 @@ function ouvrirFiche(idPosture, options = {}) {
 }
 
 // Tout ce que la fiche montre pour une posture (renvoie la liste des éléments).
-function contenuFiche(posture, options, liste, voisine) {
+function contenuFiche(posture, options, liste, voisine, allerA) {
     const elements = [];
 
     // Les flèches ‹ 3 / 12 › pour passer à la posture voisine.
@@ -133,6 +201,7 @@ function contenuFiche(posture, options, liste, voisine) {
     // L'en-tête : noms, niveau et catégories
     const titre = document.createElement("h2");
     titre.id = "titre-fiche";
+    titre.tabIndex = -1;
     titre.textContent = posture.nom;
     const sanskrit = document.createElement("p");
     sanskrit.className = "traduction";
@@ -175,7 +244,7 @@ function contenuFiche(posture, options, liste, voisine) {
     if ((posture.zones || []).length > 0) {
         const legende = document.createElement("p");
         legende.className = "compteur legende-zones";
-        legende.textContent = "In peach: " + posture.zones.join(", ");
+        legende.textContent = "Targeted area" + (posture.zones.length > 1 ? "s" : "") + ": " + posture.zones.join(", ");
         elements.push(legende);
     }
     // Les postures qui ont une vue de face : un bouton « Side / Front ».
@@ -190,7 +259,17 @@ function contenuFiche(posture, options, liste, voisine) {
         ligneVue.append(choix);
         elements.push(ligneVue);
     }
-    elements.push(titre, sanskrit, etiquettes, description, tenue, colonnes);
+    elements.push(titre, sanskrit, etiquettes, description, tenue);
+
+    // Version 21 : si la personne a demandé de ménager une zone (profil de pratique,
+    // gardé seulement sur cet appareil) et que cette posture la concerne, une note douce.
+    const note = creerNoteZonesAMenager(posture);
+    if (note) elements.push(note);
+    elements.push(colonnes);
+
+    // Les variantes de la même famille : plus faciles, puis plus difficiles.
+    const variantes = creerSectionVariantes(posture, allerA);
+    if (variantes) elements.push(variantes);
 
     // Les actions : ajouter à un flow, pratiquer la posture, vérifier l'alignement.
     const actions = document.createElement("div");

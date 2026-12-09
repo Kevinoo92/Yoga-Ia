@@ -16,7 +16,7 @@ Ce qui est installé mais pas encore essayé pour de vrai (à cocher, puis à re
 
 ## 0. Les tests automatiques
 
-- [ ] `tests.html` → la page affiche « 264 tests passed, 0 failed ».
+- [ ] `tests.html` → la page affiche « 307 tests passed, 0 failed ».
 
 ## Poses (`index.html`)
 
@@ -279,7 +279,38 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] V19 · Flows → « Guided Relaxation » (5 min) : toujours guidée, même si le réglage est sur « soft music ».
 - [ ] V19 · Poses : 141 postures (« 141 of 141 poses »). Les 42 dernières (Bird of Paradise, Crescent Lunge, Standing Bow, Gate, Fire Log, Thunderbolt, Banana, Frog, Tabletop, Lizard, Rabbit, Tiger, Wild Thing, Firefly, Flying Pigeon, Forearm Stand, Peacock, Rooster, Tripod Headstand…) ont un dessin lisible.
 - [ ] V19 · Les 29 premières ajoutées : Les nouvelles (Marichyasana B et D, Kurmasana, Garbha Pindasana, Supta Konasana, Karnapidasana, Pindasana, Uttana Padasana, Yoga Mudra, Utpluthih…, puis Easy Pose, Hero, Happy Baby, Legs Up the Wall, Reverse Warrior, Goddess, Half Splits, Splits, Dolphin, Puppy, Sphinx, Thread the Needle…) ont un dessin lisible, en profil et de face quand il y en a une.
-- [ ] V19 · le pantin : les parties qui travaillent sont en pêche (Practice, fiche avec « In peach: … », Today), en clair et en sombre.
+- [ ] V19 · le pantin : les parties qui travaillent sont en pêche (Practice, fiche avec « Targeted area(s): … », Today), en clair et en sombre.
+
+## Les variantes des postures (V20)
+
+- [ ] Poses : 183 postures (« 183 of 183 poses ») ; les cartes d'une posture qui a une famille affichent « ↕ 2 variations » (par exemple).
+- [ ] Fiche de Tree Pose : en bas, « Variations · Tree » avec « Easier » (Kickstand Tree) et « More challenging » (Half Bound Lotus Forward Bend) ; un clic ouvre la fiche de la variante dans la même fenêtre, et on peut revenir par la variante.
+- [ ] Fiche de Plank Pose : Plank on the Knees en « Easier », Forearm Plank, Knees-Chest-Chin et Four-Limbed Staff en « More challenging ».
+- [ ] Sur téléphone : la rangée de variantes défile au doigt, les cartes se touchent facilement.
+- [ ] Dans le créateur de flow (« Pick poses ») : ouvrir la fiche d'une posture, passer à une variante, puis « + Add to my flow » ajoute bien la variante.
+- [ ] Les 42 nouvelles variantes (Revolved Chair, Figure Four, Ragdoll Fold, Downward Dog with Bent Knees, Three-Legged Dog, Plank on the Knees, Forearm Plank, Side Plank on the Knee, Low Cobra, Half Locust, Supported Camel, One-Legged Bridge, One-Legged Wheel, Equestrian Lunge, Revolved Crescent Lunge, Lizard on the Knee, Humble Warrior, Airplane Warrior III, Sugarcane Pose, Kickstand Tree, Standing Knee to Chest, Half Boat, Reclining Hero, Easy Seated Twist, Half Lotus, Reclining Pigeon, Sleeping Pigeon, Mermaid Pose, Wide Child's Pose, Half Shoulder Stand, Headstand Preparation, One-Legged Dolphin, Side Crow, Balancing Table, Half Happy Baby, One Knee to Chest, Reverse Table, Supported Side Angle…) ont un dessin lisible, en profil et de face quand il y en a une.
+- [ ] Après avoir recollé `creer-flow-ia/index.ts` dans Supabase : « ✨ Ask AI » peut proposer les nouvelles variantes (par exemple « an easy flow for beginners » → Plank on the Knees, Half Boat…).
+
+## Pantin, profil de pratique, Vinyasa et Hatha (V21)
+
+- [ ] Premier lancement (navigateur vidé) : Today envoie vers la page « Welcome to Yogia » (bienvenue.html), barre de progression, pas de barre d'onglets sur téléphone. « Skip for now » ramène à Today, qui ne renvoie plus jamais au questionnaire. Today n'affiche plus de questionnaire. Fin : « You're all set », « ▶ Start day 1 », « Go to Today ».
+- [ ] La séance du jour change si on a fait ce flow hier (le profil n'est qu'un point de départ).
+- [ ] Dans le questionnaire : « ‹ Back » revient en arrière ; les questions à plusieurs choix (buts, zones) ont « Next » ; « Skip this question » pour les zones ; « Skip the rest » termine.
+- [ ] Question du temps : 15 minutes, 30 minutes, 1 hour, More than an hour. Avec « 1 hour », la séance du jour et le plan enchaînent plusieurs flows (« Morning Wake-Up + Strong & Steady + Evening Unwind ») ; Practice les joue à la suite, avec une seule position de départ et Savasana seulement à la fin.
+- [ ] Chaque carte de programme montre, sous la phrase du jour, les flows qui vont s'ouvrir et leur vraie durée ; Practice affiche le même titre et la même durée.
+- [ ] Un programme commencé (ou le plan du profil) apparaît en petit sous le bonjour de Today (« 📅 Back care week · Day 2 of 5 ») ; un clic descend jusqu'aux programmes ; après la séance du jour : « 1 of 5 days done ✓ ».
+- [ ] À la fin : la carte « Your first 2 weeks » apparaît en premier dans les programmes (2, 3 ou 5 séances par semaine selon la réponse), avec « ▶ Start day 1 » ; finir la séance dans Practice coche le jour.
+- [ ] Le questionnaire ne se refait pas : plus de lien « Edit my practice profile » ni « My practice profile » ; ouvrir bienvenue.html après avoir répondu ramène à Today.
+- [ ] Practice : la liste « 🧍 Figure » change le pantin (neutral, woman, man), et le choix reste après un rechargement.
+- [ ] Flows → Complete sessions : les 7 nouvelles séances à thème (Hips & Lower Back, Shoulders & Neck Release, Deep Rest for Sleep, Gentle Flow, Heart-Opening Backbends, Core & Balance, Full Body Flow), de 24 à 40 min, avec des étapes « Counter pose » après les flexions arrière et les efforts.
+- [ ] Pantin « Woman » : chignon, hanches plus larges ; « Man » : cheveux courts, épaules plus larges ; « Neutral » : comme avant. Le choix vaut sur toutes les pages (Poses, Flows, Practice, Today), en clair et en sombre, de profil et de face.
+- [ ] Le dos du pantin se courbe dans les flexions arrière (Wheel, Camel, Cobra, Upward Dog, Bow, Bridge) et s'arrondit dans Cat, Child's Pose, Forward Fold.
+- [ ] Zones à ménager « Knees » : la fiche de Reclining Hero affiche la note « 💛 You asked to go easy on your knees… » ; la posture du jour évite les genoux. « Pregnancy » : la note conseille de demander à son médecin ou sa sage-femme. Rien de cela n'est envoyé en ligne (onglet Réseau des outils du navigateur).
+- [ ] La main tient vraiment le pied (Dancer, Bow, Hand to Big Toe, Reclining Hand to Big Toe, Happy Baby, Camel, Seated Forward Bend…), aussi sur le côté gauche ; sur le dos, la tête et les épaules touchent le sol (Supine Twist, Bridge, Happy Baby) ; dans la Charrue, les jambes passent au-dessus de la tête.
+- [ ] Flows : le bandeau « 🌊 Vinyasa / 🪷 Hatha » en haut, et un badge de style sur chaque flow.
+- [ ] Création d'un flow : à partir de 2 postures, le bandeau « This flow is Vinyasa / Hatha » change quand on modifie les respirations.
+- [ ] Création d'un flow Vinyasa de 6 postures ou plus, toutes à 1 respiration : « Flow advice » conseille de tenir quelques postures 3 à 5 respirations ; le conseil disparaît quand Downward Dog et un guerrier passent à 5 respirations, et le flow reste « Vinyasa ».
+- [ ] Practice : sous le titre, le style du flow ; la liste du rythme commence par « Auto: Hatha breath (4 s) » ou « Auto: Vinyasa breath (2.5 s) » ; choisir un autre rythme le garde pour la suite ; Ashtanga reste à 8 s ; Guided Relaxation dure 5 min.
 
 ## Avant le lancement public
 

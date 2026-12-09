@@ -208,6 +208,16 @@ function creerCarte(posture) {
 
     carte.append(dessinerPosture(posture), titre, sanskrit, description, creerConseils(posture), etiquettes);
 
+    // Combien de variantes (plus faciles ou plus difficiles) cette posture a dans sa famille.
+    const variantes = variantesDePosture(posture.id);
+    const nombreVariantes = variantes ? variantes.plusFaciles.length + variantes.plusDifficiles.length : 0;
+    if (nombreVariantes > 0) {
+        const texteVariantes = document.createElement("p");
+        texteVariantes.className = "compteur nombre-variantes";
+        texteVariantes.textContent = "↕ " + nombreVariantes + (nombreVariantes === 1 ? " variation" : " variations");
+        carte.append(texteVariantes);
+    }
+
     // Les postures avec des règles d'alignement peuvent être vérifiées à la caméra.
     if (posture.alignement) {
         const lien = document.createElement("a");

@@ -25,11 +25,10 @@
             <div class="textes-entete">
                 <h1 id="titre-today">Today</h1>
                 <p id="accroche-today" class="accroche">A few calm minutes, just for you.</p>
+                <!-- Le programme choisi, en petit (version 21) -->
+                <a id="programme-en-cours" class="programme-en-cours" href="#programmes" hidden></a>
             </div>
         </header>
-
-        <!-- Le petit quiz du premier lancement (3 questions, on peut le passer) -->
-        <section id="quiz" class="carte-dashboard quiz" hidden aria-live="polite"></section>
 
         <div class="grille-today">
             <!-- La séance conseillée pour aujourd'hui -->
@@ -41,11 +40,11 @@
         <!-- Les programmes sur plusieurs jours -->
         <section class="carte-dashboard">
             <h2>Programs</h2>
-            <p class="compteur">A few days in a row, one short session a day. Your progress stays on this device.</p>
+            <p class="compteur">A few days in a row, one session a day. Your progress stays on this device.</p>
             <div id="programmes" class="programmes"></div>
         </section>
 
-        <p class="compteur lien-quiz"><button type="button" id="refaire-quiz" class="lien-bouton">Change my answers (level, goal, time)</button></p>
+        <!-- Le questionnaire a sa propre page (version 21) -->
     </main>
 
     <script src="donnees.js"></script>

@@ -1,11 +1,8 @@
 // La page « Today » (version 19) : la page d'accueil de Yogia.
-// Le bonjour et la série, le petit quiz du premier lancement, la séance
+// Le bonjour et la série, la séance
 // conseillée, la posture du jour et les programmes sur plusieurs jours.
 // Les règles (quoi proposer) sont dans accueil-regles.js, testées.
 // Les réponses du quiz et les programmes restent dans ce navigateur.
-
-const CLE_QUIZ = "iaYoga.quiz";
-const CLE_PROGRAMMES = "iaYoga.programmes";
 
 function creerBalise(type, classe, texte) {
     const element = document.createElement(type);
@@ -18,11 +15,6 @@ function creerLienBouton(texte, adresse, classe = "bouton-principal") {
     const lien = creerBalise("a", classe, texte);
     lien.href = adresse;
     return lien;
-}
-
-// Les réponses du quiz : null si la personne ne l'a jamais vu.
-function lireQuiz() {
-    return lireStockage(cleUtilisateur(CLE_QUIZ), null);
 }
 
 // --- L'en-tête : le bonjour et la série ---
@@ -45,64 +37,27 @@ async function afficherBonjour() {
     else if (seances.length > 0) accroche.textContent = "Welcome back. A few minutes are enough to start again.";
 }
 
-// --- Le quiz : une question à la fois ---
-function afficherQuiz() {
-    const zone = document.getElementById("quiz");
-    const reponses = {};
-    let numero = 0;
-
-    function terminer(valeurs) {
-        ecrireStockage(cleUtilisateur(CLE_QUIZ), validerReponsesQuiz(valeurs));
-        zone.hidden = true;
-        afficherPropositions();
-    }
-
-    function afficherQuestion() {
-        const question = QUESTIONS_QUIZ[numero];
-        const titre = creerBalise("h2", "", "Let's get to know you");
-        const etape = creerBalise("p", "compteur", "Question " + (numero + 1) + " of " + QUESTIONS_QUIZ.length);
-        const texte = creerBalise("p", "question-quiz", question.question);
-        const choix = creerBalise("div", "choix-quiz");
-        for (const reponse of question.reponses) {
-            const bouton = creerBalise("button", "bouton-quiz", reponse.texte);
-            bouton.type = "button";
-            bouton.addEventListener("click", () => {
-                reponses[question.id] = reponse.valeur;
-                numero++;
-                if (numero < QUESTIONS_QUIZ.length) afficherQuestion();
-                else terminer(reponses);
-            });
-            choix.append(bouton);
-        }
-        const passer = creerBalise("button", "lien-bouton", "Skip");
-        passer.type = "button";
-        passer.addEventListener("click", () => terminer(reponses));
-        zone.replaceChildren(titre, etape, texte, choix, passer);
-        // Le lecteur d'écran (et le clavier) passe à la nouvelle question.
-        texte.tabIndex = -1;
-        if (numero > 0) texte.focus();
-    }
-
-    zone.hidden = false;
-    afficherQuestion();
-}
-
 // --- La séance conseillée ---
-function afficherSeanceConseillee() {
+// « seances » : l'historique, pour varier (pas deux fois le même flow d'affilée).
+function afficherSeanceConseillee(seances = []) {
     const zone = document.getElementById("seance-conseillee");
-    const proposition = seanceConseillee(FLOWS_DE_BASE, lireQuiz(), new Date());
+    const proposition = seanceConseillee(FLOWS_DE_BASE, lireQuiz(), new Date(), seances);
     if (!proposition) {
         zone.replaceChildren(creerBalise("h2", "", "Today's session"), creerLienBouton("Browse flows", "flow.html"));
         return;
     }
-    const { flow, tours } = proposition;
+    // La séance : un flow (avec ses tours), ou plusieurs à la suite pour 30 min, 1 h…
+    const seance = combinerFlows(proposition.blocs);
+    const unSeul = proposition.blocs.length === 1;
     // La durée réelle, au rythme de respiration choisi (flows.js).
-    const minutes = Math.max(1, Math.round(dureeFlow(flow) * tours / 60));
+    const minutes = Math.max(1, Math.round(dureeFlow(seance) / 60));
     const titre = creerBalise("h2", "", "Today's session");
-    const nom = creerBalise("p", "nom-today", flow.titre + (tours > 1 ? " × " + tours : ""));
-    const details = creerBalise("p", "compteur", "⏱ " + minutes + " min · " + resumeFlow(flow).niveau);
+    const nom = creerBalise("p", "nom-today", seance.titre + (unSeul && proposition.tours > 1 ? " × " + proposition.tours : ""));
+    const details = creerBalise("p", "compteur", "⏱ " + minutes + " min · " + resumeFlow(seance).niveau);
     const raison = creerBalise("p", "", proposition.raison);
-    const bouton = creerLienBouton("▶ Start", "seance.html?flow=" + encodeURIComponent(flow.id) + "&tours=" + tours);
+    const adresse = unSeul ? "seance.html?flow=" + encodeURIComponent(proposition.flow.id) + "&tours=" + proposition.tours
+        : "seance.html?flow=" + encodeURIComponent(seance.id) + "&tours=1";
+    const bouton = creerLienBouton("▶ Start", adresse);
     const autres = creerLienBouton("Other flows", "flow.html", "lien-bouton");
     const actions = creerBalise("div", "actions-today");
     actions.append(bouton, autres);
@@ -113,7 +68,7 @@ function afficherSeanceConseillee() {
 function afficherPostureDuJour() {
     const zone = document.getElementById("posture-du-jour");
     const reponses = validerReponsesQuiz(lireQuiz());
-    const posture = postureDuJour(POSTURES, new Date(), reponses.niveau);
+    const posture = postureDuJour(POSTURES, new Date(), reponses.niveau, reponses.zones);
     if (!posture) {
         zone.hidden = true;
         return;
@@ -135,19 +90,16 @@ function afficherPostureDuJour() {
 }
 
 // --- Les programmes ---
-function lireProgrammes() {
-    const donnees = lireStockage(cleUtilisateur(CLE_PROGRAMMES), null);
-    return donnees && typeof donnees === "object" ? { actif: donnees.actif || null, suivis: donnees.suivis || {} } : { actif: null, suivis: {} };
-}
-
 function afficherProgrammes() {
     const zone = document.getElementById("programmes");
     const donnees = lireProgrammes();
     const maintenant = new Date();
-    zone.replaceChildren(...PROGRAMMES.map((programme) => {
+    // Le plan personnel d'abord, puis les programmes de Yogia.
+    const programmes = donnees.plan ? [donnees.plan, ...PROGRAMMES] : PROGRAMMES;
+    zone.replaceChildren(...programmes.map((programme) => {
         const suivi = donnees.suivis[programme.id] || null;
         const etat = etatProgramme(programme, suivi, maintenant);
-        const carte = creerBalise("article", "carte-programme" + (donnees.actif === programme.id ? " actif" : ""));
+        const carte = creerBalise("article", "carte-programme" + (donnees.actif === programme.id ? " actif" : "") + (programme.personnel ? " plan-personnel" : ""));
         const titre = creerBalise("h3", "", programme.titre);
         const texte = creerBalise("p", "compteur", programme.description);
         // La barre : un petit rond par jour, plein quand le jour est fait.
@@ -170,19 +122,23 @@ function afficherProgrammes() {
                 donnees.actif = programme.id;
                 ecrireStockage(cleUtilisateur(CLE_PROGRAMMES), donnees);
                 afficherProgrammes();
+                afficherProgrammeEnCours();
             });
             carte.append(recommencer);
         } else {
+            // Le jour suivant : sa phrase, les flows qui vont vraiment s'ouvrir, et leur durée.
             const jour = programme.jours[etat.prochain];
-            const flow = trouverFlowDeBase(jour.flow);
-            const minutes = flow ? Math.max(1, Math.round(dureeFlow(flow) * (jour.tours || 1) / 60)) : null;
-            const suite = creerBalise("p", "", "Day " + (etat.prochain + 1) + ": " + jour.texte + (minutes ? " · " + minutes + " min" : ""));
+            const seance = seanceDuJour(jour, FLOWS_DE_BASE);
+            const minutes = seance ? Math.max(1, Math.round(dureeFlow(seance) / 60)) : null;
+            const suite = creerBalise("p", "", "Day " + (etat.prochain + 1) + ": " + jour.texte);
+            const detail = creerBalise("p", "compteur", nomSeanceDuJour(jour, FLOWS_DE_BASE) + (minutes ? " · " + minutes + " min" : ""));
             const bouton = creerLienBouton(suivi ? "▶ Continue" : "▶ Start day 1", adresseJourProgramme(programme, etat.prochain));
             bouton.addEventListener("click", () => {
                 donnees.actif = programme.id;
                 ecrireStockage(cleUtilisateur(CLE_PROGRAMMES), donnees);
+                afficherProgrammeEnCours();
             });
-            carte.append(suite);
+            carte.append(suite, detail);
             if (etat.faitAujourdhui) carte.append(creerBalise("p", "compteur", "Done for today ✓ Come back tomorrow (or keep going if you like)."));
             carte.append(bouton);
         }
@@ -190,27 +146,56 @@ function afficherProgrammes() {
     }));
 }
 
-function trouverFlowDeBase(id) {
-    return FLOWS_DE_BASE.find((flow) => flow.id === id) || null;
+// --- Le programme choisi, en petit sous le bonjour (version 21) ---
+// « 📅 Back care week · Day 2 of 5 » ; un clic mène à la carte du programme.
+function afficherProgrammeEnCours() {
+    const lien = document.getElementById("programme-en-cours");
+    const enCours = programmeEnCours(lireProgrammes(), new Date());
+    if (!enCours) {
+        lien.hidden = true;
+        return;
+    }
+    const etape = enCours.termine ? "complete 🎉"
+        : enCours.faitAujourdhui ? enCours.faits + " of " + enCours.total + " days done ✓"
+        : "Day " + (enCours.jour + 1) + " of " + enCours.total;
+    lien.textContent = "📅 " + enCours.programme.titre + " · " + etape;
+    lien.setAttribute("aria-label", "Your program: " + lien.textContent.slice(3) + ". Show it.");
+    lien.hidden = false;
 }
 
 function afficherPropositions() {
     afficherSeanceConseillee();
+    // Puis avec l'historique des séances, dès qu'il est arrivé.
+    lireSeances().then(afficherSeanceConseillee).catch(() => { /* on garde la première proposition */ });
     afficherPostureDuJour();
     afficherProgrammes();
+    afficherProgrammeEnCours();
 }
 
-document.getElementById("refaire-quiz").addEventListener("click", () => {
-    afficherQuiz();
-    document.getElementById("quiz").scrollIntoView({ behavior: "smooth", block: "start" });
-});
+// --- Le premier lancement (version 21) ---
+// Le questionnaire a sa propre page (bienvenue.html). Today l'ouvre une seule fois,
+// au tout premier lancement (ou à la première connexion d'un compte) ; ensuite il
+// n'est plus jamais imposé, et ne se refait pas (décision de Kevin). Le pantin se change dans Practice.
+// Renvoie true si on part vers le questionnaire.
+function ouvrirQuestionnaireSiPremiereFois() {
+    // Un invité qui a déjà répondu puis crée un compte : on garde ses réponses.
+    if (profilActuel() && lireQuiz() === null) {
+        const reponsesInvite = lireStockage(CLE_QUIZ, null);
+        if (reponsesInvite) ecrireStockage(cleUtilisateur(CLE_QUIZ), reponsesInvite);
+    }
+    if (lireQuiz() !== null) return false;
+    window.location.replace("bienvenue.html");
+    return true;
+}
 
 // À la connexion ou déconnexion, les réponses et programmes changent de personne.
 window.addEventListener("yogia:compte", () => {
+    if (ouvrirQuestionnaireSiPremiereFois()) return;
     afficherBonjour();
     afficherPropositions();
 });
 
-afficherBonjour();
-afficherPropositions();
-if (lireQuiz() === null) afficherQuiz();
+if (!ouvrirQuestionnaireSiPremiereFois()) {
+    afficherBonjour();
+    afficherPropositions();
+}

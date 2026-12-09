@@ -589,7 +589,7 @@ verifier("AI: unknown poses are removed, and the flow starts with Samasthiti and
     flowIA.flow.etapes[2].respirations === 12 && flowIA.corrections === 1);
 verifier("AI: the steps have the same shape as the other flows (texts, breaths)",
     flowIA.flow.etapes[1].respiration === etapeTenue(trouverPosture("cat-cow"), 6).respiration &&
-    dureeFlow(flowIA.flow) === (1 + 6 + 12) * DUREE_RESPIRATION);
+    dureeFlow(flowIA.flow, 2.5) === (1 + 6 + 12) * 2.5);
 const poseAvancee = POSTURES.find((p) => p.niveau === "Advanced");
 verifier("AI: a pose too hard for the chosen level is removed",
     validerFlowIA(reponseIA([etapeIA("cat-cow", 6), etapeIA(poseAvancee.id, 5)]), POSTURES, "Beginner").flow.etapes.every((e) => e.posture !== poseAvancee.id) &&
@@ -635,13 +635,21 @@ verifier("Practice this pose: a transition pose is held at least 8 breaths",
 const completes = FLOWS_DE_BASE.filter((f) => f.complete);
 // Compté en respirations (240 = 10 min au rythme d'origine de 2,5 s), pour ne pas
 // dépendre du rythme choisi dans ce navigateur.
-verifier("There are at least 4 complete sessions of about 10 to 20 minutes (at 2.5 s a breath)",
-    completes.length >= 4 && completes.every((f) => respirationsFlow(f) >= 228 && respirationsFlow(f) <= 480));
-verifier("Complete sessions end with a long Savasana and both sides follow each other (Right, then Left)",
-    completes.every((f) => f.etapes[f.etapes.length - 1].posture === "savasana" && f.etapes[f.etapes.length - 1].respirations >= 20 &&
-        f.etapes.every((e, i) => coteEtape(e) !== "R" || (f.etapes[i + 1] && coteEtape(f.etapes[i + 1]) === "L" && f.etapes[i + 1].posture === e.posture))));
+verifier("There are at least 4 complete sessions of about 10 to 20 minutes (at 2.5 s a breath), and none over 45 min",
+    completes.filter((f) => respirationsFlow(f) >= 228 && respirationsFlow(f) <= 480).length >= 4 &&
+    completes.every((f) => respirationsFlow(f) >= 228 && dureeFlow(f, rythmeDuFlow(f, RYTHME_AUTO)) <= 45 * 60));
+// Le côté gauche vient juste après le droit, ou après tout l'enchaînement du côté droit (version 21).
+verifier("Complete sessions end with a long Savasana and every right side has its left side, in the same order",
+    completes.every((f) => {
+        const droite = f.etapes.filter((e) => coteEtape(e) === "R").map((e) => e.posture).join();
+        const gauche = f.etapes.filter((e) => coteEtape(e) === "L").map((e) => e.posture).join();
+        const premierGauche = (posture) => f.etapes.findIndex((e) => coteEtape(e) === "L" && e.posture === posture);
+        const premierDroit = (posture) => f.etapes.findIndex((e) => coteEtape(e) === "R" && e.posture === posture);
+        return f.etapes[f.etapes.length - 1].posture === "savasana" && f.etapes[f.etapes.length - 1].respirations >= 20 &&
+            droite === gauche && f.etapes.filter((e) => coteEtape(e)).every((e) => premierDroit(e.posture) < premierGauche(e.posture));
+    }));
 verifier("The Beginner sessions only use Beginner poses",
-    ["morning-wake-up", "evening-unwind", "gentle-back"].every((id) =>
+    ["morning-wake-up", "evening-unwind", "gentle-back", "hips-lower-back", "shoulders-neck", "sleep-deep-rest", "gentle-flow"].every((id) =>
         FLOWS_DE_BASE.find((f) => f.id === id).etapes.every((e) => trouverPosture(e.posture).niveau === "Beginner")));
 
 // Test 20 : la recherche de postures (recherche.js).
@@ -755,10 +763,11 @@ const soir = new Date(2026, 11, 8, 21, 0);
 verifier("Today: the greeting follows the time of day",
     salutationSelonHeure(matin) === "Good morning" && salutationSelonHeure(new Date(2026, 11, 8, 14)) === "Good afternoon" &&
     salutationSelonHeure(soir) === "Good evening");
-verifier("Today: unknown quiz answers are replaced by the defaults",
-    JSON.stringify(validerReponsesQuiz({ niveau: "Expert", but: "detente", temps: 7 })) ===
-    JSON.stringify({ niveau: "Beginner", but: "detente", temps: 10 }) &&
-    validerReponsesQuiz(null).niveau === "Beginner");
+const anciennesReponses = validerReponsesQuiz({ niveau: "Expert", but: "detente", temps: 7 });
+verifier("Today: unknown quiz answers are replaced by the defaults (old V19 answers still work)",
+    anciennesReponses.niveau === "Beginner" && anciennesReponses.but === "detente" && anciennesReponses.buts.join() === "detente" &&
+    anciennesReponses.temps === 15 && validerReponsesQuiz(null).niveau === "Beginner" &&
+    validerReponsesQuiz({ niveau: "Intermediate" }).niveau === "Intermediate");
 const conseilDebutant = seanceConseillee(FLOWS_DE_BASE, { niveau: "Beginner", but: "detente", temps: 10 }, soir);
 verifier("Today: a beginner who wants to relax in the evening gets a calm Beginner flow",
     conseilDebutant && conseilDebutant.flow.buts.includes("detente") && resumeFlow(conseilDebutant.flow).niveau === "Beginner" &&
@@ -816,6 +825,184 @@ verifier("Voice: the most natural English voice is chosen (Premium, Enhanced, Na
     meilleureVoix(voixTest).name === "Ava (Premium)" && meilleureVoix(voixTest.slice(0, 3)).name === "Samantha");
 verifier("Voice: novelty and non-English voices are never chosen",
     meilleureVoix(voixTest.slice(0, 2)) === null && voixAnglaisesTriees(voixTest).every((v) => v.name !== "Albert" && v.lang.startsWith("en")));
+
+// Test 25 : les familles de variantes (version 20).
+const idsFamilles = FAMILLES_POSTURES.flatMap((famille) => famille.postures);
+verifier("Variations: every family has at least 2 known poses, and a pose is in one family at most",
+    FAMILLES_POSTURES.every((famille) => famille.postures.length >= 2 && famille.postures.every((id) => trouverPosture(id))) &&
+    new Set(idsFamilles).size === idsFamilles.length);
+const variantesNouvelles = ["kickstand-tree", "plank-on-knees", "down-dog-bent-knees", "ardha-navasana", "supported-camel",
+    "side-plank-on-knee", "headstand-prep", "ardha-sarvangasana", "mermaid", "parsva-bakasana", "one-legged-dolphin"];
+verifier("Variations: the new variants are in the library and each belongs to a family",
+    POSTURES.length >= 180 && variantesNouvelles.every((id) => trouverPosture(id) && idsFamilles.includes(id)));
+const variantesArbre = variantesDePosture("vrksasana");
+verifier("Variations: Tree has Kickstand Tree as easier and Half Bound Lotus Forward Bend as more challenging",
+    variantesArbre.famille === "Tree" && variantesArbre.plusFaciles.map((p) => p.id).join() === "kickstand-tree" &&
+    variantesArbre.plusDifficiles.map((p) => p.id).join() === "ardha-baddha-padmottanasana");
+const variantesPlanche = variantesDePosture("phalakasana");
+verifier("Variations: a lower level is always easier, a higher level always more challenging",
+    variantesPlanche.plusFaciles.some((p) => p.id === "plank-on-knees") && variantesPlanche.plusDifficiles.some((p) => p.id === "chaturanga") &&
+    FAMILLES_POSTURES.every((famille) => famille.postures.every((id) => {
+        const v = variantesDePosture(id);
+        const niveau = NIVEAUX.indexOf(trouverPosture(id).niveau);
+        return v.plusFaciles.every((p) => NIVEAUX.indexOf(p.niveau) <= niveau) &&
+            v.plusDifficiles.every((p) => NIVEAUX.indexOf(p.niveau) >= niveau) &&
+            v.plusFaciles.length + v.plusDifficiles.length === famille.postures.length - 1;
+    })));
+verifier("Variations: a pose without a family (or an unknown id) has no variations",
+    variantesDePosture("savasana") === null && variantesDePosture("not-a-pose") === null);
+
+function trouverFlowTest(id) {
+    return FLOWS_DE_BASE.find((f) => f.id === id);
+}
+
+// Test 26 : version 21 — le pantin, les styles Vinyasa / Hatha et le profil de pratique.
+const pointsDroits = completerPoints(trouverPosture("samasthiti").avatar);
+verifier("Figure: without a 'taille', the waist is halfway between hips and shoulders; backbends have their own",
+    Math.abs(pointsDroits.taille[1] - (pointsDroits.epaule[1] + pointsDroits.hanche[1]) / 2) < 0.01 &&
+    ["urdhva-dhanurasana", "ustrasana", "bhujangasana", "marjaryasana"].every((id) => Array.isArray(trouverPosture(id).avatar.taille)));
+const bustes = contoursBusteDeFace(completerPoints(trouverPosture("virabhadrasana-2").avatarFace));
+verifier("Figure: from the front, the woman has a narrower waist and the man wider shoulders",
+    bustes.neutre.length === 4 && bustes.femme.length === 6 && bustes.homme.length === 4 &&
+    Math.abs(bustes.homme[1][0] - bustes.homme[0][0]) > Math.abs(bustes.neutre[1][0] - bustes.neutre[0][0]));
+verifier("Figure: woman, man or neutral; anything else is neutral",
+    pantinValide("femme") === "femme" && pantinValide("homme") === "homme" && pantinValide("robot") === "neutre" && pantinValide(null) === "neutre");
+const svgPantin = dessinerAvatar(trouverPosture("utkatasana").avatar);
+verifier("Figure: the side view draws two torso parts and both hair styles (CSS shows the chosen one)",
+    svgPantin.querySelectorAll(".torse-bas, .torse-haut").length === 2 && svgPantin.querySelectorAll(".cheveux-femme, .cheveux-homme").length === 2);
+
+verifier("Styles: every base flow says if it is Vinyasa or Hatha",
+    FLOWS_DE_BASE.every((f) => STYLES_FLOW[f.style]) && styleFlow(sunA) === "vinyasa" && styleFlow(trouverFlowTest("evening-unwind")) === "hatha");
+verifier("Styles: the style of a new flow is guessed from its holds",
+    styleFlow({ etapes: [1, 1, 1, 2, 5].map((respirations) => ({ posture: "samasthiti", respirations })) }) === "vinyasa" &&
+    styleFlow({ etapes: [5, 8, 5, 1, 10].map((respirations) => ({ posture: "samasthiti", respirations })) }) === "hatha" &&
+    styleFlow({ etapes: [] }) === "hatha");
+const etapesStyle = (liste) => liste.map(([posture, respirations]) => ({ posture, respirations }));
+verifier("Styles: a Vinyasa flow can hold poses for several breaths (the Chaturanga → Upward Dog → Downward Dog link counts)",
+    styleFlow({ etapes: etapesStyle([["samasthiti", 1], ["chaturanga", 1], ["chien-tete-en-haut", 1], ["chien-tete-en-bas", 5],
+        ["guerrier-1", 5], ["virabhadrasana-2", 5], ["utthita-trikonasana", 5], ["vrksasana", 5], ["savasana", 10]]) }) === "vinyasa" &&
+    FLOWS_DE_BASE.filter((f) => f.style === "hatha").every((f) => styleFlow({ etapes: f.etapes }) === "hatha"));
+const vinyasaSansTenue = etapesStyle(["samasthiti", "urdhva-hastasana", "uttanasana", "ardha-uttanasana", "chaturanga",
+    "chien-tete-en-haut", "chien-tete-en-bas", "utkatasana", "guerrier-1"].map((id) => [id, 1]));
+const vinyasaAvecTenues = vinyasaSansTenue.map((etape) => ["chien-tete-en-bas", "guerrier-1"].includes(etape.posture) ? { ...etape, respirations: 5 } : etape);
+verifier("Flow advice: a Vinyasa flow with no held pose gets a tip to hold a few poses for 3 to 5 breaths",
+    conseilsPourFlow(vinyasaSansTenue).some((c) => c.texte.startsWith("Vinyasa doesn't mean always moving")) &&
+    !conseilsPourFlow(vinyasaAvecTenues).some((c) => c.texte.startsWith("Vinyasa doesn't mean always moving")));
+verifier("Styles: 'Auto' breath follows the style (Vinyasa 2.5 s, Hatha 4 s), a chosen pace wins, Ashtanga keeps 8 s",
+    rythmeDuFlow(sunA, RYTHME_AUTO) === 2.5 && rythmeDuFlow(trouverFlowTest("evening-unwind"), RYTHME_AUTO) === 4 &&
+    rythmeDuFlow(trouverFlowTest("evening-unwind"), 5) === 5 && rythmeDuFlow(primaire, 2.5) === 8 &&
+    reglageRythmeValide(null) === RYTHME_AUTO && reglageRythmeValide("auto") === RYTHME_AUTO && reglageRythmeValide("4") === 4);
+verifier("Styles: the guided relaxation stays 5 minutes long",
+    Math.round(dureeFlow(trouverFlowTest("guided-relaxation")) / 60) === 5);
+
+const profilTest = validerReponsesQuiz({ experience: "plus-2-ans", frequence: 6, temps: 20, buts: ["force", "inconnu", "dos"],
+    moment: "soir", style: "vinyasa", zones: ["genoux", "orteils"], pantin: "femme" });
+verifier("Profile: answers are checked; the level comes from the experience",
+    profilTest.niveau === "Advanced" && profilTest.buts.join() === "force,dos" && profilTest.zones.join() === "genoux" &&
+    profilTest.pantin === "femme" && profilTest.style === "vinyasa" &&
+    niveauSelonProfil("debut", 6) === "Beginner" && niveauSelonProfil("6-mois-2-ans", 2) === "Intermediate" && niveauSelonProfil("plus-2-ans", 4) === "Intermediate");
+verifier("Profile: knees to go easy on → poses whose precautions talk about the knees are flagged",
+    zonesAMenagerPour(trouverPosture("supta-virasana"), ["genoux"]).join() === "genoux" &&
+    zonesAMenagerPour(trouverPosture("samasthiti"), ["genoux", "poignets"]).length === 0 &&
+    zonesAMenagerPour(trouverPosture("phalakasana"), ["poignets"]).join() === "poignets");
+const poseDouce = postureDuJour(POSTURES, matin, "Advanced", ["genoux", "poignets", "cou"]);
+verifier("Profile: today's pose avoids the areas to go easy on",
+    poseDouce && zonesAMenagerPour(poseDouce, ["genoux", "poignets", "cou"]).length === 0);
+verifier("Profile: a Hatha lover gets a Hatha session when the rest is equal",
+    styleFlow(seanceConseillee(FLOWS_DE_BASE, { experience: "debut", temps: 20, style: "hatha", buts: [] }, matin).flow) === "hatha");
+const planDebutant = planDeDepart(FLOWS_DE_BASE, { experience: "debut", frequence: 4, temps: 10, buts: ["detente"], style: "hatha" });
+verifier("First 2 weeks: 3 sessions a week for '3-4 times', only beginner flows, existing flows, gentle start",
+    planDebutant.id === ID_PLAN_DEPART && planDebutant.jours.length === 6 &&
+    planDebutant.jours.every((j) => FLOWS_DE_BASE.some((f) => f.id === j.flow) && niveauDuFlow(trouverFlowTest(j.flow)) === 0) &&
+    new Set(planDebutant.jours.map((j) => j.flow)).size >= 2);
+verifier("First 2 weeks: 2 or 5 sessions a week, and the plan is found like a program",
+    planDeDepart(FLOWS_DE_BASE, { frequence: 2 }).jours.length === 4 && planDeDepart(FLOWS_DE_BASE, { frequence: 6 }).jours.length === 10 &&
+    trouverProgramme(ID_PLAN_DEPART, planDebutant) === planDebutant && trouverProgramme("back-5", planDebutant).id === "back-5" &&
+    trouverProgramme(ID_PLAN_DEPART) === null);
+
+// Test 27 : la main qui tient le pied, et les postures sur le dos (remarques de Kevin).
+const distanceTest = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const tenues = POSTURES.filter((p) => p.avatar.tient);
+verifier("Figure: every hand that holds a foot (or ankle, knee) is exactly on it, with an elbow of the right length",
+    tenues.length >= 25 && tenues.every((p) => {
+        const points = completerPoints(p.avatar);
+        return Object.entries(p.avatar.tient).every(([main, cible]) => {
+            const epaule = points[main === "main" ? "epaule" : "epaule2"];
+            const coude = points[main === "main" ? "coude" : "coude2"];
+            const ok = distanceTest(points[main], points[cible]) < 0.01;
+            const bras = distanceTest(epaule, coude);
+            return ok && bras > LONGUEUR_BRAS - 0.2 && bras < LONGUEUR_BRAS * 1.25 && !("tient" in points);
+        });
+    }));
+verifier("Figure: holding a foot never needs an arm stretched more than 20%",
+    tenues.every((p) => Object.entries(p.avatar.tient).every(([main, cible]) => {
+        const points = completerPoints(p.avatar);
+        return distanceTest(points[main === "main" ? "epaule" : "epaule2"], points[cible]) <= (LONGUEUR_BRAS + LONGUEUR_AVANT_BRAS) * 1.2;
+    })));
+verifier("Figure: on the left side, the hand still holds the right foot",
+    (() => {
+        const gauche = avatarPourCote(trouverPosture("natarajasana").avatar, "L");
+        return distanceTest(gauche.main, gauche.cheville) < 0.01 || distanceTest(gauche.main2, gauche.cheville2) < 0.01;
+    })());
+const surLeDos = ["savasana", "supta-padangusthasana", "supta-matsyendrasana", "ananda-balasana", "supta-kapotasana",
+    "setu-bandha-sarvangasana", "bridge-lifts", "viparita-karani", "supta-baddha-konasana", "apanasana"];
+verifier("Figure: lying on the back, the head and shoulders rest on the floor",
+    surLeDos.every((id) => trouverPosture(id).avatar.tete[1] >= 88 && trouverPosture(id).avatar.epaule[1] >= 88));
+const charrue = trouverPosture("halasana").avatar;
+verifier("Figure: in Plough, the legs go over the head (head and feet on the same side of the shoulders)",
+    Math.sign(charrue.tete[0] - charrue.epaule[0]) === Math.sign(charrue.pied[0] - charrue.epaule[0]) && charrue.pied[1] >= 90);
+
+// Test 28 : durées de 15 min à plus d'une heure, séances composées, programmes vérifiés.
+verifier("Profile: time choices are 15 min, 30 min, 1 hour and more; old answers move to the nearest one",
+    QUESTIONS_QUIZ.find((q) => q.id === "temps").reponses.map((r) => r.valeur).join() === "15,30,60,90" &&
+    validerReponsesQuiz({ temps: 10 }).temps === 15 && validerReponsesQuiz({ temps: 20 }).temps === 30 && validerReponsesQuiz({ temps: 60 }).temps === 60);
+const blocsTest = [{ flow: trouverFlowTest("morning-wake-up"), tours: 1 }, { flow: trouverFlowTest("evening-unwind"), tours: 1 }];
+const seanceComposee = combinerFlows(blocsTest);
+verifier("Long sessions: flows in a row keep one starting position and one Savasana, at the end",
+    seanceComposee.etapes.length === blocsTest[0].flow.etapes.length - 1 + blocsTest[1].flow.etapes.length &&
+    seanceComposee.etapes.filter((e) => e.posture === "savasana").length === 1 &&
+    seanceComposee.etapes[seanceComposee.etapes.length - 1].posture === "savasana" &&
+    seanceComposee.titre === "Morning Wake-Up + Evening Unwind");
+verifier("Long sessions: the address of a session made of several flows can be read back",
+    JSON.stringify(blocsDeSeanceComposee(seanceComposee.id)) === JSON.stringify([{ flow: "morning-wake-up", tours: 1 }, { flow: "evening-unwind", tours: 1 }]) &&
+    blocsDeSeanceComposee("sun-a") === null && blocsDeSeanceComposee("seance:") === null);
+const minutesPlan = (plan) => plan.jours.map((jour) => respirationsFlow(seanceDuJour(jour, FLOWS_DE_BASE)) * rythmeDuFlow(seanceDuJour(jour, FLOWS_DE_BASE), RYTHME_AUTO) / 60);
+const planUneHeure = planDeDepart(FLOWS_DE_BASE, { experience: "6-mois-2-ans", frequence: 4, temps: 60 });
+verifier("First 2 weeks: with 1 hour, each session lasts about an hour (several flows in a row)",
+    minutesPlan(planUneHeure).every((m) => m >= 45 && m <= 75) && planUneHeure.jours.some((jour) => jour.blocs.length > 1));
+verifier("First 2 weeks: the minutes announced on the card are the real ones",
+    [15, 30, 60, 90].every((temps) => {
+        const plan = planDeDepart(FLOWS_DE_BASE, { experience: "debut", frequence: 2, temps });
+        const reelles = minutesPlan(plan).map(Math.round);
+        const nombres = plan.description.match(/(\d+)(?:–(\d+))? min/);
+        const bas = Number(nombres[1]);
+        const haut = Number(nombres[2] || nombres[1]);
+        return reelles.every((m) => (nombres[2] ? m >= bas && m <= haut : Math.abs(m - bas) <= 3));
+    }));
+verifier("Programs: every day opens an existing session, and Practice counts it as that day",
+    [...PROGRAMMES, planUneHeure].every((programme) => programme.jours.every((jour, i) => {
+        const seance = seanceDuJour(jour, FLOWS_DE_BASE);
+        const adresse = new URLSearchParams(adresseJourProgramme(programme, i).split("?")[1]);
+        return seance && seance.id === idSeanceDuJour(jour) && adresse.get("flow") === idSeanceDuJour(jour) && adresse.get("jour") === String(i);
+    })));
+verifier("Today: the chosen program is shown with its next day",
+    programmeEnCours({ actif: "back-5", suivis: { "back-5": { debut: "2026-12-01", faits: [{ jour: 0, date: "2026-12-01" }] } } }, matin).jour === 1 &&
+    programmeEnCours({ actif: "back-5", suivis: {} }, matin).total === 5 &&
+    programmeEnCours({ actif: null }, matin) === null && programmeEnCours({ actif: "inconnu" }, matin) === null);
+
+// Test 29 : le questionnaire n'enferme pas — la séance du jour suit aussi l'historique.
+const profilVariete = { experience: "debut", temps: 15, buts: ["detente"], style: "hatha" };
+const sansHistorique = seanceConseillee(FLOWS_DE_BASE, profilVariete, soir);
+const hier = new Date(soir.getTime() - 24 * 3600 * 1000).toISOString();
+const avecHistorique = seanceConseillee(FLOWS_DE_BASE, profilVariete, soir, [{ date: hier, flowId: sansHistorique.flow.id }]);
+verifier("Today: the flow practised yesterday isn't suggested again today (variety beyond the profile)",
+    avecHistorique.flow.id !== sansHistorique.flow.id &&
+    seanceConseillee(FLOWS_DE_BASE, profilVariete, soir, [{ date: "2026-01-01", flowId: sansHistorique.flow.id }]).flow.id === sansHistorique.flow.id);
+verifier("Today: a flow done inside a longer session also counts as practised",
+    foisRecentes("evening-unwind", [{ date: hier, flowId: "seance:morning-wake-upx1+evening-unwindx1" }], soir) === 1 &&
+    foisRecentes("sun-a", [{ date: hier, flowId: "seance:morning-wake-upx1+evening-unwindx1" }], soir) === 0);
+verifier("Welcome: skipping the questionnaire gives the default profile",
+    validerReponsesQuiz({ passe: true }).niveau === "Beginner" && validerReponsesQuiz({ passe: true }).temps === 15);
 
 async function testsAsynchrones() {
     const faux = creerFauxClient("utilisateur-1");

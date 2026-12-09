@@ -175,7 +175,7 @@ const POSTURES = [
         types: ["Forward Bend"],
         position: "Standing",
         series: ["Sun Salutation A", "Sun Salutation B"],
-        avatar: { tete: [64, 83], epaule: [60, 74], hanche: [46, 54], coude: [58, 84], main: [55, 93], genou: [49, 73], cheville: [50, 92], pied: [57, 93] },
+        avatar: { taille: [55, 61], tete: [64, 83], epaule: [60, 74], hanche: [46, 54], coude: [58, 84], main: [55, 93], genou: [49, 73], cheville: [50, 92], pied: [57, 93] },
         alignement: [
             { mesure: "hanche", min: 0, max: 60, siTropGrand: "Fold deeper from the hips" },
             { mesure: "genou", min: 150, max: 180, siTropPetit: "Straighten your legs a little more", siTropGrand: "Straighten your legs a little more" },
@@ -281,7 +281,7 @@ const POSTURES = [
         types: ["Backbend"],
         position: "Floor",
         series: ["Sun Salutation A", "Sun Salutation B"],
-        avatar: { tete: [73, 59], epaule: [68, 68], hanche: [48, 82], coude: [68, 80], main: [68, 92], genou: [32, 86], cheville: [16, 90], pied: [10, 93] },
+        avatar: { taille: [58, 78], tete: [73, 59], epaule: [68, 68], hanche: [48, 82], coude: [68, 80], main: [68, 92], genou: [32, 86], cheville: [16, 90], pied: [10, 93] },
         alignement: [
             { mesure: "coude", min: 160, max: 180, siTropPetit: "Straighten your arms", siTropGrand: "Straighten your arms" },
             { mesure: "genou", min: 150, max: 180, siTropPetit: "Keep your legs straight", siTropGrand: "Keep your legs straight" },
@@ -389,7 +389,7 @@ const POSTURES = [
         types: ["Forward Bend"],
         position: "Standing",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [55, 81], epaule: [52, 70], hanche: [39, 51], coude: [50, 82], main: [49, 93], genou: [39, 69], cheville: [39, 87], pied: [46, 87] },
+        avatar: { tete: [55, 81], epaule: [52, 70], hanche: [39, 51], coude: [50, 82], main: [49, 93], genou: [39, 69], cheville: [39, 87], pied: [46, 87], tient: { main: "pied" } },
     },
     {
         id: "padahastasana",
@@ -644,7 +644,7 @@ const POSTURES = [
         types: ["Balance", "Forward Bend"],
         position: "Standing",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [35, 22], epaule: [35, 33], hanche: [35, 57], coude: [45, 39], main: [56, 42], genou: [53, 57], cheville: [71, 57], pied: [71, 50], coude2: [35, 45], main2: [35, 56], genou2: [35, 75], cheville2: [35, 93], pied2: [42, 93] },
+        avatar: { tete: [46, 23], epaule: [42, 34], hanche: [35, 57], coude: [55, 37], main: [70, 38], genou: [52, 51], cheville: [69, 45], pied: [70, 38], coude2: [40, 46], main2: [37, 55], genou2: [35, 75], cheville2: [35, 93], pied2: [42, 93], tient: { main: "pied" } },
     },
     {
         id: "ardha-baddha-padmottanasana",
@@ -807,7 +807,7 @@ const POSTURES = [
         types: ["Backbend", "Balance"],
         position: "Standing",
         series: [],
-        avatar: { tete: [66, 32], epaule: [59, 40], hanche: [42, 57], coude: [68, 32], main: [77, 25], genou: [42, 75], cheville: [42, 93], pied: [49, 93], coude2: [47, 42], main2: [38, 37], genou2: [25, 63], cheville2: [23, 45], pied2: [27, 39] },
+        avatar: { taille: [52, 51], tete: [66, 32], epaule: [59, 40], hanche: [42, 57], coude: [68, 32], main: [77, 25], genou: [42, 75], cheville: [42, 93], pied: [49, 93], coude2: [47, 42], main2: [36, 45], genou2: [27, 60], cheville2: [36, 45], pied2: [40, 40], tient: { main2: "cheville2" } },
     },
     {
         id: "garudasana",
@@ -1001,7 +1001,7 @@ const POSTURES = [
         types: ["Forward Bend"],
         position: "Seated",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [58, 75], epaule: [48, 79], hanche: [29, 93], coude: [60, 77], main: [71, 77], genou: [47, 93], cheville: [65, 93], pied: [65, 86] },
+        avatar: { taille: [37, 83], tete: [58, 75], epaule: [48, 79], hanche: [29, 93], coude: [60, 77], main: [71, 77], genou: [47, 93], cheville: [65, 93], pied: [65, 86], tient: { main: "pied" } },
     },
     {
         id: "purvottanasana",
@@ -1032,7 +1032,7 @@ const POSTURES = [
         types: ["Backbend"],
         position: "Floor",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [16, 76], epaule: [26, 70], hanche: [49, 76], coude: [27, 82], main: [28, 93], genou: [66, 81], cheville: [84, 86], pied: [90, 89] },
+        avatar: { taille: [37.5, 71], tete: [16, 76], epaule: [26, 70], hanche: [49, 76], coude: [27, 82], main: [28, 93], genou: [66, 81], cheville: [84, 86], pied: [90, 89] },
     },
     {
         id: "ardha-baddha-padma-paschimottanasana",
@@ -1094,7 +1094,7 @@ const POSTURES = [
         types: ["Forward Bend"],
         position: "Seated",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [62, 71], epaule: [52, 76], hanche: [32, 90], coude: [64, 74], main: [75, 74], genou: [50, 90], cheville: [68, 90], pied: [68, 83], genou2: [50, 91], cheville2: [32, 93], pied2: [25, 93] },
+        avatar: { tete: [62, 71], epaule: [52, 76], hanche: [32, 90], coude: [64, 74], main: [75, 74], genou: [50, 90], cheville: [68, 90], pied: [68, 83], genou2: [50, 91], cheville2: [32, 93], pied2: [25, 93], tient: { main: "pied" } },
     },
     {
         id: "janu-sirsasana",
@@ -1125,7 +1125,7 @@ const POSTURES = [
         types: ["Forward Bend", "Hip Opening"],
         position: "Seated",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [62, 70], epaule: [52, 75], hanche: [33, 88], coude: [64, 72], main: [75, 72], genou: [51, 88], cheville: [69, 88], pied: [69, 81], genou2: [50, 93], cheville2: [32, 93], pied2: [25, 93] },
+        avatar: { tete: [62, 70], epaule: [52, 75], hanche: [33, 88], coude: [64, 72], main: [75, 72], genou: [51, 88], cheville: [69, 88], pied: [69, 81], genou2: [50, 93], cheville2: [32, 93], pied2: [25, 93], tient: { main: "pied" } },
     },
     {
         id: "marichyasana-a",
@@ -1412,7 +1412,7 @@ const POSTURES = [
         types: ["Forward Bend"],
         position: "Floor",
         series: [],
-        avatar: { tete: [66, 87], epaule: [57, 81], hanche: [34, 72], coude: [68, 84], main: [79, 84], genou: [46, 86], cheville: [28, 86], pied: [21, 86] },
+        avatar: { taille: [45, 73], tete: [66, 87], epaule: [57, 81], hanche: [34, 72], coude: [68, 84], main: [79, 84], genou: [46, 86], cheville: [28, 86], pied: [21, 86] },
     },
     {
         id: "phalakasana",
@@ -1511,7 +1511,7 @@ const POSTURES = [
         types: ["Forward Bend"],
         position: "Floor",
         series: [],
-        avatar: { tete: [75, 78], epaule: [69, 69], hanche: [46, 75], coude: [69, 81], main: [69, 92], genou: [44, 93], cheville: [26, 93], pied: [19, 93] },
+        avatar: { taille: [57.5, 67], tete: [75, 78], epaule: [69, 69], hanche: [46, 75], coude: [69, 81], main: [69, 92], genou: [44, 93], cheville: [26, 93], pied: [19, 93] },
     },
     {
         id: "bitilasana",
@@ -1542,7 +1542,7 @@ const POSTURES = [
         types: ["Backbend"],
         position: "Floor",
         series: [],
-        avatar: { tete: [75, 62], epaule: [68, 70], hanche: [44, 68], coude: [69, 82], main: [69, 93], genou: [44, 86], cheville: [26, 86], pied: [19, 86] },
+        avatar: { taille: [56, 72], tete: [75, 62], epaule: [68, 70], hanche: [44, 68], coude: [69, 82], main: [69, 93], genou: [44, 86], cheville: [26, 86], pied: [19, 86] },
     },
     {
         id: "bhujangasana",
@@ -1574,7 +1574,7 @@ const POSTURES = [
         types: ["Backbend"],
         position: "Floor",
         series: [],
-        avatar: { tete: [83, 67], epaule: [76, 76], hanche: [54, 86], coude: [72, 88], main: [82, 93], genou: [36, 86], cheville: [18, 86], pied: [11, 86] },
+        avatar: { taille: [65, 84], tete: [83, 67], epaule: [76, 76], hanche: [54, 86], coude: [72, 88], main: [82, 93], genou: [36, 86], cheville: [18, 86], pied: [11, 86] },
     },
     {
         id: "salabhasana",
@@ -1605,7 +1605,7 @@ const POSTURES = [
         types: ["Backbend"],
         position: "Floor",
         series: [], // Salabhasana appartient à la Série 2 (corrigé en V19)
-        avatar: { tete: [85, 84], epaule: [75, 88], hanche: [51, 93], coude: [63, 89], main: [52, 89], genou: [34, 90], cheville: [16, 88], pied: [9, 87] },
+        avatar: { taille: [63, 92.5], tete: [85, 84], epaule: [75, 88], hanche: [51, 93], coude: [63, 89], main: [52, 89], genou: [34, 90], cheville: [16, 88], pied: [9, 87] },
     },
     {
         id: "dhanurasana",
@@ -1637,7 +1637,7 @@ const POSTURES = [
         types: ["Backbend"],
         position: "Floor",
         series: [],
-        avatar: { tete: [71, 76], epaule: [62, 83], hanche: [40, 93], coude: [51, 86], main: [40, 89], genou: [23, 87], cheville: [34, 72], pied: [39, 68] },
+        avatar: { taille: [51, 92], tete: [71, 76], epaule: [62, 83], hanche: [40, 93], coude: [51, 86], main: [36, 74], genou: [23, 87], cheville: [36, 74], pied: [40, 70], tient: { main: "cheville" } },
     },
     {
         id: "ustrasana",
@@ -1668,7 +1668,7 @@ const POSTURES = [
         types: ["Backbend"],
         position: "Floor",
         series: [],
-        avatar: { tete: [42, 52], epaule: [52, 54], hanche: [64, 75], coude: [48, 65], main: [45, 76], genou: [64, 93], cheville: [46, 93], pied: [39, 93] },
+        avatar: { taille: [67, 62], tete: [46, 63], epaule: [55, 57], hanche: [67, 75], coude: [46, 70], main: [48, 86], genou: [64, 93], cheville: [48, 86], pied: [42, 93], tient: { main: "cheville" } },
     },
     {
         id: "eka-pada-rajakapotasana",
@@ -1763,7 +1763,7 @@ const POSTURES = [
         types: ["Backbend"],
         position: "Floor",
         series: [],
-        avatar: { tete: [24, 79], epaule: [35, 79], hanche: [58, 70], coude: [47, 81], main: [58, 81], genou: [75, 75], cheville: [75, 93], pied: [82, 93] },
+        avatar: { taille: [46, 81], tete: [23, 89], epaule: [34, 90], hanche: [56, 76], coude: [46, 91], main: [58, 92], genou: [73, 71], cheville: [77, 91], pied: [84, 93] },
     },
     {
         id: "urdhva-dhanurasana",
@@ -1795,7 +1795,7 @@ const POSTURES = [
         types: ["Backbend"],
         position: "Floor",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [34, 81], epaule: [36, 70], hanche: [56, 56], coude: [34, 82], main: [33, 93], genou: [66, 71], cheville: [65, 89], pied: [72, 89] },
+        avatar: { taille: [46, 57], tete: [34, 81], epaule: [36, 70], hanche: [56, 56], coude: [34, 82], main: [33, 93], genou: [66, 71], cheville: [65, 89], pied: [72, 89] },
     },
     {
         id: "supta-padangusthasana",
@@ -1826,7 +1826,7 @@ const POSTURES = [
         types: ["Forward Bend", "Hip Opening"],
         position: "Floor",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [18, 87], epaule: [28, 87], hanche: [52, 87], coude: [34, 77], main: [37, 66], genou: [54, 69], cheville: [56, 51], pied: [63, 51], coude2: [40, 87], main2: [52, 87], genou2: [70, 87], cheville2: [88, 87], pied2: [88, 80] },
+        avatar: { tete: [18, 89], epaule: [29, 90], hanche: [53, 90], coude: [33, 77], main: [32, 61], genou: [43, 75], cheville: [32, 61], pied: [27, 57], coude2: [41, 91], main2: [52, 92], genou2: [71, 90], cheville2: [89, 90], pied2: [90, 83], tient: { main: "cheville" } },
     },
     {
         id: "supta-matsyendrasana",
@@ -1857,7 +1857,7 @@ const POSTURES = [
         types: ["Twist"],
         position: "Floor",
         series: [],
-        avatar: { tete: [20, 67], epaule: [31, 67], hanche: [55, 67], coude: [20, 61], main: [9, 59], genou: [73, 67], cheville: [91, 67], pied: [91, 60], coude2: [20, 73], main2: [9, 75], genou2: [70, 76], cheville2: [64, 93], pied2: [71, 93] },
+        avatar: { tete: [18, 89], epaule: [29, 90], hanche: [53, 90], coude: [40, 85], main: [51, 82], coude2: [41, 91], main2: [52, 92], genou: [66, 77], cheville: [57, 87], pied: [53, 91], genou2: [71, 90], cheville2: [89, 90], pied2: [90, 83] },
     },
     {
         id: "salamba-sarvangasana",
@@ -1889,7 +1889,7 @@ const POSTURES = [
         types: ["Inversion"],
         position: "Floor",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [52, 87], epaule: [42, 87], hanche: [42, 63], coude: [53, 85], main: [52, 74], genou: [42, 45], cheville: [42, 27], pied: [42, 20] },
+        avatar: { tete: [52, 88], epaule: [42, 88], hanche: [42, 64], coude: [30, 89], main: [36, 75], genou: [42, 46], cheville: [42, 28], pied: [42, 21] },
     },
     {
         id: "halasana",
@@ -1921,7 +1921,7 @@ const POSTURES = [
         types: ["Inversion", "Forward Bend"],
         position: "Floor",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [72, 87], epaule: [61, 85], hanche: [57, 61], coude: [73, 85], main: [84, 85], genou: [40, 68], cheville: [23, 74], pied: [16, 76] },
+        avatar: { taille: [60, 76], tete: [48, 89], epaule: [60, 89], hanche: [56, 64], coude: [72, 91], main: [84, 92], genou: [40, 73], cheville: [24, 83], pied: [17, 91] },
     },
     {
         id: "matsyasana",
@@ -1952,7 +1952,7 @@ const POSTURES = [
         types: ["Backbend"],
         position: "Floor",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [20, 87], epaule: [28, 79], hanche: [50, 87], coude: [39, 83], main: [50, 83], genou: [68, 87], cheville: [86, 87], pied: [86, 80] },
+        avatar: { taille: [39, 81], tete: [20, 89], epaule: [28, 81], hanche: [50, 90], coude: [39, 85], main: [50, 87], genou: [68, 90], cheville: [86, 90], pied: [86, 83] },
     },
     {
         id: "sirsasana",
@@ -2242,7 +2242,7 @@ const POSTURES = [
         types: ["Inversion", "Forward Bend"],
         position: "Floor",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [72, 87], epaule: [61, 85], hanche: [57, 61], coude: [52, 77], main: [42, 80], genou: [42, 68], cheville: [28, 82], pied: [22, 90] },
+        avatar: { taille: [57, 77], tete: [48, 89], epaule: [60, 89], hanche: [51, 66], coude: [47, 82], main: [36, 77], genou: [36, 77], cheville: [22, 87], pied: [16, 92], tient: { main: "genou" } },
     },
     {
         id: "ubhaya-padangusthasana",
@@ -2274,7 +2274,7 @@ const POSTURES = [
         types: ["Balance", "Forward Bend"],
         position: "Seated",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [32, 56], epaule: [34, 67], hanche: [40, 90], coude: [48, 61], main: [60, 54], genou: [52, 72], cheville: [62, 55], pied: [66, 50] },
+        avatar: { tete: [40, 55], epaule: [38, 66], hanche: [42, 90], coude: [48, 60], main: [60, 50], genou: [50, 74], cheville: [57, 57], pied: [60, 50], tient: { main: "pied" } },
     },
     {
         id: "urdhva-mukha-paschimottanasana",
@@ -2306,7 +2306,7 @@ const POSTURES = [
         types: ["Forward Bend", "Balance"],
         position: "Seated",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [50, 56], epaule: [46, 67], hanche: [42, 91], coude: [54, 63], main: [58, 51], genou: [52, 72], cheville: [57, 52], pied: [62, 49] },
+        avatar: { tete: [50, 56], epaule: [46, 67], hanche: [42, 91], coude: [54, 63], main: [58, 51], genou: [52, 72], cheville: [57, 52], pied: [62, 49], tient: { main: "pied" } },
     },
     {
         id: "setu-bandhasana",
@@ -2370,7 +2370,7 @@ const POSTURES = [
         types: ["Inversion", "Forward Bend"],
         position: "Floor",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [72, 87], epaule: [61, 85], hanche: [57, 61], coude: [73, 85], main: [84, 85], genou: [69, 79], cheville: [86, 90], pied: [92, 91] },
+        avatar: { taille: [62, 72], tete: [72, 87], epaule: [61, 85], hanche: [57, 61], coude: [73, 85], main: [84, 85], genou: [69, 79], cheville: [86, 90], pied: [92, 91] },
     },
     {
         id: "urdhva-padmasana",
@@ -2657,7 +2657,7 @@ const POSTURES = [
         types: ["Hip Opening"],
         position: "Floor",
         series: [],
-        avatar: { tete: [19, 90], epaule: [30, 90], hanche: [52, 90], coude: [33, 78], main: [39, 62], genou: [36, 78], cheville: [38, 60], pied: [45, 58] },
+        avatar: { tete: [19, 89], epaule: [30, 90], hanche: [52, 90], coude: [28, 76], main: [38, 63], genou: [36, 80], cheville: [38, 63], pied: [45, 61], tient: { main: "cheville" } },
     },
     {
         id: "viparita-karani",
@@ -2721,7 +2721,7 @@ const POSTURES = [
         types: ["Forward Bend"],
         position: "Floor",
         series: [],
-        avatar: { tete: [20, 90], epaule: [31, 90], hanche: [55, 90], coude: [38, 80], main: [48, 73], genou: [44, 72], cheville: [60, 77], pied: [64, 72] },
+        avatar: { tete: [20, 90], epaule: [31, 90], hanche: [55, 90], coude: [38, 80], main: [48, 73], genou: [44, 72], cheville: [60, 77], pied: [64, 72], tient: { main: "genou" } },
     },
     {
         id: "viparita-virabhadrasana",
@@ -2947,7 +2947,7 @@ const POSTURES = [
         types: ["Backbend"],
         position: "Floor",
         series: [],
-        avatar: { tete: [80, 70], epaule: [72, 79], hanche: [50, 90], coude: [72, 91], main: [86, 92], genou: [32, 91], cheville: [14, 91], pied: [8, 91] },
+        avatar: { taille: [61, 86.5], tete: [80, 70], epaule: [72, 79], hanche: [50, 90], coude: [72, 91], main: [86, 92], genou: [32, 91], cheville: [14, 91], pied: [8, 91] },
     },
     {
         id: "parsva-balasana",
@@ -3173,7 +3173,7 @@ const POSTURES = [
         types: ["Balance", "Twist"],
         position: "Standing",
         series: [],
-        avatar: { tete: [37, 22], epaule: [35, 33], hanche: [35, 57], coude: [45, 40], main: [56, 44], coude2: [28, 39], main2: [20, 42], genou: [53, 57], cheville: [71, 57], pied: [71, 50], genou2: [35, 75], cheville2: [35, 93], pied2: [42, 93] },
+        avatar: { tete: [46, 23], epaule: [42, 34], hanche: [35, 57], coude: [31, 39], main: [20, 42], coude2: [55, 37], main2: [70, 38], genou: [52, 51], cheville: [69, 45], pied: [70, 38], genou2: [35, 75], cheville2: [35, 93], pied2: [42, 93], tient: { main2: "pied" } },
     },
     {
         id: "urdhva-prasarita-eka-padasana",
@@ -3237,7 +3237,7 @@ const POSTURES = [
         types: ["Backbend", "Balance"],
         position: "Standing",
         series: [],
-        avatar: { tete: [69, 38], epaule: [60, 44], hanche: [42, 57], coude: [72, 38], main: [83, 33], coude2: [45, 44], main2: [33, 40], genou: [42, 75], cheville: [42, 93], pied: [49, 93], genou2: [25, 60], cheville2: [22, 42], pied2: [26, 37] },
+        avatar: { taille: [52, 53], tete: [69, 38], epaule: [60, 44], hanche: [42, 57], coude: [72, 38], main: [83, 33], coude2: [47, 46], main2: [36, 45], genou: [42, 75], cheville: [42, 93], pied: [49, 93], genou2: [27, 60], cheville2: [36, 45], pied2: [40, 40], tient: { main2: "cheville2" } },
     },
     {
         id: "utthita-tadasana",
@@ -3365,7 +3365,7 @@ const POSTURES = [
         types: ["Forward Bend"],
         position: "Seated",
         series: [],
-        avatar: { tete: [42, 56], epaule: [40, 67], hanche: [40, 91], coude: [50, 62], main: [58, 56], genou: [54, 75], cheville: [62, 57], pied: [66, 52], genou2: [58, 92], cheville2: [40, 93], pied2: [33, 93] },
+        avatar: { tete: [43, 56], epaule: [41, 67], hanche: [40, 91], coude: [50, 62], main: [60, 53], genou: [48, 74], cheville: [56, 58], pied: [60, 53], genou2: [58, 92], cheville2: [40, 93], pied2: [33, 93], tient: { main: "pied" } },
     },
     {
         id: "pasasana",
@@ -3427,7 +3427,7 @@ const POSTURES = [
         types: ["Hip Opening"],
         position: "Seated",
         series: [],
-        avatar: { tete: [46, 52], epaule: [46, 63], hanche: [44, 88], coude: [58, 70], main: [62, 64], genou: [58, 76], cheville: [48, 70], pied: [44, 68], coude2: [50, 74], main2: [50, 70], genou2: [62, 90], cheville2: [46, 92], pied2: [40, 92] },
+        avatar: { tete: [46, 52], epaule: [46, 63], hanche: [44, 88], coude: [58, 70], main: [62, 64], genou: [58, 76], cheville: [48, 70], pied: [44, 68], coude2: [50, 74], main2: [50, 70], genou2: [62, 90], cheville2: [46, 92], pied2: [40, 92], tient: { main: "genou", main2: "cheville" } },
     },
     {
         id: "bharadvajasana",
@@ -3587,7 +3587,7 @@ const POSTURES = [
         types: ["Hip Opening"],
         position: "Seated",
         series: [],
-        avatar: { tete: [36, 56], epaule: [36, 67], hanche: [36, 91], coude: [46, 72], main: [52, 84], genou: [54, 92], cheville: [72, 92], pied: [72, 85], coude2: [28, 62], main2: [32, 56], genou2: [46, 74], cheville2: [34, 60], pied2: [30, 56] },
+        avatar: { tete: [57, 63], epaule: [50, 73], hanche: [36, 91], coude: [60, 80], main: [72, 85], genou: [54, 92], cheville: [72, 92], pied: [72, 85], coude2: [44, 64], main2: [50, 62], genou2: [34, 74], cheville2: [46, 66], pied2: [50, 62], tient: { main: "pied", main2: "cheville2" } },
     },
     {
         id: "bananasana",
@@ -3649,7 +3649,7 @@ const POSTURES = [
         types: ["Balance", "Hip Opening"],
         position: "Floor",
         series: [],
-        avatar: { tete: [16, 78], epaule: [24, 88], hanche: [48, 90], coude: [14, 90], main: [14, 80], genou: [66, 90], cheville: [84, 90], pied: [89, 92], coude2: [34, 76], main2: [44, 64], genou2: [52, 72], cheville2: [52, 52], pied2: [48, 48] },
+        avatar: { tete: [16, 78], epaule: [24, 88], hanche: [48, 90], coude: [14, 90], main: [14, 80], genou: [66, 90], cheville: [84, 90], pied: [89, 92], coude2: [32, 76], main2: [30, 59], genou2: [39, 75], cheville2: [30, 59], pied2: [27, 53], tient: { main2: "cheville2" } },
     },
     {
         id: "ardha-dhanurasana",
@@ -3680,7 +3680,7 @@ const POSTURES = [
         types: ["Backbend"],
         position: "Floor",
         series: [],
-        avatar: { tete: [78, 72], epaule: [70, 80], hanche: [48, 91], coude: [70, 91], main: [84, 92], genou: [30, 92], cheville: [12, 92], pied: [6, 92], coude2: [57, 82], main2: [45, 76], genou2: [30, 90], cheville2: [38, 74], pied2: [42, 70] },
+        avatar: { taille: [59, 88], tete: [78, 72], epaule: [70, 80], hanche: [48, 91], coude: [70, 91], main: [84, 92], genou: [30, 92], cheville: [12, 92], pied: [6, 92], coude2: [57, 82], main2: [42, 77], genou2: [30, 90], cheville2: [42, 77], pied2: [46, 73], tient: { main2: "cheville2" } },
     },
     {
         id: "advasana",
@@ -3774,7 +3774,7 @@ const POSTURES = [
         types: ["Backbend"],
         position: "Floor",
         series: [],
-        avatar: { tete: [82, 74], epaule: [73, 82], hanche: [50, 92], coude: [62, 84], main: [50, 85], genou: [32, 92], cheville: [14, 92], pied: [8, 92] },
+        avatar: { taille: [61.5, 89], tete: [82, 74], epaule: [73, 82], hanche: [50, 92], coude: [62, 84], main: [50, 85], genou: [32, 92], cheville: [14, 92], pied: [8, 92] },
     },
     {
         id: "chakravakasana",
@@ -3898,7 +3898,7 @@ const POSTURES = [
         types: ["Forward Bend"],
         position: "Floor",
         series: [],
-        avatar: { tete: [58, 88], epaule: [56, 78], hanche: [44, 60], coude: [46, 82], main: [36, 90], genou: [52, 90], cheville: [34, 91], pied: [28, 91] },
+        avatar: { tete: [58, 88], epaule: [56, 78], hanche: [44, 60], coude: [46, 82], main: [36, 90], genou: [52, 90], cheville: [34, 91], pied: [28, 91], tient: { main: "cheville" } },
     },
     {
         id: "dvi-pada-viparita-dandasana",
@@ -3930,7 +3930,7 @@ const POSTURES = [
         types: ["Backbend", "Inversion"],
         position: "Floor",
         series: [],
-        avatar: { tete: [30, 87], epaule: [32, 76], hanche: [56, 62], coude: [26, 91], main: [22, 86], genou: [74, 72], cheville: [86, 90], pied: [92, 92] },
+        avatar: { taille: [44, 64], tete: [30, 87], epaule: [32, 76], hanche: [56, 62], coude: [26, 91], main: [22, 86], genou: [74, 72], cheville: [86, 90], pied: [92, 92] },
     },
     {
         id: "vyaghrasana",
@@ -3961,7 +3961,7 @@ const POSTURES = [
         types: ["Backbend", "Balance"],
         position: "Floor",
         series: [],
-        avatar: { tete: [76, 66], epaule: [68, 70], hanche: [44, 70], coude: [69, 81], main: [69, 92], genou: [44, 91], cheville: [26, 91], pied: [19, 91], genou2: [26, 62], cheville2: [30, 46], pied2: [34, 42], coude2: [58, 60], main2: [44, 50] },
+        avatar: { tete: [76, 66], epaule: [68, 70], hanche: [44, 70], coude: [69, 81], main: [69, 92], genou: [44, 91], cheville: [26, 91], pied: [19, 91], genou2: [28, 64], cheville2: [40, 51], pied2: [45, 48], coude2: [79, 64], main2: [90, 60] },
     },
     {
         id: "camatkarasana",
@@ -3992,7 +3992,7 @@ const POSTURES = [
         types: ["Backbend", "Balance"],
         position: "Floor",
         series: [],
-        avatar: { tete: [74, 60], epaule: [67, 67], hanche: [46, 62], coude: [68, 79], main: [68, 92], genou: [30, 72], cheville: [20, 89], pied: [24, 93], coude2: [60, 56], main2: [52, 46], genou2: [38, 77], cheville2: [40, 92], pied2: [46, 93] },
+        avatar: { taille: [56, 60], tete: [74, 60], epaule: [67, 67], hanche: [46, 62], coude: [68, 79], main: [68, 92], genou: [30, 72], cheville: [20, 89], pied: [24, 93], coude2: [60, 56], main2: [52, 46], genou2: [38, 77], cheville2: [40, 92], pied2: [46, 93] },
     },
     {
         id: "astavakrasana",
@@ -4313,6 +4313,1347 @@ const POSTURES = [
         series: [],
         avatar: { tete: [50, 88], epaule: [50, 77], hanche: [50, 53], coude: [60, 80], main: [60, 92], genou: [50, 35], cheville: [50, 17], pied: [50, 10] },
     },
+    // --- Version 20 : 42 variantes (plus faciles ou plus difficiles) de postures déjà là.
+    // Les familles de variantes sont dans FAMILLES_POSTURES, plus bas. Textes et dessins à nous. ---
+    {
+        id: "parivrtta-utkatasana",
+        nomSanskrit: "Parivrtta Utkatasana",
+        nom: "Revolved Chair",
+        description: "From Chair Pose, bring the hands to prayer and twist, hooking one elbow outside the opposite knee.",
+        niveau: "Beginner",
+        tenue: 5,
+        conseils: [
+            "Sink into Chair first, then twist from the ribs.",
+            "Keep the knees level, side by side.",
+            "Lengthen the spine on each inhale, twist a little on each exhale.",
+        ],
+        bienfaits: [
+            "Strengthens the legs.",
+            "Gently wrings out the spine.",
+        ],
+        alignementCles: [
+            "Knees side by side.",
+            "Weight in the heels.",
+            "Chest open, thumbs near the sternum.",
+        ],
+        precautions: [
+            "Twist less if the lower back or knees complain.",
+        ],
+        zones: ["spine", "knees", "core"],
+        deuxCotes: true,
+        types: ["Twist"],
+        position: "Standing",
+        series: [],
+        avatar: { tete: [66, 40], epaule: [58, 46], hanche: [42, 64], coude: [63, 57], main: [57, 52], coude2: [53, 55], main2: [57, 52], genou: [58, 76], cheville: [50, 92], pied: [58, 93] },
+    },
+    {
+        id: "eka-pada-utkatasana",
+        nomSanskrit: "Eka Pada Utkatasana",
+        nom: "Figure Four",
+        description: "Balance on one bent leg with the other ankle crossed over the standing knee, as if sitting on a chair.",
+        niveau: "Intermediate",
+        tenue: 5,
+        conseils: [
+            "Cross the ankle just above the standing knee, foot flexed.",
+            "Sit the hips back slowly.",
+            "Keep the chest lifted, arms forward or hands at the heart.",
+        ],
+        bienfaits: [
+            "Opens the outer hip.",
+            "Builds balance and leg strength.",
+        ],
+        alignementCles: [
+            "Standing knee over the ankle.",
+            "Lifted foot flexed.",
+            "Hips level.",
+        ],
+        precautions: [
+            "Stay higher or keep a hand on a wall if balance is hard.",
+            "Avoid with knee pain in the crossed leg.",
+        ],
+        zones: ["hips", "knees"],
+        deuxCotes: true,
+        types: ["Balance", "Hip Opening"],
+        position: "Standing",
+        series: [],
+        avatar: { tete: [56, 31], epaule: [52, 42], hanche: [42, 64], coude: [62, 38], main: [71, 33], genou: [58, 64], cheville: [60, 73], pied: [66, 72], genou2: [58, 76], cheville2: [50, 92], pied2: [58, 93] },
+    },
+    {
+        id: "ragdoll-fold",
+        nomSanskrit: "Uttanasana (variation)",
+        nom: "Ragdoll Fold",
+        description: "A relaxed standing forward fold with soft knees, holding the opposite elbows.",
+        niveau: "Beginner",
+        tenue: 6,
+        conseils: [
+            "Bend the knees as much as you need.",
+            "Hold opposite elbows and let the head hang.",
+            "Sway gently from side to side if it feels good.",
+        ],
+        bienfaits: [
+            "Releases the back and neck.",
+            "A gentle way to stretch the hamstrings.",
+        ],
+        alignementCles: [
+            "Knees soft.",
+            "Neck relaxed.",
+            "Weight slightly forward on the feet.",
+        ],
+        precautions: [
+            "Roll up slowly to avoid dizziness.",
+            "Avoid with high blood pressure or glaucoma.",
+        ],
+        zones: ["hamstrings", "spine", "neck"],
+        deuxCotes: false,
+        types: ["Forward Bend"],
+        position: "Standing",
+        series: [],
+        avatar: { taille: [55, 61], tete: [62, 83], epaule: [60, 72], hanche: [44, 56], coude: [63, 83], main: [55, 85], coude2: [56, 84], main2: [64, 84], genou: [56, 72], cheville: [50, 92], pied: [57, 93] },
+    },
+    {
+        id: "parivrtta-uttanasana",
+        nomSanskrit: "Parivrtta Uttanasana",
+        nom: "Revolved Forward Fold",
+        description: "In a forward fold, one hand stays on the floor while the other arm opens up to the sky.",
+        niveau: "Beginner",
+        tenue: 5,
+        conseils: [
+            "Bend the knees if the hand doesn't reach the floor.",
+            "Turn from the ribs, not the neck.",
+            "Keep the hips level.",
+        ],
+        bienfaits: [
+            "Stretches the hamstrings and upper back.",
+            "Opens the shoulders.",
+        ],
+        alignementCles: [
+            "Hand under the shoulder.",
+            "Hips level.",
+            "Top arm in line with the bottom arm.",
+        ],
+        precautions: [
+            "Come up slowly.",
+            "Avoid with low back injuries.",
+        ],
+        zones: ["hamstrings", "spine", "shoulders"],
+        deuxCotes: true,
+        types: ["Forward Bend", "Twist"],
+        position: "Standing",
+        series: [],
+        avatar: { tete: [65, 82], epaule: [60, 74], hanche: [46, 54], coude: [60, 84], main: [60, 93], coude2: [60, 62], main2: [60, 51], genou: [49, 73], cheville: [50, 92], pied: [57, 93] },
+    },
+    {
+        id: "down-dog-bent-knees",
+        nomSanskrit: "Adho Mukha Svanasana (variation)",
+        nom: "Downward Dog with Bent Knees",
+        description: "Downward Dog with the knees bent and the heels lifted, so the back can stay long.",
+        niveau: "Beginner",
+        tenue: 5,
+        conseils: [
+            "Bend the knees generously and lift the heels.",
+            "Send the hips up and back.",
+            "Press the hands down and lengthen the spine.",
+        ],
+        bienfaits: [
+            "Lengthens the spine without forcing the hamstrings.",
+            "Strengthens the arms and shoulders.",
+        ],
+        alignementCles: [
+            "Long, straight back.",
+            "Hands shoulder-width apart.",
+            "Head between the arms.",
+        ],
+        precautions: [
+            "Rest in Child's Pose if the wrists or shoulders tire.",
+        ],
+        zones: ["spine", "shoulders", "wrists"],
+        deuxCotes: false,
+        types: ["Inversion"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [62, 80], epaule: [66, 72], hanche: [48, 55], coude: [73, 82], main: [80, 91], genou: [54, 70], cheville: [40, 85], pied: [46, 93] },
+    },
+    {
+        id: "eka-pada-adho-mukha-svanasana",
+        nomSanskrit: "Eka Pada Adho Mukha Svanasana",
+        nom: "Three-Legged Dog",
+        description: "From Downward Dog, lift one leg straight up behind you.",
+        niveau: "Intermediate",
+        tenue: 3,
+        conseils: [
+            "Keep both hips facing the floor at first.",
+            "Reach out through the lifted heel.",
+            "Press evenly through both hands.",
+        ],
+        bienfaits: [
+            "Strengthens the arms and standing leg.",
+            "Stretches the hamstrings and shoulders.",
+        ],
+        alignementCles: [
+            "Hips level.",
+            "Lifted leg in line with the back.",
+            "Shoulders away from the ears.",
+        ],
+        precautions: [
+            "Lower the leg if the wrists or shoulders hurt.",
+        ],
+        zones: ["shoulders", "hamstrings", "wrists"],
+        deuxCotes: true,
+        types: ["Inversion", "Balance"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [60, 82], epaule: [64, 74], hanche: [46, 58], coude: [72, 82], main: [80, 91], genou: [38, 74], cheville: [30, 90], pied: [37, 93], genou2: [30, 48], cheville2: [14, 40], pied2: [10, 36] },
+    },
+    {
+        id: "plank-on-knees",
+        nomSanskrit: "Phalakasana (variation)",
+        nom: "Plank on the Knees",
+        description: "Plank with the knees down: a straight line from the head to the knees.",
+        niveau: "Beginner",
+        tenue: 5,
+        conseils: [
+            "Lower the knees a little behind the hips.",
+            "Hands under the shoulders.",
+            "Draw the belly in gently.",
+        ],
+        bienfaits: [
+            "Builds arm and core strength step by step.",
+            "Prepares for full Plank.",
+        ],
+        alignementCles: [
+            "Straight line from head to knees.",
+            "Shoulders over the wrists.",
+            "Neck long.",
+        ],
+        precautions: [
+            "Pad the knees if they are sensitive.",
+            "Rest if the wrists hurt.",
+        ],
+        zones: ["core", "shoulders", "wrists"],
+        deuxCotes: false,
+        types: [],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [82, 67], epaule: [71, 70], hanche: [50, 78], coude: [71, 82], main: [71, 93], genou: [34, 92], cheville: [17, 92], pied: [12, 92] },
+    },
+    {
+        id: "forearm-plank",
+        nomSanskrit: "Makara Adho Mukha Svanasana",
+        nom: "Forearm Plank",
+        description: "Plank on the forearms, the body in one straight line.",
+        niveau: "Intermediate",
+        tenue: 5,
+        conseils: [
+            "Elbows under the shoulders.",
+            "Press the forearms down and spread the shoulder blades.",
+            "Keep the hips level with the shoulders.",
+        ],
+        bienfaits: [
+            "Strengthens the core and shoulders.",
+            "Spares the wrists compared with Plank.",
+        ],
+        alignementCles: [
+            "Straight line from head to heels.",
+            "Elbows under the shoulders.",
+            "Hips neither too high nor too low.",
+        ],
+        precautions: [
+            "Lower the knees if the lower back sags.",
+            "Avoid with shoulder injuries.",
+        ],
+        zones: ["core", "shoulders"],
+        deuxCotes: false,
+        types: [],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [79, 77], epaule: [68, 80], hanche: [44, 83], coude: [68, 92], main: [80, 92], genou: [27, 86], cheville: [11, 89], pied: [11, 93] },
+    },
+    {
+        id: "side-plank-on-knee",
+        nomSanskrit: "Ardha Vasisthasana",
+        nom: "Side Plank on the Knee",
+        description: "A gentler Side Plank: the bottom knee stays on the floor, the top leg is long.",
+        niveau: "Beginner",
+        tenue: 4,
+        conseils: [
+            "Bottom hand under the shoulder, bottom knee under the hip.",
+            "Lift the hips away from the floor.",
+            "Reach the top arm up.",
+        ],
+        bienfaits: [
+            "Strengthens the side waist and shoulders.",
+            "Prepares for full Side Plank.",
+        ],
+        alignementCles: [
+            "Hand under the shoulder.",
+            "Hips lifted.",
+            "Top arm in line with the bottom arm.",
+        ],
+        precautions: [
+            "Avoid with wrist or shoulder injuries.",
+        ],
+        zones: ["core", "shoulders", "wrists"],
+        deuxCotes: true,
+        types: ["Balance", "Side Bend"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [78, 63], epaule: [68, 68], hanche: [46, 78], coude: [69, 80], main: [70, 92], coude2: [68, 56], main2: [68, 45], genou: [32, 92], cheville: [16, 90], pied: [10, 91], genou2: [30, 84], cheville2: [14, 91], pied2: [12, 93] },
+    },
+    {
+        id: "side-forearm-plank",
+        nomSanskrit: "Vasisthasana (forearm variation)",
+        nom: "Side Forearm Plank",
+        description: "Side Plank on the forearm, feet stacked or staggered.",
+        niveau: "Intermediate",
+        tenue: 4,
+        conseils: [
+            "Elbow under the shoulder, forearm forward.",
+            "Lift the hips high.",
+            "Stagger the feet for more stability.",
+        ],
+        bienfaits: [
+            "Strengthens the side waist.",
+            "Easier on the wrists than Side Plank.",
+        ],
+        alignementCles: [
+            "Elbow under the shoulder.",
+            "Body in one line.",
+            "Top hip over the bottom hip.",
+        ],
+        precautions: [
+            "Lower the bottom knee if you need to.",
+        ],
+        zones: ["core", "shoulders"],
+        deuxCotes: true,
+        types: ["Balance", "Side Bend"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [76, 74], epaule: [66, 79], hanche: [43, 83], coude: [66, 92], main: [78, 92], coude2: [66, 67], main2: [66, 56], genou: [26, 87], cheville: [10, 90], pied: [10, 93] },
+    },
+    {
+        id: "ardha-bhujangasana",
+        nomSanskrit: "Ardha Bhujangasana",
+        nom: "Low Cobra",
+        description: "A small Cobra: only the chest lifts, the elbows stay bent and close to the body.",
+        niveau: "Beginner",
+        tenue: 4,
+        conseils: [
+            "Press the tops of the feet down.",
+            "Lift the chest with the back muscles, hands barely pressing.",
+            "Keep the neck long, gaze down and forward.",
+        ],
+        bienfaits: [
+            "Gently strengthens the back.",
+            "Opens the chest.",
+        ],
+        alignementCles: [
+            "Elbows hugging the ribs.",
+            "Shoulders away from the ears.",
+            "Hips on the floor.",
+        ],
+        precautions: [
+            "Stay low if the lower back is sensitive.",
+            "Avoid in late pregnancy.",
+        ],
+        zones: ["spine"],
+        deuxCotes: false,
+        types: ["Backbend"],
+        position: "Floor",
+        series: [],
+        avatar: { taille: [63, 89], tete: [84, 78], epaule: [74, 84], hanche: [52, 90], coude: [64, 84], main: [72, 92], genou: [34, 91], cheville: [16, 91], pied: [9, 92] },
+    },
+    {
+        id: "ardha-salabhasana",
+        nomSanskrit: "Ardha Salabhasana",
+        nom: "Half Locust",
+        description: "Lying on the belly, lift one leg at a time.",
+        niveau: "Beginner",
+        tenue: 4,
+        conseils: [
+            "Keep both hips pressing into the floor.",
+            "Lift the leg from the buttock, knee straight.",
+            "Rest the forehead or chin on the floor.",
+        ],
+        bienfaits: [
+            "Strengthens the back of the body.",
+            "Prepares for full Locust.",
+        ],
+        alignementCles: [
+            "Hips down.",
+            "Lifted leg long.",
+            "Neck relaxed.",
+        ],
+        precautions: [
+            "Lift less if the lower back hurts.",
+        ],
+        zones: ["spine", "hips"],
+        deuxCotes: true,
+        types: ["Backbend"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [86, 87], epaule: [75, 90], hanche: [51, 92], coude: [63, 91], main: [52, 91], genou: [34, 88], cheville: [17, 84], pied: [10, 83], genou2: [33, 92], cheville2: [15, 92], pied2: [8, 92] },
+    },
+    {
+        id: "supported-camel",
+        nomSanskrit: "Ustrasana (variation)",
+        nom: "Supported Camel",
+        description: "Kneeling with the hands on the lower back, the chest lifts into a gentle backbend.",
+        niveau: "Beginner",
+        tenue: 5,
+        conseils: [
+            "Hands on the back of the hips, fingers down.",
+            "Hips stay over the knees.",
+            "Lift the chest before leaning back.",
+        ],
+        bienfaits: [
+            "Opens the chest and front of the hips.",
+            "Prepares for Camel.",
+        ],
+        alignementCles: [
+            "Hips over the knees.",
+            "Chest lifting.",
+            "Neck long.",
+        ],
+        precautions: [
+            "Avoid with neck or lower back injuries.",
+            "Pad the knees if needed.",
+        ],
+        zones: ["spine", "shoulders"],
+        deuxCotes: false,
+        types: ["Backbend"],
+        position: "Floor",
+        series: [],
+        avatar: { taille: [63, 60], tete: [47, 41], epaule: [56, 50], hanche: [64, 72], coude: [48, 61], main: [58, 71], genou: [64, 93], cheville: [46, 93], pied: [40, 92] },
+    },
+    {
+        id: "eka-pada-setu-bandha-sarvangasana",
+        nomSanskrit: "Eka Pada Setu Bandha Sarvangasana",
+        nom: "One-Legged Bridge",
+        description: "From Bridge, lift one leg straight up toward the sky.",
+        niveau: "Intermediate",
+        tenue: 3,
+        conseils: [
+            "Lift the hips first, then the leg.",
+            "Keep the hips level.",
+            "Press the standing foot firmly down.",
+        ],
+        bienfaits: [
+            "Strengthens the buttocks and legs.",
+            "Opens the front of the hips.",
+        ],
+        alignementCles: [
+            "Hips level.",
+            "Standing knee over the ankle.",
+            "Lifted leg straight.",
+        ],
+        precautions: [
+            "Avoid with neck injuries.",
+        ],
+        zones: ["hips", "spine", "core"],
+        deuxCotes: true,
+        types: ["Backbend", "Balance"],
+        position: "Floor",
+        series: [],
+        avatar: { taille: [47, 71], tete: [24, 79], epaule: [35, 79], hanche: [58, 70], coude: [47, 81], main: [58, 81], genou: [75, 75], cheville: [75, 93], pied: [82, 93], genou2: [62, 52], cheville2: [66, 34], pied2: [70, 30] },
+    },
+    {
+        id: "eka-pada-urdhva-dhanurasana",
+        nomSanskrit: "Eka Pada Urdhva Dhanurasana",
+        nom: "One-Legged Wheel",
+        description: "From Wheel, lift one leg to the sky.",
+        niveau: "Advanced",
+        tenue: 3,
+        conseils: [
+            "Only try it when Wheel feels steady.",
+            "Shift the weight to the standing foot before lifting.",
+            "Lower the leg slowly.",
+        ],
+        bienfaits: [
+            "Builds strength and balance in a backbend.",
+            "Opens the chest and shoulders.",
+        ],
+        alignementCles: [
+            "Arms straight.",
+            "Standing foot rooted.",
+            "Hips lifted.",
+        ],
+        precautions: [
+            "Avoid with back, wrist or shoulder injuries.",
+            "Practise with a teacher.",
+        ],
+        zones: ["spine", "shoulders", "wrists"],
+        deuxCotes: true,
+        types: ["Backbend", "Balance"],
+        position: "Floor",
+        series: [],
+        avatar: { taille: [46, 57], tete: [34, 81], epaule: [36, 70], hanche: [56, 56], coude: [34, 82], main: [33, 93], genou: [66, 71], cheville: [65, 89], pied: [72, 89], genou2: [66, 40], cheville2: [74, 24], pied2: [78, 20] },
+    },
+    {
+        id: "ashva-sanchalanasana",
+        nomSanskrit: "Ashva Sanchalanasana",
+        nom: "Equestrian Lunge",
+        description: "A low lunge with the hands on the floor beside the front foot, back knee down.",
+        niveau: "Beginner",
+        tenue: 5,
+        conseils: [
+            "Front knee over the ankle.",
+            "Hands on the floor or fingertips.",
+            "Let the hips sink gently.",
+        ],
+        bienfaits: [
+            "Stretches the front of the back hip.",
+            "A gentle step of the Sun Salutation.",
+        ],
+        alignementCles: [
+            "Front knee over the ankle.",
+            "Chest forward and long.",
+            "Back knee padded.",
+        ],
+        precautions: [
+            "Pad the back knee.",
+            "Lift the hands onto blocks if the floor is far.",
+        ],
+        zones: ["hips", "knees"],
+        deuxCotes: true,
+        types: ["Hip Opening"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [86, 63], epaule: [76, 68], hanche: [54, 72], coude: [77, 80], main: [78, 92], genou: [72, 74], cheville: [72, 92], pied: [79, 93], genou2: [38, 88], cheville2: [20, 90], pied2: [14, 92] },
+    },
+    {
+        id: "parivrtta-ashta-chandrasana",
+        nomSanskrit: "Parivrtta Ashta Chandrasana",
+        nom: "Revolved Crescent Lunge",
+        description: "In a high lunge, bring the hands to prayer and twist, elbow outside the front knee.",
+        niveau: "Intermediate",
+        tenue: 5,
+        conseils: [
+            "Lengthen first, then twist.",
+            "Keep the back leg strong.",
+            "Drop the back knee if balance is hard.",
+        ],
+        bienfaits: [
+            "Strengthens the legs.",
+            "Wrings out the spine.",
+        ],
+        alignementCles: [
+            "Front knee over the ankle.",
+            "Hips square.",
+            "Thumbs near the sternum.",
+        ],
+        precautions: [
+            "Avoid with low back or knee injuries.",
+        ],
+        zones: ["spine", "hips", "knees"],
+        deuxCotes: true,
+        types: ["Twist", "Balance"],
+        position: "Standing",
+        series: [],
+        avatar: { tete: [74, 36], epaule: [66, 42], hanche: [50, 58], coude: [70, 54], main: [64, 46], coude2: [60, 50], main2: [64, 46], genou: [68, 63], cheville: [68, 91], pied: [75, 93], genou2: [36, 73], cheville2: [22, 88], pied2: [18, 93] },
+    },
+    {
+        id: "lizard-on-knee",
+        nomSanskrit: "Utthan Pristhasana (variation)",
+        nom: "Lizard on the Knee",
+        description: "A gentler Lizard: back knee down, straight arms, hands inside the front foot.",
+        niveau: "Beginner",
+        tenue: 5,
+        conseils: [
+            "Step the front foot to the outer edge of the mat.",
+            "Keep the arms straight.",
+            "Breathe into the front of the back hip.",
+        ],
+        bienfaits: [
+            "Opens the hips and groin.",
+            "Prepares for full Lizard.",
+        ],
+        alignementCles: [
+            "Front knee over the ankle.",
+            "Long back.",
+            "Back knee padded.",
+        ],
+        precautions: [
+            "Pad the back knee.",
+            "Ease off with sharp hip or knee pain.",
+        ],
+        zones: ["hips", "knees"],
+        deuxCotes: true,
+        types: ["Hip Opening"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [76, 68], epaule: [66, 72], hanche: [46, 78], coude: [67, 82], main: [68, 92], genou: [64, 76], cheville: [66, 92], pied: [73, 93], genou2: [30, 92], cheville2: [13, 92], pied2: [7, 92] },
+    },
+    {
+        id: "baddha-virabhadrasana",
+        nomSanskrit: "Baddha Virabhadrasana",
+        nom: "Humble Warrior",
+        description: "From Warrior I, clasp the hands behind the back and bow the chest inside the front knee.",
+        niveau: "Intermediate",
+        tenue: 5,
+        conseils: [
+            "Interlace the hands behind you before folding.",
+            "Bow inside the front knee.",
+            "Let the arms float up behind you.",
+        ],
+        bienfaits: [
+            "Opens the shoulders.",
+            "Strengthens the legs.",
+        ],
+        alignementCles: [
+            "Front knee over the ankle.",
+            "Back heel rooted.",
+            "Neck relaxed.",
+        ],
+        precautions: [
+            "Avoid with high blood pressure or shoulder injuries.",
+        ],
+        zones: ["shoulders", "hips", "knees"],
+        deuxCotes: true,
+        types: ["Forward Bend"],
+        position: "Standing",
+        series: [],
+        avatar: { tete: [81, 82], epaule: [73, 74], hanche: [52, 64], coude: [66, 64], main: [58, 56], genou: [70, 75], cheville: [68, 92], pied: [76, 93], genou2: [38, 77], cheville2: [24, 90], pied2: [18, 93] },
+    },
+    {
+        id: "airplane-warrior-3",
+        nomSanskrit: "Virabhadrasana III (variation)",
+        nom: "Airplane Warrior III",
+        description: "Warrior III with the arms reaching back beside the body, like wings.",
+        niveau: "Intermediate",
+        tenue: 4,
+        conseils: [
+            "Hinge forward from the hips.",
+            "Arms reach back, palms down.",
+            "Lift the back leg to hip height.",
+        ],
+        bienfaits: [
+            "Strengthens the back and the standing leg.",
+            "Builds balance.",
+        ],
+        alignementCles: [
+            "Hips level.",
+            "Back leg in line with the spine.",
+            "Standing knee soft.",
+        ],
+        precautions: [
+            "Keep the hands on a wall or the hips if balance is hard.",
+        ],
+        zones: ["core", "hamstrings"],
+        deuxCotes: true,
+        types: ["Balance"],
+        position: "Standing",
+        series: [],
+        avatar: { tete: [80, 57], epaule: [68, 57], hanche: [44, 57], coude: [57, 60], main: [46, 62], genou: [44, 75], cheville: [44, 93], pied: [52, 93], genou2: [26, 57], cheville2: [8, 57], pied2: [8, 64] },
+    },
+    {
+        id: "ardha-chandra-chapasana",
+        nomSanskrit: "Ardha Chandra Chapasana",
+        nom: "Sugarcane Pose",
+        description: "From Half Moon, bend the top knee and hold the foot behind you for a backbend.",
+        niveau: "Advanced",
+        tenue: 4,
+        conseils: [
+            "Find a steady Half Moon first.",
+            "Bend the top knee and reach back for the foot.",
+            "Kick the foot into the hand to open the chest.",
+        ],
+        bienfaits: [
+            "Opens the front of the hips and chest.",
+            "Builds balance.",
+        ],
+        alignementCles: [
+            "Standing leg strong.",
+            "Bottom hand under the shoulder.",
+            "Chest open.",
+        ],
+        precautions: [
+            "Use a block under the bottom hand.",
+            "Avoid with knee or low back injuries.",
+        ],
+        zones: ["hips", "spine", "shoulders"],
+        deuxCotes: true,
+        types: ["Balance", "Backbend"],
+        position: "Standing",
+        series: [],
+        avatar: { tete: [80, 48], epaule: [70, 52], hanche: [48, 57], coude: [71, 64], main: [71, 76], coude2: [59, 42], main2: [46, 40], genou: [48, 75], cheville: [48, 93], pied: [54, 93], genou2: [32, 50], cheville2: [46, 40], pied2: [51, 37], tient: { main2: "cheville2" } },
+    },
+    {
+        id: "kickstand-tree",
+        nomSanskrit: "Vrksasana (variation)",
+        nom: "Kickstand Tree",
+        description: "Tree Pose with the heel on the standing ankle and the toes on the floor.",
+        niveau: "Beginner",
+        tenue: 5,
+        conseils: [
+            "Rest the heel on the ankle, toes on the floor.",
+            "Open the knee to the side.",
+            "Hands at the heart.",
+        ],
+        bienfaits: [
+            "A first step toward Tree Pose.",
+            "Builds balance and focus.",
+        ],
+        alignementCles: [
+            "Hips level.",
+            "Standing leg straight but not locked.",
+            "Spine tall.",
+        ],
+        precautions: [
+            "Stand near a wall if needed.",
+        ],
+        zones: ["hips"],
+        deuxCotes: true,
+        types: ["Balance", "Hip Opening"],
+        position: "Standing",
+        series: [],
+        vueParDefaut: "face",
+        avatar: { tete: [45, 22], epaule: [45, 33], hanche: [45, 57], coude: [53, 45], main: [50, 40], genou: [56, 74], cheville: [47, 88], pied: [52, 93], genou2: [45, 75], cheville2: [45, 93], pied2: [52, 93] },
+        avatarFace: { tete: [50, 20], epaule: [43, 32], epaule2: [57, 32], hanche: [46, 56], hanche2: [54, 56], coude: [38, 45], main: [50, 41], coude2: [62, 45], main2: [50, 41], genou: [46, 74], cheville: [46, 91], pied: [43, 93], genou2: [64, 74], cheville2: [52, 88], pied2: [55, 93] },
+    },
+    {
+        id: "standing-knee-to-chest",
+        nomSanskrit: "Tadasana (variation)",
+        nom: "Standing Knee to Chest",
+        description: "Standing on one leg, hug the other knee to the chest.",
+        niveau: "Beginner",
+        tenue: 4,
+        conseils: [
+            "Fix your gaze on a point.",
+            "Hug the knee in, standing tall.",
+            "Keep the standing knee soft.",
+        ],
+        bienfaits: [
+            "Builds balance.",
+            "Gently stretches the hip and lower back.",
+        ],
+        alignementCles: [
+            "Standing leg strong.",
+            "Shoulders relaxed.",
+            "Spine tall.",
+        ],
+        precautions: [
+            "Hold a wall if balance is hard.",
+        ],
+        zones: ["hips", "core"],
+        deuxCotes: true,
+        types: ["Balance"],
+        position: "Standing",
+        series: [],
+        avatar: { tete: [46, 22], epaule: [45, 33], hanche: [45, 57], coude: [52, 42], main: [59, 48], genou: [56, 42], cheville: [60, 58], pied: [66, 58], genou2: [45, 75], cheville2: [45, 93], pied2: [52, 93], tient: { main: "genou" } },
+    },
+    {
+        id: "parivrtta-prasarita-padottanasana",
+        nomSanskrit: "Parivrtta Prasarita Padottanasana",
+        nom: "Revolved Wide-Legged Forward Bend",
+        description: "In a wide-legged fold, one hand stays on the floor and the other arm opens up.",
+        niveau: "Intermediate",
+        tenue: 5,
+        conseils: [
+            "Bottom hand under the face.",
+            "Turn the chest toward the lifted arm.",
+            "Keep the hips level over the feet.",
+        ],
+        bienfaits: [
+            "Stretches the legs and spine.",
+            "Opens the shoulders.",
+        ],
+        alignementCles: [
+            "Feet parallel.",
+            "Hips level.",
+            "Arms in one line.",
+        ],
+        precautions: [
+            "Come up slowly.",
+            "Avoid with low back injuries.",
+        ],
+        zones: ["hamstrings", "spine", "shoulders"],
+        deuxCotes: true,
+        types: ["Forward Bend", "Twist"],
+        position: "Standing",
+        series: [],
+        vueParDefaut: "face",
+        avatar: { tete: [50, 83], epaule: [50, 72], hanche: [50, 48], coude: [52, 83], main: [52, 93], coude2: [50, 60], main2: [50, 49], genou: [58, 64], cheville: [67, 79], pied: [74, 79], genou2: [42, 64], cheville2: [33, 79], pied2: [26, 79] },
+        avatarFace: { tete: [50, 78], epaule: [46, 70], epaule2: [55, 66], hanche: [44, 55], hanche2: [56, 55], coude: [49, 82], main: [50, 92], coude2: [56, 54], main2: [57, 42], genou: [36, 73], cheville: [28, 91], pied: [24, 93], genou2: [64, 73], cheville2: [72, 91], pied2: [76, 93] },
+    },
+    {
+        id: "parivrtta-janu-sirsasana",
+        nomSanskrit: "Parivrtta Janu Sirsasana",
+        nom: "Revolved Head-to-Knee",
+        description: "Seated with one leg long, the other bent, lean sideways over the long leg with the top arm over the head.",
+        niveau: "Intermediate",
+        tenue: 5,
+        conseils: [
+            "Open the bent knee out to the side.",
+            "Lean over the long leg, chest turning up.",
+            "Reach the top arm over the ear.",
+        ],
+        bienfaits: [
+            "Stretches the side of the body.",
+            "Stretches the hamstrings.",
+        ],
+        alignementCles: [
+            "Both sit bones grounded.",
+            "Chest open.",
+            "Top arm over the ear.",
+        ],
+        precautions: [
+            "Bend the long knee if the hamstrings are tight.",
+        ],
+        zones: ["spine", "hamstrings", "shoulders"],
+        deuxCotes: true,
+        types: ["Side Bend", "Twist"],
+        position: "Seated",
+        series: [],
+        vueParDefaut: "face",
+        avatar: { tete: [42, 54], epaule: [44, 65], hanche: [44, 89], coude: [54, 72], main: [62, 80], coude2: [44, 52], main2: [52, 44], genou: [60, 90], cheville: [76, 90], pied: [80, 84], genou2: [50, 93], cheville2: [32, 93], pied2: [26, 93] },
+        avatarFace: { tete: [33, 61], epaule: [34, 74], epaule2: [43, 63], hanche: [46, 87], hanche2: [54, 87], coude: [24, 82], main: [16, 88], coude2: [32, 52], main2: [19, 55], genou: [30, 89], cheville: [14, 90], pied: [9, 86], genou2: [70, 90], cheville2: [54, 92], pied2: [48, 92] },
+    },
+    {
+        id: "ardha-navasana",
+        nomSanskrit: "Ardha Navasana",
+        nom: "Half Boat",
+        description: "Boat Pose with the knees bent and the shins parallel to the floor.",
+        niveau: "Beginner",
+        tenue: 4,
+        conseils: [
+            "Lean back with a long spine.",
+            "Lift the shins to the height of the knees.",
+            "Reach the arms forward.",
+        ],
+        bienfaits: [
+            "Strengthens the core.",
+            "Prepares for full Boat Pose.",
+        ],
+        alignementCles: [
+            "Chest lifted.",
+            "Shins parallel to the floor.",
+            "Shoulders relaxed.",
+        ],
+        precautions: [
+            "Keep the toes on the floor if the lower back strains.",
+        ],
+        zones: ["core", "hips"],
+        deuxCotes: false,
+        types: ["Balance"],
+        position: "Seated",
+        series: [],
+        avatar: { tete: [31, 61], epaule: [34, 72], hanche: [46, 93], coude: [45, 72], main: [56, 72], genou: [58, 76], cheville: [74, 76], pied: [79, 73] },
+    },
+    {
+        id: "supta-virasana",
+        nomSanskrit: "Supta Virasana",
+        nom: "Reclining Hero",
+        description: "From Hero Pose, lie back between the feet.",
+        niveau: "Intermediate",
+        tenue: 8,
+        conseils: [
+            "Lean back on the hands, then the elbows, only as far as the knees allow.",
+            "Keep the knees together.",
+            "Use a cushion under the back if needed.",
+        ],
+        bienfaits: [
+            "Stretches the thighs and the front of the hips.",
+            "A restful pose after long walks.",
+        ],
+        alignementCles: [
+            "Knees together.",
+            "Lower back long.",
+            "Feet beside the hips.",
+        ],
+        precautions: [
+            "Avoid with knee or ankle injuries.",
+            "Stay on the elbows or a cushion if the knees complain.",
+        ],
+        zones: ["knees", "hips"],
+        deuxCotes: false,
+        types: ["Backbend"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [11, 89], epaule: [22, 90], hanche: [44, 88], coude: [30, 92], main: [40, 92], genou: [64, 92], cheville: [46, 93], pied: [40, 93] },
+    },
+    {
+        id: "parivrtta-sukhasana",
+        nomSanskrit: "Parivrtta Sukhasana",
+        nom: "Easy Seated Twist",
+        description: "Sitting cross-legged, twist gently with one hand on the opposite knee.",
+        niveau: "Beginner",
+        tenue: 5,
+        conseils: [
+            "Sit tall on the sit bones.",
+            "Lengthen on the inhale, twist on the exhale.",
+            "Turn the head last.",
+        ],
+        bienfaits: [
+            "Gently mobilises the spine.",
+            "Calming.",
+        ],
+        alignementCles: [
+            "Spine tall.",
+            "Both sit bones grounded.",
+            "Shoulders relaxed.",
+        ],
+        precautions: [
+            "Twist gently with back injuries.",
+            "Avoid deep twists in pregnancy.",
+        ],
+        zones: ["spine"],
+        deuxCotes: true,
+        types: ["Twist"],
+        position: "Seated",
+        series: [],
+        vueParDefaut: "face",
+        avatar: { tete: [50, 53], epaule: [50, 64], hanche: [50, 88], coude: [58, 72], main: [64, 82], coude2: [42, 74], main2: [38, 88], genou: [66, 90], cheville: [46, 92], pied: [40, 92], genou2: [34, 90], cheville2: [54, 92], pied2: [60, 92] },
+        avatarFace: { tete: [52, 51], epaule: [44, 64], epaule2: [55, 62], hanche: [44, 87], hanche2: [56, 87], coude: [50, 74], main: [60, 83], coude2: [62, 74], main2: [64, 88], genou: [27, 89], cheville: [60, 92], pied: [66, 93], genou2: [73, 89], cheville2: [40, 92], pied2: [34, 93] },
+    },
+    {
+        id: "ardha-padmasana",
+        nomSanskrit: "Ardha Padmasana",
+        nom: "Half Lotus",
+        description: "Seated cross-legged with one foot resting on the opposite thigh.",
+        niveau: "Intermediate",
+        tenue: 10,
+        conseils: [
+            "Bring the foot up with your hands, never by pushing the knee.",
+            "Rest the other foot under the opposite knee.",
+            "Sit tall, hands on the knees.",
+        ],
+        bienfaits: [
+            "Opens the hips.",
+            "A steady seat for breathing and meditation.",
+        ],
+        alignementCles: [
+            "Spine tall.",
+            "Knees as low as is comfortable.",
+            "Shoulders relaxed.",
+        ],
+        precautions: [
+            "Avoid with knee injuries.",
+            "Stop at once if you feel pain in the knee.",
+        ],
+        zones: ["hips", "knees"],
+        deuxCotes: true,
+        types: ["Hip Opening"],
+        position: "Seated",
+        series: [],
+        vueParDefaut: "face",
+        avatar: { tete: [50, 53], epaule: [50, 64], hanche: [50, 88], coude: [56, 75], main: [64, 85], genou: [66, 90], cheville: [50, 93], pied: [44, 91], coude2: [44, 75], main2: [36, 85], genou2: [34, 90], cheville2: [54, 92], pied2: [60, 92] },
+        avatarFace: { tete: [50, 51], epaule: [42, 63], epaule2: [58, 63], hanche: [44, 87], hanche2: [56, 87], coude: [33, 75], main: [29, 87], coude2: [67, 75], main2: [71, 87], genou: [27, 89], cheville: [57, 83], pied: [63, 80], genou2: [73, 89], cheville2: [40, 92], pied2: [34, 93] },
+    },
+    {
+        id: "supta-kapotasana",
+        nomSanskrit: "Supta Kapotasana",
+        nom: "Reclining Pigeon",
+        description: "Lying on the back, cross one ankle over the other knee and draw the legs in.",
+        niveau: "Beginner",
+        tenue: 8,
+        conseils: [
+            "Flex the crossed foot.",
+            "Hold behind the thigh of the bottom leg.",
+            "Keep the head and shoulders on the floor.",
+        ],
+        bienfaits: [
+            "Gently opens the outer hip.",
+            "Kind to the knees, a good first pigeon.",
+        ],
+        alignementCles: [
+            "Head on the floor.",
+            "Crossed foot flexed.",
+            "Hips level.",
+        ],
+        precautions: [
+            "Keep the bottom foot on the floor if this is enough.",
+        ],
+        zones: ["hips"],
+        deuxCotes: true,
+        types: ["Hip Opening"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [18, 89], epaule: [29, 90], hanche: [53, 90], coude: [36, 79], main: [44, 74], genou: [62, 78], cheville: [46, 72], pied: [42, 70], genou2: [44, 74], cheville2: [60, 66], pied2: [65, 62], tient: { main: "genou2" } },
+    },
+    {
+        id: "sleeping-pigeon",
+        nomSanskrit: "Eka Pada Kapotasana (forward fold)",
+        nom: "Sleeping Pigeon",
+        description: "From Pigeon, fold the chest down over the front shin and rest.",
+        niveau: "Intermediate",
+        tenue: 10,
+        conseils: [
+            "Square the hips before folding.",
+            "Walk the hands forward and lower the forearms or forehead.",
+            "Breathe slowly into the outer hip.",
+        ],
+        bienfaits: [
+            "Deeply opens the outer hip.",
+            "Calming.",
+        ],
+        alignementCles: [
+            "Hips level.",
+            "Back leg straight behind.",
+            "Front foot flexed.",
+        ],
+        precautions: [
+            "Put a cushion under the front hip if it doesn't reach the floor.",
+            "Avoid with knee injuries.",
+        ],
+        zones: ["hips", "knees"],
+        deuxCotes: true,
+        types: ["Hip Opening", "Forward Bend"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [82, 86], epaule: [72, 84], hanche: [50, 87], coude: [76, 92], main: [88, 92], genou: [68, 91], cheville: [52, 93], pied: [46, 93], genou2: [32, 89], cheville2: [14, 90], pied2: [8, 90] },
+    },
+    {
+        id: "mermaid",
+        nomSanskrit: "Naginyasana",
+        nom: "Mermaid Pose",
+        description: "From Pigeon, hook the back foot in the elbow and clasp the hands.",
+        niveau: "Advanced",
+        tenue: 4,
+        conseils: [
+            "Bend the back knee and hook the foot into the elbow.",
+            "Reach the other arm over the head and clasp the hands.",
+            "Lift the chest.",
+        ],
+        bienfaits: [
+            "Opens the hips, thighs and shoulders.",
+            "A deep backbend for experienced practitioners.",
+        ],
+        alignementCles: [
+            "Hips square.",
+            "Chest lifted.",
+            "Front foot flexed.",
+        ],
+        precautions: [
+            "Avoid with knee, hip or shoulder injuries.",
+            "Practise with a teacher.",
+        ],
+        zones: ["hips", "shoulders", "knees"],
+        deuxCotes: true,
+        types: ["Backbend", "Hip Opening"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [59, 52], epaule: [61, 63], hanche: [63, 87], coude: [66, 52], main: [56, 53], coude2: [50, 67], main2: [55, 55], genou: [80, 90], cheville: [63, 93], pied: [56, 93], genou2: [45, 88], cheville2: [44, 70], pied2: [48, 66] },
+    },
+    {
+        id: "prasarita-balasana",
+        nomSanskrit: "Prasarita Balasana",
+        nom: "Wide Child's Pose",
+        description: "Child's Pose with the knees wide and the arms reaching forward.",
+        niveau: "Beginner",
+        tenue: 10,
+        conseils: [
+            "Big toes together, knees wide.",
+            "Sink the hips toward the heels.",
+            "Reach the arms forward and rest the forehead.",
+        ],
+        bienfaits: [
+            "Gently opens the hips.",
+            "Stretches the back and shoulders.",
+            "Calming.",
+        ],
+        alignementCles: [
+            "Hips toward the heels.",
+            "Forehead resting.",
+            "Arms long.",
+        ],
+        precautions: [
+            "Put a cushion under the hips or forehead if needed.",
+            "Avoid with knee injuries.",
+        ],
+        zones: ["hips", "spine", "shoulders"],
+        deuxCotes: false,
+        types: ["Forward Bend", "Hip Opening"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [68, 88], epaule: [58, 86], hanche: [36, 78], coude: [70, 90], main: [82, 91], genou: [50, 91], cheville: [30, 92], pied: [24, 92] },
+    },
+    {
+        id: "ardha-sarvangasana",
+        nomSanskrit: "Ardha Sarvangasana",
+        nom: "Half Shoulder Stand",
+        description: "Hips supported by the hands, the legs angled over the face: a gentler shoulder stand.",
+        niveau: "Intermediate",
+        tenue: 10,
+        conseils: [
+            "Support the hips with the hands, elbows close.",
+            "Let the legs angle over the face.",
+            "Keep the neck still, gaze toward the chest.",
+        ],
+        bienfaits: [
+            "A first step toward Shoulder Stand.",
+            "Calming.",
+        ],
+        alignementCles: [
+            "Weight on the shoulders and elbows, not the neck.",
+            "Elbows shoulder-width.",
+            "Neck still.",
+        ],
+        precautions: [
+            "Avoid with neck injuries, high blood pressure, glaucoma or during menstruation if you prefer.",
+            "Never turn the head while in the pose.",
+        ],
+        zones: ["neck", "shoulders", "core"],
+        deuxCotes: false,
+        types: ["Inversion"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [31, 88], epaule: [42, 88], hanche: [56, 70], coude: [52, 89], main: [56, 76], genou: [50, 53], cheville: [44, 36], pied: [42, 31] },
+    },
+    {
+        id: "headstand-prep",
+        nomSanskrit: "Salamba Sirsasana (preparation)",
+        nom: "Headstand Preparation",
+        description: "Forearms and the crown of the head on the floor, hips lifted, feet walking in.",
+        niveau: "Intermediate",
+        tenue: 5,
+        conseils: [
+            "Interlace the fingers and cup the back of the head.",
+            "Press the forearms down to lift the shoulders.",
+            "Walk the feet in only as far as the back stays long.",
+        ],
+        bienfaits: [
+            "Strengthens the shoulders.",
+            "Prepares for Headstand.",
+        ],
+        alignementCles: [
+            "Elbows shoulder-width.",
+            "Most of the weight in the forearms.",
+            "Hips over the shoulders.",
+        ],
+        precautions: [
+            "Avoid with neck injuries or high blood pressure.",
+            "Learn headstand with a teacher.",
+        ],
+        zones: ["shoulders", "neck", "core"],
+        deuxCotes: false,
+        types: ["Inversion"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [62, 88], epaule: [60, 76], hanche: [52, 54], coude: [68, 88], main: [62, 89], genou: [40, 68], cheville: [36, 87], pied: [42, 93] },
+    },
+    {
+        id: "one-legged-dolphin",
+        nomSanskrit: "Eka Pada Ardha Pincha Mayurasana",
+        nom: "One-Legged Dolphin",
+        description: "From Dolphin, lift one leg straight up behind you.",
+        niveau: "Intermediate",
+        tenue: 3,
+        conseils: [
+            "Press the forearms down.",
+            "Lift the leg in line with the back.",
+            "Keep the hips level.",
+        ],
+        bienfaits: [
+            "Strengthens the shoulders and core.",
+            "Prepares for Forearm Stand.",
+        ],
+        alignementCles: [
+            "Elbows under the shoulders.",
+            "Hips level.",
+            "Lifted leg straight.",
+        ],
+        precautions: [
+            "Avoid with shoulder or neck injuries.",
+        ],
+        zones: ["shoulders", "core", "hamstrings"],
+        deuxCotes: true,
+        types: ["Inversion", "Balance"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [67, 85], epaule: [62, 78], hanche: [44, 58], coude: [62, 91], main: [76, 92], genou: [36, 74], cheville: [28, 90], pied: [35, 93], genou2: [28, 46], cheville2: [12, 36], pied2: [8, 32] },
+    },
+    {
+        id: "parsva-bakasana",
+        nomSanskrit: "Parsva Bakasana",
+        nom: "Side Crow",
+        description: "Squat, twist, and balance with both knees stacked on one upper arm.",
+        niveau: "Advanced",
+        tenue: 4,
+        conseils: [
+            "Twist deeply before placing the hands.",
+            "Bend the elbows into a shelf.",
+            "Lean forward until the feet float.",
+        ],
+        bienfaits: [
+            "Strengthens the arms and core.",
+            "Builds focus.",
+        ],
+        alignementCles: [
+            "Elbows over the wrists.",
+            "Knees on the shelf of the arm.",
+            "Gaze forward.",
+        ],
+        precautions: [
+            "Avoid with wrist injuries.",
+            "Put a cushion in front of you.",
+        ],
+        zones: ["wrists", "core", "shoulders"],
+        deuxCotes: true,
+        types: ["Balance", "Twist"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [67, 70], epaule: [56, 72], hanche: [34, 68], coude: [56, 83], main: [56, 93], coude2: [50, 82], main2: [49, 93], genou: [52, 80], cheville: [38, 84], pied: [32, 84] },
+    },
+    {
+        id: "utthita-chakravakasana",
+        nomSanskrit: "Utthita Chakravakasana",
+        nom: "Balancing Table",
+        description: "On hands and knees, reach one arm forward and the opposite leg back.",
+        niveau: "Beginner",
+        tenue: 4,
+        conseils: [
+            "Start in Tabletop.",
+            "Reach the arm and the opposite leg at the same time.",
+            "Keep the hips level.",
+        ],
+        bienfaits: [
+            "Strengthens the back and core.",
+            "Builds balance.",
+        ],
+        alignementCles: [
+            "Hips level.",
+            "Arm and leg in line with the back.",
+            "Neck long.",
+        ],
+        precautions: [
+            "Pad the knee.",
+            "Keep the hand down if the shoulder hurts.",
+        ],
+        zones: ["core", "spine"],
+        deuxCotes: true,
+        types: ["Balance"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [78, 64], epaule: [68, 70], hanche: [44, 72], coude: [68, 81], main: [68, 92], coude2: [80, 70], main2: [91, 70], genou: [44, 92], cheville: [26, 92], pied: [20, 92], genou2: [26, 72], cheville2: [8, 72], pied2: [6, 66] },
+    },
+    {
+        id: "ardha-ananda-balasana",
+        nomSanskrit: "Ardha Ananda Balasana",
+        nom: "Half Happy Baby",
+        description: "Lying on the back, hold one foot with the knee bent toward the armpit, other leg long.",
+        niveau: "Beginner",
+        tenue: 8,
+        conseils: [
+            "Hold the foot, the ankle or the back of the thigh.",
+            "Keep the lower back on the floor.",
+            "Rock gently if it feels good.",
+        ],
+        bienfaits: [
+            "Gently opens the hip.",
+            "Relaxes the lower back.",
+        ],
+        alignementCles: [
+            "Lower back down.",
+            "Knee toward the armpit.",
+            "Shoulders relaxed.",
+        ],
+        precautions: [
+            "Hold the thigh instead of the foot if needed.",
+        ],
+        zones: ["hips", "hamstrings"],
+        deuxCotes: true,
+        types: ["Hip Opening"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [19, 89], epaule: [30, 90], hanche: [52, 90], coude: [28, 76], main: [38, 63], coude2: [38, 92], main2: [47, 92], genou: [36, 80], cheville: [38, 63], pied: [45, 61], genou2: [70, 90], cheville2: [88, 90], pied2: [91, 84], tient: { main: "cheville" } },
+    },
+    {
+        id: "eka-pada-pavanamuktasana",
+        nomSanskrit: "Eka Pada Pavanamuktasana",
+        nom: "One Knee to Chest",
+        description: "Lying on the back, hug one knee in, the other leg long on the floor.",
+        niveau: "Beginner",
+        tenue: 6,
+        conseils: [
+            "Hold the shin or the back of the thigh.",
+            "Keep the other leg long and relaxed.",
+            "Breathe into the belly.",
+        ],
+        bienfaits: [
+            "Releases the lower back.",
+            "Gently stretches the hip.",
+        ],
+        alignementCles: [
+            "Head on the floor.",
+            "Shoulders relaxed.",
+            "Long leg active.",
+        ],
+        precautions: [
+            "Hold behind the thigh if the knee is sensitive.",
+        ],
+        zones: ["hips", "spine"],
+        deuxCotes: true,
+        types: [],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [20, 90], epaule: [31, 90], hanche: [55, 90], coude: [38, 80], main: [48, 73], genou: [44, 72], cheville: [60, 77], pied: [64, 72], genou2: [73, 91], cheville2: [91, 91], pied2: [94, 85], tient: { main: "genou" } },
+    },
+    {
+        id: "ardha-purvottanasana",
+        nomSanskrit: "Ardha Purvottanasana",
+        nom: "Reverse Table",
+        description: "Hands behind the hips, feet flat, lift the hips to make a table with the body.",
+        niveau: "Beginner",
+        tenue: 4,
+        conseils: [
+            "Fingers point toward the feet.",
+            "Press into the hands and feet to lift the hips.",
+            "Let the head follow the spine, or keep the chin in.",
+        ],
+        bienfaits: [
+            "Opens the chest and shoulders.",
+            "Strengthens the arms, buttocks and legs.",
+        ],
+        alignementCles: [
+            "Knees over the ankles.",
+            "Hips level with the shoulders.",
+            "Shoulders over the wrists.",
+        ],
+        precautions: [
+            "Keep the chin in if the neck is sensitive.",
+            "Avoid with wrist injuries.",
+        ],
+        zones: ["shoulders", "wrists", "hips"],
+        deuxCotes: false,
+        types: ["Backbend"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [19, 72], epaule: [30, 72], hanche: [52, 72], coude: [30, 82], main: [30, 92], genou: [70, 72], cheville: [70, 92], pied: [77, 92] },
+    },
+    {
+        id: "supported-side-angle",
+        nomSanskrit: "Utthita Parsvakonasana (variation)",
+        nom: "Supported Side Angle",
+        description: "Side Angle with the forearm resting on the front thigh, the top arm reaching over.",
+        niveau: "Beginner",
+        tenue: 5,
+        conseils: [
+            "Bend the front knee over the ankle.",
+            "Rest the forearm lightly on the thigh.",
+            "Reach the top arm over the ear.",
+        ],
+        bienfaits: [
+            "Stretches the side of the body.",
+            "Strengthens the legs.",
+        ],
+        alignementCles: [
+            "Front knee over the ankle.",
+            "Chest open.",
+            "Back foot rooted.",
+        ],
+        precautions: [
+            "Don't lean heavily on the thigh.",
+            "Avoid with knee injuries.",
+        ],
+        zones: ["hips", "spine", "knees"],
+        deuxCotes: true,
+        types: ["Side Bend"],
+        position: "Standing",
+        series: [],
+        vueParDefaut: "face",
+        avatar: { tete: [72, 44], epaule: [64, 50], hanche: [46, 68], coude: [62, 64], main: [54, 66], coude2: [72, 42], main2: [80, 34], genou: [64, 69], cheville: [64, 87], pied: [71, 87], genou2: [34, 80], cheville2: [21, 93], pied2: [14, 93] },
+        avatarFace: { tete: [70, 38], epaule: [60, 40], epaule2: [67, 51], hanche: [45, 62], hanche2: [55, 62], coude: [66, 30], main: [74, 22], coude2: [69, 62], main2: [62, 66], genou: [34, 77], cheville: [24, 91], pied: [17, 93], genou2: [71, 74], cheville2: [72, 91], pied2: [79, 93] },
+    },
     {
         id: "cat-cow",
         nomSanskrit: "Marjaryasana-Bitilasana",
@@ -4586,8 +5927,8 @@ const POSTURES = [
         series: [],
         dynamique: true,
         phases: ["Inhale: lift the hips", "Exhale: lower down"],
-        avatar: { tete: [24, 79], epaule: [35, 79], hanche: [58, 70], coude: [47, 81], main: [58, 81], genou: [75, 75], cheville: [75, 93], pied: [82, 93] },
-        avatarB: { tete: [24, 92], epaule: [35, 92], hanche: [58, 92], coude: [47, 93], main: [58, 93], genou: [70, 77], cheville: [75, 93], pied: [82, 93] },
+        avatar: { taille: [46, 81], tete: [23, 89], epaule: [34, 90], hanche: [56, 76], coude: [46, 91], main: [58, 92], genou: [73, 71], cheville: [77, 91], pied: [84, 93] },
+        avatarB: { tete: [23, 89], epaule: [34, 90], hanche: [57, 90], coude: [46, 91], main: [58, 92], genou: [70, 77], cheville: [77, 91], pied: [84, 93] },
     },
 ];
 
@@ -4624,6 +5965,58 @@ const SALUTATION_DOUCE = [
     { posture: "urdhva-hastasana", respiration: "Inhale" },
     { posture: "samasthiti", respiration: "Exhale" },
 ];
+
+// --- Pour les séances à thème (version 21) ---
+// Une salutation au soleil A (avec Chaturanga), pour les séances Vinyasa « Intermediate ».
+const SALUTATION_VINYASA = [
+    { posture: "urdhva-hastasana", respiration: "Inhale" },
+    { posture: "uttanasana", respiration: "Exhale" },
+    { posture: "ardha-uttanasana", respiration: "Inhale" },
+    { posture: "chaturanga", respiration: "Exhale" },
+    { posture: "chien-tete-en-haut", respiration: "Inhale" },
+    { posture: "chien-tete-en-bas", respiration: "Exhale, then 5 breaths", respirations: 5 },
+    { posture: "ardha-uttanasana", respiration: "Inhale" },
+    { posture: "uttanasana", respiration: "Exhale" },
+    { posture: "urdhva-hastasana", respiration: "Inhale" },
+    { posture: "samasthiti", respiration: "Exhale" },
+];
+
+// Le petit « vinyasa » entre deux côtés : planche, Chaturanga, chien tête en haut, chien tête en bas.
+const VINYASA_COURT = [
+    { posture: "phalakasana", respiration: "Inhale" },
+    { posture: "chaturanga", respiration: "Exhale" },
+    { posture: "chien-tete-en-haut", respiration: "Inhale" },
+    { posture: "chien-tete-en-bas", respiration: "Exhale, then 3 breaths", respirations: 3 },
+];
+
+// La même chose en douceur (niveau « Beginner ») : genoux, poitrine et menton au sol, cobra.
+const VINYASA_DOUX = [
+    { posture: "phalakasana", respiration: "Inhale" },
+    { posture: "ashtangasana", respiration: "Exhale" },
+    { posture: "bhujangasana", respiration: "Inhale" },
+    { posture: "chien-tete-en-bas", respiration: "Exhale, then 3 breaths", respirations: 3 },
+];
+
+// Un enchaînement fait d'un côté puis de l'autre (par exemple Guerrier 1 → Guerrier 2 →
+// Triangle à droite, puis à gauche). « liste » : [[id, respirations], …] ; « entre » :
+// les étapes jouées après chaque côté (une transition, ou une contre-posture).
+// Seules les postures à deux côtés reçoivent la note « Right side » / « Left side ».
+function enchainementDeuxCotes(liste, entre = []) {
+    const cote = (note) => liste.map(([id, respirations]) => {
+        const posture = POSTURES.find((p) => p.id === id);
+        return etapeDeBase(id, respirations, posture && posture.deuxCotes ? note : undefined);
+    });
+    return [...cote("Right side"), ...entre, ...cote("Left side"), ...entre];
+}
+
+// Une contre-posture : elle remet le corps en équilibre après un effort (version 21).
+function contrePosture(id, respirations) {
+    return etapeDeBase(id, respirations, "Counter pose");
+}
+
+function repeter(etapes, fois) {
+    return Array.from({ length: fois }, () => etapes).flat();
+}
 
 // Le petit « vinyasa » entre deux postures assises de la Série 1 :
 // Chaturanga, chien tête en haut, chien tête en bas.
@@ -4670,6 +6063,7 @@ function repeterEtapes(etapes, fois) {
 const FLOWS_DE_BASE = [
     {
         id: "sun-a",
+        style: "vinyasa",
         buts: ["energie", "force"],
         moment: "matin",
         titre: "Sun Salutation A",
@@ -4690,6 +6084,7 @@ const FLOWS_DE_BASE = [
     },
     {
         id: "sun-b",
+        style: "vinyasa",
         buts: ["energie", "force"],
         moment: "matin",
         titre: "Sun Salutation B",
@@ -4718,6 +6113,7 @@ const FLOWS_DE_BASE = [
     },
     {
         id: "ashtanga-standing",
+        style: "vinyasa",
         buts: ["force", "equilibre", "souplesse"],
         titre: "Ashtanga Standing Sequence",
         description: "The standing poses of the Ashtanga Primary Series.",
@@ -4740,6 +6136,7 @@ const FLOWS_DE_BASE = [
     },
     {
         id: "ashtanga-finishing",
+        style: "vinyasa",
         buts: ["souplesse"],
         titre: "Ashtanga Finishing Sequence",
         description: "Backbend, inversions and lotus to close the practice.",
@@ -4756,6 +6153,7 @@ const FLOWS_DE_BASE = [
     },
     {
         id: "hip-opening",
+        style: "hatha",
         buts: ["souplesse", "detente"],
         moment: "soir",
         titre: "Hip Opening Flow",
@@ -4776,6 +6174,7 @@ const FLOWS_DE_BASE = [
     // Avec DUREE_RESPIRATION = 2,5 s : 240 respirations = 10 minutes. ---
     {
         id: "morning-wake-up",
+        style: "vinyasa",
         buts: ["energie", "souplesse"],
         moment: "matin",
         complete: true, // une séance complète (rangée à part sur la page Flows)
@@ -4799,6 +6198,7 @@ const FLOWS_DE_BASE = [
     },
     {
         id: "evening-unwind",
+        style: "hatha",
         buts: ["detente", "souplesse"],
         moment: "soir",
         complete: true, // une séance complète (rangée à part sur la page Flows)
@@ -4820,6 +6220,7 @@ const FLOWS_DE_BASE = [
     },
     {
         id: "gentle-back",
+        style: "hatha",
         buts: ["dos", "detente"],
         complete: true, // une séance complète (rangée à part sur la page Flows)
         titre: "Gentle Back Care",
@@ -4840,6 +6241,7 @@ const FLOWS_DE_BASE = [
     },
     {
         id: "strong-steady",
+        style: "hatha",
         buts: ["force", "equilibre"],
         complete: true, // une séance complète (rangée à part sur la page Flows)
         titre: "Strong & Steady",
@@ -4872,6 +6274,7 @@ const FLOWS_DE_BASE = [
     },
     {
         id: "hamstring-release",
+        style: "hatha",
         complete: true,
         buts: ["souplesse", "detente"],
         titre: "Hamstring Release",
@@ -4890,9 +6293,228 @@ const FLOWS_DE_BASE = [
             etapeDeBase("savasana", 60),
         ],
     },
+    // --- Les séances à thème (version 21, demande de Kevin) : plus longues, avec un
+    // échauffement, un cœur de séance autour d'un thème, des contre-postures (« Counter
+    // pose ») après les flexions arrière et les efforts, puis un retour au calme.
+    {
+        id: "hips-lower-back",
+        style: "hatha",
+        complete: true,
+        buts: ["dos", "souplesse"],
+        titre: "Hips & Lower Back",
+        description: "Free the hips to give the lower back some space: lunges, gentle folds and a figure four, with counter poses after each effort.",
+        etapes: [
+            { posture: "sukhasana", respiration: "Arrive and breathe", respirations: 10 },
+            ...deuxCotesDeBase("parivrtta-sukhasana", 11),
+            etapeDeBase("cat-cow", 17),
+            ...deuxCotesDeBase("bird-dog", 11),
+            etapeDeBase("down-dog-bent-knees", 14),
+            ...enchainementDeuxCotes([["anjaneyasana", 14], ["lizard-on-knee", 14], ["ardha-hanumanasana", 14]], [contrePosture("balasana", 8)]),
+            etapeDeBase("malasana", 14),
+            etapeDeBase("baddha-konasana", 17),
+            ...deuxCotesDeBase("janu-sirsasana", 17),
+            ...deuxCotesDeBase("supta-kapotasana", 21),
+            etapeDeBase("bridge-lifts", 14),
+            etapeDeBase("setu-bandha-sarvangasana", 14),
+            contrePosture("apanasana", 14),
+            ...deuxCotesDeBase("supta-matsyendrasana", 17),
+            etapeDeBase("ananda-balasana", 14),
+            etapeDeBase("savasana", 105),
+        ],
+    },
+    {
+        id: "shoulders-neck",
+        style: "hatha",
+        complete: true,
+        buts: ["detente", "dos"],
+        titre: "Shoulders & Neck Release",
+        description: "For desk days: soften the neck, open the chest and shoulders, then a long rest.",
+        etapes: [
+            { posture: "sukhasana", respiration: "Arrive and breathe", respirations: 10 },
+            etapeDeBase("arm-sweeps", 16),
+            ...deuxCotesDeBase("parivrtta-sukhasana", 12),
+            etapeDeBase("cat-cow", 19),
+            etapeDeBase("uttana-shishosana", 16),
+            ...deuxCotesDeBase("parsva-balasana", 16),
+            ...deuxCotesDeBase("parighasana", 12),
+            etapeDeBase("balasana", 12),
+            etapeDeBase("salamba-bhujangasana", 16),
+            ...deuxCotesDeBase("ardha-salabhasana", 9),
+            contrePosture("balasana", 16),
+            etapeDeBase("down-dog-bent-knees", 16),
+            etapeDeBase("ragdoll-fold", 19),
+            { posture: "samasthiti", respiration: "Roll up slowly", respirations: 4 },
+            etapeDeBase("utthita-tadasana", 9),
+            etapeDeBase("prasarita-padottanasana", 19),
+            etapeDeBase("setu-bandha-sarvangasana", 16),
+            contrePosture("apanasana", 12),
+            ...deuxCotesDeBase("eka-pada-pavanamuktasana", 12),
+            ...deuxCotesDeBase("supta-matsyendrasana", 19),
+            etapeDeBase("savasana", 108),
+        ],
+    },
+    {
+        id: "sleep-deep-rest",
+        style: "hatha",
+        complete: true,
+        moment: "soir",
+        buts: ["detente"],
+        titre: "Deep Rest for Sleep",
+        description: "A slow evening practice on the floor: long, supported holds and legs up the wall before a long rest.",
+        etapes: [
+            { posture: "balasana", respiration: "Arrive and breathe", respirations: 15 },
+            etapeDeBase("cat-cow", 14),
+            etapeDeBase("uttana-shishosana", 14),
+            etapeDeBase("prasarita-balasana", 17),
+            ...deuxCotesDeBase("parivrtta-sukhasana", 12),
+            etapeDeBase("baddha-konasana", 22),
+            ...deuxCotesDeBase("janu-sirsasana", 17),
+            etapeDeBase("paschimottanasana", 26),
+            etapeDeBase("supta-baddha-konasana", 29),
+            ...deuxCotesDeBase("supta-padangusthasana", 17),
+            ...deuxCotesDeBase("supta-matsyendrasana", 17),
+            etapeDeBase("ananda-balasana", 17),
+            etapeDeBase("viparita-karani", 44),
+            etapeDeBase("savasana", 130),
+        ],
+    },
+    {
+        id: "gentle-flow",
+        style: "vinyasa",
+        complete: true,
+        buts: ["energie", "souplesse"],
+        titre: "Gentle Flow",
+        description: "A first full Vinyasa class, without Chaturanga: easy salutations, warriors linked side to side, and a calm floor finish.",
+        etapes: [
+            { posture: "samasthiti", respiration: "Arrive and breathe", respirations: 6 },
+            etapeDeBase("arm-sweeps", 19),
+            etapeDeBase("chair-rises", 16),
+            ...repeter(SALUTATION_DOUCE, 4),
+            ...enchainementDeuxCotes([["guerrier-1", 13], ["virabhadrasana-2", 13], ["viparita-virabhadrasana", 8], ["utthita-parsvakonasana", 13]], VINYASA_DOUX),
+            ...enchainementDeuxCotes([["anjaneyasana", 13], ["ardha-hanumanasana", 13]], VINYASA_DOUX),
+            { posture: "samasthiti", respiration: "Walk to the front and stand", respirations: 3 },
+            ...deuxCotesDeBase("utthita-trikonasana", 13),
+            ...deuxCotesDeBase("vrksasana", 16),
+            etapeDeBase("prasarita-padottanasana", 16),
+            etapeDeBase("malasana", 13),
+            etapeDeBase("cat-cow", 16),
+            etapeDeBase("cobra-child", 13),
+            contrePosture("balasana", 13),
+            etapeDeBase("bridge-lifts", 16),
+            etapeDeBase("setu-bandha-sarvangasana", 13),
+            contrePosture("apanasana", 13),
+            ...deuxCotesDeBase("supta-matsyendrasana", 16),
+            etapeDeBase("savasana", 128),
+        ],
+    },
+    {
+        id: "heart-opening",
+        style: "vinyasa",
+        complete: true,
+        buts: ["energie", "souplesse"],
+        titre: "Heart-Opening Backbends",
+        description: "Warm up, then open the front of the body step by step, from Sphinx to Camel. Each backbend is followed by a counter pose.",
+        etapes: [
+            { posture: "samasthiti", respiration: "Arrive and breathe", respirations: 6 },
+            etapeDeBase("arm-sweeps", 20),
+            ...repeter(SALUTATION_VINYASA, 6),
+            ...enchainementDeuxCotes([["anjaneyasana", 16], ["ashta-chandrasana", 16], ["guerrier-1", 16]], VINYASA_COURT),
+            ...enchainementDeuxCotes([["virabhadrasana-2", 10], ["viparita-virabhadrasana", 8]], VINYASA_COURT),
+            etapeDeBase("cat-cow", 20),
+            etapeDeBase("salamba-bhujangasana", 20),
+            etapeDeBase("bhujangasana", 12),
+            contrePosture("balasana", 12),
+            etapeDeBase("salabhasana", 12),
+            etapeDeBase("dhanurasana", 12),
+            contrePosture("balasana", 16),
+            etapeDeBase("supported-camel", 12),
+            etapeDeBase("ustrasana", 12),
+            contrePosture("balasana", 20),
+            etapeDeBase("bridge-lifts", 16),
+            etapeDeBase("setu-bandha-sarvangasana", 20),
+            ...deuxCotesDeBase("eka-pada-setu-bandha-sarvangasana", 10),
+            contrePosture("apanasana", 20),
+            contrePosture("paschimottanasana", 30),
+            ...deuxCotesDeBase("supta-matsyendrasana", 20),
+            etapeDeBase("savasana", 130),
+        ],
+    },
+    {
+        id: "core-balance",
+        style: "vinyasa",
+        complete: true,
+        buts: ["force", "equilibre"],
+        titre: "Core & Balance",
+        description: "Planks and boat pose for a strong centre, then standing balances on each leg. Counter poses keep the back happy.",
+        etapes: [
+            { posture: "samasthiti", respiration: "Arrive and breathe", respirations: 6 },
+            ...repeter(SALUTATION_VINYASA, 5),
+            etapeDeBase("plank-to-down-dog", 19),
+            etapeDeBase("forearm-plank", 15),
+            ...deuxCotesDeBase("vasisthasana", 11),
+            contrePosture("balasana", 11),
+            ...deuxCotesDeBase("bird-dog", 15),
+            etapeDeBase("ardha-navasana", 11),
+            etapeDeBase("navasana", 11),
+            etapeDeBase("ardha-navasana", 11),
+            contrePosture("ardha-purvottanasana", 11),
+            { posture: "samasthiti", respiration: "Stand up and breathe", respirations: 4 },
+            ...enchainementDeuxCotes([["vrksasana", 15], ["eka-pada-utkatasana", 11], ["virabhadrasana-3", 11], ["ardha-chandrasana", 11]],
+                [{ posture: "samasthiti", respiration: "Rest, then change sides", respirations: 3 }]),
+            ...enchainementDeuxCotes([["guerrier-1", 10], ["virabhadrasana-3", 8]], VINYASA_COURT),
+            ...deuxCotesDeBase("garudasana", 11),
+            etapeDeBase("utkatasana", 15),
+            contrePosture("uttanasana", 15),
+            ...repeter(SALUTATION_VINYASA, 2),
+            etapeDeBase("setu-bandha-sarvangasana", 15),
+            contrePosture("apanasana", 15),
+            ...deuxCotesDeBase("supta-matsyendrasana", 19),
+            etapeDeBase("savasana", 130),
+        ],
+    },
+    {
+        id: "full-body-flow",
+        style: "vinyasa",
+        complete: true,
+        buts: ["force", "souplesse", "energie"],
+        titre: "Full Body Flow",
+        description: "A longer Vinyasa class for the whole body: salutations, a standing series linked side to side, core, backbends, folds and twists.",
+        etapes: [
+            { posture: "samasthiti", respiration: "Arrive and breathe", respirations: 6 },
+            etapeDeBase("arm-sweeps", 20),
+            ...repeter(SALUTATION_VINYASA, 6),
+            ...enchainementDeuxCotes([["guerrier-1", 16], ["virabhadrasana-2", 16], ["viparita-virabhadrasana", 10], ["utthita-parsvakonasana", 16],
+                ["utthita-trikonasana", 16], ["ardha-chandrasana", 12]], VINYASA_COURT),
+            ...enchainementDeuxCotes([["parsvottanasana", 16], ["parivrtta-trikonasana", 16]], VINYASA_COURT),
+            ...enchainementDeuxCotes([["anjaneyasana", 10], ["parivrtta-ashta-chandrasana", 10]], VINYASA_COURT),
+            { posture: "samasthiti", respiration: "Walk to the front and stand", respirations: 3 },
+            etapeDeBase("prasarita-padottanasana", 20),
+            etapeDeBase("malasana", 16),
+            ...deuxCotesDeBase("vrksasana", 16),
+            ...deuxCotesDeBase("garudasana", 12),
+            etapeDeBase("plank-to-down-dog", 16),
+            ...deuxCotesDeBase("vasisthasana", 10),
+            contrePosture("balasana", 12),
+            etapeDeBase("salabhasana", 12),
+            etapeDeBase("bhujangasana", 12),
+            contrePosture("balasana", 12),
+            etapeDeBase("dandasana", 12),
+            etapeDeBase("paschimottanasana", 30),
+            ...deuxCotesDeBase("janu-sirsasana", 20),
+            ...deuxCotesDeBase("ardha-matsyendrasana", 20),
+            etapeDeBase("baddha-konasana", 20),
+            etapeDeBase("navasana", 12),
+            etapeDeBase("setu-bandha-sarvangasana", 20),
+            contrePosture("apanasana", 16),
+            ...deuxCotesDeBase("supta-matsyendrasana", 20),
+            etapeDeBase("savasana", 130),
+        ],
+    },
     // --- Une relaxation guidée (version 19) : 5 minutes de Savasana, toujours guidée par la voix ---
     {
         id: "guided-relaxation",
+        style: "hatha",
+        rythmeConseille: 2.5, // 120 respirations = 5 minutes de détente, quel que soit le réglage
         savasanaGuidee: true, // la voix guide la détente, même si le réglage est sur « soft music »
         buts: ["detente"],
         moment: "soir",
@@ -4906,6 +6528,7 @@ const FLOWS_DE_BASE = [
     // les postures que Yogia n'a pas encore sont laissées de côté. ---
     {
         id: "ashtanga-primary",
+        style: "vinyasa",
         traditionnel: true, // rangée dans « Traditional series » sur la page Flows
         // La respiration d'Ashtanga est longue et lente (ujjayi) : environ 8 s pour
         // une inspiration et une expiration. Practice choisit ce rythme pour ce flow.
@@ -5003,6 +6626,102 @@ const FLOWS_DE_BASE = [
         ],
     },
 ];
+
+// Les familles de variantes (version 20) : des postures proches, de la plus douce
+// à la plus difficile. La fiche d'une posture montre les autres membres de sa famille
+// (« Variations » : plus facile, même niveau, plus difficile). Une posture est dans
+// une seule famille au plus ; l'ordre de la liste est l'ordre de progression.
+const FAMILLES_POSTURES = [
+    { nom: "Mountain", postures: ["samasthiti", "urdhva-hastasana"] },
+    { nom: "Chair", postures: ["utkatasana", "parivrtta-utkatasana", "eka-pada-utkatasana"] },
+    { nom: "Standing forward fold", postures: ["ragdoll-fold", "ardha-uttanasana", "uttanasana", "parivrtta-uttanasana", "padangusthasana", "padahastasana"] },
+    { nom: "Downward Dog", postures: ["down-dog-bent-knees", "chien-tete-en-bas", "eka-pada-adho-mukha-svanasana"] },
+    { nom: "Plank", postures: ["plank-on-knees", "phalakasana", "forearm-plank", "ashtangasana", "chaturanga"] },
+    { nom: "Side Plank", postures: ["side-plank-on-knee", "side-forearm-plank", "vasisthasana", "camatkarasana"] },
+    { nom: "Cobra", postures: ["salamba-bhujangasana", "ardha-bhujangasana", "bhujangasana", "chien-tete-en-haut"] },
+    { nom: "Locust", postures: ["ardha-salabhasana", "salabhasana", "sarpasana"] },
+    { nom: "Bow", postures: ["ardha-dhanurasana", "dhanurasana"] },
+    { nom: "Camel", postures: ["supported-camel", "ustrasana"] },
+    { nom: "Bridge and Wheel", postures: ["setu-bandha-sarvangasana", "eka-pada-setu-bandha-sarvangasana", "urdhva-dhanurasana", "eka-pada-urdhva-dhanurasana", "dvi-pada-viparita-dandasana"] },
+    { nom: "Lunge", postures: ["ashva-sanchalanasana", "anjaneyasana", "lizard-on-knee", "ashta-chandrasana", "parivrtta-ashta-chandrasana", "utthan-pristhasana"] },
+    { nom: "Warrior I", postures: ["guerrier-1", "baddha-virabhadrasana"] },
+    { nom: "Warrior II", postures: ["virabhadrasana-2", "viparita-virabhadrasana"] },
+    { nom: "Side Angle", postures: ["supported-side-angle", "utthita-parsvakonasana", "parivrtta-parsvakonasana"] },
+    { nom: "Triangle", postures: ["utthita-trikonasana", "parivrtta-trikonasana"] },
+    { nom: "Warrior III", postures: ["airplane-warrior-3", "virabhadrasana-3", "urdhva-prasarita-eka-padasana"] },
+    { nom: "Half Moon", postures: ["ardha-chandrasana", "parivrtta-ardha-chandrasana", "ardha-chandra-chapasana"] },
+    { nom: "Tree", postures: ["kickstand-tree", "vrksasana", "ardha-baddha-padmottanasana"] },
+    { nom: "Standing leg lifts", postures: ["standing-knee-to-chest", "utthita-hasta-padangusthasana", "parivrtta-hasta-padangusthasana"] },
+    { nom: "Dancer", postures: ["dandayamana-dhanurasana", "natarajasana"] },
+    { nom: "Goddess and Star", postures: ["utthita-tadasana", "utkata-konasana"] },
+    { nom: "Wide-legged fold", postures: ["prasarita-padottanasana", "parivrtta-prasarita-padottanasana"] },
+    { nom: "Seated forward fold", postures: ["dandasana", "paschimottanasana", "janu-sirsasana", "parivrtta-janu-sirsasana", "triang-mukhaikapada-paschimottanasana", "ardha-baddha-padma-paschimottanasana"] },
+    { nom: "Boat", postures: ["ardha-navasana", "navasana", "ubhaya-padangusthasana", "urdhva-mukha-paschimottanasana"] },
+    { nom: "Kneeling seat", postures: ["vajrasana", "virasana", "supta-virasana"] },
+    { nom: "Cross-legged seat", postures: ["sukhasana", "parivrtta-sukhasana", "ardha-padmasana", "padmasana"] },
+    { nom: "Seated twist", postures: ["bharadvajasana", "ardha-matsyendrasana"] },
+    { nom: "Marichyasana", postures: ["marichyasana-a", "marichyasana-c", "marichyasana-b", "marichyasana-d"] },
+    { nom: "Pigeon", postures: ["supta-kapotasana", "eka-pada-rajakapotasana", "sleeping-pigeon", "mermaid"] },
+    { nom: "Child's Pose", postures: ["balasana", "prasarita-balasana", "parsva-balasana", "uttana-shishosana"] },
+    { nom: "Shoulder Stand", postures: ["viparita-karani", "ardha-sarvangasana", "salamba-sarvangasana", "halasana", "karnapidasana"] },
+    { nom: "Headstand", postures: ["headstand-prep", "sirsasana", "salamba-sirsasana-ii"] },
+    { nom: "Forearm Stand", postures: ["ardha-pincha-mayurasana", "one-legged-dolphin", "pincha-mayurasana"] },
+    { nom: "Crow", postures: ["bakasana", "parsva-bakasana", "eka-pada-koundinyasana", "eka-pada-galavasana"] },
+    { nom: "Tabletop", postures: ["chakravakasana", "utthita-chakravakasana", "vyaghrasana"] },
+    { nom: "Happy Baby", postures: ["ardha-ananda-balasana", "ananda-balasana"] },
+    { nom: "Knees to chest", postures: ["eka-pada-pavanamuktasana", "apanasana"] },
+    { nom: "Upward Plank", postures: ["ardha-purvottanasana", "purvottanasana"] },
+    { nom: "Splits", postures: ["ardha-hanumanasana", "hanumanasana"] },
+    { nom: "Wide-angle seat", postures: ["upavistha-konasana", "samakonasana"] },
+    { nom: "Bound Angle", postures: ["baddha-konasana", "supta-baddha-konasana"] },
+    { nom: "Fish", postures: ["matsyasana", "uttana-padasana"] },
+    { nom: "Squat", postures: ["malasana", "pasasana"] },
+    { nom: "Arm pressure balances", postures: ["bhujapidasana", "tittibhasana"] },
+    { nom: "Elephant's Trunk and Eight-Angle", postures: ["eka-hasta-bhujasana", "astavakrasana"] },
+    { nom: "Embryo", postures: ["garbha-pindasana", "kukkutasana"] },
+];
+
+// Les variantes d'une posture : les autres membres de sa famille, en deux groupes,
+// « plus faciles » et « plus difficiles ». On compare d'abord le niveau ; à niveau
+// égal, l'ordre de la famille décide (plus haut dans la liste = plus doux).
+// Renvoie null si la posture n'a pas de famille.
+function variantesDePosture(id, familles = FAMILLES_POSTURES) {
+    const famille = familles.find((f) => f.postures.includes(id));
+    const posture = trouverPosture(id);
+    if (!famille || !posture) return null;
+    const niveau = NIVEAUX.indexOf(posture.niveau);
+    const place = famille.postures.indexOf(id);
+    const resultat = { famille: famille.nom, plusFaciles: [], plusDifficiles: [] };
+    famille.postures.forEach((autreId, index) => {
+        const autre = trouverPosture(autreId);
+        if (!autre || autreId === id) return;
+        const ecart = NIVEAUX.indexOf(autre.niveau) - niveau;
+        const plusFacile = ecart < 0 || (ecart === 0 && index < place);
+        (plusFacile ? resultat.plusFaciles : resultat.plusDifficiles).push(autre);
+    });
+    return resultat;
+}
+
+// --- Les zones à ménager (version 21, profil de pratique) ---
+// Une posture « demande de l'attention » si ses précautions (ou ses zones) parlent
+// d'une zone que la personne veut ménager.
+const MOTS_ZONES_SENSIBLES = {
+    genoux: { mots: /knee/i, zone: "knees" },
+    dos: { mots: /back|spine/i, zone: null },
+    poignets: { mots: /wrist/i, zone: "wrists" },
+    cou: { mots: /neck/i, zone: "neck" },
+    grossesse: { mots: /pregnan/i, zone: null },
+};
+
+// Renvoie les zones ménagées concernées par cette posture (par exemple ["genoux"]).
+function zonesAMenagerPour(posture, zones) {
+    if (!posture || !Array.isArray(zones)) return [];
+    const texte = (posture.precautions || []).join(" ");
+    return zones.filter((cle) => {
+        const regle = MOTS_ZONES_SENSIBLES[cle];
+        return regle && (regle.mots.test(texte) || (regle.zone && (posture.zones || []).includes(regle.zone)));
+    });
+}
 
 // Petite fonction utile à toutes les pages : retrouver une posture grâce à son id.
 function trouverPosture(id) {

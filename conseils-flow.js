@@ -129,6 +129,14 @@ function conseilsPourFlow(etapes, niveau = "Intermediate") {
         conseils.push({ type: "attention", texte: "Over 30 minutes is long for beginners: try a shorter flow first." });
     }
 
+    // Règle 10 (version 21, idée de Kevin) : même en Vinyasa, on garde quelques
+    // postures plusieurs respirations (Downward Dog, les guerriers, un équilibre…).
+    const tenues = indexPratique.filter((index) => !postures[index].dynamique && postures[index].id !== "savasana" &&
+        (etapes[index].respirations || 1) >= 3).length;
+    if (typeof styleFlow === "function" && styleFlow({ etapes }) === "vinyasa" && indexPratique.length >= 6 && tenues < 2) {
+        conseils.push({ type: "idee", texte: "Vinyasa doesn't mean always moving: hold a few key poses (Downward Dog, a Warrior, a balance) for 3 to 5 breaths." });
+    }
+
     // Règle 9 : finir par Savasana.
     if (postures[postures.length - 1].id !== "savasana" && indexPratique.length >= 3) {
         conseils.push({ type: "idee", texte: "End with Savasana to let the body rest.",

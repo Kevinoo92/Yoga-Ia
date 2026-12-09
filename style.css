@@ -39,6 +39,8 @@
     --transition: 0.2s ease;
     /* Les parties du corps travaillées, sur le pantin (version 19) : un pêche plus soutenu */
     --couleur-zone-travaillee: color-mix(in srgb, var(--couleur-touche) 85%, var(--couleur-sur-touche));
+    /* Les cheveux du pantin (version 21) : un ton plus sombre que l'accent */
+    --couleur-cheveux: color-mix(in srgb, var(--couleur-accent) 58%, black);
     color-scheme: light;
 }
 
@@ -1826,6 +1828,67 @@ button:disabled {
     color: var(--couleur-attention);
 }
 
+/* La section « Variations » de la fiche (version 20) : une rangée de petites cartes qui défile. */
+.variantes-fiche {
+    margin: 4px 0 14px;
+}
+
+.titre-groupe-variantes {
+    margin: 6px 0 4px;
+    font-weight: bold;
+}
+
+.rangee-variantes {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scroll-snap-type: x proximity;
+}
+
+.carte-variante {
+    flex: 0 0 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 6px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-fond);
+    color: var(--couleur-texte);
+    font: inherit;
+    cursor: pointer;
+    scroll-snap-align: start;
+}
+
+.carte-variante:hover,
+.carte-variante:focus-visible {
+    border-color: var(--couleur-accent);
+}
+
+.carte-variante .avatar {
+    width: 100%;
+    height: 70px;
+    margin: 0;
+}
+
+.nom-variante {
+    font-size: 0.8rem;
+    font-weight: bold;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.carte-variante .badge {
+    font-size: 0.7rem;
+}
+
+.nombre-variantes {
+    margin: 4px 0 0;
+}
+
 /* ----- Flows : bannière cliquable et titre qui lance le flow ----- */
 
 .entete-cliquable {
@@ -2194,6 +2257,44 @@ button:disabled {
 .avatar .torse.de-face {
     stroke-width: 5;
 }
+
+/* --- Version 21 : un pantin plus lisible, femme, homme ou neutre ---
+   De profil, le buste a deux parties (bassin et poitrine). <html data-pantin="…">
+   (avatar.js) choisit la silhouette pour tous les pantins de la page. */
+.avatar .torse-bas,
+.avatar .torse-haut {
+    stroke-linecap: round;
+}
+
+.avatar .cheveux {
+    display: none;
+    fill: var(--couleur-cheveux);
+}
+
+/* Pantin femme : hanches un peu plus larges, taille et bras plus fins, un chignon */
+[data-pantin="femme"] .avatar .torse-haut { stroke-width: 10; }
+[data-pantin="femme"] .avatar .torse-bas { stroke-width: 12.5; }
+[data-pantin="femme"] .avatar .os.bras { stroke-width: 4.6; }
+[data-pantin="femme"] .avatar .os.avant-bras { stroke-width: 3.8; }
+[data-pantin="femme"] .avatar .os.cou { stroke-width: 4; }
+[data-pantin="femme"] .avatar .cheveux-femme { display: inline; }
+
+/* De face, trois bustes sont dessinés : on garde celui du pantin choisi */
+.avatar .torse.forme-femme,
+.avatar .torse.forme-homme { display: none; }
+[data-pantin="femme"] .avatar .torse.forme-neutre,
+[data-pantin="homme"] .avatar .torse.forme-neutre { display: none; }
+[data-pantin="femme"] .avatar .torse.forme-femme,
+[data-pantin="homme"] .avatar .torse.forme-homme { display: inline; }
+
+/* Pantin homme : épaules et poitrine plus larges, bras plus épais, cheveux courts */
+[data-pantin="homme"] .avatar .torse-haut { stroke-width: 13.5; }
+[data-pantin="homme"] .avatar .torse-bas { stroke-width: 10.5; }
+[data-pantin="homme"] .avatar .torse.de-face { stroke-width: 6.5; }
+[data-pantin="homme"] .avatar .os.bras { stroke-width: 6; }
+[data-pantin="homme"] .avatar .os.avant-bras { stroke-width: 5; }
+[data-pantin="homme"] .avatar .os.cou { stroke-width: 5.5; }
+[data-pantin="homme"] .avatar .cheveux-homme { display: inline; }
 
 /* ==========================================================
    Version 10 : Yogia comme une appli mobile
@@ -3939,11 +4040,7 @@ li.vide {
     align-items: center;
 }
 
-/* Le quiz : une question à la fois, de grands boutons faciles à toucher */
-.quiz {
-    border: 2px solid var(--couleur-touche);
-}
-
+/* Le questionnaire : une question à la fois, de grands boutons faciles à toucher */
 .question-quiz {
     outline: none;
     font-size: 1.15rem;
@@ -4044,10 +4141,6 @@ li.vide {
     color: var(--couleur-ok);
 }
 
-.lien-quiz {
-    text-align: center;
-}
-
 @media (max-width: 700px) {
     .grille-today {
         grid-template-columns: 1fr;
@@ -4100,7 +4193,162 @@ li.vide {
     background: var(--couleur-zone-travaillee);
 }
 
-.quiz .lien-bouton,
-.lien-quiz .lien-bouton {
+.questionnaire .lien-bouton {
     min-height: 44px; /* une zone facile à toucher au doigt */
+}
+
+/* ==========================================================
+   Version 21 : les styles Vinyasa et Hatha
+   Vinyasa en bleu-vert clair, Hatha en pêche clair.
+   ========================================================== */
+.bandeau-styles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0 0 16px;
+}
+
+@media (max-width: 600px) {
+    .bandeau-styles {
+        grid-template-columns: 1fr;
+    }
+}
+
+.carte-style {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 14px;
+    border-radius: var(--arrondi);
+    font-size: 0.9rem;
+}
+
+.badge-vinyasa {
+    background-color: var(--couleur-accent-clair);
+    color: var(--couleur-texte);
+}
+
+.badge-hatha {
+    background-color: var(--couleur-touche-claire);
+    color: var(--couleur-texte);
+}
+
+.badge.badge-style {
+    border: none;
+}
+
+.style-creation {
+    margin: 4px 0 8px;
+    padding: 8px 12px;
+    border-radius: var(--arrondi);
+    font-size: 0.85rem;
+}
+
+/* La note « You asked to go easy on your knees… » de la fiche (version 21) */
+.note-zones-a-menager {
+    margin: 8px 0;
+    padding: 8px 12px;
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-touche-claire);
+    color: var(--couleur-texte);
+    font-size: 0.9rem;
+}
+
+/* Le profil de pratique (version 21) : les réponses choisies, une aide, les actions */
+.bouton-quiz[aria-pressed="true"] {
+    border-color: var(--couleur-accent);
+    background-color: var(--couleur-accent);
+    color: var(--couleur-sur-accent);
+}
+
+.aide-quiz {
+    margin: -4px 0 8px;
+}
+
+.actions-quiz {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.carte-programme.plan-personnel {
+    border: 2px solid var(--couleur-touche);
+}
+
+/* --- Today : le programme choisi, en petit sous le bonjour (version 21) --- */
+.programme-en-cours {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--couleur-carte);
+    border: 1px solid var(--couleur-touche);
+    color: var(--couleur-texte);
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.programme-en-cours:hover,
+.programme-en-cours:focus-visible {
+    border-color: var(--couleur-accent);
+    color: var(--couleur-accent-fonce);
+}
+
+.programme-en-cours[hidden] {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .programme-en-cours {
+        min-height: 44px;
+    }
+}
+
+/* --- Le questionnaire sur sa propre page (version 21, bienvenue.html) --- */
+.page-bienvenue {
+    max-width: 760px;
+}
+
+.questionnaire {
+    border: 2px solid var(--couleur-touche);
+}
+
+.progression-questionnaire {
+    height: 6px;
+    margin-bottom: 12px;
+    border-radius: 999px;
+    background: var(--couleur-neutre-fond);
+    overflow: hidden;
+}
+
+.progression-questionnaire span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--couleur-accent);
+    transition: width var(--transition);
+}
+
+.haut-questionnaire {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.haut-questionnaire .compteur {
+    margin: 0;
+}
+
+.questionnaire h2.question-quiz {
+    font-size: 1.3rem;
+}
+
+/* Sur téléphone, pendant le questionnaire : pas de barre d'onglets, pour rester concentré. */
+.corps-bienvenue .barre-onglets {
+    display: none;
 }

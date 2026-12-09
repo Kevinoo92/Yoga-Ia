@@ -17,17 +17,70 @@ const RYTHMES_RESPIRATION = [
 ];
 const CLE_RYTHME = "iaYoga.rythmeRespiration";
 
-// Le rythme gardé dans ce navigateur, ou 2,5 s s'il n'y en a pas (ou s'il est inconnu).
+// --- Les deux styles de yoga (version 21) : Vinyasa et Hatha ---
+// Vinyasa : les postures s'enchaînent, un mouvement par respiration (tenues courtes).
+// Hatha : on reste plusieurs respirations lentes dans chaque posture.
+// Chaque style a son rythme de respiration conseillé, utilisé quand le réglage
+// « Breathing » de Practice est sur « Auto » (le réglage par défaut).
+const STYLES_FLOW = {
+    vinyasa: {
+        nom: "Vinyasa", icone: "🌊", rythme: 2.5,
+        texte: "Flowing: one movement per breath, with a few key poses held for several breaths.",
+    },
+    hatha: {
+        nom: "Hatha", icone: "🪷", rythme: 4,
+        texte: "Steady: poses held for several slow, deep breaths.",
+    },
+};
+
+// Le style d'un flow : celui qu'il indique (« style »), sinon on le devine.
+// Un Vinyasa garde aussi quelques postures plusieurs respirations : on regarde
+// donc la part d'étapes courtes (1 ou 2 respirations, au moins 30 %), ou un
+// enchaînement « vinyasa » (Chaturanga → Upward Dog → Downward Dog). Sinon : Hatha.
+const ENCHAINEMENT_VINYASA = ["chaturanga", "chien-tete-en-haut", "chien-tete-en-bas"];
+
+function styleFlow(flow) {
+    if (flow && STYLES_FLOW[flow.style]) return flow.style;
+    const etapes = (flow && flow.etapes) || [];
+    if (etapes.length === 0) return "hatha";
+    const ids = etapes.map((etape) => etape.posture);
+    const avecVinyasa = ids.some((id, index) => ENCHAINEMENT_VINYASA.every((attendu, decalage) => ids[index + decalage] === attendu));
+    const courtes = etapes.filter((etape) => (etape.respirations || 1) <= 2).length;
+    return avecVinyasa || (courtes >= 3 && courtes / etapes.length >= 0.3) ? "vinyasa" : "hatha";
+}
+
+// Le réglage gardé dans ce navigateur : « auto » (selon le style du flow, par défaut)
+// ou un nombre de secondes choisi par la personne.
+const RYTHME_AUTO = "auto";
+
+// Un nombre de secondes connu, ou 2,5 s (le rythme d'origine).
 function rythmeValide(valeur) {
     const secondes = Number(valeur);
     return RYTHMES_RESPIRATION.some((r) => r.secondes === secondes) ? secondes : 2.5;
 }
-function lireRythme() {
+function reglageRythmeValide(valeur) {
+    if (valeur === null || valeur === undefined || valeur === "" || valeur === RYTHME_AUTO) return RYTHME_AUTO;
+    return rythmeValide(valeur);
+}
+function lireReglageRythme() {
     try {
-        return rythmeValide(localStorage.getItem(CLE_RYTHME));
+        return reglageRythmeValide(localStorage.getItem(CLE_RYTHME));
     } catch (erreur) {
-        return 2.5; // navigateur sans stockage : le rythme d'origine
+        return RYTHME_AUTO; // navigateur sans stockage
     }
+}
+// Le rythme en secondes (2,5 s quand le réglage est « auto » et qu'on ne connaît pas le flow).
+function lireRythme() {
+    const reglage = lireReglageRythme();
+    return reglage === RYTHME_AUTO ? 2.5 : reglage;
+}
+
+// Le rythme à utiliser pour un flow : son rythme conseillé (Ashtanga : 8 s), sinon
+// le réglage de la personne, ou en « auto » le rythme de son style (Vinyasa 2,5 s, Hatha 4 s).
+function rythmeDuFlow(flow, reglage = lireReglageRythme()) {
+    if (flow && flow.rythmeConseille) return flow.rythmeConseille;
+    if (reglage !== RYTHME_AUTO) return rythmeValide(reglage);
+    return STYLES_FLOW[styleFlow(flow)].rythme;
 }
 
 let DUREE_RESPIRATION = lireRythme();
@@ -40,16 +93,19 @@ function appliquerRythmeCSS() {
 }
 appliquerRythmeCSS();
 
-// Change le rythme et le garde pour la prochaine fois.
-function changerRythme(secondes) {
-    DUREE_RESPIRATION = rythmeValide(secondes);
+// Change le réglage (un nombre de secondes, ou « auto ») et le garde pour la prochaine fois.
+// Renvoie le réglage gardé. En « auto », la page choisit ensuite le rythme du flow
+// avec rythmeDuFlow + utiliserRythme.
+function changerRythme(valeur) {
+    const reglage = reglageRythmeValide(valeur);
     try {
-        localStorage.setItem(CLE_RYTHME, String(DUREE_RESPIRATION));
+        localStorage.setItem(CLE_RYTHME, String(reglage));
     } catch (erreur) {
         // pas de stockage : le réglage vaut seulement pour cette page
     }
+    if (reglage !== RYTHME_AUTO) DUREE_RESPIRATION = reglage;
     appliquerRythmeCSS();
-    return DUREE_RESPIRATION;
+    return reglage;
 }
 
 // Utilise un rythme pour cette page seulement, sans le garder (par exemple le
@@ -145,8 +201,9 @@ async function supprimerFlow(id) {
 // Durée d'un flow en secondes.
 // La durée d'un flow, en secondes. Un flow peut avoir son propre rythme conseillé
 // (« rythmeConseille » : la Série 1 d'Ashtanga se pratique avec une respiration
-// longue de 8 s) ; sinon, c'est le rythme choisi dans Practice.
-function dureeFlow(flow, rythme = flow.rythmeConseille || DUREE_RESPIRATION) {
+// longue de 8 s) ; sinon, c'est le réglage de Practice, ou en « auto » le rythme
+// de son style (version 21 : Vinyasa 2,5 s, Hatha 4 s).
+function dureeFlow(flow, rythme = rythmeDuFlow(flow)) {
     let total = 0;
     for (const etape of flow.etapes) {
         total += (etape.respirations || 1) * rythme;
@@ -170,6 +227,52 @@ function repeterFlow(flow, tours) {
         });
     }
     return { ...flow, etapes, tours: nombre };
+}
+
+// --- Plusieurs flows à la suite, en une seule séance (version 21) ---
+// Pour les séances de 30 minutes, 1 heure ou plus (profil de pratique, programmes) :
+// « blocs » = [{ flow, tours }]. On garde la position de départ seulement au début,
+// et Savasana seulement à la fin. L'identifiant dit ce qu'il y a dedans
+// (« seance:morning-wake-upx1+evening-unwindx1 »), pour la page Practice.
+function idSeanceComposee(blocs) {
+    return "seance:" + blocs.map((bloc) => (bloc.flow.id || bloc.flow) + "x" + (bloc.tours || 1)).join("+");
+}
+
+// Lit l'identifiant ci-dessus. Renvoie [{ flow (id), tours }] ou null.
+function blocsDeSeanceComposee(id) {
+    const texte = String(id || "");
+    if (!texte.startsWith("seance:")) return null;
+    const blocs = texte.slice(7).split("+").map((morceau) => {
+        const trouve = morceau.match(/^(.+)x(\d+)$/);
+        return trouve ? { flow: trouve[1], tours: Math.max(1, Math.min(10, Number(trouve[2]))) } : null;
+    });
+    return blocs.length > 0 && blocs.every(Boolean) ? blocs : null;
+}
+
+function combinerFlows(blocs) {
+    const valides = blocs.filter((bloc) => bloc && bloc.flow && Array.isArray(bloc.flow.etapes));
+    if (valides.length === 0) return null;
+    if (valides.length === 1) return repeterFlow(valides[0].flow, valides[0].tours || 1);
+    const etapes = [];
+    valides.forEach((bloc, numero) => {
+        let liste = repeterFlow(bloc.flow, bloc.tours || 1).etapes.map((etape) => ({ ...etape, tour: undefined }));
+        if (numero > 0 && liste[0] && (liste[0].posture === "samasthiti" || liste[0].respiration === "Starting position")) liste = liste.slice(1);
+        if (numero < valides.length - 1) {
+            while (liste.length > 0 && liste[liste.length - 1].posture === "savasana") liste = liste.slice(0, -1);
+        }
+        etapes.push(...liste);
+    });
+    // Le style : celui du bloc le plus long.
+    const plusLong = valides.reduce((a, b) => (respirationsFlow(b.flow) * (b.tours || 1) > respirationsFlow(a.flow) * (a.tours || 1) ? b : a));
+    return {
+        id: idSeanceComposee(valides),
+        titre: valides.map((bloc) => bloc.flow.titre + ((bloc.tours || 1) > 1 ? " × " + bloc.tours : "")).join(" + "),
+        description: "A longer session made of " + valides.length + " flows in a row.",
+        style: styleFlow(plusLong.flow),
+        complete: true,
+        etapes,
+        blocs: valides.map((bloc) => ({ flow: bloc.flow.id, tours: bloc.tours || 1 })),
+    };
 }
 
 // Combien de secondes reste-t-il, de l'étape « index » (déjà entamée) jusqu'à la fin ?

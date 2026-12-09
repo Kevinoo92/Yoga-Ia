@@ -371,15 +371,16 @@ document.addEventListener("keydown", (evenement) => {
 // (page Today). À la fin, on note ce jour comme fait, sur cet appareil.
 function noterJourDeProgramme(bilan) {
     const parametres = new URLSearchParams(window.location.search);
-    const programme = trouverProgramme(parametres.get("programme") || "");
-    const jour = Number(parametres.get("jour"));
-    if (!programme || !Number.isInteger(jour) || !programme.jours[jour]) return;
-    if (programme.jours[jour].flow !== flowBase.id) return; // la personne a changé de flow
     const cle = cleUtilisateur("iaYoga.programmes");
     const donnees = lireStockage(cle, null) || {};
+    // Le plan « Your first 2 weeks » (version 21) est gardé avec les programmes.
+    const programme = trouverProgramme(parametres.get("programme") || "", donnees.plan || null);
+    const jour = Number(parametres.get("jour"));
+    if (!programme || !Number.isInteger(jour) || !programme.jours[jour]) return;
+    if (idSeanceDuJour(programme.jours[jour]) !== flowBase.id) return; // la personne a changé de flow
     const suivis = donnees.suivis || {};
     suivis[programme.id] = marquerJourProgramme(suivis[programme.id] || null, jour, new Date());
-    ecrireStockage(cle, { actif: programme.id, suivis });
+    ecrireStockage(cle, { ...donnees, actif: programme.id, suivis });
     const etat = etatProgramme(programme, suivis[programme.id], new Date());
     bilan.ajouter(etat.termine
         ? "🎉 You finished the program “" + programme.titre + "”!"
@@ -523,9 +524,11 @@ function choisirFlow(id, nombreTours = tours) {
     flowBase = flowsDisponibles().find((unFlow) => unFlow.id === id) || FLOWS_DE_BASE[0];
     tours = Number(nombreTours) || 1;
     flow = repeterFlow(flowBase, tours);
-    // Le rythme : celui conseillé par le flow (Ashtanga : 8 s), sinon le réglage gardé.
-    utiliserRythme(flowBase.rythmeConseille || lireRythme());
-    choixRythme.value = String(DUREE_RESPIRATION);
+    // Le rythme : celui conseillé par le flow (Ashtanga : 8 s), sinon le réglage gardé,
+    // ou en « Auto » celui du style du flow (Vinyasa 2,5 s, Hatha 4 s).
+    utiliserRythme(rythmeDuFlow(flowBase));
+    afficherChoixRythme(flowBase.rythmeConseille || lireReglageRythme());
+    afficherStyleSeance();
     choixFlow.value = flowBase.id;
     choixTours.value = String(tours);
     titreSeance.textContent = flowBase.titre;
@@ -543,8 +546,16 @@ const parametresPage = new URLSearchParams(window.location.search);
 const postureSeule = trouverPosture(parametresPage.get("posture") || "");
 const flowPosture = postureSeule ? flowPourPosture(postureSeule) : null;
 
+// « seance.html?flow=seance:morning-wake-upx1+evening-unwindx1 » (version 21) :
+// plusieurs flows à la suite, pour une séance de 30 min, 1 h… (Today, programmes).
+const blocsDemandes = blocsDeSeanceComposee(parametresPage.get("flow"));
+const flowCompose = blocsDemandes
+    ? combinerFlows(blocsDemandes.map((bloc) => ({ flow: FLOWS_DE_BASE.find((f) => f.id === bloc.flow), tours: bloc.tours })))
+    : null;
+
 function flowsDisponibles() {
-    return flowPosture ? [flowPosture, ...listeFlows] : listeFlows;
+    const enTete = [flowPosture, flowCompose].filter(Boolean);
+    return [...enTete, ...listeFlows];
 }
 
 function remplirChoixFlow() {
@@ -559,16 +570,33 @@ choixFlow.addEventListener("change", () => choisirFlow(choixFlow.value));
 choixTours.addEventListener("change", () => choisirFlow(flowBase.id, choixTours.value));
 
 // Le rythme de la respiration (version 19) : on reste sur la même étape, en pause.
+// Version 21 : « Auto » (par défaut) suit le style du flow.
 const choixRythme = document.getElementById("choix-rythme");
-choixRythme.replaceChildren(...RYTHMES_RESPIRATION.map((rythme) => {
+const optionAuto = document.createElement("option");
+optionAuto.value = RYTHME_AUTO;
+choixRythme.replaceChildren(optionAuto, ...RYTHMES_RESPIRATION.map((rythme) => {
     const option = document.createElement("option");
     option.value = String(rythme.secondes);
     option.textContent = rythme.texte;
     return option;
 }));
-choixRythme.value = String(DUREE_RESPIRATION);
+
+// La liste montre le réglage (ou le rythme conseillé du flow) ; « Auto » dit quel
+// rythme il donne pour ce flow.
+function afficherChoixRythme(valeur) {
+    optionAuto.textContent = "Auto: " + STYLES_FLOW[styleFlow(flowBase)].nom + " breath (" + rythmeDuFlow(flowBase, RYTHME_AUTO) + " s)";
+    choixRythme.value = String(valeur);
+}
+
+// La petite phrase sous le titre : le style du flow (Vinyasa ou Hatha).
+function afficherStyleSeance() {
+    const style = STYLES_FLOW[styleFlow(flowBase)];
+    document.getElementById("accroche-seance").textContent = style.icone + " " + style.nom + " · " + style.texte;
+}
+
 choixRythme.addEventListener("change", () => {
-    changerRythme(choixRythme.value);
+    const reglage = changerRythme(choixRythme.value);
+    utiliserRythme(reglage === RYTHME_AUTO ? rythmeDuFlow(flowBase) : reglage);
     mettreEnPause();
     boutonLecture.textContent = indexEtape === 0 ? "Start" : "Resume";
     afficherEtape(indexEtape);
@@ -596,6 +624,19 @@ boutonRecommencer.addEventListener("click", () => {
 // Le bouton de la voix : on l'allume ou on l'éteint.
 brancherBoutonsVoix(boutonVoix, document.getElementById("bouton-coaching"));
 brancherChoixVoix(document.getElementById("choix-voix"));
+
+// Le pantin (version 21) : le choix est gardé dans le navigateur, le CSS fait le reste.
+const choixPantin = document.getElementById("choix-pantin");
+for (const pantin of PANTINS) {
+    const option = document.createElement("option");
+    option.value = pantin.valeur;
+    option.textContent = "🧍 Figure: " + pantin.texte.toLowerCase();
+    choixPantin.append(option);
+}
+choixPantin.value = lirePantin();
+choixPantin.addEventListener("change", () => {
+    choixPantin.value = changerPantin(choixPantin.value);
+});
 // Les sons doux : la cloche et le fond sonore (sons.js).
 const sons = brancherReglagesSons(document.getElementById("bouton-cloche"),
     document.getElementById("choix-ambiance"), () => minuteur !== null,
