@@ -16,7 +16,7 @@ Ce qui est installé mais pas encore essayé pour de vrai (à cocher, puis à re
 
 ## 0. Les tests automatiques
 
-- [ ] `tests.html` → la page affiche « 406 tests passed, 0 failed ».
+- [ ] `tests.html` → la page affiche « 427 tests passed, 0 failed ».
 
 ## Poses (`index.html`)
 
@@ -302,6 +302,9 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] À la fin : la carte « Your first 2 weeks » apparaît en premier dans les programmes (2, 3 ou 5 séances par semaine selon la réponse), avec « ▶ Start day 1 » ; finir la séance dans Practice coche le jour.
 - [ ] Le questionnaire ne se refait pas : plus de lien « Edit my practice profile » ni « My practice profile » ; ouvrir bienvenue.html après avoir répondu ramène à Today.
 - [ ] Crédits (V22, après 007_credits.sql) : invité → « Turn on camera » ouvre « Unlock Yogia » avec « Create my free account ». Nouveau compte → « ✦ 20 credits » dans la bannière. Allumer la caméra (Alignment ou Practice) → 17. Un bilan IA → 14 ; un flow IA → 12. Avec moins de 3 crédits : la caméra ne s'allume pas, « Unlock Yogia » s'ouvre (Premium annuel mis en avant, packs), un clic sur une offre affiche « test mode: nothing is charged ». Premium (SQL en bas de 007) → « ✦ Premium » et plus rien n'est décompté.
+- [ ] Pantin (V22) : dans Poses, les postures où les membres se croisent (Paschimottanasana, Garbha Pindasana, Ustrasana, Marichyasana) se lisent : côté proche foncé, buste moyen, côté éloigné clair, fin contour blanc là où un membre passe devant ; les pieds pointent dans le bon sens. Vérifier aussi en mode sombre et avec les zones en pêche (fiche, Practice).
+- [ ] Listes déroulantes (V22) : dans Practice, chaque liste (flow, tours, rythme, son, Savasana, voix, pantin) s'ouvre à nos couleurs, avec ✓ sur le choix actuel ; au clavier (Tab, flèches, Entrée, Échap, taper « ka » pour Karen) ; sur téléphone, la liste monte du bas ; un choix change bien la séance. Plus de voix « Bulles », « Bouffon », « Mauvaises nouvelles »… dans la liste Voice. Les listes des rappels (Progress) et de « ✨ Ask AI » aussi.
+- [ ] Stripe (V22, mode test, après 008_stripe.sql et le déploiement des 2 fonctions) : « Unlock Yogia » → « 10 credits » ouvre la page Stripe ; carte de test 4242 4242 4242 4242 (date future, CVC au choix) → retour « Thank you! » et +10 crédits en quelques secondes. Premium annuel → « ✦ Premium » ; rouvrir « Unlock Yogia » → « Manage my subscription » ouvre le portail Stripe ; annuler l'abonnement → Premium jusqu'à la fin de la période (ou aussitôt si annulé tout de suite). « Cancel » sur la page Stripe → « Payment cancelled », rien de facturé. Stripe → Webhooks : les messages sont en 200.
 - [ ] Alignment (V21) : Tree Pose, Warrior 2, Triangle, Goddess… se vérifient **de face** ; les autres **de profil**. De face pour une posture de profil → « Turn sideways to the camera for this pose. » (et l'inverse).
 - [ ] Alignment : pieds cachés → « Step back a little: I need to see your feet. » ; trop loin → « Come a little closer » ; au bord → « Move back to the middle ».
 - [ ] Alignment : la note « Alignment 86% · best 92% » s'affiche ; un petit écart est en orange (« Almost: … ») et le coach vocal ne le dit pas ; les points du squelette sont verts, orange ou rouges ; les mesures ne sautent plus d'une image à l'autre.

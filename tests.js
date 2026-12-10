@@ -1116,6 +1116,90 @@ verifier("Credits: the packs are less interesting than Premium (yearly is the hi
     OFFRES_YOGIA.premium.filter((o) => o.meilleure).map((o) => o.id).join() === "premium-annuel" &&
     OFFRES_YOGIA.packs.every((pack) => pack.credits > 0 && pack.prix));
 
+// Test 33 : les paiements Stripe (version 22), les règles sans réseau.
+verifier("Stripe: the app only sends an offer id; unknown offers and pages are refused",
+    validerDemandePaiement({ action: "payer", offre: "credits-10", page: "camera.html" }).page === "camera.html" &&
+    !validerDemandePaiement({ action: "payer", offre: "credits-1000" }).ok &&
+    validerDemandePaiement({ action: "payer", offre: "credits-10", page: "https://evil.example" }).page === "accueil.html" &&
+    validerDemandePaiement({ action: "gerer" }).ok && !validerDemandePaiement({ action: "rembourser" }).ok);
+verifier("Stripe: every offer shown in 'Unlock Yogia' can be paid",
+    [...OFFRES_YOGIA.premium, ...OFFRES_YOGIA.packs].every((offre) => OFFRES_STRIPE[offre.id]) &&
+    OFFRES_YOGIA.packs.every((pack) => OFFRES_STRIPE[pack.id].credits === pack.credits));
+const prixTest = JSON.stringify({ "premium-annuel": "price_a", "premium-mensuel": "price_m", "credits-10": "price_10", "credits-30": "price_30" });
+verifier("Stripe: the STRIPE_PRIX secret needs a price for every offer",
+    lirePrixStripe(prixTest).ok && !lirePrixStripe('{"credits-10":"price_10"}').ok && !lirePrixStripe("not json").ok);
+const parametresAbonnement = new Map(parametresSessionPaiement({ offre: "premium-annuel", prix: "price_a", idPersonne: "u1",
+    idClient: "cus_1", origine: "http://localhost:3000", page: "camera.html" }));
+const parametresPack = new Map(parametresSessionPaiement({ offre: "credits-10", prix: "price_10", idPersonne: "u1",
+    idClient: "cus_1", origine: "http://localhost:3000", page: "accueil.html", taxeAuto: true }));
+verifier("Stripe: Premium opens a subscription page, a pack a one-time payment, both remembering who pays",
+    parametresAbonnement.get("mode") === "subscription" && parametresAbonnement.get("subscription_data[metadata][user_id]") === "u1" &&
+    parametresAbonnement.get("success_url") === "http://localhost:3000/camera.html?paiement=ok" &&
+    parametresPack.get("mode") === "payment" && parametresPack.get("metadata[offre]") === "credits-10" &&
+    !parametresPack.has("subscription_data[metadata][user_id]") && parametresPack.get("automatic_tax[enabled]") === "true" &&
+    origineRetourPaiement("https://evil.example", ["https://a", "http://b"]) === "https://a");
+verifier("Stripe: the form encoding",
+    encoderFormulaireStripe([["line_items[0][price]", "price_1"], ["a", "b c"]]) === "line_items%5B0%5D%5Bprice%5D=price_1&a=b%20c");
+verifier("Stripe: Premium lasts until the end of the paid period, and stops when cancelled",
+    finAbonnementStripe({ status: "active", items: { data: [{ current_period_end: 1800000000 }] } }) === new Date(1800000000000).toISOString() &&
+    finAbonnementStripe({ status: "active", current_period_end: 1700000000 }) === new Date(1700000000000).toISOString() &&
+    finAbonnementStripe({ status: "canceled", current_period_end: 1800000000 }) === null && finAbonnementStripe(null) === null);
+verifier("Stripe: a paid pack adds its credits; unpaid or unknown → nothing",
+    creditsDeSessionStripe({ mode: "payment", payment_status: "paid", metadata: { user_id: "u1", offre: "credits-30" } }).credits === 30 &&
+    creditsDeSessionStripe({ mode: "payment", payment_status: "unpaid", metadata: { user_id: "u1", offre: "credits-30" } }) === null &&
+    creditsDeSessionStripe({ mode: "subscription", payment_status: "paid", metadata: { user_id: "u1", offre: "premium-annuel" } }) === null &&
+    creditsDeSessionStripe({ mode: "payment", payment_status: "paid", metadata: { user_id: "u1", offre: "premium-annuel" } }) === null);
+
+// Test 34 : les listes déroulantes à nos couleurs (version 22).
+const optionsTest = [{ texte: "🗣️ Voice: automatic" }, { texte: "Samantha · en-US" }, { texte: "Daniel · en-GB", desactivee: true }, { texte: "Karen · en-AU" }];
+verifier("Lists: arrows skip disabled options and stop at the ends",
+    prochaineOptionListe(optionsTest, 1, 1) === 3 && prochaineOptionListe(optionsTest, 3, 1) === 3 &&
+    prochaineOptionListe(optionsTest, 0, -1) === 0 && premiereOptionListe(optionsTest, true) === 3);
+verifier("Lists: typing letters jumps to an option (emojis ignored)",
+    optionParLettres(optionsTest, "ka", 0) === 3 && optionParLettres(optionsTest, "voice", 2) === 0 &&
+    optionParLettres(optionsTest, "da", 0) === -1 && optionParLettres(optionsTest, "zz", 0) === -1);
+verifier("Voices: macOS 'funny' voices are hidden, in French too",
+    voixPourRire({ name: "Bulles", lang: "en-US", voiceURI: "com.apple.speech.synthesis.voice.Bubbles" }) &&
+    voixPourRire({ name: "Mauvaises nouvelles", lang: "en-US", voiceURI: "x" }) &&
+    voixPourRire({ name: "Quelqu'un", lang: "en-US", voiceURI: "com.apple.speech.synthesis.voice.BadNews" }) &&
+    !voixPourRire({ name: "Samantha", lang: "en-US", voiceURI: "com.apple.voice.compact.en-US.Samantha" }) &&
+    !voixPourRire({ name: "Google UK English Female", lang: "en-GB", voiceURI: "Google UK English Female" }));
+if (popoverDisponible()) {
+    const zoneListe = document.createElement("div");
+    document.body.append(zoneListe);
+    const selectTest = document.createElement("select");
+    selectTest.setAttribute("aria-label", "Voice");
+    for (const [valeur, texte] of [["a", "Automatic"], ["s", "Samantha"], ["k", "Karen"]]) selectTest.append(new Option(texte, valeur));
+    zoneListe.append(selectTest);
+    const listeTest = ameliorerListe(selectTest);
+    let changements = 0;
+    selectTest.addEventListener("change", () => changements++);
+    const texteAvant = listeTest.bouton.textContent;
+    selectTest.value = "s";
+    const texteApresCode = listeTest.bouton.textContent;
+    listeTest.ouvrir();
+    const ouverte = listeTest.panneau.matches(":popover-open") && listeTest.panneau.querySelectorAll('[role="option"]').length === 3 &&
+        listeTest.bouton.getAttribute("aria-expanded") === "true";
+    listeTest.panneau.querySelectorAll('[role="option"]')[2].click();
+    verifier("Lists: our list shows the choice, opens, and choosing updates the real <select> (with 'change')",
+        texteAvant === "Automatic" && texteApresCode === "Samantha" && ouverte && selectTest.value === "k" && changements === 1 &&
+        !listeTest.panneau.matches(":popover-open") && listeTest.bouton.textContent === "Karen" &&
+        selectTest.classList.contains("liste-native") && ameliorerListe(selectTest) === null);
+    zoneListe.remove();
+}
+
+// Test 35 : un pantin plus lisible (version 22).
+const piedTest = contourPied([10, 90], [16, 90]);
+verifier("Figure: the foot is wider at the heel than at the toes, and its tip is on the toes",
+    Math.abs(piedTest[1][0] - 16) < 0.01 && Math.abs(piedTest[2][0] - 16) < 0.01 &&
+    Math.abs(piedTest[0][1] - piedTest[3][1]) > Math.abs(piedTest[1][1] - piedTest[2][1]) && piedTest[0][0] < 10);
+const dessinLisible = dessinerAvatar(trouverPosture("paschimottanasana").avatar);
+verifier("Figure: near limbs have a thin outline (to separate them where they cross), feet are shapes",
+    dessinLisible.querySelectorAll(".contour").length >= 6 && dessinLisible.querySelectorAll(".contour-main").length === 2 &&
+    dessinLisible.querySelectorAll("polygon.pied-forme").length === 2 && dessinLisible.querySelectorAll(".contour.racine").length === 3);
+verifier("Figure: the outline doesn't start inside the body (hip and shoulder)",
+    JSON.stringify(pointVers([0, 0], [20, 0], 6)) === "[6,0]" && JSON.stringify(pointVers([0, 0], [8, 0], 6)) === "[4,0]");
+
 async function testsAsynchrones() {
     const faux = creerFauxClient("utilisateur-1");
     definirClientPourTests(faux, { id: "utilisateur-1", email: "test@example.com", nom: "Test" });
@@ -1367,6 +1451,37 @@ async function testsAsynchrones() {
     verifier("Credits: the app and the server use the same prices and welcome credits",
         Object.entries(COUTS_CREDITS).every(([action, cout]) => sql.includes("when '" + action + "' then " + cout)) &&
         sql.includes("values (new.id, " + CREDITS_BIENVENUE + ", 'bienvenue')"));
+
+    // Version 22 : la signature des messages de Stripe (avec un faux secret de test).
+    const secretTest = "whsec_test_yogia";
+    const corpsStripe = JSON.stringify({ id: "evt_1", type: "checkout.session.completed" });
+    const maintenant = 1800000000;
+    const cleTest = await crypto.subtle.importKey("raw", new TextEncoder().encode(secretTest), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const bonneSignature = enHexadecimal(await crypto.subtle.sign("HMAC", cleTest, new TextEncoder().encode(maintenant + "." + corpsStripe)));
+    const entete = "t=" + maintenant + ",v1=" + bonneSignature;
+    verifier("Stripe: a message signed by Stripe is accepted",
+        await verifierSignatureStripe(corpsStripe, entete, secretTest, maintenant + 10));
+    verifier("Stripe: wrong secret, changed message, old message or no signature → refused",
+        !(await verifierSignatureStripe(corpsStripe, entete, "whsec_autre", maintenant)) &&
+        !(await verifierSignatureStripe(corpsStripe.replace("evt_1", "evt_2"), entete, secretTest, maintenant)) &&
+        !(await verifierSignatureStripe(corpsStripe, entete, secretTest, maintenant + 3600)) &&
+        !(await verifierSignatureStripe(corpsStripe, null, secretTest, maintenant)));
+
+    // L'appli demande la page de paiement à la fonction « paiement-stripe ».
+    const fauxPaiement = creerFauxClient("utilisateur-1");
+    definirClientPourTests(fauxPaiement, { id: "utilisateur-1", email: "test@example.com", nom: "Test" });
+    fauxPaiement.appelsFonction = [];
+    fauxPaiement.reponseFonction = { data: { ok: true, url: "https://checkout.stripe.com/c/pay/test" }, error: null };
+    const paiement = await demanderPaiement("payer", "credits-10");
+    verifier("Stripe: the app asks 'paiement-stripe' for a payment page, sending only the offer",
+        paiement.ok && paiement.url.startsWith("https://checkout.stripe.com") && fauxPaiement.appelsFonction[0] === "paiement-stripe" &&
+        fauxPaiement.optionsFonction.body.offre === "credits-10" && !("prix" in fauxPaiement.optionsFonction.body));
+    fauxPaiement.reponseFonction = { data: null, error: { message: "Not found", context: { status: 404, json: async () => ({}) } } };
+    verifier("Stripe: if payments aren't set up on the server yet, the app stays in test mode",
+        (await demanderPaiement("payer", "credits-10")).nonConfigure === true);
+    fauxPaiement.reponseFonction = { data: { ok: true, url: "javascript:alert(1)" }, error: null };
+    verifier("Stripe: the app only opens a secure (https) payment page", !(await demanderPaiement("payer", "credits-10")).ok);
+    fauxPaiement.reponseFonction = { data: { ok: true }, error: null };
 
     // On remet tout comme avant (pas de compte, pas de faux client).
     definirClientPourTests(null, null);

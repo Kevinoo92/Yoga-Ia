@@ -52,12 +52,30 @@ const MOTS_VOIX_NATURELLES = ["natural", "neural", "premium", "enhanced", "siri"
 const VOIX_DOUCES = ["samantha", "ava", "allison", "susan", "zoe", "serena", "karen", "moira", "tessa", "daniel", "aria", "jenny", "libby", "sonia"];
 // Les voix « pour s'amuser » de macOS : jamais pour une séance de yoga.
 const VOIX_A_EVITER = ["albert", "bad news", "bahh", "bells", "boing", "bubbles", "cellos", "good news", "jester", "organ",
-    "superstar", "trinoids", "whisper", "wobble", "zarvox", "fred", "junior", "ralph", "kathy", "grandma", "grandpa", "rocko", "shelley", "flo", "eddy", "reed", "sandy"];
+    "superstar", "trinoids", "whisper", "wobble", "zarvox", "fred", "junior", "ralph", "kathy", "grandma", "grandpa", "rocko", "shelley", "flo", "eddy", "reed", "sandy",
+    // Les mêmes voix « pour rire », quand macOS est en français (remarque de Kevin, V22).
+    "bonnes nouvelles", "mauvaises nouvelles", "bouffon", "bulles", "cloches", "orgue", "violoncelles", "chuchotement",
+    "murmure", "trinoïdes", "vibrato", "grand-mère", "grand-père"];
+
+// Leur identifiant (voiceURI) reste en anglais, quelle que soit la langue de macOS :
+// « com.apple.speech.synthesis.voice.Bubbles », « com.apple.eloquence.en-US.Eddy »…
+const IDS_VOIX_A_EVITER = ["albert", "badnews", "bahh", "bells", "boing", "bubbles", "cellos", "goodnews", "jester", "organ",
+    "superstar", "trinoids", "whisper", "wobble", "zarvox", "deranged", "hysterical", "princess", "pipeorgan"];
+
+function voixPourRire(voix) {
+    const nom = String(voix.name || "").toLowerCase().split(/[\s(]+/).join(" ");
+    if (VOIX_A_EVITER.some((mot) => nom.startsWith(mot))) return true;
+    const uri = String(voix.voiceURI || "");
+    if (uri.startsWith("com.apple.eloquence.")) return true; // Eddy, Flo, Reed… (voix robotiques)
+    if (!uri.startsWith("com.apple.speech.synthesis.voice.")) return false;
+    const id = uri.split(".").pop().toLowerCase().replace(/[^a-z]/g, "");
+    return IDS_VOIX_A_EVITER.includes(id);
+}
 
 function noteVoix(voix) {
     if (!voix || !String(voix.lang || "").toLowerCase().startsWith("en")) return -Infinity;
     const nom = String(voix.name || "").toLowerCase();
-    if (VOIX_A_EVITER.some((mot) => nom.split(/[\s(]+/).join(" ").startsWith(mot))) return -100;
+    if (voixPourRire(voix)) return -100;
     let note = 0;
     if (MOTS_VOIX_NATURELLES.some((mot) => nom.includes(mot))) note += 10;
     if (VOIX_DOUCES.some((mot) => nom.split(/[^a-z]+/).includes(mot))) note += 4;

@@ -8,9 +8,11 @@
 //   (mis en avant) et des packs de crédits, volontairement moins avantageux.
 //
 // Les crédits vivent sur le serveur (Supabase), jamais dans le navigateur : on ne peut
-// ni les modifier soi-même, ni les perdre en changeant de téléphone. Les achats se
-// feront dans l'appli iPhone / Android (Apple, Google, par RevenueCat) : pour l'instant,
-// les boutons d'achat ne débitent rien (« mode test »).
+// ni les modifier soi-même, ni les perdre en changeant de téléphone.
+// Les achats : sur le site, par Stripe (fonction « paiement-stripe », la carte est tapée
+// sur la page de Stripe) ; dans la future appli iPhone / Android, par Apple / Google
+// (RevenueCat). Tant que Stripe n'est pas branché sur le serveur, les boutons
+// affichent « test mode » et ne débitent rien.
 // La bibliothèque, les séances et Practice sans caméra restent gratuits.
 
 // La même grille que la fonction SQL cout_credits (migration 007).
@@ -26,7 +28,7 @@ const NOMS_ACTIONS_CREDITS = {
 // Les offres affichées (les prix définitifs se règlent dans App Store Connect et Google Play).
 const OFFRES_YOGIA = {
     premium: [
-        { id: "premium-annuel", titre: "Premium · yearly", prix: "€59.99 / year", detail: "About €5 a month.", meilleure: true },
+        { id: "premium-annuel", titre: "Premium · yearly", prix: "€69.99 / year", detail: "About €5.83 a month.", meilleure: true },
         { id: "premium-mensuel", titre: "Premium · monthly", prix: "€9.99 / month", detail: "Cancel anytime." },
     ],
     packs: [
@@ -125,6 +127,67 @@ async function payerCamera() {
     }
 }
 
+// --- Les paiements par Stripe ---
+// La page actuelle (pour y revenir après Stripe ; le serveur ne garde que des pages connues).
+function pageActuellePaiement() {
+    return location.pathname.split("/").pop() || "accueil.html";
+}
+
+// action : "payer" (avec offre) ou "gerer" (l'abonnement). Renvoie { ok, url } ou
+// { ok: false, erreur, nonConfigure }. Un test l'appelle avec le faux client.
+async function demanderPaiement(action, offre) {
+    const profil = await utilisateurConnecte();
+    if (!profil || !clientSupabase) return { ok: false, erreur: "Log in to buy credits or Premium." };
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return { ok: false, erreur: "You're offline. Payments need an internet connection." };
+    const corps = { action, page: pageActuellePaiement() };
+    if (offre) corps.offre = offre;
+    const { data, error } = await clientSupabase.functions.invoke("paiement-stripe", { body: corps });
+    if (!error && data && typeof data.url === "string" && data.url.startsWith("https://")) return { ok: true, url: data.url };
+    let message = "The payment page couldn't open. Please try again.";
+    let statut = error && error.context && error.context.status;
+    try {
+        const detail = await error.context.json();
+        if (detail && detail.erreur) message = detail.erreur;
+    } catch (_erreur) {
+        // pas de détail
+    }
+    // Fonction pas encore déployée, ou Stripe pas encore réglé : on reste en « mode test ».
+    const nonConfigure = statut === 404 && action === "payer" || /aren't set up/.test(message);
+    return { ok: false, erreur: message, nonConfigure };
+}
+
+// Au retour de Stripe (?paiement=ok ou ?paiement=annule) : un message, puis le nouveau solde
+// (Stripe prévient le serveur en quelques secondes, d'où plusieurs lectures).
+function accueillirRetourPaiement() {
+    const parametres = new URLSearchParams(location.search);
+    const retour = parametres.get("paiement");
+    if (!retour) return;
+    parametres.delete("paiement");
+    const reste = parametres.toString();
+    history.replaceState(null, "", location.pathname + (reste ? "?" + reste : "") + location.hash);
+    const fenetre = creerFenetre(retour === "ok" ? "Thank you!" : "Payment cancelled", "fenetre-offres");
+    document.body.append(fenetre);
+    const message = creerElement("p", "", retour === "ok"
+        ? "Your payment went through. Your credits or Premium will appear in a few seconds."
+        : "No problem: nothing was charged.");
+    const solde = creerElement("p", "solde-offres", texteCredits(etatCredits));
+    solde.hidden = retour !== "ok";
+    const bouton = creerElement("button", "bouton-principal bouton-large", "Continue");
+    bouton.type = "button";
+    bouton.addEventListener("click", () => fenetre.close());
+    fenetre.append(message, solde, bouton);
+    fenetre.showModal();
+    if (retour === "ok") {
+        let essais = 0;
+        const relire = async () => {
+            const etat = await lireEtatCredits();
+            if (etat) solde.textContent = texteCredits(etat);
+            if (++essais < 6) setTimeout(relire, 2500);
+        };
+        relire();
+    }
+}
+
 // --- L'écran « Unlock Yogia » ---
 // options : { action, message } (pourquoi il s'ouvre, facultatif).
 function ouvrirOffres(options = {}) {
@@ -152,11 +215,52 @@ function ouvrirOffres(options = {}) {
     const solde = creerElement("p", "solde-offres", texteCredits(etatCredits));
     const note = creerElement("p", "message-connexion info", "");
     note.hidden = true;
-    const choisir = () => {
+    const afficherNote = (texte, type = "info") => {
         note.hidden = false;
-        note.textContent = "Purchases will open with the Yogia app for iPhone and Android. Yogia is in test mode: nothing is charged.";
+        note.className = "message-connexion " + type;
+        note.textContent = texte;
         note.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
+    // Un clic sur une offre : la page de paiement Stripe (ou « test mode » si Stripe
+    // n'est pas encore branché sur le serveur).
+    const choisir = async (evenement, idOffre) => {
+        const carte = evenement.currentTarget;
+        carte.disabled = true;
+        afficherNote("Opening the secure payment page…");
+        const resultat = await demanderPaiement("payer", idOffre);
+        if (resultat.ok) {
+            location.assign(resultat.url);
+            return;
+        }
+        carte.disabled = false;
+        if (resultat.nonConfigure) {
+            afficherNote("Payments aren't open yet. Yogia is in test mode: nothing is charged.");
+        } else {
+            afficherNote(resultat.erreur, "erreur");
+        }
+    };
+
+    // Déjà Premium : on montre jusqu'à quand, et où gérer l'abonnement.
+    if (estPremium(etatCredits)) {
+        if (!options.message) intro.textContent = "Thank you for being Premium!";
+        const fin = new Date(etatCredits.premiumJusquAu).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+        const gerer = creerElement("button", "bouton-secondaire bouton-large", "Manage my subscription");
+        gerer.type = "button";
+        gerer.addEventListener("click", async () => {
+            gerer.disabled = true;
+            const resultat = await demanderPaiement("gerer");
+            if (resultat.ok) {
+                location.assign(resultat.url);
+                return;
+            }
+            gerer.disabled = false;
+            afficherNote(resultat.erreur, "erreur");
+        });
+        fenetre.append(solde, creerElement("p", "", "You're Premium until " + fin + ": the camera coach and the AI are unlimited."),
+            gerer, note);
+        fenetre.showModal();
+        return fenetre;
+    }
 
     const titrePremium = creerElement("h3", "", "Premium: everything, unlimited");
     const listePremium = creerElement("ul", "liste-avantages");
@@ -170,7 +274,7 @@ function ouvrirOffres(options = {}) {
         if (offre.meilleure) carte.append(creerElement("span", "badge-offre", "Best value"));
         carte.append(creerElement("strong", "", offre.titre), creerElement("span", "prix-offre", offre.prix),
             creerElement("span", "compteur", offre.detail));
-        carte.addEventListener("click", choisir);
+        carte.addEventListener("click", (evenement) => choisir(evenement, offre.id));
         cartesPremium.append(carte);
     }
 
@@ -181,7 +285,7 @@ function ouvrirOffres(options = {}) {
         carte.type = "button";
         carte.append(creerElement("strong", "", pack.credits + " credits"), creerElement("span", "prix-offre", pack.prix),
             creerElement("span", "compteur", "About " + Math.floor(pack.credits / COUTS_CREDITS.camera) + " camera sessions"));
-        carte.addEventListener("click", choisir);
+        carte.addEventListener("click", (evenement) => choisir(evenement, pack.id));
         cartesPacks.append(carte);
     }
 
@@ -215,4 +319,7 @@ window.addEventListener("yogia:compte", () => {
     etatCredits = null;
     installerPastilleCredits();
 });
-if (typeof document !== "undefined" && document.querySelector) installerPastilleCredits();
+if (typeof document !== "undefined" && document.querySelector) {
+    installerPastilleCredits();
+    if (document.body && !document.getElementById("resume")) accueillirRetourPaiement(); // pas dans tests.html
+}

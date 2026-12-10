@@ -1,0 +1,150 @@
+// Les règles des paiements par Stripe (version 22, demande de Kevin du 10 décembre 2026).
+//
+// Ce fichier est copié TEL QUEL dans les deux Edge Functions « paiement-stripe » et
+// « webhook-stripe » (par « node scripts/creer-fonctions-paiement.js »), et testé dans
+// tests.html. Ce sont des fonctions pures : pas de réseau, pas de base de données.
+//
+// Le principe :
+// - l'appli ne dit que QUELLE offre la personne choisit (« credits-10 ») ;
+// - le serveur choisit le prix Stripe (rangé dans le secret STRIPE_PRIX) et le nombre
+//   de crédits : personne ne peut payer 4,99 € et recevoir 1000 crédits ;
+// - la carte bancaire est tapée sur la page de Stripe (Checkout), jamais chez nous ;
+// - Stripe prévient ensuite le serveur (le « webhook »), avec une signature qu'on
+//   vérifie : seul ce message ajoute des crédits ou active Premium.
+
+// Les offres qu'on vend (les mêmes ids que OFFRES_YOGIA dans credits.js : un test le vérifie).
+const OFFRES_STRIPE = {
+    "premium-annuel": { type: "abonnement" },
+    "premium-mensuel": { type: "abonnement" },
+    "credits-10": { type: "credits", credits: 10 },
+    "credits-30": { type: "credits", credits: 30 },
+};
+
+// Les pages où l'on peut revenir après un paiement (pas d'adresse venue de l'extérieur).
+const PAGES_RETOUR_PAIEMENT = ["accueil.html", "camera.html", "seance.html", "flow.html", "dashboard.html", "index.html"];
+
+// La demande de l'appli : { action: "payer", offre, page } ou { action: "gerer", page }.
+function validerDemandePaiement(corps) {
+    const action = corps && corps.action;
+    const page = corps && PAGES_RETOUR_PAIEMENT.includes(corps.page) ? corps.page : "accueil.html";
+    if (action === "gerer") return { ok: true, action, page };
+    if (action !== "payer") return { ok: false, erreur: "Unknown request." };
+    const offre = corps.offre;
+    if (typeof offre !== "string" || !Object.prototype.hasOwnProperty.call(OFFRES_STRIPE, offre)) {
+        return { ok: false, erreur: "Unknown offer." };
+    }
+    return { ok: true, action, offre, page };
+}
+
+// Le secret STRIPE_PRIX : {"premium-annuel":"price_…", …}, une ligne par offre.
+function lirePrixStripe(texte) {
+    let prix;
+    try {
+        prix = JSON.parse(texte || "");
+    } catch (_erreur) {
+        return { ok: false, erreur: "STRIPE_PRIX isn't valid JSON." };
+    }
+    for (const offre of Object.keys(OFFRES_STRIPE)) {
+        if (!prix || typeof prix[offre] !== "string" || !prix[offre].startsWith("price_")) {
+            return { ok: false, erreur: "STRIPE_PRIX has no price for '" + offre + "'." };
+        }
+    }
+    return { ok: true, prix };
+}
+
+// L'adresse du site pour revenir après Stripe : seulement une origine connue.
+function origineRetourPaiement(origine, autorisees) {
+    return autorisees.includes(origine) ? origine : autorisees[0];
+}
+
+// Les réglages de la page de paiement Stripe (Checkout), sous forme de liste [nom, valeur].
+// options : { offre, prix, idPersonne, idClient, origine, page, taxeAuto }
+function parametresSessionPaiement(options) {
+    const offre = OFFRES_STRIPE[options.offre];
+    const retour = options.origine + "/" + options.page + "?paiement=";
+    const params = [
+        ["mode", offre.type === "abonnement" ? "subscription" : "payment"],
+        ["line_items[0][price]", options.prix],
+        ["line_items[0][quantity]", "1"],
+        ["customer", options.idClient],
+        ["client_reference_id", options.idPersonne],
+        ["success_url", retour + "ok"],
+        ["cancel_url", retour + "annule"],
+        ["allow_promotion_codes", "true"],
+        ["metadata[user_id]", options.idPersonne],
+        ["metadata[offre]", options.offre],
+    ];
+    if (offre.type === "abonnement") {
+        // Copié sur l'abonnement : on retrouve la personne à chaque renouvellement.
+        params.push(["subscription_data[metadata][user_id]", options.idPersonne]);
+        params.push(["subscription_data[metadata][offre]", options.offre]);
+    }
+    if (options.taxeAuto) {
+        // Stripe Tax calcule la TVA du pays de la personne (à activer dans Stripe).
+        params.push(["automatic_tax[enabled]", "true"]);
+        params.push(["customer_update[address]", "auto"]);
+    }
+    return params;
+}
+
+// Stripe reçoit ses réglages « comme un formulaire » (a=1&b=2).
+function encoderFormulaireStripe(params) {
+    return params.map(([nom, valeur]) => encodeURIComponent(nom) + "=" + encodeURIComponent(valeur)).join("&");
+}
+
+// --- La signature du webhook ---
+// L'en-tête « Stripe-Signature » ressemble à : t=1700000000,v1=5257a8…,v0=…
+function lireEnteteSignature(entete) {
+    const resultat = { t: null, v1: [] };
+    for (const morceau of String(entete || "").split(",")) {
+        const [cle, valeur] = morceau.split("=");
+        if (cle === "t" && /^\d+$/.test(valeur || "")) resultat.t = Number(valeur);
+        if (cle === "v1" && valeur) resultat.v1.push(valeur);
+    }
+    return resultat;
+}
+
+function enHexadecimal(octets) {
+    return Array.from(new Uint8Array(octets)).map((o) => o.toString(16).padStart(2, "0")).join("");
+}
+
+// Comparaison en temps constant (pour ne rien laisser deviner par la durée).
+function memesTextes(a, b) {
+    if (a.length !== b.length) return false;
+    let difference = 0;
+    for (let i = 0; i < a.length; i++) difference |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return difference === 0;
+}
+
+// Vrai si le message vient bien de Stripe : HMAC SHA-256 de « t.corps » avec le secret
+// du webhook, et un horodatage de moins de 5 minutes (contre le rejeu).
+async function verifierSignatureStripe(corps, entete, secret, maintenantSecondes, tolerance = 300) {
+    const signature = lireEnteteSignature(entete);
+    if (!secret || signature.t === null || signature.v1.length === 0) return false;
+    if (Math.abs(maintenantSecondes - signature.t) > tolerance) return false;
+    const encodeur = new TextEncoder();
+    const cle = await crypto.subtle.importKey("raw", encodeur.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const attendu = enHexadecimal(await crypto.subtle.sign("HMAC", cle, encodeur.encode(signature.t + "." + corps)));
+    return signature.v1.some((v) => memesTextes(v, attendu));
+}
+
+// --- Ce qu'un événement Stripe change chez nous ---
+
+// Un abonnement Stripe → jusqu'à quand Premium est actif (texte ISO), ou null s'il ne l'est plus.
+// La fin de période est sur l'abonnement (anciennes versions de l'API) ou sur sa ligne.
+function finAbonnementStripe(abonnement) {
+    if (!abonnement || !["active", "trialing", "past_due"].includes(abonnement.status)) return null;
+    const ligne = abonnement.items && abonnement.items.data && abonnement.items.data[0];
+    const fin = abonnement.current_period_end || (ligne && ligne.current_period_end);
+    return typeof fin === "number" ? new Date(fin * 1000).toISOString() : null;
+}
+
+// Un paiement réussi d'un pack → { idPersonne, credits }, ou null (rien à ajouter).
+function creditsDeSessionStripe(session) {
+    if (!session || session.mode !== "payment" || session.payment_status !== "paid") return null;
+    const meta = session.metadata || {};
+    const offre = OFFRES_STRIPE[meta.offre];
+    const idPersonne = meta.user_id || session.client_reference_id;
+    if (!offre || offre.type !== "credits" || !idPersonne) return null;
+    return { idPersonne, credits: offre.credits };
+}

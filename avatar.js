@@ -126,18 +126,43 @@ function dessinerAvatar(avatar) {
     // Le sol
     svg.append(creerForme("line", { x1: 5, y1: 95, x2: 95, y2: 95, class: "sol" }));
 
-    function dessinerMembres(liste) {
-        for (const [debut, fin, cote, partie] of liste) {
-            const a = points[debut];
-            const b = points[fin];
-            svg.append(creerForme("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "os " + cote + " " + partie }));
+    // Version 22 (remarque de Kevin : « brouillon » quand les membres se croisent) :
+    // chaque membre peut avoir un « contour », un trait un peu plus large de la couleur
+    // du fond, dessiné juste avant lui. Là où un bras passe devant le buste ou une
+    // jambe, on voit alors une fine séparation, comme dans un dessin au trait.
+    // Les contours d'un groupe sont dessinés tous ensemble avant ses membres, pour ne
+    // pas couper le genou ou le coude du même membre.
+    // « main » : le point de la main au bout de ce groupe (un bras), ou rien (une jambe).
+    function dessinerMembres(liste, avecContour, main = null) {
+        if (avecContour) {
+            liste.forEach(([debut, fin, , partie], numero) => {
+                if (partie === "pied") {
+                    svg.append(formePied(points[debut], points[fin], "contour contour-pied"));
+                } else if (numero === 0) {
+                    // Contre le buste (hanche, épaule), pas de contour : il le couperait.
+                    svg.append(trait(pointVers(points[debut], points[fin], 6), points[fin], "contour racine " + partie));
+                } else {
+                    svg.append(trait(points[debut], points[fin], "contour " + partie));
+                }
+            });
+            if (main) svg.append(creerForme("circle", { cx: main[0], cy: main[1], r: 3.8, class: "contour-main" }));
         }
+        for (const [debut, fin, cote, partie] of liste) {
+            // Le pied : une forme plus large au talon qu'aux orteils, pour voir où il pointe.
+            if (partie === "pied") svg.append(formePied(points[debut], points[fin], "pied-forme " + cote));
+            else svg.append(trait(points[debut], points[fin], "os " + cote + " " + partie));
+        }
+    }
+    function trait(a, b, classe) {
+        return creerForme("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: classe });
     }
     function dessinerMain(point, cote) {
         svg.append(creerForme("circle", { cx: point[0], cy: point[1], r: 2.6, class: "main " + cote }));
     }
 
-    dessinerMembres(MEMBRES_DERRIERE);
+    // Derrière (teinte claire) : la jambe, puis le bras, séparé de la jambe par son contour.
+    dessinerMembres(MEMBRES_DERRIERE.slice(0, 3), false);
+    dessinerMembres(MEMBRES_DERRIERE.slice(3), true, points.main2);
     dessinerMain(points.main2, "arriere");
 
     // Le buste. De face : un polygone épaule → épaule 2 → hanche 2 → hanche, avec un
@@ -165,10 +190,42 @@ function dessinerAvatar(avatar) {
     svg.append(creerForme("circle", { cx: points.tete[0], cy: points.tete[1], r: 6.5, class: "tete" }));
     dessinerCheveux(svg, cou, points.tete);
 
-    dessinerMembres(MEMBRES_DEVANT);
+    // Devant (teinte foncée) : la jambe, puis le bras, chacun avec son contour.
+    dessinerMembres(MEMBRES_DEVANT.slice(0, 3), true);
+    dessinerMembres(MEMBRES_DEVANT.slice(3), true, points.main);
     dessinerMain(points.main, "devant");
 
     return svg;
+}
+
+// Le point à « distance » de a, en allant vers b (au plus à mi-chemin).
+function pointVers(a, b, distance) {
+    const longueur = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const t = Math.min(distance / longueur, 0.5);
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+}
+
+// Le pied (version 22) : une forme effilée de la cheville (le talon, plus large et un
+// peu en arrière) jusqu'aux orteils (plus fins). Testée : la pointe est bien sur « pied ».
+function contourPied(cheville, pied) {
+    const dx = pied[0] - cheville[0];
+    const dy = pied[1] - cheville[1];
+    const longueur = Math.hypot(dx, dy) || 1;
+    const ux = dx / longueur;
+    const uy = dy / longueur;
+    const talon = [cheville[0] - ux * 1.2, cheville[1] - uy * 1.2];
+    const largeurTalon = 1.9;
+    const largeurOrteils = 1.0;
+    return [
+        [talon[0] - uy * largeurTalon, talon[1] + ux * largeurTalon],
+        [pied[0] - uy * largeurOrteils, pied[1] + ux * largeurOrteils],
+        [pied[0] + uy * largeurOrteils, pied[1] - ux * largeurOrteils],
+        [talon[0] + uy * largeurTalon, talon[1] - ux * largeurTalon],
+    ];
+}
+
+function formePied(cheville, pied, classe) {
+    return creerForme("polygon", { points: contourPied(cheville, pied).map((p) => p[0] + "," + p[1]).join(" "), class: classe });
 }
 
 // Le buste vu de face, pour chaque pantin : neutre (comme avant), femme (taille
