@@ -52,6 +52,8 @@ function reinitialiserCoach(coach, maintenant) {
 
 // L'écart entre l'angle mesuré et la zone attendue, en degrés.
 function ecartRegle(resultat) {
+    // Un conseil de placement (« Turn sideways… ») n'a pas d'angle : il passe en premier.
+    if (typeof resultat.angle !== "number") return 1000;
     if (resultat.angle < resultat.regle.min) return resultat.regle.min - resultat.angle;
     return resultat.angle - resultat.regle.max;
 }

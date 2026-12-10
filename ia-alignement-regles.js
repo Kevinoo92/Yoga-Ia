@@ -11,6 +11,7 @@
 
 const LIMITES_ALIGNEMENT_IA = {
     PAR_JOUR: 10,            // bilans par personne, sur 24 heures
+    PREMIUM_PAR_MOIS: 100,   // Premium : « utilisation raisonnable » sur 30 jours
     DUREE_SECONDES: 8,       // le temps pendant lequel on garde la posture
     ECHANTILLONS_MIN: 6,     // il faut au moins 6 mesures (environ 3 secondes visibles)
     ECHANTILLONS_MAX: 200,
@@ -38,6 +39,12 @@ const NOMS_MESURES_IA = {
     epaule: "shoulder (best visible side)",
     genouLePlusPlie: "front knee (the more bent one)",
     genouLePlusTendu: "back knee (the straighter one)",
+    buste: "torso tilt from vertical (0 = upright, 90 = parallel to the floor)",
+    brasHorizontaux: "arms tilt from horizontal (0 = parallel to the floor, worst arm)",
+    brasVerticaux: "arms tilt from vertical (0 = straight up or down, worst arm)",
+    tibiaAvant: "bent-leg shin tilt from vertical (0 = knee right above the ankle)",
+    epaulesNiveau: "shoulder line tilt (0 = level)",
+    hanchesNiveau: "hip line tilt (0 = level)",
 };
 
 // Les parties du corps que l'IA peut citer (imposées par le schéma).

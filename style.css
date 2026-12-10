@@ -41,6 +41,38 @@
     --couleur-zone-travaillee: color-mix(in srgb, var(--couleur-touche) 85%, var(--couleur-sur-touche));
     /* Les cheveux du pantin (version 21) : un ton plus sombre que l'accent */
     --couleur-cheveux: color-mix(in srgb, var(--couleur-accent) 58%, black);
+    /* Les paysages de Savasana (version 21) : des tons du soir, les mêmes en mode clair et sombre */
+    /* Le squelette dessiné sur la vidéo de la caméra (version 21) */
+    --couleur-squelette: #ffffff;
+    --couleur-squelette-ok: #43a047;
+    --couleur-squelette-presque: #f59e0b;
+    --couleur-squelette-erreur: #e53935;
+    --scene-texte: #f6f1ea;
+    --scene-voile: rgba(10, 20, 28, 0.45);
+    --scene-ombre: rgba(0, 0, 0, 0.45);
+    --scene-bouton: rgba(246, 241, 234, 0.16);
+    --scene-bouton-bordure: rgba(246, 241, 234, 0.45);
+    --scene-lac-ciel-haut: #2b3a5c;
+    --scene-lac-ciel-milieu: #8a6a8e;
+    --scene-lac-ciel-bas: #e7a98a;
+    --scene-soleil: #f7d3a6;
+    --scene-relief-loin: #4a4466;
+    --scene-relief-pres: #2c2a45;
+    --scene-eau: #3a3f63;
+    --scene-reflet: #f2c39a;
+    --scene-mer-ciel-haut: #0b1a2e;
+    --scene-mer-ciel-bas: #24476b;
+    --scene-lune: #eae6d8;
+    --scene-etoile: #f2efe4;
+    --scene-eau-nuit: #0f2a44;
+    --scene-vague: rgba(180, 210, 230, 0.35);
+    --scene-mont-ciel-haut: #34506a;
+    --scene-mont-ciel-bas: #8fa5b0;
+    --scene-montagne-1: #5a7386;
+    --scene-montagne-2: #48617a;
+    --scene-montagne-3: #2b3f55;
+    --scene-brume: rgba(230, 238, 242, 0.4);
+    --scene-brume-transparente: rgba(230, 238, 242, 0);
     color-scheme: light;
 }
 
@@ -1066,6 +1098,12 @@ button:disabled {
 .conseil.a-corriger {
     border-color: var(--couleur-erreur);
     background-color: var(--couleur-erreur-fond);
+}
+
+/* Version 21 : « presque » (à 8° près), en orange doux */
+.conseil.presque {
+    border-color: var(--couleur-attention);
+    background-color: var(--couleur-touche-claire);
 }
 
 .conseil.invisible {
@@ -4351,4 +4389,278 @@ li.vide {
 /* Sur téléphone, pendant le questionnaire : pas de barre d'onglets, pour rester concentré. */
 .corps-bienvenue .barre-onglets {
     display: none;
+}
+
+/* ==========================================================
+   Version 21 : l'écran apaisant de Savasana (savasana-ecran.js)
+   Un paysage en plein écran, qui change en fondu, avec le temps qui reste.
+   ========================================================== */
+.ecran-savasana {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    color: var(--scene-texte);
+    animation: apparition-savasana 2.5s ease both;
+    outline: none;
+}
+
+.ecran-savasana[hidden] {
+    display: none;
+}
+
+/* Pendant l'écran de Savasana, la page derrière ne défile pas */
+body.savasana-ouvert {
+    overflow: hidden;
+}
+
+.fonds-savasana,
+.fonds-savasana .paysage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.fonds-savasana .paysage {
+    opacity: 0;
+    transition: opacity 4s ease;
+}
+
+.fonds-savasana .paysage.visible {
+    opacity: 1;
+}
+
+/* Un léger voile sombre pour que le texte reste lisible sur tous les paysages */
+.fonds-savasana::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, var(--scene-voile), transparent 70%);
+}
+
+.paysage .soleil-couchant { fill: var(--scene-soleil); }
+.paysage .relief-loin { fill: var(--scene-relief-loin); }
+.paysage .relief-pres { fill: var(--scene-relief-pres); }
+.paysage .eau { fill: var(--scene-eau); }
+.paysage .eau-nuit { fill: var(--scene-eau-nuit); }
+.paysage .reflet { fill: var(--scene-reflet); opacity: 0.6; animation: scintille-savasana 5s ease-in-out infinite; }
+.paysage .lune { fill: var(--scene-lune); }
+.paysage .etoile { fill: var(--scene-etoile); animation: scintille-savasana 6s ease-in-out infinite; }
+.paysage .vague { fill: none; stroke: var(--scene-vague); stroke-width: 2; animation: vague-savasana 14s ease-in-out infinite alternate; }
+.paysage .montagne-1 { fill: var(--scene-montagne-1); }
+.paysage .montagne-2 { fill: var(--scene-montagne-2); }
+.paysage .montagne-3 { fill: var(--scene-montagne-3); }
+.paysage .brume { animation: brume-savasana 20s ease-in-out infinite alternate; }
+.paysage .brume-2 { animation-duration: 26s; }
+
+.contenu-savasana {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    padding: 1.5rem;
+    text-align: center;
+    text-shadow: 0 1px 8px var(--scene-ombre);
+}
+
+.titre-savasana {
+    margin: 0;
+    font-size: 0.95rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+}
+
+.phrase-savasana {
+    margin: 0;
+    font-size: clamp(1.3rem, 4vw, 2rem);
+    font-weight: 300;
+    min-height: 1.4em;
+}
+
+.temps-savasana {
+    margin: 0;
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.9;
+}
+
+/* Un rond qui grandit et rétrécit lentement : on peut caler son souffle dessus */
+.souffle-savasana {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    border: 2px solid var(--scene-bouton-bordure);
+    background: var(--scene-bouton);
+    animation: souffle-savasana 10s ease-in-out infinite;
+}
+
+.actions-savasana {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.actions-savasana button {
+    min-height: 44px;
+    min-width: 88px;
+    padding: 0.5rem 1.2rem;
+    border-radius: 999px;
+    border: 1px solid var(--scene-bouton-bordure);
+    background: var(--scene-bouton);
+    color: var(--scene-texte);
+    font: inherit;
+    cursor: pointer;
+}
+
+.actions-savasana button:hover,
+.actions-savasana button:focus-visible {
+    background: var(--scene-bouton-bordure);
+}
+
+@keyframes apparition-savasana {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes scintille-savasana {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.9; }
+}
+
+@keyframes vague-savasana {
+    from { transform: translateX(0); }
+    to { transform: translateX(-120px); }
+}
+
+@keyframes brume-savasana {
+    from { transform: translateX(-40px); }
+    to { transform: translateX(40px); }
+}
+
+@keyframes souffle-savasana {
+    0%, 100% { transform: scale(0.8); }
+    50% { transform: scale(1.15); }
+}
+
+/* « Réduire les animations » : les paysages restent immobiles, le fondu est instantané */
+@media (prefers-reduced-motion: reduce) {
+    .ecran-savasana,
+    .paysage *,
+    .souffle-savasana {
+        animation: none;
+    }
+    .fonds-savasana .paysage {
+        transition: none;
+    }
+}
+
+/* ==========================================================
+   Version 22 : les crédits et l'écran « Unlock Yogia » (credits.js)
+   ========================================================== */
+.pastille-credits {
+    align-self: center;
+    min-height: 36px;
+    padding: 4px 12px;
+    border: 1px solid var(--couleur-touche);
+    border-radius: 999px;
+    background-color: var(--couleur-touche-claire);
+    color: var(--couleur-sur-touche);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.pastille-credits:hover {
+    box-shadow: var(--ombre);
+}
+
+@media (pointer: coarse) {
+    .pastille-credits {
+        min-height: 44px;
+    }
+}
+
+.fenetre-offres {
+    max-width: 520px;
+}
+
+.fenetre-offres h3 {
+    margin: 1.1rem 0 0.4rem;
+    font-size: 1rem;
+}
+
+.solde-offres {
+    display: inline-block;
+    margin: 0.3rem 0 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background-color: var(--couleur-touche-claire);
+    color: var(--couleur-sur-touche);
+    font-weight: 600;
+}
+
+.liste-avantages {
+    margin: 0 0 0.6rem;
+    padding-left: 1.2rem;
+}
+
+.cartes-offres {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+}
+
+.carte-offre {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    min-height: 44px;
+    padding: 14px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-carte);
+    color: var(--couleur-texte);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: box-shadow var(--transition), border-color var(--transition);
+}
+
+.carte-offre:hover,
+.carte-offre:focus-visible {
+    border-color: var(--couleur-accent);
+    box-shadow: var(--ombre-survol);
+}
+
+/* L'offre mise en avant : Premium à l'année */
+.carte-offre.meilleure {
+    border: 2px solid var(--couleur-accent);
+    background-color: var(--couleur-accent-clair);
+}
+
+.badge-offre {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background-color: var(--couleur-accent);
+    color: var(--couleur-sur-accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.prix-offre {
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.cartes-packs .carte-offre {
+    background-color: var(--couleur-neutre-fond);
+}
+
+.grille-couts {
+    margin-top: 1rem;
 }

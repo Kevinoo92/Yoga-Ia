@@ -1,6 +1,6 @@
 // La page Alignment : la posture choisie dans la bibliothèque, et des conseils en direct.
 // Toute la partie caméra et IA est dans correcteur.js.
-import { demarrerCorrection, afficherConseils } from "./correcteur.js";
+import { demarrerCorrection, afficherConseils, verifierCreditsCamera, payerSeanceCamera } from "./correcteur.js";
 
 const video = document.getElementById("video");
 const calque = document.getElementById("calque");
@@ -28,7 +28,20 @@ const coach = creerCoach(performance.now() / 1000);
 // Le bilan par IA (ia-alignement.js) : il reçoit les angles, seulement pendant une vérification.
 const bilanIA = creerBilanIA(document.getElementById("bilan-ia"), postureChoisie);
 
-function recevoirResultats(resultats, angles) {
+// La meilleure note d'alignement depuis que la caméra est allumée (version 21).
+let meilleureNote = null;
+
+// Le texte d'état : le placement d'abord, sinon un encouragement et la note.
+function texteEtat(resultats, bilan) {
+    if (bilan && bilan.placement) return bilan.placement;
+    const tousBons = resultats.every((r) => r.statut === "ok");
+    const debut = tousBons ? "Great pose! 🎉" : "Follow the tips below.";
+    if (!bilan || bilan.note === null) return debut;
+    meilleureNote = Math.max(meilleureNote ?? 0, bilan.note);
+    return debut + " Alignment " + bilan.note + "% · best " + meilleureNote + "%";
+}
+
+function recevoirResultats(resultats, angles, bilan) {
     bilanIA.recevoir(resultats, angles);
     if (voixActive && coachingActif) {
         const phrase = analyserPourCoach(coach, resultats, performance.now() / 1000, voixOccupee());
@@ -39,20 +52,28 @@ function recevoirResultats(resultats, angles) {
         return;
     }
     afficherConseils(listeConseils, resultats);
-    const tousBons = resultats.every((r) => r.statut === "ok");
-    statut.textContent = tousBons ? "Great pose! 🎉" : "Follow the tips below.";
+    statut.textContent = texteEtat(resultats, bilan);
 }
 
 // try / catch : si une étape échoue, on affiche l'erreur au lieu de planter.
 boutonCamera.addEventListener("click", async () => {
     boutonCamera.disabled = true;
+    // Version 22 : une vérification à la caméra coûte des crédits (Premium : illimité).
+    if (!(await verifierCreditsCamera())) {
+        boutonCamera.disabled = false;
+        return;
+    }
     statut.textContent = "Loading the AI model, then please allow camera access…";
     try {
-        await demarrerCorrection({
+        const controle = await demarrerCorrection({
             video, calque,
             obtenirPosture: () => postureChoisie,
             surResultats: recevoirResultats,
         });
+        if (!(await payerSeanceCamera(controle, statut))) {
+            boutonCamera.disabled = false;
+            return;
+        }
         boutonCamera.hidden = true;
         bilanIA.cameraPrete();
         // Le coach commence à compter à partir du moment où la caméra est allumée.

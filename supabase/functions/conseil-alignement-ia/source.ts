@@ -134,6 +134,26 @@ async function gererRequete(requete: Request): Promise<Response> {
         return reponse({ erreur: "You've used your " + LIMITES_ALIGNEMENT_IA.PAR_JOUR + " AI checks for today. Come back tomorrow!", restants: 0 }, 429, origine);
     }
 
+    // Les crédits (version 22, migration 007) : Premium = illimité ; sinon il faut
+    // au moins 3 crédits. Ils ne sont dépensés qu'après une réponse réussie.
+    const { data: etatCredits, error: erreurCredits } = await admin.rpc("etat_credits_pour", { uid: idPersonne });
+    if (erreurCredits) return reponse({ erreur: "Something went wrong. Please try again." }, 500, origine);
+    const premium = Boolean(etatCredits && etatCredits.premiumJusquAu);
+    const soldeAvant = Number((etatCredits && etatCredits.solde) || 0);
+    if (!premium && soldeAvant < 3) {
+        return reponse({ erreur: "AI feedback costs 3 credits, and you have " + soldeAvant + ".", credits: true, solde: soldeAvant }, 402, origine);
+    }
+    // Premium : un plafond d'utilisation raisonnable sur 30 jours.
+    if (premium) {
+        const depuis30 = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+        const { count: duMois } = await admin.from("ia_utilisations")
+            .select("id", { count: "exact", head: true }).eq("user_id", idPersonne).eq("type", "alignement").gte("created_at", depuis30);
+        if ((duMois || 0) >= LIMITES_ALIGNEMENT_IA.PREMIUM_PAR_MOIS) {
+            return reponse({ erreur: "You've reached the fair-use limit of " + LIMITES_ALIGNEMENT_IA.PREMIUM_PAR_MOIS +
+                " AI checks in 30 days. It resets as the days go by: thank you for practising so much!", restants: 0 }, 429, origine);
+        }
+    }
+
     // 3. et 4. Claude, puis la vérification de sa réponse.
     try {
         const claude = new Anthropic({ apiKey: cleIA });
@@ -144,11 +164,13 @@ async function gererRequete(requete: Request): Promise<Response> {
 
         // 5. On compte ce bilan (rien d'autre n'est gardé).
         await admin.from("ia_utilisations").insert({ user_id: idPersonne, type: "alignement" });
+        const { data: depense } = await admin.rpc("depenser_credits_pour", { uid: idPersonne, action: "bilan-ia" });
         console.log("bilan IA", JSON.stringify({ posture: demande.posture.id, points: verifie.conseil.points.length }));
         return reponse({
             ok: true,
             conseil: verifie.conseil,
             restants: LIMITES_ALIGNEMENT_IA.PAR_JOUR - dejaUtilisees - 1,
+            solde: depense && typeof depense.solde === "number" ? depense.solde : null,
         }, 200, origine);
     } catch (erreur) {
         if (erreur instanceof Anthropic.RateLimitError) {

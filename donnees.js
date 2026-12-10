@@ -69,6 +69,7 @@ const POSTURES = [
         alignement: [
             { mesure: "genou", min: 165, max: 180, siTropPetit: "Straighten your legs a little more", siTropGrand: "Straighten your legs a little more" },
             { mesure: "hanche", min: 165, max: 180, siTropPetit: "Stand tall: hips under your shoulders", siTropGrand: "Stand tall: hips under your shoulders" },
+            { mesure: "buste", min: 0, max: 8, siTropPetit: "Stand tall: shoulders right above your hips", siTropGrand: "Stand tall: shoulders right above your hips" },
         ],
     },
     {
@@ -143,6 +144,7 @@ const POSTURES = [
         alignement: [
             { mesure: "genou", min: 90, max: 140, siTropPetit: "Come up a little, you are too low", siTropGrand: "Bend your knees more" },
             { mesure: "epaule", min: 140, max: 180, siTropPetit: "Lift your arms in line with your back", siTropGrand: "Lift your arms in line with your back" },
+            { mesure: "buste", min: 10, max: 45, siTropPetit: "Lean your chest slightly forward, with a long back", siTropGrand: "Lift your chest: don't fold too far forward" },
         ],
     },
     {
@@ -214,6 +216,7 @@ const POSTURES = [
         alignement: [
             { mesure: "hanche", min: 60, max: 110, siTropPetit: "Lift your chest: flat back, parallel to the floor", siTropGrand: "Lower your chest: flat back, parallel to the floor" },
             { mesure: "genou", min: 160, max: 180, siTropPetit: "Straighten your legs", siTropGrand: "Straighten your legs" },
+            { mesure: "buste", min: 70, max: 110, siTropPetit: "Lower your chest towards parallel to the floor", siTropGrand: "Lift your chest: flat back, parallel to the floor" },
         ],
     },
     {
@@ -250,6 +253,7 @@ const POSTURES = [
             { mesure: "coude", min: 70, max: 110, siTropPetit: "Come up a little: elbows at about 90°", siTropGrand: "Bend your elbows more, towards 90°" },
             { mesure: "hanche", min: 160, max: 180, siTropPetit: "Keep your body in one line: hips neither up nor sagging", siTropGrand: "Keep your body in one line: hips neither up nor sagging" },
             { mesure: "genou", min: 160, max: 180, siTropPetit: "Straighten your legs", siTropGrand: "Straighten your legs" },
+            { mesure: "buste", min: 70, max: 100, siTropPetit: "Lower your chest: keep your body parallel to the floor", siTropGrand: "Keep your shoulders at elbow height, not lower" },
         ],
     },
     {
@@ -358,6 +362,8 @@ const POSTURES = [
             { mesure: "genouLePlusPlie", min: 80, max: 120, siTropPetit: "Come up a little: front knee over the ankle", siTropGrand: "Bend your front knee more" },
             { mesure: "genouLePlusTendu", min: 155, max: 180, siTropPetit: "Straighten your back leg", siTropGrand: "Straighten your back leg" },
             { mesure: "epaule", min: 150, max: 180, siTropPetit: "Raise your arms higher", siTropGrand: "Raise your arms higher" },
+            { mesure: "tibiaAvant", min: 0, max: 15, siTropPetit: "Bring your front knee right above your ankle", siTropGrand: "Bring your front knee right above your ankle" },
+            { mesure: "buste", min: 0, max: 15, siTropPetit: "Lift your chest: torso upright over your hips", siTropGrand: "Lift your chest: torso upright over your hips" },
         ],
     },
     {
@@ -454,6 +460,12 @@ const POSTURES = [
         avatar: { tete: [78, 54], epaule: [67, 57], hanche: [44, 64], coude: [69, 69], main: [70, 80], genou: [54, 78], cheville: [65, 93], pied: [72, 93], coude2: [67, 45], main2: [67, 34], genou2: [34, 78], cheville2: [23, 93], pied2: [16, 93] },
         avatarFace: { tete: [81, 52], epaule: [70, 47], epaule2: [74, 61], hanche: [44, 59], hanche2: [54, 59], coude: [70, 37], main: [69, 26], coude2: [73, 72], main2: [72, 82], genou: [35, 76], cheville: [27, 91], pied: [21, 93], genou2: [65, 76], cheville2: [76, 91], pied2: [83, 93] },
         vueParDefaut: "face",
+        alignement: [
+            { mesure: "genouLePlusPlie", min: 160, max: 180, siTropPetit: "Keep both legs straight, with soft knees", siTropGrand: "Keep both legs straight, with soft knees" },
+            { mesure: "brasVerticaux", min: 0, max: 20, siTropPetit: "Stack your arms in one vertical line", siTropGrand: "Stack your arms in one vertical line" },
+            { mesure: "buste", min: 50, max: 100, siTropPetit: "Reach further over your front leg", siTropGrand: "Lift your chest a little, long sides" },
+        ],
+        vueCamera: "face", // version 21 : la caméra regarde la personne de face
     },
     {
         id: "parivrtta-trikonasana",
@@ -519,6 +531,12 @@ const POSTURES = [
         avatar: { tete: [76, 48], epaule: [67, 56], hanche: [46, 68], coude: [68, 67], main: [68, 78], genou: [64, 69], cheville: [64, 87], pied: [71, 87], coude2: [77, 49], main2: [86, 42], genou2: [34, 80], cheville2: [21, 93], pied2: [14, 93] },
         avatarFace: { tete: [76, 45], epaule: [64, 44], epaule2: [72, 56], hanche: [45, 62], hanche2: [55, 62], coude: [73, 38], main: [82, 32], coude2: [68, 66], main2: [61, 67], genou: [34, 77], cheville: [24, 91], pied: [17, 93], genou2: [71, 74], cheville2: [72, 91], pied2: [79, 93] },
         vueParDefaut: "face",
+        alignement: [
+            { mesure: "genouLePlusPlie", min: 80, max: 115, siTropPetit: "Ease up a little: front knee at about 90\u00b0", siTropGrand: "Bend your front knee more, towards 90\u00b0" },
+            { mesure: "tibiaAvant", min: 0, max: 15, siTropPetit: "Bring your front knee right above your ankle", siTropGrand: "Bring your front knee right above your ankle" },
+            { mesure: "genouLePlusTendu", min: 155, max: 180, siTropPetit: "Straighten your back leg", siTropGrand: "Straighten your back leg" },
+        ],
+        vueCamera: "face", // version 21 : la caméra regarde la personne de face
     },
     {
         id: "parivrtta-parsvakonasana",
@@ -583,6 +601,11 @@ const POSTURES = [
         avatar: { tete: [50, 83], epaule: [50, 72], hanche: [50, 48], coude: [56, 82], main: [55, 93], genou: [58, 64], cheville: [67, 79], pied: [74, 79], coude2: [44, 82], main2: [45, 93], genou2: [42, 64], cheville2: [33, 79], pied2: [26, 79] },
         avatarFace: { tete: [50, 79], epaule: [44, 68], epaule2: [56, 68], hanche: [44, 55], hanche2: [56, 55], coude: [40, 80], main: [41, 91], coude2: [60, 80], main2: [59, 91], genou: [36, 73], cheville: [28, 91], pied: [24, 93], genou2: [64, 73], cheville2: [72, 91], pied2: [76, 93] },
         vueParDefaut: "face",
+        alignement: [
+            { mesure: "genou", min: 160, max: 180, siTropPetit: "Keep your legs straight, with soft knees", siTropGrand: "Keep your legs straight, with soft knees" },
+            { mesure: "hanche", min: 0, max: 60, siTropPetit: "Fold deeper from the hips", siTropGrand: "Fold deeper from the hips" },
+        ],
+        vueCamera: "face", // version 21 : la caméra regarde la personne de face
     },
     {
         id: "parsvottanasana",
@@ -614,6 +637,10 @@ const POSTURES = [
         position: "Standing",
         series: ["Ashtanga Primary Series"],
         avatar: { tete: [64, 80], epaule: [59, 70], hanche: [42, 53], coude: [61, 82], main: [61, 93], genou: [47, 71], cheville: [51, 88], pied: [58, 88], genou2: [36, 70], cheville2: [30, 87], pied2: [37, 87] },
+        alignement: [
+            { mesure: "genouLePlusPlie", min: 155, max: 180, siTropPetit: "Keep both legs straight, with soft knees", siTropGrand: "Keep both legs straight, with soft knees" },
+            { mesure: "hanche", min: 0, max: 60, siTropPetit: "Fold deeper over your front leg", siTropGrand: "Fold deeper over your front leg" },
+        ],
     },
     {
         id: "utthita-hasta-padangusthasana",
@@ -712,7 +739,11 @@ const POSTURES = [
         alignement: [
             { mesure: "genouLePlusPlie", min: 80, max: 120, siTropPetit: "Come up a little: front knee over the ankle", siTropGrand: "Bend your front knee more" },
             { mesure: "genouLePlusTendu", min: 155, max: 180, siTropPetit: "Straighten your back leg", siTropGrand: "Straighten your back leg" },
+            { mesure: "brasHorizontaux", min: 0, max: 15, siTropPetit: "Lift your arms to shoulder height, parallel to the floor", siTropGrand: "Lift your arms to shoulder height, parallel to the floor" },
+            { mesure: "tibiaAvant", min: 0, max: 15, siTropPetit: "Bring your front knee right above your ankle", siTropGrand: "Bring your front knee right above your ankle" },
+            { mesure: "buste", min: 0, max: 12, siTropPetit: "Keep your torso upright, right above your hips", siTropGrand: "Keep your torso upright, right above your hips" },
         ],
+        vueCamera: "face", // version 21 : la caméra regarde la personne de face
     },
     {
         id: "vrksasana",
@@ -746,6 +777,13 @@ const POSTURES = [
         avatar: { tete: [45, 22], epaule: [45, 33], hanche: [45, 57], coude: [44, 21], main: [43, 10], genou: [61, 65], cheville: [44, 71], pied: [44, 78], coude2: [46, 21], main2: [46, 10], genou2: [45, 75], cheville2: [45, 93], pied2: [52, 93] },
         avatarFace: { tete: [50, 20], epaule: [43, 32], epaule2: [57, 32], hanche: [46, 56], hanche2: [54, 56], coude: [40, 20], main: [49, 7], coude2: [60, 20], main2: [51, 7], genou: [46, 74], cheville: [46, 91], pied: [43, 93], genou2: [70, 67], cheville2: [51, 71], pied2: [49, 64] },
         vueParDefaut: "face",
+        alignement: [
+            { mesure: "genouLePlusTendu", min: 165, max: 180, siTropPetit: "Straighten your standing leg (no locked knee)", siTropGrand: "Straighten your standing leg (no locked knee)" },
+            { mesure: "hanchesNiveau", min: 0, max: 10, siTropPetit: "Keep your hips level", siTropGrand: "Keep your hips level" },
+            { mesure: "epaulesNiveau", min: 0, max: 10, siTropPetit: "Relax your shoulders and keep them level", siTropGrand: "Relax your shoulders and keep them level" },
+            { mesure: "buste", min: 0, max: 10, siTropPetit: "Stand tall: don't lean to the side", siTropGrand: "Stand tall: don't lean to the side" },
+        ],
+        vueCamera: "face", // version 21 : la caméra regarde la personne de face
     },
     {
         id: "virabhadrasana-3",
@@ -777,6 +815,10 @@ const POSTURES = [
         position: "Standing",
         series: [],
         avatar: { tete: [80, 57], epaule: [68, 57], hanche: [44, 57], coude: [80, 57], main: [92, 57], genou: [44, 75], cheville: [44, 93], pied: [52, 93], genou2: [26, 57], cheville2: [8, 57], pied2: [8, 64] },
+        alignement: [
+            { mesure: "genou", min: 165, max: 180, siTropPetit: "Straighten your standing leg (no locked knee)", siTropGrand: "Straighten your standing leg (no locked knee)" },
+            { mesure: "buste", min: 70, max: 105, siTropPetit: "Tip forward: torso parallel to the floor", siTropGrand: "Lift your chest a little: torso parallel to the floor" },
+        ],
     },
     {
         id: "natarajasana",
@@ -872,6 +914,12 @@ const POSTURES = [
         avatar: { tete: [82, 57], epaule: [72, 57], hanche: [48, 57], coude: [72, 69], main: [72, 80], genou: [48, 75], cheville: [48, 93], pied: [54, 93], coude2: [72, 45], main2: [72, 34], genou2: [30, 57], cheville2: [12, 57], pied2: [12, 50] },
         avatarFace: { tete: [85, 53], epaule: [75, 47], epaule2: [77, 61], hanche: [50, 54], hanche2: [55, 58], coude: [75, 36], main: [75, 25], coude2: [77, 77], main2: [77, 91], genou: [33, 53], cheville: [16, 52], pied: [11, 46], genou2: [56, 75], cheville2: [56, 91], pied2: [60, 93] },
         vueParDefaut: "face",
+        alignement: [
+            { mesure: "genouLePlusTendu", min: 165, max: 180, siTropPetit: "Straighten your standing leg (no locked knee)", siTropGrand: "Straighten your standing leg (no locked knee)" },
+            { mesure: "brasVerticaux", min: 0, max: 20, siTropPetit: "Stack your arms in one vertical line", siTropGrand: "Stack your arms in one vertical line" },
+            { mesure: "buste", min: 70, max: 105, siTropPetit: "Lower your chest towards parallel", siTropGrand: "Lift your chest: open towards the side" },
+        ],
+        vueCamera: "face", // version 21 : la caméra regarde la personne de face
     },
     {
         id: "malasana",
@@ -905,6 +953,10 @@ const POSTURES = [
         avatar: { tete: [45, 49], epaule: [43, 60], hanche: [37, 83], coude: [54, 64], main: [56, 53], genou: [53, 75], cheville: [56, 93], pied: [63, 93] },
         avatarFace: { tete: [50, 38], epaule: [42, 50], epaule2: [58, 50], hanche: [45, 74], hanche2: [55, 74], coude: [35, 62], main: [49, 57], coude2: [65, 62], main2: [51, 57], genou: [31, 72], cheville: [38, 91], pied: [34, 93], genou2: [69, 72], cheville2: [62, 91], pied2: [66, 93] },
         vueParDefaut: "face",
+        alignement: [
+            { mesure: "genou", min: 0, max: 85, siTropPetit: "Sink your hips lower", siTropGrand: "Sink your hips lower" },
+            { mesure: "buste", min: 0, max: 30, siTropPetit: "Lift your chest", siTropGrand: "Lift your chest" },
+        ],
     },
     {
         id: "anjaneyasana",
@@ -936,6 +988,11 @@ const POSTURES = [
         position: "Floor",
         series: [],
         avatar: { tete: [49, 35], epaule: [52, 45], hanche: [56, 69], coude: [49, 33], main: [48, 23], genou: [73, 75], cheville: [73, 93], pied: [80, 93], genou2: [45, 84], cheville2: [27, 84], pied2: [20, 84] },
+        alignement: [
+            { mesure: "genouLePlusPlie", min: 80, max: 125, siTropPetit: "Ease up a little: front knee at about 90\u00b0", siTropGrand: "Slide your front foot forward or sink deeper" },
+            { mesure: "tibiaAvant", min: 0, max: 20, siTropPetit: "Bring your front knee above your ankle", siTropGrand: "Bring your front knee above your ankle" },
+            { mesure: "buste", min: 0, max: 20, siTropPetit: "Lift your chest: torso upright", siTropGrand: "Lift your chest: torso upright" },
+        ],
     },
     {
         id: "dandasana",
@@ -970,6 +1027,7 @@ const POSTURES = [
         alignement: [
             { mesure: "hanche", min: 75, max: 110, siTropPetit: "Sit tall: back at a right angle to the legs", siTropGrand: "Sit tall: back at a right angle to the legs" },
             { mesure: "genou", min: 160, max: 180, siTropPetit: "Straighten your legs", siTropGrand: "Straighten your legs" },
+            { mesure: "buste", min: 0, max: 15, siTropPetit: "Sit tall: lift your chest", siTropGrand: "Sit tall: lift your chest" },
         ],
     },
     {
@@ -1002,6 +1060,10 @@ const POSTURES = [
         position: "Seated",
         series: ["Ashtanga Primary Series"],
         avatar: { taille: [37, 83], tete: [58, 75], epaule: [48, 79], hanche: [29, 93], coude: [60, 77], main: [71, 77], genou: [47, 93], cheville: [65, 93], pied: [65, 86], tient: { main: "pied" } },
+        alignement: [
+            { mesure: "genou", min: 150, max: 180, siTropPetit: "Lengthen your legs (a soft bend is fine)", siTropGrand: "Lengthen your legs (a soft bend is fine)" },
+            { mesure: "hanche", min: 0, max: 75, siTropPetit: "Fold forward from the hips, long back", siTropGrand: "Fold forward from the hips, long back" },
+        ],
     },
     {
         id: "purvottanasana",
@@ -1033,6 +1095,11 @@ const POSTURES = [
         position: "Floor",
         series: ["Ashtanga Primary Series"],
         avatar: { taille: [37.5, 71], tete: [16, 76], epaule: [26, 70], hanche: [49, 76], coude: [27, 82], main: [28, 93], genou: [66, 81], cheville: [84, 86], pied: [90, 89] },
+        alignement: [
+            { mesure: "hanche", min: 160, max: 180, siTropPetit: "Lift your hips higher", siTropGrand: "Lift your hips higher" },
+            { mesure: "genou", min: 160, max: 180, siTropPetit: "Straighten your legs", siTropGrand: "Straighten your legs" },
+            { mesure: "coude", min: 160, max: 180, siTropPetit: "Straighten your arms", siTropGrand: "Straighten your arms" },
+        ],
     },
     {
         id: "ardha-baddha-padma-paschimottanasana",
@@ -1220,6 +1287,10 @@ const POSTURES = [
         position: "Seated",
         series: ["Ashtanga Primary Series"],
         avatar: { tete: [31, 62], epaule: [34, 72], hanche: [46, 93], coude: [46, 68], main: [56, 64], genou: [59, 80], cheville: [72, 68], pied: [75, 61] },
+        alignement: [
+            { mesure: "hanche", min: 55, max: 100, siTropPetit: "Lean back a little, open the hips", siTropGrand: "Lift your legs and chest closer together" },
+            { mesure: "genou", min: 150, max: 180, siTropPetit: "Straighten your legs if you can (or keep shins parallel to the floor)", siTropGrand: "Straighten your legs if you can (or keep shins parallel to the floor)" },
+        ],
     },
     {
         id: "baddha-konasana",
@@ -1251,6 +1322,9 @@ const POSTURES = [
         position: "Seated",
         series: ["Ashtanga Primary Series"],
         avatar: { tete: [50, 45], epaule: [50, 56], hanche: [50, 80], coude: [52, 68], main: [50, 78], genou: [68, 83], cheville: [50, 86], pied: [50, 93], coude2: [48, 68], main2: [50, 78], genou2: [32, 83], cheville2: [50, 86], pied2: [50, 93] },
+        alignement: [
+            { mesure: "buste", min: 0, max: 15, siTropPetit: "Sit tall: lift your chest", siTropGrand: "Sit tall: lift your chest" },
+        ],
     },
     {
         id: "upavistha-konasana",
@@ -1413,6 +1487,9 @@ const POSTURES = [
         position: "Floor",
         series: [],
         avatar: { taille: [45, 73], tete: [66, 87], epaule: [57, 81], hanche: [34, 72], coude: [68, 84], main: [79, 84], genou: [46, 86], cheville: [28, 86], pied: [21, 86] },
+        alignement: [
+            { mesure: "hanche", min: 0, max: 45, siTropPetit: "Sink your hips back towards your heels", siTropGrand: "Sink your hips back towards your heels" },
+        ],
     },
     {
         id: "phalakasana",
@@ -1447,6 +1524,7 @@ const POSTURES = [
         alignement: [
             { mesure: "hanche", min: 160, max: 180, siTropPetit: "Keep your body in one line: hips neither up nor sagging", siTropGrand: "Keep your body in one line: hips neither up nor sagging" },
             { mesure: "coude", min: 160, max: 180, siTropPetit: "Straighten your arms", siTropGrand: "Straighten your arms" },
+            { mesure: "brasVerticaux", min: 0, max: 15, siTropPetit: "Stack your shoulders right above your wrists", siTropGrand: "Stack your shoulders right above your wrists" },
         ],
     },
     {
@@ -1481,6 +1559,12 @@ const POSTURES = [
         avatar: { tete: [79, 56], epaule: [69, 61], hanche: [47, 71], coude: [70, 73], main: [71, 84], genou: [31, 79], cheville: [15, 86], pied: [17, 93], coude2: [69, 49], main2: [69, 38] },
         avatarFace: { tete: [75, 56], epaule: [62, 55], epaule2: [70, 68], hanche: [43, 71], hanche2: [47, 77], coude: [62, 43], main: [62, 31], coude2: [70, 80], main2: [70, 91], genou: [29, 81], cheville: [15, 90], pied: [11, 91], genou2: [31, 85], cheville2: [17, 92], pied2: [12, 93] },
         vueParDefaut: "face",
+        alignement: [
+            { mesure: "hanche", min: 160, max: 180, siTropPetit: "Lift your hips: body in one line", siTropGrand: "Lift your hips: body in one line" },
+            { mesure: "coude", min: 160, max: 180, siTropPetit: "Straighten your supporting arm", siTropGrand: "Straighten your supporting arm" },
+            { mesure: "brasVerticaux", min: 0, max: 20, siTropPetit: "Stack your arms in one vertical line", siTropGrand: "Stack your arms in one vertical line" },
+        ],
+        vueCamera: "face", // version 21 : la caméra regarde la personne de face
     },
     {
         id: "marjaryasana",
@@ -1512,6 +1596,10 @@ const POSTURES = [
         position: "Floor",
         series: [],
         avatar: { taille: [57.5, 67], tete: [75, 78], epaule: [69, 69], hanche: [46, 75], coude: [69, 81], main: [69, 92], genou: [44, 93], cheville: [26, 93], pied: [19, 93] },
+        alignement: [
+            { mesure: "brasVerticaux", min: 0, max: 15, siTropPetit: "Place your wrists right under your shoulders", siTropGrand: "Place your wrists right under your shoulders" },
+            { mesure: "genou", min: 75, max: 105, siTropPetit: "Place your knees right under your hips", siTropGrand: "Place your knees right under your hips" },
+        ],
     },
     {
         id: "bitilasana",
@@ -1543,6 +1631,10 @@ const POSTURES = [
         position: "Floor",
         series: [],
         avatar: { taille: [56, 72], tete: [75, 62], epaule: [68, 70], hanche: [44, 68], coude: [69, 82], main: [69, 93], genou: [44, 86], cheville: [26, 86], pied: [19, 86] },
+        alignement: [
+            { mesure: "brasVerticaux", min: 0, max: 15, siTropPetit: "Place your wrists right under your shoulders", siTropGrand: "Place your wrists right under your shoulders" },
+            { mesure: "genou", min: 75, max: 105, siTropPetit: "Place your knees right under your hips", siTropGrand: "Place your knees right under your hips" },
+        ],
     },
     {
         id: "bhujangasana",
@@ -1575,6 +1667,10 @@ const POSTURES = [
         position: "Floor",
         series: [],
         avatar: { taille: [65, 84], tete: [83, 67], epaule: [76, 76], hanche: [54, 86], coude: [72, 88], main: [82, 93], genou: [36, 86], cheville: [18, 86], pied: [11, 86] },
+        alignement: [
+            { mesure: "coude", min: 85, max: 170, siTropPetit: "Press into your hands to lift your chest a little", siTropGrand: "Keep a soft bend in your elbows" },
+            { mesure: "genou", min: 160, max: 180, siTropPetit: "Keep your legs long on the floor", siTropGrand: "Keep your legs long on the floor" },
+        ],
     },
     {
         id: "salabhasana",
@@ -1606,6 +1702,10 @@ const POSTURES = [
         position: "Floor",
         series: [], // Salabhasana appartient à la Série 2 (corrigé en V19)
         avatar: { taille: [63, 92.5], tete: [85, 84], epaule: [75, 88], hanche: [51, 93], coude: [63, 89], main: [52, 89], genou: [34, 90], cheville: [16, 88], pied: [9, 87] },
+        alignement: [
+            { mesure: "genou", min: 160, max: 180, siTropPetit: "Keep your legs straight as you lift", siTropGrand: "Keep your legs straight as you lift" },
+            { mesure: "coude", min: 150, max: 180, siTropPetit: "Reach your arms long", siTropGrand: "Reach your arms long" },
+        ],
     },
     {
         id: "dhanurasana",
@@ -1669,6 +1769,9 @@ const POSTURES = [
         position: "Floor",
         series: [],
         avatar: { taille: [67, 62], tete: [46, 63], epaule: [55, 57], hanche: [67, 75], coude: [46, 70], main: [48, 86], genou: [64, 93], cheville: [48, 86], pied: [42, 93], tient: { main: "cheville" } },
+        alignement: [
+            { mesure: "hanche", min: 120, max: 180, siTropPetit: "Push your hips forward, over your knees", siTropGrand: "Push your hips forward, over your knees" },
+        ],
     },
     {
         id: "eka-pada-rajakapotasana",
@@ -1701,6 +1804,9 @@ const POSTURES = [
         position: "Floor",
         series: [],
         avatar: { tete: [59, 52], epaule: [61, 63], hanche: [63, 87], coude: [63, 75], main: [63, 86], genou: [80, 90], cheville: [63, 93], pied: [56, 93], genou2: [45, 88], cheville2: [27, 88], pied2: [20, 88] },
+        alignement: [
+            { mesure: "buste", min: 0, max: 25, siTropPetit: "Lift your chest: sit tall", siTropGrand: "Lift your chest: sit tall" },
+        ],
     },
     {
         id: "bakasana",
@@ -1764,6 +1870,10 @@ const POSTURES = [
         position: "Floor",
         series: [],
         avatar: { taille: [46, 81], tete: [23, 89], epaule: [34, 90], hanche: [56, 76], coude: [46, 91], main: [58, 92], genou: [73, 71], cheville: [77, 91], pied: [84, 93] },
+        alignement: [
+            { mesure: "hanche", min: 145, max: 180, siTropPetit: "Lift your hips higher", siTropGrand: "Lift your hips higher" },
+            { mesure: "tibiaAvant", min: 0, max: 25, siTropPetit: "Bring your ankles under your knees", siTropGrand: "Bring your ankles under your knees" },
+        ],
     },
     {
         id: "urdhva-dhanurasana",
@@ -2564,6 +2674,9 @@ const POSTURES = [
         avatar: { tete: [50, 53], epaule: [50, 64], hanche: [50, 88], coude: [56, 75], main: [64, 85], genou: [66, 90], cheville: [46, 92], pied: [40, 92], coude2: [44, 75], main2: [36, 85], genou2: [34, 90], cheville2: [54, 92], pied2: [60, 92] },
         avatarFace: { tete: [50, 51], epaule: [42, 63], epaule2: [58, 63], hanche: [44, 87], hanche2: [56, 87], coude: [33, 75], main: [29, 87], coude2: [67, 75], main2: [71, 87], genou: [27, 89], cheville: [60, 92], pied: [66, 93], genou2: [73, 89], cheville2: [40, 92], pied2: [34, 93] },
         vueParDefaut: "face",
+        alignement: [
+            { mesure: "buste", min: 0, max: 15, siTropPetit: "Sit tall: lift your chest", siTropGrand: "Sit tall: lift your chest" },
+        ],
     },
     {
         id: "virasana",
@@ -2756,6 +2869,11 @@ const POSTURES = [
         avatar: { tete: [49, 30], epaule: [51, 41], hanche: [53, 65], coude: [53, 29], main: [56, 17], genou: [70, 69], cheville: [70, 87], pied: [77, 87], coude2: [45, 52], main2: [41, 63], genou2: [41, 79], cheville2: [30, 93], pied2: [23, 93] },
         avatarFace: { tete: [57, 27], epaule: [50, 39], epaule2: [64, 42], hanche: [45, 62], hanche2: [55, 62], coude: [48, 26], main: [51, 13], coude2: [69, 54], main2: [72, 66], genou: [34, 77], cheville: [24, 91], pied: [17, 93], genou2: [71, 74], cheville2: [72, 91], pied2: [79, 93] },
         vueParDefaut: "face",
+        alignement: [
+            { mesure: "genouLePlusPlie", min: 85, max: 125, siTropPetit: "Come up a little: front knee at about 90-100\u00b0", siTropGrand: "Keep your front knee bent" },
+            { mesure: "genouLePlusTendu", min: 155, max: 180, siTropPetit: "Straighten your back leg", siTropGrand: "Straighten your back leg" },
+        ],
+        vueCamera: "face", // version 21 : la caméra regarde la personne de face
     },
     {
         id: "utkata-konasana",
@@ -2789,6 +2907,12 @@ const POSTURES = [
         avatar: { tete: [50, 32], epaule: [50, 43], hanche: [50, 67], coude: [53, 44], main: [53, 32], genou: [60, 72], cheville: [56, 91], pied: [63, 93] },
         avatarFace: { tete: [50, 30], epaule: [42, 42], epaule2: [58, 42], hanche: [45, 64], hanche2: [55, 64], coude: [30, 42], main: [30, 30], coude2: [70, 42], main2: [70, 30], genou: [30, 72], cheville: [30, 91], pied: [24, 93], genou2: [70, 72], cheville2: [70, 91], pied2: [76, 93] },
         vueParDefaut: "face",
+        alignement: [
+            { mesure: "genou", min: 85, max: 130, siTropPetit: "Come up a little", siTropGrand: "Bend your knees more" },
+            { mesure: "tibiaAvant", min: 0, max: 20, siTropPetit: "Bring your knees right above your ankles", siTropGrand: "Bring your knees right above your ankles" },
+            { mesure: "buste", min: 0, max: 12, siTropPetit: "Keep your torso upright", siTropGrand: "Keep your torso upright" },
+        ],
+        vueCamera: "face", // version 21 : la caméra regarde la personne de face
     },
     {
         id: "ardha-hanumanasana",
@@ -2885,6 +3009,10 @@ const POSTURES = [
         position: "Floor",
         series: [],
         avatar: { tete: [67, 85], epaule: [62, 78], hanche: [44, 58], coude: [62, 91], main: [76, 92], genou: [36, 74], cheville: [28, 90], pied: [35, 93] },
+        alignement: [
+            { mesure: "hanche", min: 45, max: 100, siTropPetit: "Walk your feet back a little", siTropGrand: "Lift your hips higher, walk your feet in" },
+            { mesure: "coude", min: 75, max: 110, siTropPetit: "Bring your elbows right under your shoulders", siTropGrand: "Bring your elbows right under your shoulders" },
+        ],
     },
     {
         id: "uttana-shishosana",
@@ -3077,6 +3205,12 @@ const POSTURES = [
         position: "Standing",
         series: [],
         avatar: { tete: [50, 22], epaule: [50, 34], hanche: [50, 58], coude: [51, 22], main: [52, 10], genou: [68, 63], cheville: [68, 91], pied: [75, 93], genou2: [36, 73], cheville2: [22, 88], pied2: [18, 93] },
+        alignement: [
+            { mesure: "genouLePlusPlie", min: 80, max: 120, siTropPetit: "Ease up a little: front knee at about 90\u00b0", siTropGrand: "Bend your front knee more" },
+            { mesure: "genouLePlusTendu", min: 155, max: 180, siTropPetit: "Straighten your back leg, lift the back heel", siTropGrand: "Straighten your back leg, lift the back heel" },
+            { mesure: "tibiaAvant", min: 0, max: 15, siTropPetit: "Bring your front knee right above your ankle", siTropGrand: "Bring your front knee right above your ankle" },
+            { mesure: "buste", min: 0, max: 20, siTropPetit: "Lift your chest: torso upright", siTropGrand: "Lift your chest: torso upright" },
+        ],
     },
     {
         id: "indudalasana",
@@ -4472,6 +4606,9 @@ const POSTURES = [
         position: "Floor",
         series: [],
         avatar: { tete: [62, 80], epaule: [66, 72], hanche: [48, 55], coude: [73, 82], main: [80, 91], genou: [54, 70], cheville: [40, 85], pied: [46, 93] },
+        alignement: [
+            { mesure: "epaule", min: 150, max: 180, siTropPetit: "Push the floor away: long arms and long back", siTropGrand: "Push the floor away: long arms and long back" },
+        ],
     },
     {
         id: "eka-pada-adho-mukha-svanasana",
@@ -4535,6 +4672,10 @@ const POSTURES = [
         position: "Floor",
         series: [],
         avatar: { tete: [82, 67], epaule: [71, 70], hanche: [50, 78], coude: [71, 82], main: [71, 93], genou: [34, 92], cheville: [17, 92], pied: [12, 92] },
+        alignement: [
+            { mesure: "hanche", min: 145, max: 180, siTropPetit: "Lower your hips in line with your back", siTropGrand: "Lower your hips in line with your back" },
+            { mesure: "brasVerticaux", min: 0, max: 15, siTropPetit: "Stack your shoulders right above your wrists", siTropGrand: "Stack your shoulders right above your wrists" },
+        ],
     },
     {
         id: "forearm-plank",
@@ -4567,6 +4708,10 @@ const POSTURES = [
         position: "Floor",
         series: [],
         avatar: { tete: [79, 77], epaule: [68, 80], hanche: [44, 83], coude: [68, 92], main: [80, 92], genou: [27, 86], cheville: [11, 89], pied: [11, 93] },
+        alignement: [
+            { mesure: "hanche", min: 160, max: 180, siTropPetit: "Keep your body in one line: hips neither up nor sagging", siTropGrand: "Keep your body in one line: hips neither up nor sagging" },
+            { mesure: "coude", min: 75, max: 105, siTropPetit: "Bring your elbows right under your shoulders", siTropGrand: "Bring your elbows right under your shoulders" },
+        ],
     },
     {
         id: "side-plank-on-knee",

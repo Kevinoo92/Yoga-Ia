@@ -16,7 +16,7 @@ Ce qui est installé mais pas encore essayé pour de vrai (à cocher, puis à re
 
 ## 0. Les tests automatiques
 
-- [ ] `tests.html` → la page affiche « 307 tests passed, 0 failed ».
+- [ ] `tests.html` → la page affiche « 406 tests passed, 0 failed ».
 
 ## Poses (`index.html`)
 
@@ -301,6 +301,12 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] Un programme commencé (ou le plan du profil) apparaît en petit sous le bonjour de Today (« 📅 Back care week · Day 2 of 5 ») ; un clic descend jusqu'aux programmes ; après la séance du jour : « 1 of 5 days done ✓ ».
 - [ ] À la fin : la carte « Your first 2 weeks » apparaît en premier dans les programmes (2, 3 ou 5 séances par semaine selon la réponse), avec « ▶ Start day 1 » ; finir la séance dans Practice coche le jour.
 - [ ] Le questionnaire ne se refait pas : plus de lien « Edit my practice profile » ni « My practice profile » ; ouvrir bienvenue.html après avoir répondu ramène à Today.
+- [ ] Crédits (V22, après 007_credits.sql) : invité → « Turn on camera » ouvre « Unlock Yogia » avec « Create my free account ». Nouveau compte → « ✦ 20 credits » dans la bannière. Allumer la caméra (Alignment ou Practice) → 17. Un bilan IA → 14 ; un flow IA → 12. Avec moins de 3 crédits : la caméra ne s'allume pas, « Unlock Yogia » s'ouvre (Premium annuel mis en avant, packs), un clic sur une offre affiche « test mode: nothing is charged ». Premium (SQL en bas de 007) → « ✦ Premium » et plus rien n'est décompté.
+- [ ] Alignment (V21) : Tree Pose, Warrior 2, Triangle, Goddess… se vérifient **de face** ; les autres **de profil**. De face pour une posture de profil → « Turn sideways to the camera for this pose. » (et l'inverse).
+- [ ] Alignment : pieds cachés → « Step back a little: I need to see your feet. » ; trop loin → « Come a little closer » ; au bord → « Move back to the middle ».
+- [ ] Alignment : la note « Alignment 86% · best 92% » s'affiche ; un petit écart est en orange (« Almost: … ») et le coach vocal ne le dit pas ; les points du squelette sont verts, orange ou rouges ; les mesures ne sautent plus d'une image à l'autre.
+- [ ] Alignment : la page « Change pose » propose 42 postures.
+- [ ] Practice, Savasana (par exemple le flow « Guided Relaxation ») : l'écran devient un paysage calme en fondu, avec la musique douce, une phrase, un rond qui respire et le temps qui reste ; le paysage change toutes les 45 s. « Pause » met la séance en pause et ferme l'écran ; « Hide » (ou Échap) le ferme, la séance continue. Sur téléphone, il couvre tout l'écran. Avec « réduire les animations », rien ne bouge.
 - [ ] Practice : la liste « 🧍 Figure » change le pantin (neutral, woman, man), et le choix reste après un rechargement.
 - [ ] Flows → Complete sessions : les 7 nouvelles séances à thème (Hips & Lower Back, Shoulders & Neck Release, Deep Rest for Sleep, Gentle Flow, Heart-Opening Backbends, Core & Balance, Full Body Flow), de 24 à 40 min, avec des étapes « Counter pose » après les flexions arrière et les efforts.
 - [ ] Pantin « Woman » : chignon, hanches plus larges ; « Man » : cheveux courts, épaules plus larges ; « Neutral » : comme avant. Le choix vaut sur toutes les pages (Poses, Flows, Practice, Today), en clair et en sombre, de profil et de face.

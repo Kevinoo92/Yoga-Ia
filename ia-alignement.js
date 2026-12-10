@@ -34,19 +34,23 @@ async function demanderConseilAlignementIA(posture, resume) {
         // On revérifie aussi côté appli : on n'utilise jamais une réponse sans contrôle.
         const verifie = validerConseilAlignementIA(data && data.conseil);
         if (!verifie.ok) return verifie;
+        if (typeof noterSoldeRecu === "function") noterSoldeRecu(data && data.solde);
         return { ok: true, conseil: verifie.conseil, restants: data.restants, envoye: demande.resume };
     }
     let message = traduireErreur(error);
+    let manqueCredits = false;
     try {
         const corps = await error.context.json();
         if (corps && corps.erreur) message = corps.erreur;
+        // Version 22 : pas assez de crédits (réponse 402 de la fonction).
+        if (corps && corps.credits) manqueCredits = true;
     } catch (erreurLecture) {
         // pas de corps lisible : on garde le message général
     }
     if (error.context && error.context.status === 404) {
         message = "The AI isn't set up yet on the server (the 'conseil-alignement-ia' function is missing).";
     }
-    return { ok: false, erreur: message };
+    return { ok: false, erreur: message, credits: manqueCredits };
 }
 
 // --- La carte « ✨ AI feedback » de la page Alignment ---
@@ -135,8 +139,16 @@ function creerBilanIA(zone, posture) {
         }
     }
 
-    bouton.addEventListener("click", () => {
+    bouton.addEventListener("click", async () => {
         if (!camera || collecte) return;
+        // Version 22 : on vérifie les crédits AVANT les 8 secondes de tenue.
+        if (typeof lireEtatCredits === "function") {
+            const etat = await lireEtatCredits();
+            if (etat && !peutPayer(etat, "bilan-ia")) {
+                ouvrirOffres({ action: "bilan-ia", message: messageManqueCredits("bilan-ia", etat) });
+                return;
+            }
+        }
         collecte = [];
         resultat.hidden = true;
         bouton.disabled = true;
@@ -174,6 +186,7 @@ function creerBilanIA(zone, posture) {
             clearInterval(compteur);
             if (!reponse.ok) {
                 afficherMessage(reponse.erreur, "erreur");
+                if (reponse.credits && typeof ouvrirOffres === "function") ouvrirOffres({ action: "bilan-ia", message: reponse.erreur });
             } else {
                 afficherMessage(typeof reponse.restants === "number" ? reponse.restants + " AI checks left today." : "", "info");
                 afficherBilan(reponse);

@@ -77,8 +77,13 @@ async function demanderAClaude(claude: Anthropic, demande: any): Promise<{ ok: b
             effort: "low",
             format: { type: "json_schema", schema: schemaFlowIA(ids) },
         },
-        system: consigneSystemeIA(),
-        messages: [{ role: "user", content: messageUtilisateurIA(demande, catalogueIA(POSTURES_IA)) }],
+        // Le catalogue (le gros du texte) est toujours le même : Anthropic le garde
+        // en cache quelques minutes, et le relire coûte alors environ 10 fois moins.
+        system: [
+            { type: "text", text: consigneSystemeIA() },
+            { type: "text", text: catalogueSystemeIA(catalogueIA(POSTURES_IA)), cache_control: { type: "ephemeral" } },
+        ],
+        messages: [{ role: "user", content: messageUtilisateurIA(demande) }],
     });
     if (message.stop_reason === "refusal") {
         return { ok: false, erreur: "The AI can't help with this request. Try describing the flow you'd like (time, focus, level)." };
@@ -135,6 +140,25 @@ async function gererRequete(requete: Request): Promise<Response> {
         return reponse({ erreur: "You've used your " + LIMITES_IA.CREATIONS_PAR_JOUR + " AI flows for today. Come back tomorrow!", restants: 0 }, 429, origine);
     }
 
+    // Les crédits (version 22, migration 007) : Premium = illimité ; sinon il faut
+    // au moins 2 crédits. Ils ne sont dépensés qu'après une réponse réussie.
+    const { data: etatCredits, error: erreurCredits } = await admin.rpc("etat_credits_pour", { uid: idPersonne });
+    if (erreurCredits) return reponse({ erreur: "Something went wrong. Please try again." }, 500, origine);
+    const premium = Boolean(etatCredits && etatCredits.premiumJusquAu);
+    const soldeAvant = Number((etatCredits && etatCredits.solde) || 0);
+    if (!premium && soldeAvant < 2) {
+        return reponse({ erreur: "An AI flow costs 2 credits, and you have " + soldeAvant + ".", credits: true, solde: soldeAvant }, 402, origine);
+    }
+    // Premium : un plafond d'utilisation raisonnable sur 30 jours (voir plafondPremiumAtteint).
+    if (premium) {
+        const depuis30 = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+        const { count: duMois } = await admin.from("ia_utilisations")
+            .select("id", { count: "exact", head: true }).eq("user_id", idPersonne).eq("type", "flow").gte("created_at", depuis30);
+        if (plafondPremiumAtteint(duMois || 0, LIMITES_IA.PREMIUM_PAR_MOIS)) {
+            return reponse({ erreur: messagePlafondPremium(LIMITES_IA.PREMIUM_PAR_MOIS, "AI flows"), restants: 0 }, 429, origine);
+        }
+    }
+
     // 3. et 4. Claude, puis la vérification de sa réponse.
     try {
         const claude = new Anthropic({ apiKey: cleIA });
@@ -145,12 +169,14 @@ async function gererRequete(requete: Request): Promise<Response> {
 
         // 5. On compte cette création (sans garder le texte de la demande).
         await admin.from("ia_utilisations").insert({ user_id: idPersonne, type: "flow" });
+        const { data: depense } = await admin.rpc("depenser_credits_pour", { uid: idPersonne, action: "flow-ia" });
         console.log("flow IA créé", JSON.stringify({ etapes: verifie.flow.etapes.length, corrections: verifie.corrections }));
         return reponse({
             ok: true,
             flow: verifie.flow,
             conseils: verifie.conseils,
             restants: LIMITES_IA.CREATIONS_PAR_JOUR - dejaUtilisees - 1,
+            solde: depense && typeof depense.solde === "number" ? depense.solde : null,
         }, 200, origine);
     } catch (erreur) {
         // Pas de détail dans le journal : il pourrait contenir la demande de la personne.

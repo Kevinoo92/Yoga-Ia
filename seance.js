@@ -252,6 +252,7 @@ function tic() {
         mettreAJourCompteur();
         mettreAJourDynamique();
         direPhraseGuidee();
+        suivreEcranSavasana();
     } else if (indexEtape < flow.etapes.length - 1) {
         afficherEtape(indexEtape + 1);
     } else {
@@ -266,12 +267,22 @@ function estSavasana(etape) {
     return Boolean(etape) && etape.posture === "savasana";
 }
 
+// L'écran apaisant de Savasana (savasana-ecran.js) : ouvert seulement quand Savasana tourne.
+const ecranSavasana = creerEcranSavasana({ surPause: () => mettreEnPause() });
+
+function suivreEcranSavasana() {
+    const etape = flow.etapes[indexEtape];
+    const actif = minuteur !== null && estSavasana(etape);
+    ecranSavasana.suivre(actif, actif ? dureeEtape(etape) - tempsRestant : 0, tempsRestant);
+}
+
 // À chaque nouvelle étape : la musique démarre (ou s'arrête), et on prépare les phrases.
 function preparerSavasana(etape, posture) {
     const savasana = estSavasana(etape);
     const guidee = sons.savasanaGuidee() || Boolean(flowBase.savasanaGuidee);
     phrasesGuidees = savasana && guidee ? phrasesSavasanaGuidee(dureeEtape(etape)) : [];
     sons.savasana(savasana && minuteur !== null, Boolean(flowBase.savasanaGuidee));
+    suivreEcranSavasana();
 }
 
 // Pendant la tenue : on dit la phrase dont c'est le moment. Après une pause ou un
@@ -293,6 +304,7 @@ function demarrer() {
     sons.savasana(estSavasana(etape), Boolean(flowBase.savasanaGuidee));
     parler(texteAnnonce(etape, trouverPosture(etape.posture)));
     entrerEnPratique(true);
+    suivreEcranSavasana();
 }
 
 function mettreEnPause() {
@@ -302,6 +314,7 @@ function mettreEnPause() {
     minuteur = null;
     boutonLecture.textContent = "Resume";
     entrerEnPratique(false);
+    ecranSavasana.cacher();
 }
 
 // --- Pendant la pratique : l'écran reste allumé, et le mode « focus » sur téléphone ---

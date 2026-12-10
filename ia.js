@@ -35,19 +35,23 @@ async function demanderFlowIA(entree) {
         // On revérifie aussi côté appli : on n'utilise jamais une réponse sans contrôle.
         const verifie = validerFlowIA(data && data.flow, POSTURES, demande.niveau);
         if (!verifie.ok) return verifie;
+        if (typeof noterSoldeRecu === "function") noterSoldeRecu(data && data.solde);
         return { ok: true, flow: verifie.flow, conseils: (data.conseils || []).slice(0, LIMITES_IA.CONSEILS_MAX), restants: data.restants };
     }
     let message = traduireErreur(error);
+    let manqueCredits = false;
     try {
         const corps = await error.context.json();
         if (corps && corps.erreur) message = corps.erreur;
+        // Version 22 : pas assez de crédits (réponse 402 de la fonction).
+        if (corps && corps.credits) manqueCredits = true;
     } catch (erreurLecture) {
         // pas de corps lisible : on garde le message général
     }
     if (error.context && error.context.status === 404) {
         message = "The AI isn't set up yet on the server (the 'creer-flow-ia' function is missing).";
     }
-    return { ok: false, erreur: message };
+    return { ok: false, erreur: message, credits: manqueCredits };
 }
 
 // --- L'onglet « ✨ Ask AI » ---
@@ -119,6 +123,14 @@ function construirePanneauIA(panneau, remplirBrouillon) {
     panneau.append(intro, etiquette, zone, idees, ligne, prudence, bouton, message, boiteConseils);
 
     bouton.addEventListener("click", async () => {
+        // Version 22 : un flow par IA coûte des crédits (Premium : illimité).
+        if (typeof lireEtatCredits === "function") {
+            const etat = await lireEtatCredits();
+            if (etat && !peutPayer(etat, "flow-ia")) {
+                ouvrirOffres({ action: "flow-ia", message: messageManqueCredits("flow-ia", etat) });
+                return;
+            }
+        }
         bouton.disabled = true;
         message.className = "message-connexion info";
         // Un compteur de secondes : on voit que l'IA travaille, l'appli n'est pas bloquée.
@@ -140,6 +152,7 @@ function construirePanneauIA(panneau, remplirBrouillon) {
         if (!resultat.ok) {
             message.className = "message-connexion erreur";
             message.textContent = resultat.erreur;
+            if (resultat.credits && typeof ouvrirOffres === "function") ouvrirOffres({ action: "flow-ia", message: resultat.erreur });
             return;
         }
         remplirBrouillon(resultat.flow, niveau.select.value);

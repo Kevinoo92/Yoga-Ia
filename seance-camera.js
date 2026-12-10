@@ -1,5 +1,5 @@
 // La caméra de la page Practice : elle vérifie la posture en cours du flow.
-import { demarrerCorrection, afficherConseils } from "./correcteur.js";
+import { demarrerCorrection, afficherConseils, verifierCreditsCamera, payerSeanceCamera } from "./correcteur.js";
 
 const video = document.getElementById("video");
 const calque = document.getElementById("calque");
@@ -29,7 +29,7 @@ function coacher(resultats) {
     if (phrase) parler(phrase);
 }
 
-function recevoirResultats(resultats) {
+function recevoirResultats(resultats, angles, bilan) {
     coacher(resultats);
     if (resultats === null) {
         statut.textContent = "Step back so your whole body is in the picture.";
@@ -42,20 +42,34 @@ function recevoirResultats(resultats) {
         return;
     }
     afficherConseils(listeConseils, resultats);
+    if (bilan && bilan.placement) {
+        statut.textContent = bilan.placement;
+        return;
+    }
     const tousBons = resultats.every((r) => r.statut === "ok");
-    statut.textContent = tousBons ? "Great pose! 🎉" : "Follow the tips below.";
+    statut.textContent = (tousBons ? "Great pose! 🎉" : "Follow the tips below.") +
+        (bilan && bilan.note !== null ? " Alignment " + bilan.note + "%" : "");
 }
 
 boutonCamera.addEventListener("click", async () => {
     boutonCamera.disabled = true;
+    // Version 22 : la séance avec la caméra coûte des crédits (Premium : illimité).
+    if (!(await verifierCreditsCamera())) {
+        boutonCamera.disabled = false;
+        return;
+    }
     statut.textContent = "Loading the AI model, then please allow camera access…";
     try {
-        await demarrerCorrection({
+        const controle = await demarrerCorrection({
             video, calque,
             // postureEnCours() vient de seance.js : la caméra suit le flow.
             obtenirPosture: () => postureEnCours(),
             surResultats: recevoirResultats,
         });
+        if (!(await payerSeanceCamera(controle, statut))) {
+            boutonCamera.disabled = false;
+            return;
+        }
         boutonCamera.hidden = true;
         document.querySelector(".cadre-camera").classList.add("allumee");
     } catch (erreur) {

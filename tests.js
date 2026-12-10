@@ -583,6 +583,13 @@ verifier("AI: the catalogue sent to the AI has one line per pose, with levels an
     catalogueIA(POSTURES).split("\n").length === POSTURES.length && catalogueIA(POSTURES).includes("cat-cow | Cat-Cow | Beginner"));
 verifier("AI: the person's text is kept apart from our instructions",
     messageUtilisateurIA({ demande: "relax <b>now</b>", niveau: "Beginner", minutes: 10 }, "x").includes("<request>relax bnow/b</request>"));
+verifier("AI: the pose catalogue goes in the system prompt (cached), the person's wish stays out of it",
+    catalogueSystemeIA("samasthiti | Equal Standing").startsWith("Pose catalogue") &&
+    !messageUtilisateurIA({ demande: "relax", niveau: "Beginner", minutes: 10 }).includes("Pose catalogue"));
+verifier("Premium fair use: 50 AI flows and 100 AI checks in 30 days, then a kind message",
+    LIMITES_IA.PREMIUM_PAR_MOIS === 50 && LIMITES_ALIGNEMENT_IA.PREMIUM_PAR_MOIS === 100 &&
+    !plafondPremiumAtteint(49, 50) && plafondPremiumAtteint(50, 50) &&
+    messagePlafondPremium(50, "AI flows").includes("50 AI flows in 30 days"));
 const flowIA = validerFlowIA(reponseIA([etapeIA("cat-cow", 6), etapeIA("pose-inventee", 5), etapeIA("savasana", 12)]), POSTURES, "Beginner");
 verifier("AI: unknown poses are removed, and the flow starts with Samasthiti and ends with Savasana",
     flowIA.ok && flowIA.flow.etapes.map((e) => e.posture).join(",") === "samasthiti,cat-cow,savasana" &&
@@ -1004,6 +1011,111 @@ verifier("Today: a flow done inside a longer session also counts as practised",
 verifier("Welcome: skipping the questionnaire gives the default profile",
     validerReponsesQuiz({ passe: true }).niveau === "Beginner" && validerReponsesQuiz({ passe: true }).temps === 15);
 
+// Test 30 : l'écran apaisant de Savasana (savasana-ecran.js).
+verifier("Savasana screen: the landscape changes every 45 s, in a loop, and each one is drawn",
+    sceneSavasana(0, 0).id === "lac" && sceneSavasana(0, 44).id === "lac" && sceneSavasana(0, 45).id === "mer" &&
+    sceneSavasana(2, 45).id === "lac" && sceneSavasana(1, -5).id === "mer" &&
+    SCENES_SAVASANA.every((scene) => dessinerScene(scene.id).querySelectorAll("rect, circle, path").length >= 3));
+verifier("Savasana screen: the first landscape changes from one day to the next, and the words change every 20 s",
+    departSceneSavasana(new Date(2026, 11, 10, 12)) !== departSceneSavasana(new Date(2026, 11, 11, 12)) &&
+    phraseEcranSavasana(0) !== phraseEcranSavasana(20) && phraseEcranSavasana(0) === phraseEcranSavasana(19.9));
+
+// Test 31 : la correction des postures (version 21).
+// Fabrique de faux points MediaPipe à partir de nos propres dessins du pantin :
+// une posture bien faite (notre dessin) doit passer toutes ses règles.
+function pointsDepuisAvatar(avatar) {
+    const pts = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 0 }));
+    const poser = (index, nom, secours) => {
+        const p = avatar[nom] || (secours && avatar[secours]);
+        if (p) pts[index] = { x: p[0] / 100, y: p[1] / 100, visibility: 1 };
+    };
+    poser(0, "tete");
+    poser(11, "epaule"); poser(12, "epaule2", "epaule");
+    poser(13, "coude"); poser(14, "coude2", "coude");
+    poser(15, "main"); poser(16, "main2", "main");
+    poser(23, "hanche"); poser(24, "hanche2", "hanche");
+    poser(25, "genou"); poser(26, "genou2", "genou");
+    poser(27, "cheville"); poser(28, "cheville2", "cheville");
+    poser(29, "cheville"); poser(30, "cheville2", "cheville");
+    poser(31, "pied"); poser(32, "pied2", "pied");
+    return pts;
+}
+function dessinDeReference(posture) {
+    const avatar = posture.vueCamera === "face" && posture.avatarFace ? posture.avatarFace : posture.avatar;
+    return pointsDepuisAvatar(completerPoints(avatar));
+}
+
+const corrigeables = posturesCorrigeables();
+const echecsDessins = corrigeables.filter((posture) => {
+    const dessins = [posture.avatar, posture.avatarFace].filter(Boolean).map((a) => pointsDepuisAvatar(completerPoints(a)));
+    return !dessins.some((pts) => verifierPosture(pts, posture).every((r) => r.statut === "ok"));
+}).map((posture) => posture.id);
+verifier("Alignment: at least 40 poses can be checked, and our own drawing of each one passes all its rules" +
+    (echecsDessins.length ? " (fails: " + echecsDessins.join(", ") + ")" : ""),
+    corrigeables.length >= 40 && echecsDessins.length === 0);
+verifier("Alignment: every rule uses a known measure, has a sensible range and a message",
+    corrigeables.every((p) => p.alignement.every((r) => typeof MESURES[r.mesure] === "function" &&
+        r.min >= 0 && r.max <= 180 && r.min < r.max && (r.siTropPetit || r.siTropGrand))) &&
+    corrigeables.every((p) => p.alignement.every((r) => r.mesure in NOMS_MESURES_IA)));
+const guerrier2 = trouverPosture("virabhadrasana-2");
+const dessinG2 = pointsDepuisAvatar(completerPoints(guerrier2.avatar));
+const brasBas = dessinG2.map((p, i) => (i === 15 || i === 16 ? { ...p, y: p.y + 0.12 } : p));
+const resultatsBras = verifierPosture(brasBas, guerrier2);
+const brasR = resultatsBras.find((r) => r.regle.mesure === "brasHorizontaux");
+verifier("Alignment: Warrior 2 with the arms dropping is corrected, a small miss is only 'almost', and the score drops",
+    brasR.statut === "a-corriger" && noteAlignement(resultatsBras) < noteAlignement(verifierPosture(dessinG2, guerrier2)) &&
+    noteAlignement(verifierPosture(dessinG2, guerrier2)) === 100 &&
+    verifierPosture(dessinG2.map((p, i) => (i === 15 || i === 16 ? { ...p, y: p.y + 0.08 } : p)), guerrier2)
+        .find((r) => r.regle.mesure === "brasHorizontaux").statut === "presque");
+verifier("Alignment: the score goes from 100 (in range) to 0 (30° or more away), and is null without measures",
+    noteAlignement([{ angle: 170, regle: { min: 160, max: 180 } }]) === 100 &&
+    noteAlignement([{ angle: 130, regle: { min: 160, max: 180 } }]) === 0 &&
+    noteAlignement([{ angle: 145, regle: { min: 160, max: 180 } }]) === 50 &&
+    noteAlignement([{ statut: "invisible", regle: { min: 0, max: 10 } }]) === null);
+// Le placement : de face ou de profil, et tout le corps dans l'image.
+const deFace = pointsDepuisAvatar(completerPoints(trouverPosture("samasthiti").avatarFace));
+const deProfil = pointsDepuisAvatar(completerPoints(trouverPosture("samasthiti").avatar));
+verifier("Alignment: the app knows if you face the camera or stand sideways",
+    orientationCorps(deFace) === "face" && orientationCorps(deProfil) === "profil");
+verifier("Alignment: a side-view pose asks you to turn sideways, a front-view pose to face the camera",
+    analyserAlignement(deFace, trouverPosture("guerrier-1")).placement === "Turn sideways to the camera for this pose." &&
+    analyserAlignement(deProfil, trouverPosture("vrksasana")).placement === "Face the camera for this pose." &&
+    analyserAlignement(deProfil, trouverPosture("samasthiti")).placement === null &&
+    analyserAlignement(deProfil, trouverPosture("samasthiti")).note === 100);
+const sansPieds = deProfil.map((p, i) => (i >= 27 ? { ...p, visibility: 0.1 } : p));
+const tropLoin = deProfil.map((p) => ({ ...p, x: 0.5 + (p.x - 0.5) * 0.25, y: 0.5 + (p.y - 0.5) * 0.25 }));
+const auBord = deProfil.map((p) => ({ ...p, x: p.x + 0.5 }));
+verifier("Alignment: framing tips when the feet are hidden, when you're too far, or out of the picture",
+    verifierCadrage(sansPieds) === "Step back a little: I need to see your feet." &&
+    verifierCadrage(tropLoin) === "Come a little closer to the camera." &&
+    verifierCadrage(auBord) === "Move back to the middle: part of your body is out of the picture." &&
+    verifierCadrage(deProfil) === null);
+const lisser = creerLisseur(0.5);
+lisser([{ x: 0, y: 0, visibility: 1 }], 0);
+const lisse = lisser([{ x: 1, y: 1, visibility: 1 }], 0.03);
+const apresCoupure = lisser([{ x: 0.2, y: 0.2, visibility: 1 }], 2);
+verifier("Alignment: points are smoothed between frames, and reset after a pause",
+    lisse[0].x === 0.5 && lisse[0].y === 0.5 && apresCoupure[0].x === 0.2);
+verifier("Coach: a camera placement tip is said first, before angle corrections",
+    correctionPrincipale([{ regle: { mesure: "placement" }, statut: "a-corriger", message: "Face the camera for this pose." },
+        { regle: { mesure: "genou", min: 160, max: 180 }, angle: 100, statut: "a-corriger", message: "Straighten" }]).message === "Face the camera for this pose.");
+
+// Test 32 : les crédits (version 22), les règles sans serveur.
+const demain = new Date(Date.now() + 86400000).toISOString();
+verifier("Credits: 3 for a camera session, 3 for AI feedback, 2 for an AI flow, 20 to start",
+    COUTS_CREDITS.camera === 3 && COUTS_CREDITS["bilan-ia"] === 3 && COUTS_CREDITS["flow-ia"] === 2 && CREDITS_BIENVENUE === 20);
+verifier("Credits: Premium can do everything; otherwise you need enough credits",
+    peutPayer({ solde: 0, premiumJusquAu: demain }, "camera") && peutPayer({ solde: 3 }, "camera") &&
+    !peutPayer({ solde: 2 }, "camera") && peutPayer({ solde: 2 }, "flow-ia") &&
+    !peutPayer({ solde: 0, premiumJusquAu: "2020-01-01T00:00:00Z" }, "camera") && !peutPayer(null, "camera"));
+verifier("Credits: 20 welcome credits = 6 camera sessions; the counter text",
+    utilisationsRestantes({ solde: 20 }, "camera") === 6 && utilisationsRestantes({ solde: 0, premiumJusquAu: demain }, "camera") === Infinity &&
+    texteCredits({ solde: 1 }) === "✦ 1 credit" && texteCredits({ solde: 17 }) === "✦ 17 credits" &&
+    texteCredits({ solde: 0, premiumJusquAu: demain }) === "✦ Premium");
+verifier("Credits: the packs are less interesting than Premium (yearly is the highlighted offer)",
+    OFFRES_YOGIA.premium.filter((o) => o.meilleure).map((o) => o.id).join() === "premium-annuel" &&
+    OFFRES_YOGIA.packs.every((pack) => pack.credits > 0 && pack.prix));
+
 async function testsAsynchrones() {
     const faux = creerFauxClient("utilisateur-1");
     definirClientPourTests(faux, { id: "utilisateur-1", email: "test@example.com", nom: "Test" });
@@ -1220,6 +1332,41 @@ async function testsAsynchrones() {
     verifier("AI alignment: a clear message if the function isn't deployed yet",
         (await demanderConseilAlignementIA(chaise, resumeChaise)).erreur.includes("'conseil-alignement-ia' function is missing"));
     faux.reponseFonction = { data: { ok: true }, error: null };
+
+    // Version 22 : les crédits.
+    faux.reponseFonction = { data: null, error: { message: "Payment required", context: { status: 402,
+        json: async () => ({ erreur: "AI feedback costs 3 credits, and you have 1.", credits: true, solde: 1 }) } } };
+    const sansCredits = await demanderConseilAlignementIA(chaise, resumeChaise);
+    verifier("Credits: when the AI says 'not enough credits', the app knows it (to open Unlock Yogia)",
+        !sansCredits.ok && sansCredits.credits === true && sansCredits.erreur === "AI feedback costs 3 credits, and you have 1.");
+    faux.reponseFonction = { data: { ok: true }, error: null };
+
+    const appelsRpc = [];
+    let reponseRpc = { data: { ok: true, solde: 17, cout: 3, premiumJusquAu: null }, error: null };
+    const clientCredits = { rpc: async (nom, args) => { appelsRpc.push([nom, args]); return reponseRpc; } };
+    definirClientPourTests(clientCredits, { id: "utilisateur-1", email: "test@example.com", nom: "Test" });
+    const paye = await payerCamera();
+    verifier("Credits: a camera session asks the server to spend credits (the app never counts them itself)",
+        paye.ok && paye.solde === 17 && appelsRpc[0][0] === "depenser_credits" && appelsRpc[0][1].action === "camera" &&
+        etatCredits.solde === 17);
+    reponseRpc = { data: { ok: false, erreur: "credits", solde: 2, cout: 3 }, error: null };
+    const refusCredits = await payerCamera();
+    verifier("Credits: not enough credits → refused, with a clear message",
+        !refusCredits.ok && refusCredits.raison === "credits" && refusCredits.message === "A session with the camera coach costs 3 credits, and you have 2.");
+    reponseRpc = { data: null, error: { code: "PGRST202", message: "Could not find the function public.depenser_credits" } };
+    verifier("Credits: if the server isn't set up yet (migration 007 not run), the camera still works",
+        (await payerCamera()).ok === true);
+    reponseRpc = { data: null, error: { message: "TypeError: Failed to fetch" } };
+    verifier("Credits: no internet → a network message (nothing spent)", (await payerCamera()).raison === "reseau");
+    reponseRpc = { data: { solde: 5, premiumJusquAu: null }, error: null };
+    verifier("Credits: the balance is read from the server", (await lireEtatCredits()).solde === 5 && appelsRpc.at(-1)[0] === "etat_credits");
+    definirClientPourTests(clientCredits, null);
+    verifier("Credits: a guest is invited to create a free account", (await payerCamera()).raison === "compte");
+    // La grille de prix de l'appli est la même que celle du serveur (migration 007).
+    const sql = await (await fetch("supabase/migrations/007_credits.sql")).text();
+    verifier("Credits: the app and the server use the same prices and welcome credits",
+        Object.entries(COUTS_CREDITS).every(([action, cout]) => sql.includes("when '" + action + "' then " + cout)) &&
+        sql.includes("values (new.id, " + CREDITS_BIENVENUE + ", 'bienvenue')"));
 
     // On remet tout comme avant (pas de compte, pas de faux client).
     definirClientPourTests(null, null);
