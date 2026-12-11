@@ -11,6 +11,11 @@ const detailsPosture = document.getElementById("details-posture");
 const barreProgression = document.getElementById("progression");
 const compteur = document.getElementById("compteur");
 const boutonLecture = document.getElementById("bouton-lecture");
+// Le texte du bouton de lecture (Start, Pause, Resume) ; data-etat choisit son icône (style.css).
+function ecrireBoutonLecture(texte) {
+    boutonLecture.textContent = texte;
+    boutonLecture.dataset.etat = texte.toLowerCase();
+}
 const boutonRecommencer = document.getElementById("bouton-recommencer");
 const boutonVoix = document.getElementById("bouton-voix");
 const zoneSuite = document.getElementById("zone-suite");
@@ -69,14 +74,21 @@ function animerPantin(avatarCible, vueCible = "profil") {
     }
     const depart = pointsActuels;
     const debut = performance.now();
-    const duree = 800; // millisecondes
+    // Version 23 : un grand mouvement prend plus de temps qu'un petit (de 0,7 à 1,4 s).
+    const duree = dureeTransition(depart, avatarCible);
 
     cancelAnimationFrame(animation);
+    // Avec « réduire les animations » (réglage du téléphone), on passe directement.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        pointsActuels = avatarCible;
+        scene.replaceChildren(dessinerAvatar(pointsActuels));
+        return;
+    }
 
     function image(maintenant) {
         const t = Math.min(1, (maintenant - debut) / duree);
-        // Un mouvement qui démarre et finit en douceur.
-        const douceur = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        // Un mouvement qui démarre et finit en douceur (courbe « sinus »).
+        const douceur = (1 - Math.cos(Math.PI * t)) / 2;
         pointsActuels = melangerPostures(depart, avatarCible, douceur);
         scene.replaceChildren(dessinerAvatar(pointsActuels));
         if (t < 1) {
@@ -298,7 +310,7 @@ function direPhraseGuidee() {
 
 function demarrer() {
     minuteur = setInterval(tic, 100);
-    boutonLecture.textContent = "Pause";
+    ecrireBoutonLecture("Pause");
     sons.demarrer();
     const etape = flow.etapes[indexEtape];
     sons.savasana(estSavasana(etape), Boolean(flowBase.savasanaGuidee));
@@ -312,7 +324,7 @@ function mettreEnPause() {
     sons.arreter();
     clearInterval(minuteur);
     minuteur = null;
-    boutonLecture.textContent = "Resume";
+    ecrireBoutonLecture("Resume");
     entrerEnPratique(false);
     ecranSavasana.cacher();
 }
@@ -360,7 +372,7 @@ function sauterEtape(decalage) {
     const cible = Math.max(0, Math.min(flow.etapes.length - 1, depart + decalage));
     if (cible === indexEtape) return;
     arreterVoix();
-    if (indexEtape < 0 && minuteur === null) boutonLecture.textContent = "Start";
+    if (indexEtape < 0 && minuteur === null) ecrireBoutonLecture("Start");
     afficherEtape(cible);
 }
 boutonPrecedent.addEventListener("click", () => sauterEtape(-1));
@@ -405,7 +417,7 @@ async function terminerSeance() {
     tempsRestant = 0;
     mettreAJourCompteur();
     barreProgression.style.width = "100%";
-    boutonLecture.textContent = "Start";
+    ecrireBoutonLecture("Start");
     sons.fin();
     parler("Well done. Your practice is complete.");
     indexEtape = -1; // au prochain « Start », on repart du début
@@ -533,7 +545,7 @@ function enregistrerHumeur(flowId, humeur) {
 
 function choisirFlow(id, nombreTours = tours) {
     mettreEnPause();
-    boutonLecture.textContent = "Start";
+    ecrireBoutonLecture("Start");
     flowBase = flowsDisponibles().find((unFlow) => unFlow.id === id) || FLOWS_DE_BASE[0];
     tours = Number(nombreTours) || 1;
     flow = repeterFlow(flowBase, tours);
@@ -545,6 +557,7 @@ function choisirFlow(id, nombreTours = tours) {
     choixFlow.value = flowBase.id;
     choixTours.value = String(tours);
     titreSeance.textContent = flowBase.titre;
+    titreChoixFlow.textContent = flowBase.titre;
     construireSuite();
     afficherEtape(0);
 }
@@ -580,6 +593,111 @@ function remplirChoixFlow() {
     }));
 }
 choixFlow.addEventListener("change", () => choisirFlow(choixFlow.value));
+
+// --- Le choix du flow, avec un aperçu (version 23, idée de Kevin) ---
+// Comme la page Flows, en plus petit : chaque flow avec son niveau, son style,
+// sa durée et ses premières postures. Un clic le choisit.
+const boutonChoixFlow = document.getElementById("bouton-choix-flow");
+const titreChoixFlow = document.getElementById("titre-choix-flow");
+
+function creerCarteChoixFlow(unFlow, fenetre) {
+    const carte = document.createElement("button");
+    carte.type = "button";
+    carte.className = "carte-choix-flow";
+    const actuel = flowBase && unFlow.id === flowBase.id;
+    carte.classList.toggle("actuel", actuel);
+    if (actuel) carte.setAttribute("aria-current", "true");
+
+    const haut = document.createElement("span");
+    haut.className = "haut-carte-choix";
+    const titre = document.createElement("span");
+    titre.className = "titre-carte-choix";
+    titre.textContent = (actuel ? "✓ " : "") + unFlow.titre;
+    const infos = document.createElement("span");
+    infos.className = "infos-carte-choix";
+    const style = STYLES_FLOW[styleFlow(unFlow)];
+    const minutes = Math.max(1, Math.round(dureeFlow(unFlow) / 60));
+    infos.textContent = resumeFlow(unFlow).niveau + " · " + style.icone + " " + style.nom + " · " + minutes + " min";
+    haut.append(titre, infos);
+
+    // Les premières postures, en petit
+    const bande = document.createElement("span");
+    bande.className = "bande-choix-flow";
+    bande.setAttribute("aria-hidden", "true");
+    const apercu = apercuPosturesFlow(unFlow, 8);
+    for (const id of apercu.ids) {
+        const mini = document.createElement("span");
+        mini.className = "mini-choix-flow";
+        mini.append(dessinerPosture(trouverPosture(id)));
+        bande.append(mini);
+    }
+    if (apercu.reste > 0) {
+        const plus = document.createElement("span");
+        plus.className = "plus-choix-flow";
+        plus.textContent = "+" + apercu.reste;
+        bande.append(plus);
+    }
+    carte.append(haut, bande);
+    if (unFlow.description) {
+        const description = document.createElement("span");
+        description.className = "description-carte-choix";
+        description.textContent = unFlow.description;
+        carte.append(description);
+    }
+    carte.addEventListener("click", () => {
+        fenetre.close();
+        if (!actuel) choisirFlow(unFlow.id, 1);
+    });
+    return carte;
+}
+
+function ouvrirChoixFlows() {
+    const fenetre = document.createElement("dialog");
+    fenetre.className = "fenetre fenetre-choix-flows";
+    fenetre.setAttribute("aria-labelledby", "titre-choix-flows");
+    const fermer = document.createElement("button");
+    fermer.type = "button";
+    fermer.className = "bouton-fermer";
+    fermer.textContent = "✕";
+    fermer.setAttribute("aria-label", "Close");
+    fermer.addEventListener("click", () => fenetre.close());
+    const titre = document.createElement("h2");
+    titre.id = "titre-choix-flows";
+    titre.textContent = "Choose a flow";
+    fenetre.append(fermer, titre);
+
+    // En tête : la posture seule ou la séance composée demandée par l'adresse.
+    const enTete = flowsDisponibles().filter((unFlow) => !listeFlows.includes(unFlow));
+    const groupes = [
+        ...(enTete.length ? [{ titre: "This session", texte: "", flows: enTete }] : []),
+        ...groupesDeFlows(listeFlows),
+    ];
+    for (const groupe of groupes) {
+        const titreGroupe = document.createElement("h3");
+        titreGroupe.className = "titre-groupe-choix";
+        titreGroupe.textContent = groupe.titre;
+        const grille = document.createElement("div");
+        grille.className = "grille-choix-flows";
+        grille.append(...groupe.flows.map((unFlow) => creerCarteChoixFlow(unFlow, fenetre)));
+        fenetre.append(titreGroupe, grille);
+    }
+    // Un clic sur le fond grisé ferme la fenêtre.
+    fenetre.addEventListener("click", (evenement) => {
+        const cadre = fenetre.getBoundingClientRect();
+        const dehors = evenement.clientX < cadre.left || evenement.clientX > cadre.right ||
+            evenement.clientY < cadre.top || evenement.clientY > cadre.bottom;
+        if (evenement.target === fenetre && dehors) fenetre.close();
+    });
+    fenetre.addEventListener("close", () => {
+        fenetre.remove();
+        boutonChoixFlow.focus();
+    });
+    document.body.append(fenetre);
+    fenetre.showModal();
+    // On fait voir le flow en cours.
+    fenetre.querySelector(".carte-choix-flow.actuel")?.scrollIntoView({ block: "center" });
+}
+boutonChoixFlow.addEventListener("click", ouvrirChoixFlows);
 choixTours.addEventListener("change", () => choisirFlow(flowBase.id, choixTours.value));
 
 // Le rythme de la respiration (version 19) : on reste sur la même étape, en pause.
@@ -611,7 +729,7 @@ choixRythme.addEventListener("change", () => {
     const reglage = changerRythme(choixRythme.value);
     utiliserRythme(reglage === RYTHME_AUTO ? rythmeDuFlow(flowBase) : reglage);
     mettreEnPause();
-    boutonLecture.textContent = indexEtape === 0 ? "Start" : "Resume";
+    ecrireBoutonLecture(indexEtape === 0 ? "Start" : "Resume");
     afficherEtape(indexEtape);
 });
 
@@ -630,7 +748,7 @@ boutonLecture.addEventListener("click", () => {
 boutonRecommencer.addEventListener("click", () => {
     mettreEnPause();
     arreterVoix();
-    boutonLecture.textContent = "Start";
+    ecrireBoutonLecture("Start");
     afficherEtape(0);
 });
 
@@ -647,8 +765,25 @@ for (const pantin of PANTINS) {
     choixPantin.append(option);
 }
 choixPantin.value = lirePantin();
+// La coiffure (version 23) : les choix dépendent du personnage.
+const choixCoiffure = document.getElementById("choix-coiffure");
+function remplirChoixCoiffure() {
+    const genre = lirePantin();
+    choixCoiffure.replaceChildren(...COIFFURES[genre].map((coiffure) => {
+        const option = document.createElement("option");
+        option.value = coiffure.valeur;
+        option.textContent = "💇 Hair: " + coiffure.texte.toLowerCase();
+        return option;
+    }));
+    choixCoiffure.value = lireCoupe(genre);
+}
+remplirChoixCoiffure();
 choixPantin.addEventListener("change", () => {
     choixPantin.value = changerPantin(choixPantin.value);
+    remplirChoixCoiffure();
+});
+choixCoiffure.addEventListener("change", () => {
+    choixCoiffure.value = changerCoupe(lirePantin(), choixCoiffure.value);
 });
 // Les sons doux : la cloche et le fond sonore (sons.js).
 const sons = brancherReglagesSons(document.getElementById("bouton-cloche"),

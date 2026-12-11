@@ -37,10 +37,19 @@
     --ombre-survol: 0 8px 20px rgba(31, 52, 55, 0.14);
     --arrondi: 14px;
     --transition: 0.2s ease;
-    /* Les parties du corps travaillées, sur le pantin (version 19) : un pêche plus soutenu */
-    --couleur-zone-travaillee: color-mix(in srgb, var(--couleur-touche) 85%, var(--couleur-sur-touche));
-    /* Les cheveux du pantin (version 21) : un ton plus sombre que l'accent */
-    --couleur-cheveux: color-mix(in srgb, var(--couleur-accent) 58%, black);
+    /* Les parties du corps travaillées, sur le personnage (version 23) : un corail,
+       de la famille du pêche, assez soutenu pour se voir sur la peau et les vêtements */
+    --couleur-zone-travaillee: #e0653f;
+    /* Le personnage (version 23) : peau, trait, vêtements et cheveux */
+    --peau-humain: #e2ad8b;
+    --trait-humain: #2b3b3e;
+    --joue-humain: #e58d78;
+    --haut-femme: #2f6f73;
+    --bas-femme: #3d4a68;
+    --cheveux-femme: #4b3326;
+    --haut-homme: #5f8a96;
+    --bas-homme: #3a4547;
+    --cheveux-homme: #2c241f;
     /* Les paysages de Savasana (version 21) : des tons du soir, les mêmes en mode clair et sombre */
     /* Le squelette dessiné sur la vidéo de la caméra (version 21) */
     --couleur-squelette: #ffffff;
@@ -97,7 +106,13 @@
         --couleur-voile: rgba(0, 0, 0, 0.6);
         --couleur-ecran: #0b1717;
         --couleur-touche-claire: color-mix(in srgb, var(--couleur-touche) 14%, var(--couleur-carte));
-        --couleur-zone-travaillee: var(--couleur-touche);
+        --couleur-zone-travaillee: #f07f58;
+        /* Des vêtements un peu plus clairs, pour se détacher du fond sombre */
+        --haut-femme: #3f8a8f;
+        --bas-femme: #56658a;
+        --haut-homme: #78a3ae;
+        --bas-homme: #5a6a6d;
+        --trait-humain: #0b1617;
         --ombre: 0 2px 8px rgba(0, 0, 0, 0.3);
         --ombre-survol: 0 8px 20px rgba(0, 0, 0, 0.45);
         color-scheme: dark;
@@ -489,21 +504,6 @@ button:disabled {
     display: block;
     width: 100%;
     height: 120px;
-}
-
-.avatar .os {
-    stroke: var(--couleur-accent);
-    stroke-width: 5;
-    stroke-linecap: round;
-}
-
-/* Les membres de derrière, dans une teinte plus claire */
-.avatar .os.arriere {
-    stroke: color-mix(in srgb, var(--couleur-accent) 40%, var(--couleur-carte));
-}
-
-.avatar .tete {
-    fill: var(--couleur-accent);
 }
 
 .avatar .sol {
@@ -2204,44 +2204,6 @@ button:disabled {
     flex-wrap: wrap;
 }
 
-/* ==========================================================
-   Version 9 : un pantin plus humain
-   ========================================================== */
-
-/* Chaque partie du corps a son épaisseur : les jambes plus épaisses que
-   les bras, et des bouts arrondis (stroke-linecap: round). */
-.avatar .os {
-    stroke-linecap: round;
-}
-
-.avatar .os.cuisse { stroke-width: 7.5; }
-.avatar .os.tibia { stroke-width: 6; }
-.avatar .os.pied { stroke-width: 4.5; }
-.avatar .os.bras { stroke-width: 5.2; }
-.avatar .os.avant-bras { stroke-width: 4.3; }
-.avatar .os.cou { stroke-width: 4.5; }
-
-/* Le buste : rempli, avec un contour épais et arrondi (une capsule de profil) */
-.avatar .torse {
-    fill: var(--couleur-accent);
-    stroke: var(--couleur-accent);
-    stroke-width: 11;
-    stroke-linejoin: round;
-}
-
-/* Les membres de derrière, un peu plus clairs */
-.avatar .os.arriere {
-    stroke: color-mix(in srgb, var(--couleur-accent) 55%, var(--couleur-carte));
-}
-
-.avatar .main {
-    fill: var(--couleur-accent);
-}
-
-.avatar .main.arriere {
-    fill: color-mix(in srgb, var(--couleur-accent) 55%, var(--couleur-carte));
-}
-
 /* Le bouton « Side / Front » : deux petits boutons collés */
 .choix-vue {
     display: inline-flex;
@@ -2290,49 +2252,6 @@ button:disabled {
     display: flex;
     justify-content: center;
 }
-
-/* De face, le buste est déjà large : un contour plus fin */
-.avatar .torse.de-face {
-    stroke-width: 5;
-}
-
-/* --- Version 21 : un pantin plus lisible, femme, homme ou neutre ---
-   De profil, le buste a deux parties (bassin et poitrine). <html data-pantin="…">
-   (avatar.js) choisit la silhouette pour tous les pantins de la page. */
-.avatar .torse-bas,
-.avatar .torse-haut {
-    stroke-linecap: round;
-}
-
-.avatar .cheveux {
-    display: none;
-    fill: var(--couleur-cheveux);
-}
-
-/* Pantin femme : hanches un peu plus larges, taille et bras plus fins, un chignon */
-[data-pantin="femme"] .avatar .torse-haut { stroke-width: 10; }
-[data-pantin="femme"] .avatar .torse-bas { stroke-width: 12.5; }
-[data-pantin="femme"] .avatar .os.bras { stroke-width: 4.6; }
-[data-pantin="femme"] .avatar .os.avant-bras { stroke-width: 3.8; }
-[data-pantin="femme"] .avatar .os.cou { stroke-width: 4; }
-[data-pantin="femme"] .avatar .cheveux-femme { display: inline; }
-
-/* De face, trois bustes sont dessinés : on garde celui du pantin choisi */
-.avatar .torse.forme-femme,
-.avatar .torse.forme-homme { display: none; }
-[data-pantin="femme"] .avatar .torse.forme-neutre,
-[data-pantin="homme"] .avatar .torse.forme-neutre { display: none; }
-[data-pantin="femme"] .avatar .torse.forme-femme,
-[data-pantin="homme"] .avatar .torse.forme-homme { display: inline; }
-
-/* Pantin homme : épaules et poitrine plus larges, bras plus épais, cheveux courts */
-[data-pantin="homme"] .avatar .torse-haut { stroke-width: 13.5; }
-[data-pantin="homme"] .avatar .torse-bas { stroke-width: 10.5; }
-[data-pantin="homme"] .avatar .torse.de-face { stroke-width: 6.5; }
-[data-pantin="homme"] .avatar .os.bras { stroke-width: 6; }
-[data-pantin="homme"] .avatar .os.avant-bras { stroke-width: 5; }
-[data-pantin="homme"] .avatar .os.cou { stroke-width: 5.5; }
-[data-pantin="homme"] .avatar .cheveux-homme { display: inline; }
 
 /* ==========================================================
    Version 10 : Yogia comme une appli mobile
@@ -4185,35 +4104,60 @@ li.vide {
     }
 }
 
-/* --- Version 19 : le pantin coloré sur les parties qui travaillent ---
-   Le cadre du pantin porte data-zones="hips hamstrings" (avatar.js) :
-   chaque zone colore ses membres en pêche. */
-.avec-zones .avatar .os,
-.avec-zones .avatar .torse {
-    transition: stroke 0.4s ease, fill 0.4s ease;
+/* --- Version 23 : le personnage (une femme ou un homme, habillés) ---
+   avatar.js dessine chaque forme deux fois : dans .avec-contour (avec un trait
+   épais) puis dans .plein (sans trait), par-dessus. Chaque forme a une
+   teinte (--teinte) selon ce qu'elle est : peau, haut, bas ou cheveux. */
+.avatar .corps-femme { --haut-base: var(--haut-femme); --bas-base: var(--bas-femme); --cheveux: var(--cheveux-femme); }
+.avatar .corps-homme { --haut-base: var(--haut-homme); --bas-base: var(--bas-homme); --cheveux: var(--cheveux-homme); }
+.avatar .corps { --peau: var(--peau-humain); --haut: var(--haut-base); --bas: var(--bas-base); }
+/* Le côté éloigné, un peu plus sombre (de profil seulement) */
+.avatar .cote-loin {
+    --peau: color-mix(in srgb, var(--peau-humain) 82%, black);
+    --haut: color-mix(in srgb, var(--haut-base) 80%, black);
+    --bas: color-mix(in srgb, var(--bas-base) 78%, black);
+}
+.avatar .cote-loin.de-face { --peau: var(--peau-humain); --haut: var(--haut-base); --bas: var(--bas-base); }
+
+.avatar .peau { --teinte: var(--peau); }
+.avatar .haut { --teinte: var(--haut); }
+.avatar .bas { --teinte: var(--bas); }
+.avatar .bas.revers { --teinte: color-mix(in srgb, var(--bas) 80%, black); }
+.avatar .cheveux { --teinte: var(--cheveux); }
+.avatar .corps path { fill: var(--teinte); }
+
+.avatar .avec-contour path,
+.avatar .calotte {
+    stroke: var(--trait-humain);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+}
+.avatar .calotte { stroke-width: 0.6; }
+.avatar .corps .reflet { fill: #ffffff; opacity: 0.09; }
+.avatar .corps .ceinture { fill: color-mix(in srgb, var(--bas) 75%, black); }
+.avatar .corps .col { fill: color-mix(in srgb, var(--haut) 70%, black); }
+.avatar .corps .elastique { fill: var(--haut-base); }
+.avatar .corps .meche { fill: none; stroke: color-mix(in srgb, var(--cheveux) 60%, white); stroke-width: 0.35; stroke-linecap: round; opacity: 0.6; }
+.avatar .oeil { fill: var(--trait-humain); }
+.avatar .corps .sourcil { fill: var(--cheveux); }
+.avatar .corps .bouche { fill: color-mix(in srgb, var(--peau-humain) 55%, #8a3b2e); }
+.avatar .corps .joue { fill: var(--joue-humain); opacity: 0.45; }
+
+/* Les parties du corps travaillées (version 19, puis 23) : le cadre porte
+   data-zones="hips hamstrings" (avatar.js) ; ces parties se teintent de corail. */
+.avec-zones .avatar .corps path {
+    transition: fill 0.4s ease;
 }
 
-[data-zones~="hips"] .avatar .os.cuisse,
-[data-zones~="hamstrings"] .avatar .os.cuisse,
-[data-zones~="knees"] .avatar .os.tibia,
-[data-zones~="shoulders"] .avatar .os.bras,
-[data-zones~="wrists"] .avatar .os.avant-bras,
-[data-zones~="neck"] .avatar .os.cou {
-    stroke: var(--couleur-zone-travaillee);
-}
-
-[data-zones~="hips"] .avatar .os.cuisse.arriere,
-[data-zones~="hamstrings"] .avatar .os.cuisse.arriere,
-[data-zones~="knees"] .avatar .os.tibia.arriere,
-[data-zones~="shoulders"] .avatar .os.bras.arriere,
-[data-zones~="wrists"] .avatar .os.avant-bras.arriere {
-    stroke: color-mix(in srgb, var(--couleur-zone-travaillee) 60%, var(--couleur-carte));
-}
-
-[data-zones~="spine"] .avatar .torse,
-[data-zones~="core"] .avatar .torse {
-    fill: var(--couleur-zone-travaillee);
-    stroke: var(--couleur-zone-travaillee);
+[data-zones~="hips"] .avatar .corps :is(.cuisse, .bassin),
+[data-zones~="hamstrings"] .avatar .corps .cuisse,
+[data-zones~="knees"] .avatar .corps .tibia,
+[data-zones~="shoulders"] .avatar .corps .bras,
+[data-zones~="wrists"] .avatar .corps :is(.avant-bras, .main),
+[data-zones~="neck"] .avatar .corps .cou,
+[data-zones~="spine"] .avatar .corps .torse,
+[data-zones~="core"] .avatar .corps .torse {
+    fill: color-mix(in srgb, var(--couleur-zone-travaillee) 78%, var(--teinte));
 }
 
 .legende-zones {
@@ -4846,84 +4790,376 @@ body.savasana-ouvert {
     }
 }
 
+
+
 /* ==========================================================
-   Version 22 : un pantin plus lisible (remarque de Kevin)
-   Trois teintes pour la profondeur : le côté proche (foncé), le buste et la tête,
-   le côté éloigné (clair). Chaque membre a un fin contour de la couleur du fond
-   (--fond-pantin) : là où il passe devant le buste ou un autre membre, on voit
-   la séparation. Les pieds sont effilés (talon large, orteils fins) : on voit où
-   ils pointent.
+   Version 23 : les commandes de Practice, plus douces (remarque de Kevin :
+   pas de séparation en cadres). Des ronds pour ⏮ ⏭, un grand bouton de
+   lecture avec son icône, les options dans un seul plateau, les réglages repliés.
    ========================================================== */
-:root {
-    --pantin-proche: color-mix(in srgb, var(--couleur-accent) 70%, black);
-    --pantin-buste: var(--couleur-accent);
-    --pantin-loin: color-mix(in srgb, var(--couleur-accent) 45%, var(--couleur-carte));
-    --fond-pantin: var(--couleur-carte);
+
+.lecteur .commandes {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        /* Sur fond sombre, le côté proche est le plus clair */
-        --pantin-proche: color-mix(in srgb, var(--couleur-accent) 70%, white);
-        --pantin-loin: color-mix(in srgb, var(--couleur-accent) 50%, var(--couleur-carte));
+.lecteur .commandes .ligne-lecture {
+    align-items: center;
+    gap: 18px;
+}
+
+.bouton-rond {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--couleur-accent-clair);
+    color: var(--couleur-accent);
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color var(--transition), transform var(--transition);
+}
+
+.bouton-rond:hover {
+    background-color: color-mix(in srgb, var(--couleur-accent) 18%, var(--couleur-carte));
+}
+
+.bouton-rond:active,
+.option-seance:active {
+    transform: scale(0.94);
+}
+
+.lecteur .commandes .ligne-lecture .bouton-saut {
+    flex: 0 0 52px;
+    min-width: 52px;
+    min-height: 52px;
+    font-size: 1.15rem;
+}
+
+.ligne-lecture .bouton-lecture {
+    flex: 0 1 220px;
+    justify-content: center;
+    gap: 10px;
+    min-height: 60px;
+    border: none;
+    font-size: 1.15rem;
+    font-weight: 700;
+    box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--couleur-accent) 70%, transparent);
+}
+
+.bouton-lecture::before {
+    content: "▶";
+    font-size: 0.85em;
+}
+
+/* L'icône « pause » : deux barres dessinées en CSS (le caractère ❚❚ dépend des polices) */
+.bouton-lecture[data-etat="pause"]::before {
+    content: "";
+    width: 11px;
+    height: 14px;
+    border-left: 4px solid currentColor;
+    border-right: 4px solid currentColor;
+    box-sizing: border-box;
+}
+
+/* Les options rapides : un plateau, sans cadres ; une option allumée ressort en blanc */
+.plateau-options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    max-width: 100%;
+    padding: 5px;
+    border-radius: 24px;
+    background-color: var(--couleur-neutre-fond);
+}
+
+.option-seance {
+    min-height: 40px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--couleur-texte-doux);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+
+.option-seance:hover {
+    color: var(--couleur-accent);
+}
+
+.option-seance[aria-pressed="true"] {
+    background-color: var(--couleur-carte);
+    color: var(--couleur-accent);
+    font-weight: 600;
+    box-shadow: var(--ombre);
+}
+
+.option-seance:focus-visible,
+.bouton-rond:focus-visible,
+.reglages-lecteur summary:focus-visible {
+    outline: 3px solid var(--couleur-touche);
+    outline-offset: 2px;
+}
+
+/* Les réglages repliés : son, Savasana, voix, personnage et coiffure */
+.reglages-lecteur {
+    margin-top: 14px;
+    padding-top: 6px;
+    border-top: 1px solid var(--couleur-bordure);
+}
+
+.reglages-lecteur summary {
+    width: fit-content;
+    margin: 0 auto;
+    padding: 10px 16px;
+    border-radius: 999px;
+    color: var(--couleur-texte-doux);
+    font-size: 0.9rem;
+    list-style: none;
+    cursor: pointer;
+}
+
+.reglages-lecteur summary::-webkit-details-marker {
+    display: none;
+}
+
+.reglages-lecteur summary::after {
+    content: " ▾";
+}
+
+.reglages-lecteur[open] summary::after {
+    content: " ▴";
+}
+
+.reglages-lecteur summary:hover {
+    color: var(--couleur-accent);
+    background-color: var(--couleur-accent-clair);
+}
+
+.grille-reglages {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.seance-terminee .reglages-lecteur {
+    display: none;
+}
+
+@media (max-width: 700px) {
+    .lecteur .commandes {
+        gap: 8px;
+    }
+
+    .lecteur .commandes .ligne-lecture {
+        gap: 12px;
+    }
+
+    .ligne-lecture .bouton-lecture {
+        min-height: 54px;
+    }
+
+    /* Sur téléphone, les 4 options en 2 × 2, bien rangées */
+    .plateau-options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+        border-radius: 20px;
+    }
+
+    .option-seance {
+        padding: 6px 8px;
+        font-size: 0.85rem;
+    }
+
+    .grille-reglages {
+        grid-template-columns: 1fr;
+    }
+
+    .seance-active .reglages-lecteur {
+        display: none;
     }
 }
 
-/* Le contour suit la couleur du fond de la carte où est le pantin */
-.carte-etape,
-.apercu-suivant,
-.dessin-fiche,
-.carte-variante,
-.posture-choisie {
-    --fond-pantin: var(--couleur-fond);
+/* ----- Version 23 : choisir son flow dans une fenêtre, avec un aperçu ----- */
+
+/* Le bouton qui ouvre la fenêtre : comme une liste (.liste-bouton), avec « ▤ » */
+.bouton-choix-flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 240px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 999px;
+    background-color: var(--couleur-carte);
+    color: var(--couleur-texte);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--transition), box-shadow var(--transition);
 }
 
-.avatar .os.devant { stroke: var(--pantin-proche); }
-.avatar .os.arriere { stroke: var(--pantin-loin); }
-.avatar .os.cou { stroke: var(--pantin-buste); }
-.avatar .torse { fill: var(--pantin-buste); stroke: var(--pantin-buste); }
-.avatar .tete { fill: var(--pantin-buste); }
-.avatar .main { fill: var(--pantin-proche); }
-.avatar .main.arriere { fill: var(--pantin-loin); }
-
-.avatar .pied-forme {
-    fill: var(--pantin-proche);
-    stroke: var(--pantin-proche);
-    stroke-width: 1.4;
-    stroke-linejoin: round;
+.bouton-choix-flow::after {
+    content: "▤";
+    color: var(--couleur-accent);
 }
 
-.avatar .pied-forme.arriere {
-    fill: var(--pantin-loin);
-    stroke: var(--pantin-loin);
+.bouton-choix-flow:hover {
+    border-color: color-mix(in srgb, var(--couleur-accent) 40%, var(--couleur-carte));
 }
 
-.avatar .contour {
-    stroke: var(--fond-pantin);
-    stroke-linecap: round;
+.bouton-choix-flow:focus-visible {
+    outline: none;
+    border-color: var(--couleur-accent);
+    box-shadow: 0 0 0 3px var(--couleur-accent-clair);
 }
 
-.avatar .contour.cuisse { stroke-width: 9.9; }
-.avatar .contour.tibia { stroke-width: 8.4; }
-.avatar .contour.bras { stroke-width: 7.6; }
-.avatar .contour.avant-bras { stroke-width: 6.7; }
-[data-pantin="femme"] .avatar .contour.bras { stroke-width: 7; }
-[data-pantin="femme"] .avatar .contour.avant-bras { stroke-width: 6.2; }
-[data-pantin="homme"] .avatar .contour.bras { stroke-width: 8.4; }
-[data-pantin="homme"] .avatar .contour.avant-bras { stroke-width: 7.4; }
-
-.avatar .contour-pied {
-    fill: var(--fond-pantin);
-    stroke: var(--fond-pantin);
-    stroke-width: 3.8;
-    stroke-linejoin: round;
+.fenetre-choix-flows {
+    width: min(900px, 94vw);
 }
 
-.avatar .contour-main {
-    fill: var(--fond-pantin);
+.titre-groupe-choix {
+    margin: 18px 0 8px;
+    font-size: 1rem;
+    color: var(--couleur-texte-doux);
 }
 
-/* Le contour du haut de la cuisse et du bras s'arrête net (il ne mord pas le buste) */
-.avatar .contour.racine {
-    stroke-linecap: butt;
+.grille-choix-flows {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+    gap: 10px;
+}
+
+.carte-choix-flow {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-carte);
+    color: var(--couleur-texte);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+}
+
+.carte-choix-flow:hover {
+    border-color: color-mix(in srgb, var(--couleur-accent) 45%, var(--couleur-carte));
+    box-shadow: var(--ombre-survol);
+    transform: translateY(-1px);
+}
+
+.carte-choix-flow:focus-visible {
+    outline: 3px solid var(--couleur-touche);
+    outline-offset: 2px;
+}
+
+.carte-choix-flow.actuel {
+    border: 2px solid var(--couleur-accent);
+    background-color: var(--couleur-accent-clair);
+}
+
+.haut-carte-choix {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.titre-carte-choix {
+    font-weight: 700;
+}
+
+.infos-carte-choix,
+.description-carte-choix {
+    color: var(--couleur-texte-doux);
+    font-size: 0.85rem;
+}
+
+.description-carte-choix {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Les premières postures, côte à côte */
+.bande-choix-flow {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    overflow: hidden;
+    padding: 4px;
+    border-radius: 10px;
+    background-color: var(--couleur-fond);
+}
+
+.mini-choix-flow {
+    flex: 0 0 auto;
+}
+
+.mini-choix-flow .avatar {
+    display: block;
+    width: 42px;
+    height: 42px;
+}
+
+/* La croix reste en haut quand on fait défiler la liste */
+.fenetre-choix-flows .bouton-fermer {
+    position: sticky;
+    top: 0;
+    float: right;
+    z-index: 2;
+    margin: -10px -10px 0 0;
+    background-color: var(--couleur-carte);
+    box-shadow: var(--ombre);
+}
+
+.plus-choix-flow {
+    flex: 0 0 auto;
+    padding: 0 6px;
+    color: var(--couleur-texte-doux);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+@media (max-width: 700px) {
+    .bouton-choix-flow {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .bouton-choix-flow span {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .grille-choix-flows {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ----- Version 23 : une fenêtre de création de flow plus grande ----- */
+@media (min-width: 701px) {
+    #fenetre-creation {
+        width: min(1180px, 96vw);
+        max-height: 94vh;
+        padding: 28px 32px;
+    }
 }

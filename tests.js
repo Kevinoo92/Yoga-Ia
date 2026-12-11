@@ -872,11 +872,18 @@ const bustes = contoursBusteDeFace(completerPoints(trouverPosture("virabhadrasan
 verifier("Figure: from the front, the woman has a narrower waist and the man wider shoulders",
     bustes.neutre.length === 4 && bustes.femme.length === 6 && bustes.homme.length === 4 &&
     Math.abs(bustes.homme[1][0] - bustes.homme[0][0]) > Math.abs(bustes.neutre[1][0] - bustes.neutre[0][0]));
-verifier("Figure: woman, man or neutral; anything else is neutral",
-    pantinValide("femme") === "femme" && pantinValide("homme") === "homme" && pantinValide("robot") === "neutre" && pantinValide(null) === "neutre");
-const svgPantin = dessinerAvatar(trouverPosture("utkatasana").avatar);
-verifier("Figure: the side view draws two torso parts and both hair styles (CSS shows the chosen one)",
-    svgPantin.querySelectorAll(".torse-bas, .torse-haut").length === 2 && svgPantin.querySelectorAll(".cheveux-femme, .cheveux-homme").length === 2);
+verifier("Figure: a woman or a man (no neutral figure since version 23); anything else is the woman",
+    pantinValide("femme") === "femme" && pantinValide("homme") === "homme" && pantinValide("neutre") === "femme" &&
+    pantinValide("robot") === "femme" && pantinValide(null) === "femme" && PANTINS.length === 2);
+const svgFemme = dessinerAvatar(trouverPosture("utkatasana").avatar, "femme", "queue");
+const svgHomme = dessinerAvatar(trouverPosture("utkatasana").avatar, "homme");
+verifier("Figure: each shape is drawn twice (outline, then fill), with skin, clothes, hair and a face",
+    svgFemme.querySelector(".corps-femme") !== null &&
+    svgFemme.querySelectorAll(".avec-contour path").length === svgFemme.querySelectorAll(".plein path").length &&
+    ["peau", "haut", "bas", "cheveux", "oeil", "sourcil", "bouche"].every((classe) => svgFemme.querySelector("." + classe)));
+verifier("Figure: the man wears a T-shirt with sleeves, the woman a tank top and a ponytail",
+    svgHomme.querySelector(".corps-homme .manche") !== null && svgFemme.querySelector(".manche") === null &&
+    svgFemme.querySelector(".elastique") !== null && svgHomme.querySelector(".elastique") === null);
 
 verifier("Styles: every base flow says if it is Vinyasa or Hatha",
     FLOWS_DE_BASE.every((f) => STYLES_FLOW[f.style]) && styleFlow(sunA) === "vinyasa" && styleFlow(trouverFlowTest("evening-unwind")) === "hatha");
@@ -1188,17 +1195,95 @@ if (popoverDisponible()) {
     zoneListe.remove();
 }
 
-// Test 35 : un pantin plus lisible (version 22).
-const piedTest = contourPied([10, 90], [16, 90]);
-verifier("Figure: the foot is wider at the heel than at the toes, and its tip is on the toes",
-    Math.abs(piedTest[1][0] - 16) < 0.01 && Math.abs(piedTest[2][0] - 16) < 0.01 &&
-    Math.abs(piedTest[0][1] - piedTest[3][1]) > Math.abs(piedTest[1][1] - piedTest[2][1]) && piedTest[0][0] < 10);
-const dessinLisible = dessinerAvatar(trouverPosture("paschimottanasana").avatar);
-verifier("Figure: near limbs have a thin outline (to separate them where they cross), feet are shapes",
-    dessinLisible.querySelectorAll(".contour").length >= 6 && dessinLisible.querySelectorAll(".contour-main").length === 2 &&
-    dessinLisible.querySelectorAll("polygon.pied-forme").length === 2 && dessinLisible.querySelectorAll(".contour.racine").length === 3);
-verifier("Figure: the outline doesn't start inside the body (hip and shoulder)",
-    JSON.stringify(pointVers([0, 0], [20, 0], 6)) === "[6,0]" && JSON.stringify(pointVers([0, 0], [8, 0], 6)) === "[4,0]");
+// Test 36 : le choix du flow dans Practice (version 23).
+const groupesTest = groupesDeFlows(FLOWS_DE_BASE);
+verifier("Flow picker: the base flows are in groups, each flow once",
+    groupesTest.length >= 3 && groupesTest.reduce((total, g) => total + g.flows.length, 0) === FLOWS_DE_BASE.length &&
+    groupesTest[0].titre === "Complete sessions");
+const apercuSalut = apercuPosturesFlow(FLOWS_DE_BASE.find((f) => f.id === "sun-a"), 4);
+verifier("Flow picker: the preview shows the first poses (no pose twice in a row) and how many more",
+    apercuSalut.ids.length === 4 && apercuSalut.ids[0] === "samasthiti" && apercuSalut.reste > 0 &&
+    apercuSalut.ids.every((id, i) => i === 0 || id !== apercuSalut.ids[i - 1]));
+
+// Test 35 : le personnage (version 23) — formes, sens du corps et postures corrigées.
+const segmentTest = cheminSegment([10, 50], [30, 50], 4, 2);
+verifier("Figure: a limb is a rounded shape, wider where the radius is bigger",
+    segmentTest.startsWith("M10 54") && segmentTest.includes("L30 52") && segmentTest.includes("L10 46") && (segmentTest.match(/ A/g) || []).length === 2);
+const pointsDebout = completerPoints(trouverPosture("samasthiti").avatar);
+verifier("Figure: standing, the chest and the face look to the right",
+    sensDuCorps(trouverPosture("samasthiti").avatar) === 1 &&
+    JSON.stringify(avantDuCorps(pointsDebout, 1).map(Math.round)) === "[1,0]" && avantDeLaTete(pointsDebout, 1)[0] > 0.9);
+const chandelle = trouverPosture("salamba-sarvangasana").avatar;
+const charrueSens = trouverPosture("halasana").avatar;
+verifier("Figure: in Shoulder Stand and Plough, the face looks up (towards the legs), not into the floor",
+    sensDuCorps(chandelle) === -1 && avantDeLaTete(completerPoints(chandelle), -1)[1] < -0.9 &&
+    sensDuCorps(charrueSens) === 1 && avantDeLaTete(completerPoints(charrueSens), 1)[1] < -0.9);
+verifier("Figure: by default, long hair for the woman and short hair for the man",
+    COUPES.femme[0] === "longs" && COUPES.homme[0] === "court" &&
+    coupeValide("femme", undefined) === "longs" && coupeValide("homme", null) === "court" &&
+    dessinerAvatar(trouverPosture("samasthiti").avatar, "femme", "longs").querySelector(".coupe-longs") !== null);
+if (typeof localStorage !== "undefined") {
+    const coiffuresAvant = localStorage.getItem(CLE_COIFFURE);
+    changerCoupe("homme", "boucle");
+    const choisies = lireCoiffures();
+    changerCoupe("femme", "n'importe quoi");
+    verifier("Figure: each figure keeps its own hairstyle, an unknown one gives the default",
+        choisies.homme === "boucle" && choisies.femme === "longs" && lireCoupe("homme") === "boucle" && lireCoupe("femme") === "longs" &&
+        dessinerAvatar(trouverPosture("samasthiti").avatar, "homme").dataset.coupe === "boucle");
+    if (coiffuresAvant === null) localStorage.removeItem(CLE_COIFFURE); else localStorage.setItem(CLE_COIFFURE, coiffuresAvant);
+}
+verifier("Figure: 5 hairstyles for the woman, 4 for the man; an unknown one gives the default",
+    COUPES.femme.length === 5 && COUPES.homme.length === 4 &&
+    coupeValide("femme", "tresse") === "tresse" && coupeValide("homme", "tresse") === COUPES.homme[0] &&
+    COUPES.femme.every((coupe) => dessinerAvatar(trouverPosture("samasthiti").avatar, "femme", coupe).querySelector(".coupe-" + coupe)) &&
+    COUPES.homme.every((coupe) => dessinerAvatar(trouverPosture("samasthiti").avatarFace, "homme", coupe).querySelector(".coupe-" + coupe)));
+const longueurOs = (points, a, b) => Math.hypot(points[a][0] - points[b][0], points[a][1] - points[b][1]);
+const debout = trouverPosture("urdhva-hastasana").avatar;
+const plie = trouverPosture("uttanasana").avatar;
+const milieuTransition = melangerPostures(debout, plie, 0.5);
+const departTransition = completerPoints(debout);
+verifier("Transitions: the bones turn instead of shrinking (the thigh and the upper arm keep their length halfway)",
+    Math.abs(longueurOs(milieuTransition, "hanche", "genou") - longueurOs(departTransition, "hanche", "genou")) < 1 &&
+    Math.abs(longueurOs(milieuTransition, "epaule", "coude") - longueurOs(departTransition, "epaule", "coude")) < 1.5);
+verifier("Transitions: the start and the end are exactly the two poses, and the body never goes under the floor",
+    JSON.stringify(melangerPostures(debout, plie, 0).main) === JSON.stringify(departTransition.main) &&
+    JSON.stringify(melangerPostures(debout, plie, 1).main) === JSON.stringify(completerPoints(plie).main) &&
+    [0.2, 0.4, 0.6, 0.8].every((t) => pointLePlusBas(melangerPostures(trouverPosture("chien-tete-en-bas").avatar, trouverPosture("balasana").avatar, t)) <= 95));
+verifier("Transitions: a small move takes 0.7 s, a big one up to 1.4 s",
+    dureeTransition(debout, debout) === 700 && dureeTransition(debout, plie) > 900 && dureeTransition(debout, trouverPosture("balasana").avatar) <= 1400);
+verifier("Figure: during the animation (copied points), a side view stays a side view",
+    estDeFace(melangerPostures(trouverPosture("samasthiti").avatar, trouverPosture("urdhva-hastasana").avatar, 0.5)) === false &&
+    estDeFace(completerPoints(trouverPosture("virabhadrasana-2").avatarFace)) === true);
+verifier("Figure: the side (miroir) is kept when the figure moves to another pose or to the left side",
+    melangerPostures(trouverPosture("samasthiti").avatar, chandelle, 0.8).miroir === true &&
+    melangerPostures(chandelle, trouverPosture("samasthiti").avatar, 0.8).miroir === undefined &&
+    avatarPourCote(chandelle, "L").miroir === true);
+const corbeau = completerPoints(trouverPosture("bakasana").avatar);
+function distanceAuSegment(p, a, b) {
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2)));
+    return Math.hypot(p[0] - a[0] - t * (b[0] - a[0]), p[1] - a[1] - t * (b[1] - a[1]));
+}
+verifier("Figure: in Crow, hands on the floor, knees on the upper arms, feet lifted, hips higher than the head",
+    corbeau.main[1] >= 92 && distanceAuSegment(corbeau.genou, corbeau.epaule, corbeau.coude) < 4 &&
+    corbeau.pied[1] < 85 && corbeau.hanche[1] < corbeau.tete[1]);
+const debouts = ["padangusthasana", "ardha-baddha-padmottanasana", "uttanasana", "samasthiti"];
+verifier("Figure: standing poses keep at least one foot on the floor",
+    debouts.every((id) => {
+        const p = completerPoints(trouverPosture(id).avatar);
+        return Math.max(p.cheville[1], p.cheville2[1], p.pied[1], p.pied2[1]) >= 91;
+    }));
+if (typeof document !== "undefined") {
+    const avant = lirePantin();
+    const cadreTest = document.createElement("div");
+    cadreTest.append(dessinerAvatar(trouverPosture("samasthiti").avatar, "femme"));
+    document.body.append(cadreTest);
+    changerPantin("homme");
+    const redessine = cadreTest.querySelector("svg.avatar");
+    verifier("Figure: changing the figure redraws the ones already on the page",
+        redessine.dataset.genre === "homme" && redessine.querySelector(".corps-homme") !== null);
+    changerPantin(avant);
+    cadreTest.remove();
+}
 
 async function testsAsynchrones() {
     const faux = creerFauxClient("utilisateur-1");

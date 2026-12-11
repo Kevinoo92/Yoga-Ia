@@ -395,7 +395,7 @@ const POSTURES = [
         types: ["Forward Bend"],
         position: "Standing",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [55, 81], epaule: [52, 70], hanche: [39, 51], coude: [50, 82], main: [49, 93], genou: [39, 69], cheville: [39, 87], pied: [46, 87], tient: { main: "pied" } },
+        avatar: { tete: [55, 87], epaule: [52, 76], hanche: [39, 57], coude: [50, 88], main: [47, 93], genou: [39, 75], cheville: [39, 93], pied: [46, 93], tient: { main: "pied" } },
     },
     {
         id: "padahastasana",
@@ -702,7 +702,7 @@ const POSTURES = [
         types: ["Forward Bend", "Hip Opening", "Balance"],
         position: "Standing",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [58, 81], epaule: [55, 70], hanche: [43, 49], coude: [53, 82], main: [52, 93], genou: [61, 54], cheville: [43, 54], pied: [36, 56], coude2: [44, 74], main2: [54, 80], genou2: [43, 67], cheville2: [43, 85], pied2: [50, 85] },
+        avatar: { taille: [54, 62], tete: [61, 86], epaule: [57, 77], hanche: [44, 57], coude: [60, 85], main: [57, 93], genou: [50, 73], cheville: [47, 58], pied: [51, 55], genou2: [45, 75], cheville2: [45, 92], pied2: [52, 93], tient: { main2: "pied" } },
     },
     {
         id: "virabhadrasana-2",
@@ -1838,7 +1838,7 @@ const POSTURES = [
         types: ["Balance"],
         position: "Floor",
         series: [],
-        avatar: { tete: [63, 72], epaule: [52, 70], hanche: [31, 60], coude: [51, 82], main: [51, 93], genou: [47, 68], cheville: [31, 59], pied: [31, 52] },
+        avatar: { tete: [71, 71], epaule: [60, 72], taille: [50, 64], hanche: [38, 63], coude: [52, 83], main: [58, 93], genou: [53, 76], cheville: [38, 82], pied: [33, 79] },
     },
     {
         id: "setu-bandha-sarvangasana",
@@ -1999,7 +1999,7 @@ const POSTURES = [
         types: ["Inversion"],
         position: "Floor",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [52, 88], epaule: [42, 88], hanche: [42, 64], coude: [30, 89], main: [36, 75], genou: [42, 46], cheville: [42, 28], pied: [42, 21] },
+        avatar: { tete: [52, 88], epaule: [42, 88], hanche: [42, 64], coude: [30, 89], main: [36, 75], genou: [42, 46], cheville: [42, 28], pied: [42, 21], miroir: true },
     },
     {
         id: "halasana",
@@ -2256,7 +2256,7 @@ const POSTURES = [
         types: ["Balance"],
         position: "Floor",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [62, 78], epaule: [52, 72], hanche: [30, 62], coude: [52, 82], main: [50, 93], genou: [52, 62], cheville: [66, 76], pied: [70, 82] },
+        avatar: { tete: [67, 76], epaule: [57, 72], taille: [48, 64], hanche: [40, 63], coude: [52, 82], main: [56, 93], genou: [57, 71], cheville: [70, 81], pied: [75, 79] },
     },
     {
         id: "kurmasana",
@@ -2480,7 +2480,7 @@ const POSTURES = [
         types: ["Inversion", "Forward Bend"],
         position: "Floor",
         series: ["Ashtanga Primary Series"],
-        avatar: { taille: [62, 72], tete: [72, 87], epaule: [61, 85], hanche: [57, 61], coude: [73, 85], main: [84, 85], genou: [69, 79], cheville: [86, 90], pied: [92, 91] },
+        avatar: { taille: [62, 72], tete: [72, 87], epaule: [61, 85], hanche: [57, 61], coude: [73, 85], main: [84, 85], genou: [69, 79], cheville: [86, 90], pied: [92, 91], miroir: true },
     },
     {
         id: "urdhva-padmasana",
@@ -2512,7 +2512,7 @@ const POSTURES = [
         types: ["Inversion", "Hip Opening"],
         position: "Floor",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [52, 87], epaule: [42, 87], hanche: [42, 63], coude: [49, 76], main: [55, 62], genou: [57, 51], cheville: [45, 49], pied: [41, 51] },
+        avatar: { tete: [52, 87], epaule: [42, 87], hanche: [42, 63], coude: [49, 76], main: [55, 62], genou: [57, 51], cheville: [45, 49], pied: [41, 51], miroir: true },
     },
     {
         id: "pindasana",
@@ -2544,7 +2544,7 @@ const POSTURES = [
         types: ["Inversion", "Forward Bend"],
         position: "Floor",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [52, 87], epaule: [42, 86], hanche: [46, 64], coude: [56, 80], main: [64, 72], genou: [62, 74], cheville: [50, 72], pied: [46, 74] },
+        avatar: { tete: [52, 87], epaule: [42, 86], hanche: [46, 64], coude: [56, 80], main: [64, 72], genou: [62, 74], cheville: [50, 72], pied: [46, 74], miroir: true },
     },
     {
         id: "uttana-padasana",

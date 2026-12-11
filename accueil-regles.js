@@ -91,7 +91,6 @@ const QUESTIONS_QUIZ = [
         reponses: [
             { valeur: "femme", texte: "Woman" },
             { valeur: "homme", texte: "Man" },
-            { valeur: "neutre", texte: "Neutral" },
         ],
     },
 ];

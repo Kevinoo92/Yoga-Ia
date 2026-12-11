@@ -293,6 +293,26 @@ function formaterChrono(secondes) {
 
 // Le résumé d'un flow pour sa carte : le niveau (celui de la posture la plus difficile)
 // et les 2 parties du corps les plus travaillées (en respirations).
+// Les groupes de flows, dans l'ordre de la page Flows (aussi la fenêtre de choix de Practice).
+function groupesDeFlows(flows) {
+    return [
+        { titre: "Complete sessions", texte: "From warm-up to rest: 10 to 30 minutes.", flows: flows.filter((f) => f.complete) },
+        { titre: "Traditional series", texte: "The classic Ashtanga sequence with its long, slow breath. For experienced practitioners.", flows: flows.filter((f) => f.traditionnel) },
+        { titre: "Short sequences", texte: "A few minutes each. Tip: in Practice, choose 3 rounds.", flows: flows.filter((f) => !f.complete && !f.traditionnel && !f.personnel) },
+        { titre: "Your flows", texte: "", flows: flows.filter((f) => f.personnel) },
+    ].filter((groupe) => groupe.flows.length > 0);
+}
+
+// Les postures à montrer en aperçu d'un flow : sans répéter deux fois de suite la même
+// (les deux côtés d'une posture), au plus « nombre » ; « reste » = combien on n'en montre pas.
+function apercuPosturesFlow(flow, nombre = 8) {
+    const ids = [];
+    for (const etape of flow.etapes) {
+        if (ids[ids.length - 1] !== etape.posture && trouverPosture(etape.posture)) ids.push(etape.posture);
+    }
+    return { ids: ids.slice(0, nombre), reste: Math.max(0, ids.length - nombre) };
+}
+
 function resumeFlow(flow) {
     let niveau = 0;
     const parZone = {};

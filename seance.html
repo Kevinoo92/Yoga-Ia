@@ -28,7 +28,12 @@
                 <p id="accroche-seance" class="accroche">Breathe in, breathe out.</p>
             </div>
             <div class="reglages-seance">
-                <select id="choix-flow" class="choix-posture choix-flow" aria-label="Choose a flow"></select>
+                <!-- Version 23 : la liste reste cachée (elle garde le choix) ; le bouton ouvre une
+                     fenêtre avec un aperçu de chaque flow (seance.js, ouvrirChoixFlows) -->
+                <select id="choix-flow" class="choix-posture choix-flow" aria-label="Choose a flow" data-natif hidden></select>
+                <button id="bouton-choix-flow" class="bouton-choix-flow" type="button" aria-haspopup="dialog">
+                    <span id="titre-choix-flow">Choose a flow</span>
+                </button>
                 <!-- Combien de fois enchaîner le flow (par exemple 3 salutations au soleil) -->
                 <select id="choix-tours" class="choix-posture choix-tours" aria-label="How many rounds">
                     <option value="1">1 round</option>
@@ -78,26 +83,38 @@
                 <p id="compteur" class="compteur"></p>
 
                 <div class="commandes">
-                    <!-- La ligne principale : précédente, lecture, suivante -->
+                    <!-- La ligne principale : précédente, lecture, suivante (version 23 : des ronds,
+                         sans cadres séparés) -->
                     <div class="ligne-lecture">
-                        <button id="bouton-precedent" class="bouton-secondaire bouton-saut" type="button" aria-label="Previous pose" title="Previous pose (←)">⏮</button>
-                        <button id="bouton-lecture" class="bouton-principal" type="button">Start</button>
-                        <button id="bouton-suivant" class="bouton-secondaire bouton-saut" type="button" aria-label="Next pose" title="Next pose (→)">⏭</button>
+                        <button id="bouton-precedent" class="bouton-rond bouton-saut" type="button" aria-label="Previous pose" title="Previous pose (←)">⏮</button>
+                        <button id="bouton-lecture" class="bouton-principal bouton-lecture" type="button" data-etat="start">Start</button>
+                        <button id="bouton-suivant" class="bouton-rond bouton-saut" type="button" aria-label="Next pose" title="Next pose (→)">⏭</button>
                     </div>
-                    <button id="bouton-recommencer" class="bouton-secondaire">Restart</button>
-                    <button id="bouton-voix" class="bouton-secondaire" aria-pressed="true">🔊 Voice on</button>
-                    <button id="bouton-coaching" class="bouton-secondaire" aria-pressed="true">🎯 Live coaching on</button>
-                    <!-- Les sons doux (version 19, sons.js) : éteints par défaut -->
-                    <button id="bouton-cloche" class="bouton-secondaire" type="button" aria-pressed="false">🔕 Bell off</button>
-                    <select id="choix-ambiance" class="choix-posture choix-ambiance" aria-label="Background sound"></select>
-                    <!-- Savasana : musique douce (par défaut), relaxation guidée, ou silence -->
-                    <select id="choix-savasana" class="choix-posture choix-savasana" aria-label="Savasana"></select>
-                    <!-- La voix (version 19, voix.js) : automatique = la plus naturelle de l'appareil -->
-                    <select id="choix-voix" class="choix-posture choix-voix" aria-label="Voice"></select>
-                    <!-- Le pantin (version 21) : femme, homme ou neutre. Le questionnaire ne se
-                         refait pas : c'est ici qu'on change d'avis. -->
-                    <select id="choix-pantin" class="choix-posture choix-pantin" aria-label="Figure"></select>
+                    <!-- Les options rapides, réunies dans un seul plateau -->
+                    <div class="plateau-options" role="group" aria-label="Session options">
+                        <button id="bouton-recommencer" class="option-seance" type="button">↺ Restart</button>
+                        <button id="bouton-voix" class="option-seance" type="button" aria-pressed="true">🔊 Voice on</button>
+                        <button id="bouton-coaching" class="option-seance" type="button" aria-pressed="true">🎯 Live coaching on</button>
+                        <!-- Les sons doux (version 19, sons.js) : éteints par défaut -->
+                        <button id="bouton-cloche" class="option-seance" type="button" aria-pressed="false">🔕 Bell off</button>
+                    </div>
                 </div>
+
+                <!-- Les réglages (version 23) : repliés, pour garder le lecteur léger -->
+                <details class="reglages-lecteur">
+                    <summary>⚙️ Sound, voice &amp; figure</summary>
+                    <div class="grille-reglages">
+                        <select id="choix-ambiance" class="choix-posture choix-ambiance" aria-label="Background sound"></select>
+                        <!-- Savasana : musique douce (par défaut), relaxation guidée, ou silence -->
+                        <select id="choix-savasana" class="choix-posture choix-savasana" aria-label="Savasana"></select>
+                        <!-- La voix (version 19, voix.js) : automatique = la plus naturelle de l'appareil -->
+                        <select id="choix-voix" class="choix-posture choix-voix" aria-label="Voice"></select>
+                        <!-- Le personnage (versions 21 et 23) : femme ou homme. Le questionnaire ne se
+                             refait pas : c'est ici qu'on change d'avis. Et sa coiffure. -->
+                        <select id="choix-pantin" class="choix-posture choix-pantin" aria-label="Figure"></select>
+                        <select id="choix-coiffure" class="choix-posture choix-coiffure" aria-label="Hair"></select>
+                    </div>
+                </details>
             </section>
 
             <section class="panneau-camera">

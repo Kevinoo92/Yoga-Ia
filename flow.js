@@ -147,14 +147,9 @@ async function afficherVitrine() {
         flowsAffiches = FLOWS_DE_BASE;
         afficherErreurVitrine(erreur);
     }
-    // Trois groupes : les séances complètes, les enchaînements courts, puis tes flows.
-    const groupes = [
-        { titre: "Complete sessions", texte: "From warm-up to rest: 10 to 30 minutes.", flows: flowsAffiches.filter((f) => f.complete) },
-        { titre: "Traditional series", texte: "The classic Ashtanga sequence with its long, slow breath. For experienced practitioners.", flows: flowsAffiches.filter((f) => f.traditionnel) },
-        { titre: "Short sequences", texte: "A few minutes each. Tip: in Practice, choose 3 rounds.", flows: flowsAffiches.filter((f) => !f.complete && !f.traditionnel && !f.personnel) },
-        { titre: "Your flows", texte: "", flows: flowsAffiches.filter((f) => f.personnel) },
-    ];
-    vitrine.replaceChildren(creerBandeauStyles(), ...groupes.filter((g) => g.flows.length > 0).flatMap((groupe) => {
+    // Les groupes : les séances complètes, la série traditionnelle, les enchaînements courts, puis tes flows.
+    const groupes = groupesDeFlows(flowsAffiches);
+    vitrine.replaceChildren(creerBandeauStyles(), ...groupes.flatMap((groupe) => {
         const titre = document.createElement("h2");
         titre.className = "titre-groupe-flows";
         titre.textContent = groupe.titre;
