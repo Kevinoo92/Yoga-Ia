@@ -177,7 +177,9 @@ async function afficherDashboard() {
     // --- Les postures les plus pratiquées ---
 
     const topPostures = document.getElementById("top-postures");
-    const meilleures = lesPlusFrequents(seances.flatMap((s) => s.postures), 5);
+    // Version 23 (revue) : seulement les postures connues (une posture renommée ou retirée
+    // apparaissait sous son identifiant, sans dessin).
+    const meilleures = lesPlusFrequents(seances.flatMap((s) => s.postures).filter((id) => trouverPosture(id)), 5);
     if (meilleures.length === 0) {
         topPostures.replaceChildren(texteVide("No poses yet."));
     } else {

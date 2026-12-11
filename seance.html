@@ -41,8 +41,6 @@
                     <option value="3">3 rounds</option>
                     <option value="5">5 rounds</option>
                 </select>
-                <!-- Le rythme de la respiration (version 19) -->
-                <select id="choix-rythme" class="choix-posture choix-rythme" aria-label="Breathing pace"></select>
             </div>
         </header>
 
@@ -101,8 +99,26 @@
                 </div>
 
                 <!-- Les réglages (version 23) : repliés, pour garder le lecteur léger -->
+                <!-- Version 23 (revue mobile) : le rythme et les tenues sont rangés ici aussi, pour que
+                     le haut de la page reste léger sur téléphone -->
                 <details class="reglages-lecteur">
-                    <summary>⚙️ Sound, voice &amp; figure</summary>
+                    <summary>⚙️ Session settings</summary>
+                    <h3 class="titre-reglages">Breathing &amp; holds</h3>
+                    <div class="grille-reglages">
+                        <!-- Le rythme de la respiration (version 19 ; « Custom… » en version 23) -->
+                        <select id="choix-rythme" class="choix-posture choix-rythme" aria-label="Breathing pace"></select>
+                        <!-- Le nombre de respirations par posture tenue (version 23) -->
+                        <select id="choix-tenue" class="choix-posture choix-tenue" aria-label="Breaths per pose"></select>
+                    </div>
+                    <!-- Version 23 : un interrupteur pour tenir plus longtemps les postures importantes -->
+                    <button id="bouton-postures-cles" class="interrupteur" type="button" role="switch" aria-checked="false">
+                        <span class="interrupteur-textes">
+                            <span class="interrupteur-titre">Longer holds on key poses</span>
+                            <span class="interrupteur-aide">Deep stretches, hip openers and inversions last 1.5 times longer.</span>
+                        </span>
+                        <span class="interrupteur-piste" aria-hidden="true"></span>
+                    </button>
+                    <h3 class="titre-reglages">Sound, voice &amp; figure</h3>
                     <div class="grille-reglages">
                         <select id="choix-ambiance" class="choix-posture choix-ambiance" aria-label="Background sound"></select>
                         <!-- Savasana : musique douce (par défaut), relaxation guidée, ou silence -->
@@ -128,7 +144,8 @@
                     <canvas id="calque"></canvas>
                 </div>
                 <ul id="conseils" class="conseils"></ul>
-                <div class="commandes">
+                <div class="commandes commandes-camera">
+                    <p class="note-cout-camera" hidden></p>
                     <button id="bouton-camera" class="bouton-secondaire">📷 Turn on camera</button>
                 </div>
             </section>

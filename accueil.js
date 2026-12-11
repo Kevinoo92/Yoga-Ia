@@ -61,7 +61,10 @@ function afficherSeanceConseillee(seances = []) {
     const autres = creerLienBouton("Other flows", "flow.html", "lien-bouton");
     const actions = creerBalise("div", "actions-today");
     actions.append(bouton, autres);
-    zone.replaceChildren(titre, nom, details, raison, actions);
+    // Version 23 (revue mobile) : un aperçu des postures de la séance.
+    const bande = creerBandeApercu(seance, 6);
+    bande.classList.add("bande-today");
+    zone.replaceChildren(titre, nom, details, bande, raison, actions);
 }
 
 // --- La posture du jour ---
@@ -163,7 +166,27 @@ function afficherProgrammeEnCours() {
     lien.hidden = false;
 }
 
+// --- « ▶ Continue » : la séance commencée il y a moins de 12 h (version 23) ---
+function afficherReprise() {
+    const lien = document.getElementById("reprendre-seance");
+    const sauvegarde = seanceAReprendre(lireStockage(cleUtilisateur(CLE_SEANCE_EN_COURS), null), new Date());
+    if (!sauvegarde) {
+        lien.hidden = true;
+        return;
+    }
+    lien.href = adresseReprise(sauvegarde);
+    const titre = document.createElement("span");
+    titre.className = "titre-reprise";
+    titre.textContent = "▶ Continue " + sauvegarde.titre;
+    const detail = document.createElement("span");
+    detail.className = "detail-reprise";
+    detail.textContent = "Step " + (sauvegarde.index + 1) + " of " + sauvegarde.total + " · pick up where you left off";
+    lien.replaceChildren(titre, detail);
+    lien.hidden = false;
+}
+
 function afficherPropositions() {
+    afficherReprise();
     afficherSeanceConseillee();
     // Puis avec l'historique des séances, dès qu'il est arrivé.
     lireSeances().then(afficherSeanceConseillee).catch(() => { /* on garde la première proposition */ });

@@ -53,10 +53,27 @@ function styleFlow(flow) {
 // ou un nombre de secondes choisi par la personne.
 const RYTHME_AUTO = "auto";
 
-// Un nombre de secondes connu, ou 2,5 s (le rythme d'origine).
+// Version 23 (demande de Kevin) : en plus des rythmes proposés, la personne peut
+// choisir le sien, de 2 à 10 secondes par respiration, par demi-seconde.
+const RYTHME_MIN = 2;
+const RYTHME_MAX = 10;
+
+// Un nombre de secondes possible (arrondi à la demi-seconde), sinon 2,5 s (le rythme d'origine).
 function rythmeValide(valeur) {
-    const secondes = Number(valeur);
-    return RYTHMES_RESPIRATION.some((r) => r.secondes === secondes) ? secondes : 2.5;
+    if (valeur === null || valeur === undefined || valeur === "") return 2.5;
+    const secondes = Math.round(Number(valeur) * 2) / 2;
+    return Number.isFinite(secondes) && secondes >= RYTHME_MIN && secondes <= RYTHME_MAX ? secondes : 2.5;
+}
+
+// Un rythme choisi par la personne (pas un des rythmes proposés) ?
+function rythmePersonnel(secondes) {
+    return typeof secondes === "number" && !RYTHMES_RESPIRATION.some((r) => r.secondes === secondes);
+}
+
+// « 6 s per breath · 10 breaths a minute »
+function texteRythme(secondes) {
+    const parMinute = Math.round((60 / secondes) * 10) / 10;
+    return secondes + " s per breath · " + parMinute + " breaths a minute";
 }
 function reglageRythmeValide(valeur) {
     if (valeur === null || valeur === undefined || valeur === "" || valeur === RYTHME_AUTO) return RYTHME_AUTO;
@@ -114,6 +131,105 @@ function utiliserRythme(secondes) {
     DUREE_RESPIRATION = rythmeValide(secondes);
     appliquerRythmeCSS();
     return DUREE_RESPIRATION;
+}
+
+// --- Le nombre de respirations par posture (version 23, demande de Kevin) ---
+// Dans Practice, la liste « Holds » : « as planned » (le flow tel qu'il est écrit) ou
+// un nombre de respirations pour chaque posture tenue. On ne touche qu'aux tenues
+// (3 respirations ou plus) : pas aux transitions d'une respiration (un Vinyasa reste
+// un Vinyasa), ni aux postures en mouvement, ni à la position de départ, ni à Savasana.
+const TENUE_PREVUE = "plan";
+const TENUES_POSSIBLES = [3, 5, 8, 10, 15];
+const CLE_TENUE = "iaYoga.tenue";
+
+function reglageTenueValide(valeur) {
+    const nombre = Number(valeur);
+    return TENUES_POSSIBLES.includes(nombre) ? nombre : TENUE_PREVUE;
+}
+
+function lireReglageTenue() {
+    try {
+        return reglageTenueValide(localStorage.getItem(CLE_TENUE));
+    } catch (erreur) {
+        return TENUE_PREVUE;
+    }
+}
+
+function changerReglageTenue(valeur) {
+    const reglage = reglageTenueValide(valeur);
+    try {
+        localStorage.setItem(CLE_TENUE, String(reglage));
+    } catch (erreur) {
+        // pas de stockage : le réglage vaut seulement pour cette page
+    }
+    return reglage;
+}
+
+// Une étape qu'on peut allonger ou raccourcir.
+function etapeAjustable(etape) {
+    const posture = typeof trouverPosture === "function" ? trouverPosture(etape.posture) : null;
+    return (etape.respirations || 1) >= 3 && etape.posture !== "savasana" &&
+        etape.respiration !== "Starting position" && !(posture && posture.dynamique);
+}
+
+// Le flow avec ses tenues changées (un nouveau flow : l'original ne bouge pas).
+function ajusterTenues(flow, reglage) {
+    const nombre = reglageTenueValide(reglage);
+    if (nombre === TENUE_PREVUE) return flow;
+    const etapes = flow.etapes.map((etape) => {
+        if (!etapeAjustable(etape)) return etape;
+        const texte = /\d+ breaths/.test(etape.respiration || "")
+            ? etape.respiration.replace(/\d+ breaths/, nombre + " breaths")
+            : "Hold for " + nombre + " breaths";
+        return { ...etape, respirations: nombre, respiration: texte };
+    });
+    return { ...flow, etapes };
+}
+
+// --- Tenir plus longtemps les postures importantes (version 23, idée de Kevin) ---
+// Une case à cocher dans Practice. Les postures « clés » : les étirements profonds,
+// les ouvertures de hanches, les inversions et les torsions au sol, c'est-à-dire celles
+// qu'on tient d'habitude 8 respirations ou plus, sauf les postures de repos.
+// Cochée : ces postures durent une fois et demie plus longtemps (3 respirations de plus au moins).
+const CLE_POSTURES_CLES = "iaYoga.posturesCles";
+const POSTURES_DE_REPOS = ["balasana", "sukhasana", "vajrasana", "virasana", "advasana", "prasarita-balasana", "apanasana", "utpluthih"];
+
+function estPostureCle(posture) {
+    return Boolean(posture) && posture.tenue >= 8 && !posture.dynamique && posture.id !== "savasana" &&
+        (posture.types || []).length > 0 && !POSTURES_DE_REPOS.includes(posture.id);
+}
+
+function lirePosturesCles() {
+    try {
+        return localStorage.getItem(CLE_POSTURES_CLES) === "oui";
+    } catch (erreur) {
+        return false;
+    }
+}
+
+function changerPosturesCles(actif) {
+    try {
+        localStorage.setItem(CLE_POSTURES_CLES, actif ? "oui" : "non");
+    } catch (erreur) {
+        // pas de stockage : le réglage vaut seulement pour cette page
+    }
+    return Boolean(actif);
+}
+
+// Le flow avec ses postures clés tenues plus longtemps (un nouveau flow).
+function allongerPosturesCles(flow, actif) {
+    if (!actif) return flow;
+    const etapes = flow.etapes.map((etape) => {
+        const posture = typeof trouverPosture === "function" ? trouverPosture(etape.posture) : null;
+        if (!estPostureCle(posture) || !etapeAjustable(etape)) return etape;
+        const avant = etape.respirations || 1;
+        const nombre = Math.max(avant + 3, Math.round(avant * 1.5));
+        const texte = /\d+ breaths/.test(etape.respiration || "")
+            ? etape.respiration.replace(/\d+ breaths/, nombre + " breaths")
+            : "Hold for " + nombre + " breaths";
+        return { ...etape, respirations: nombre, respiration: texte + " · key pose" };
+    });
+    return { ...flow, etapes };
 }
 
 // Le nombre de respirations d'un flow (ne dépend pas du rythme choisi).
@@ -403,15 +519,22 @@ function genererEtapes(focus, nombre, niveau = "Intermediate") {
 
 // --- Les flows repliés (page Flows) ---
 // On retient la liste des flows repliés, pour les retrouver comme on les a laissés.
+// Version 23 (revue mobile) : on retient aussi les flows dépliés à la main, car sur
+// téléphone les flows sont repliés par défaut (parDefaut), pour voir plus de flows à l'écran.
 const CLE_FLOWS_REPLIES = "iaYoga.flowsReplies";
+const CLE_FLOWS_DEPLIES = "iaYoga.flowsDeplies";
 
-function flowEstReplie(id) {
-    return lireStockage(CLE_FLOWS_REPLIES, []).includes(id);
+function flowEstReplie(id, parDefaut = false) {
+    if (lireStockage(CLE_FLOWS_REPLIES, []).includes(id)) return true;
+    if (lireStockage(CLE_FLOWS_DEPLIES, []).includes(id)) return false;
+    return parDefaut;
 }
 
 function changerRepli(id, replie) {
-    const autres = lireStockage(CLE_FLOWS_REPLIES, []).filter((autreId) => autreId !== id);
-    ecrireStockage(CLE_FLOWS_REPLIES, replie ? [...autres, id] : autres);
+    const replies = lireStockage(CLE_FLOWS_REPLIES, []).filter((autreId) => autreId !== id);
+    const deplies = lireStockage(CLE_FLOWS_DEPLIES, []).filter((autreId) => autreId !== id);
+    ecrireStockage(CLE_FLOWS_REPLIES, replie ? [...replies, id] : replies);
+    ecrireStockage(CLE_FLOWS_DEPLIES, replie ? deplies : [...deplies, id]);
 }
 
 // --- Le carrousel des étapes (pages Flows et Practice) ---
@@ -584,4 +707,48 @@ function ajouterAuBrouillon(posture) {
     brouillon.etapes.push(etapeTenue(posture, posture.tenue));
     enregistrerBrouillon(brouillon);
     return brouillon;
+}
+
+
+// --- Reprendre une séance commencée (version 23, revue mobile) ---
+// Practice garde où on en est (flow, tours, étape) ; Today propose « ▶ Continue » pendant 12 h.
+const CLE_SEANCE_EN_COURS = "iaYoga.seanceEnCours";
+const DUREE_REPRISE_MS = 12 * 60 * 60 * 1000;
+
+function seanceAReprendre(sauvegarde, maintenant = new Date()) {
+    if (!sauvegarde || typeof sauvegarde.flow !== "string" || !sauvegarde.flow) return null;
+    const index = Number(sauvegarde.index);
+    const total = Number(sauvegarde.total);
+    if (!Number.isInteger(index) || !Number.isInteger(total) || index < 1 || index >= total) return null;
+    const age = maintenant.getTime() - new Date(sauvegarde.date).getTime();
+    if (!(age >= 0 && age <= DUREE_REPRISE_MS)) return null;
+    return sauvegarde;
+}
+
+// « seance.html?flow=morning-wake-up&tours=1&etape=6 » (étape comptée à partir de 1)
+function adresseReprise(sauvegarde) {
+    return "seance.html?flow=" + encodeURIComponent(sauvegarde.flow) +
+        "&tours=" + (Number(sauvegarde.tours) || 1) + "&etape=" + (Number(sauvegarde.index) + 1);
+}
+
+// La petite bande de postures d'un flow (fenêtre « Choose a flow » de Practice, Today) :
+// les premières postures en petit, puis « +12 » (version 23).
+function creerBandeApercu(flow, nombre = 8) {
+    const bande = document.createElement("span");
+    bande.className = "bande-choix-flow";
+    bande.setAttribute("aria-hidden", "true");
+    const apercu = apercuPosturesFlow(flow, nombre);
+    for (const id of apercu.ids) {
+        const mini = document.createElement("span");
+        mini.className = "mini-choix-flow";
+        mini.append(dessinerPosture(trouverPosture(id)));
+        bande.append(mini);
+    }
+    if (apercu.reste > 0) {
+        const plus = document.createElement("span");
+        plus.className = "plus-choix-flow";
+        plus.textContent = "+" + apercu.reste;
+        bande.append(plus);
+    }
+    return bande;
 }

@@ -57,10 +57,15 @@
             <!-- Le bilan par IA (ia-alignement.js) : seulement des angles, jamais l'image -->
             <section id="bilan-ia" class="zone-bilan-ia" aria-label="AI feedback"></section>
 
-            <div class="commandes">
+            <div class="commandes commandes-camera">
+                <!-- Version 23 (revue mobile) : ce que coûte la caméra, avant le clic (credits.js) -->
+                <p class="note-cout-camera" hidden></p>
                 <button id="bouton-camera" class="bouton-principal">Turn on camera</button>
-                <button id="bouton-voix" class="bouton-secondaire" aria-pressed="true">🔊 Voice on</button>
-                <button id="bouton-coaching" class="bouton-secondaire" aria-pressed="true">🎯 Live coaching on</button>
+                <!-- Les options, dans un plateau comme dans Practice -->
+                <div class="plateau-options" role="group" aria-label="Coach options">
+                    <button id="bouton-voix" class="option-seance" type="button" aria-pressed="true">🔊 Voice on</button>
+                    <button id="bouton-coaching" class="option-seance" type="button" aria-pressed="true">🎯 Live coaching on</button>
+                </div>
             </div>
         </section>
     </main>

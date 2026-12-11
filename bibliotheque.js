@@ -329,10 +329,23 @@ function creerEtatVide() {
 let posturesVisibles = POSTURES_AFFICHEES;
 
 function afficherPostures() {
-    const visibles = rechercherPostures(POSTURES_AFFICHEES.filter(correspondAuxFiltres), champRecherche.value);
+    const filtrees = POSTURES_AFFICHEES.filter(correspondAuxFiltres);
+    let visibles = rechercherPostures(filtrees, champRecherche.value);
+    // Version 23 (revue mobile) : une faute de frappe (« warior ») montre tout de suite
+    // les résultats du mot le plus proche, avec « Showing results for Warrior ».
+    let corrige = null;
+    if (visibles.length === 0) {
+        const suggestion = suggestionRecherche(champRecherche.value, POSTURES_AFFICHEES);
+        const resultats = suggestion ? rechercherPostures(filtrees, suggestion) : [];
+        if (resultats.length > 0) {
+            corrige = suggestion;
+            visibles = resultats;
+        }
+    }
     posturesVisibles = visibles;
     grille.replaceChildren(...(visibles.length > 0 ? visibles.map(creerCarte) : [creerEtatVide()]));
-    compteur.textContent = visibles.length + " of " + POSTURES_AFFICHEES.length + " poses";
+    compteur.textContent = (corrige ? "Showing results for “" + corrige + "” · " : "") +
+        visibles.length + " of " + POSTURES_AFFICHEES.length + " poses";
     afficherBoutonFiltres();
 }
 

@@ -6287,13 +6287,13 @@ const FLOWS_DE_BASE = [
         description: "Backbend, inversions and lotus to close the practice.",
         etapes: [
             { posture: "urdhva-dhanurasana", respiration: "Hold for 5 breaths", respirations: 5 },
-            { posture: "paschimottanasana", respiration: "Hold for 5 breaths", respirations: 5 },
-            { posture: "salamba-sarvangasana", respiration: "Hold for 10 breaths", respirations: 10 },
+            { posture: "paschimottanasana", respiration: "Hold for 10 breaths", respirations: 10 },
+            { posture: "salamba-sarvangasana", respiration: "Hold for 15 breaths", respirations: 15 },
             { posture: "halasana", respiration: "Hold for 10 breaths", respirations: 10 },
             { posture: "matsyasana", respiration: "Hold for 5 breaths", respirations: 5 },
-            { posture: "sirsasana", respiration: "Hold for 10 breaths", respirations: 10 },
+            { posture: "sirsasana", respiration: "Hold for 15 breaths", respirations: 15 },
             { posture: "padmasana", respiration: "Hold for 10 breaths", respirations: 10 },
-            { posture: "savasana", respiration: "Rest for 10 breaths", respirations: 10 },
+            { posture: "savasana", respiration: "Rest for 20 breaths", respirations: 20 },
         ],
     },
     {

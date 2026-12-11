@@ -185,9 +185,28 @@ function choixIA(texte, id, valeurs, valeurActuelle) {
 }
 
 // Pour un invité : l'onglet explique comment accéder à l'IA.
+// Version 23 (revue mobile) : des exemples de demandes, pour donner envie, et un bouton.
 function construirePanneauIAInvite(panneau) {
     const texte = document.createElement("p");
-    texte.className = "message-connexion info";
-    texte.textContent = "Log in (top right) to create flows with AI: describe what you'd like, and get a flow made for you, with tips.";
-    panneau.replaceChildren(texte);
+    texte.textContent = "Describe the session you'd like, and get a flow made for you, with tips. For example:";
+    const exemples = document.createElement("ul");
+    exemples.className = "exemples-ia";
+    for (const exemple of [
+        "“15 minutes to loosen my back after work”",
+        "“A gentle morning flow for stiff hips”",
+        "“Something calm before sleep, no standing poses”",
+    ]) {
+        const element = document.createElement("li");
+        element.textContent = exemple;
+        exemples.append(element);
+    }
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "bouton-principal";
+    bouton.textContent = "Create a free account";
+    bouton.addEventListener("click", () => ouvrirConnexion("inscription"));
+    const note = document.createElement("p");
+    note.className = "compteur";
+    note.textContent = "Already have one? Log in at the top right.";
+    panneau.replaceChildren(texte, exemples, bouton, note);
 }

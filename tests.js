@@ -749,6 +749,41 @@ verifier("Left side, front view: the figure is mirrored",
     posturePourCote(triangle, "L").avatarFace.tete[0] === 100 - triangle.avatarFace.tete[0]);
 verifier("Breathing pace: only 2.5, 4, 5 or 8 seconds are allowed (anything else → 2.5)",
     rythmeValide("8") === 8 && rythmeValide("4") === 4 && rythmeValide(5) === 5 && rythmeValide("12") === 2.5 && rythmeValide(null) === 2.5);
+{
+    const maintenant = new Date("2026-12-11T12:00:00Z");
+    const sauvegarde = { flow: "morning-wake-up", titre: "Morning Wake-Up", tours: 2, index: 5, total: 70, date: "2026-12-11T09:00:00Z" };
+    verifier("Continue (mobile review): a started session can be resumed for 12 hours, at the right step",
+        seanceAReprendre(sauvegarde, maintenant) === sauvegarde &&
+        seanceAReprendre({ ...sauvegarde, date: "2026-12-10T20:00:00Z" }, maintenant) === null &&
+        seanceAReprendre({ ...sauvegarde, index: 0 }, maintenant) === null &&
+        seanceAReprendre({ ...sauvegarde, index: 70 }, maintenant) === null &&
+        seanceAReprendre(null, maintenant) === null &&
+        adresseReprise(sauvegarde) === "seance.html?flow=morning-wake-up&tours=2&etape=6");
+}
+verifier("Camera cost (mobile review): said before tapping, for guests, members and Premium",
+    noteCoutCamera(false, null).includes("free account") &&
+    noteCoutCamera(true, { solde: 17 }) === "📷 3 credits per camera session · you have 17." &&
+    noteCoutCamera(true, null) === "📷 3 credits per camera session." &&
+    noteCoutCamera(true, { solde: 0, premiumJusquAu: "2099-01-01" }).includes("Premium"));
+{
+    const replies = localStorage.getItem("iaYoga.flowsReplies");
+    const deplies = localStorage.getItem("iaYoga.flowsDeplies");
+    localStorage.removeItem("iaYoga.flowsReplies");
+    localStorage.removeItem("iaYoga.flowsDeplies");
+    const parDefaut = flowEstReplie("essai", true) === true && flowEstReplie("essai", false) === false;
+    changerRepli("essai", false);
+    const ouvert = flowEstReplie("essai", true) === false;
+    changerRepli("essai", true);
+    const ferme = flowEstReplie("essai", false) === true;
+    if (replies === null) localStorage.removeItem("iaYoga.flowsReplies"); else localStorage.setItem("iaYoga.flowsReplies", replies);
+    if (deplies === null) localStorage.removeItem("iaYoga.flowsDeplies"); else localStorage.setItem("iaYoga.flowsDeplies", deplies);
+    verifier("Flows (mobile review): collapsed by default on phones, and a flow opened by hand stays open",
+        parDefaut && ouvert && ferme);
+}
+verifier("Breathing: your own pace from 2 to 10 s, rounded to half a second, with breaths a minute",
+    rythmeValide("6") === 6 && rythmeValide("3.3") === 3.5 && rythmeValide("1") === 2.5 && rythmeValide("abc") === 2.5 &&
+    rythmePersonnel(6) === true && rythmePersonnel(4) === false && rythmePersonnel(RYTHME_AUTO) === false &&
+    texteRythme(6) === "6 s per breath · 10 breaths a minute" && reglageRythmeValide("7.5") === 7.5);
 verifier("Breathing pace: a flow's breath count doesn't depend on the pace",
     respirationsFlow(sunA) === 15 && respirationsFlow({ etapes: [{ respirations: 3 }, {}] }) === 4);
 verifier("Every base flow has goals (buts) for the Today page",
@@ -1194,6 +1229,45 @@ if (popoverDisponible()) {
         selectTest.classList.contains("liste-native") && ameliorerListe(selectTest) === null);
     zoneListe.remove();
 }
+
+// Test 37 : les tenues (version 23).
+const salutTest = FLOWS_DE_BASE.find((f) => f.id === "sun-a");
+const salut8 = ajusterTenues(salutTest, 8);
+const indexChien = salutTest.etapes.findIndex((e) => e.posture === "chien-tete-en-bas" && (e.respirations || 1) >= 3);
+verifier("Holds: 'as planned' keeps the flow, a number changes only the held poses (not the 1-breath moves)",
+    ajusterTenues(salutTest, "plan") === salutTest && reglageTenueValide("7") === TENUE_PREVUE && reglageTenueValide("8") === 8 &&
+    salut8.etapes[indexChien].respirations === 8 && salut8.etapes[indexChien].respiration.includes("8 breaths") &&
+    salut8.etapes.every((e, i) => (salutTest.etapes[i].respirations || 1) >= 3 || e === salutTest.etapes[i]) &&
+    salutTest.etapes[indexChien].respirations === 5);
+const soir10 = ajusterTenues(FLOWS_DE_BASE.find((f) => f.id === "evening-unwind"), 3);
+verifier("Holds: Savasana and the poses in movement keep their length",
+    soir10.etapes.filter((e) => e.posture === "savasana").every((e) => e.respirations > 3) &&
+    soir10.etapes.filter((e) => trouverPosture(e.posture).dynamique).every((e) => e.respirations !== 3 || e.respiration.startsWith("Repeat")));
+const inversions = ["sirsasana", "salamba-sarvangasana", "halasana", "viparita-karani"];
+verifier("Holds: in every session, Savasana is the longest rest, and inversions are held at least 10 breaths (except the traditional series)",
+    FLOWS_DE_BASE.filter((f) => f.etapes.some((e) => e.posture === "savasana") && !f.traditionnel).every((f) => {
+        const savasana = Math.max(...f.etapes.filter((e) => e.posture === "savasana").map((e) => e.respirations || 1));
+        return f.etapes.every((e) => e.posture === "savasana" || (e.respirations || 1) <= savasana || trouverPosture(e.posture).dynamique);
+    }) &&
+    // (sauf la Série 1 d'Ashtanga, qui garde ses comptes traditionnels : Halasana 8 respirations)
+    FLOWS_DE_BASE.filter((f) => !f.traditionnel).every((f) => f.etapes.every((e) => !inversions.includes(e.posture) || (e.respirations || 1) >= 10)));
+verifier("Holds: deep stretches (usually held 8 breaths or more) are never held less than 5 breaths",
+    FLOWS_DE_BASE.every((f) => f.etapes.every((e) => {
+        const p = trouverPosture(e.posture);
+        return (e.respirations || 1) < 2 || p.tenue < 8 || (e.respirations || 1) >= 5;
+    })));
+
+const hanches = FLOWS_DE_BASE.find((f) => f.id === "hip-opening");
+const hanchesLongues = allongerPosturesCles(hanches, true);
+const indexPigeon = hanches.etapes.findIndex((e) => e.posture === "eka-pada-rajakapotasana");
+const indexSavasana = hanches.etapes.findIndex((e) => e.posture === "savasana");
+verifier("Key poses: when ticked, deep stretches, hip openers and inversions last 1.5 times longer (not rest poses or Savasana)",
+    allongerPosturesCles(hanches, false) === hanches &&
+    hanchesLongues.etapes[indexPigeon].respirations === Math.round(hanches.etapes[indexPigeon].respirations * 1.5) &&
+    hanchesLongues.etapes[indexPigeon].respiration.endsWith("· key pose") &&
+    hanchesLongues.etapes[indexSavasana] === hanches.etapes[indexSavasana] &&
+    estPostureCle(trouverPosture("sirsasana")) && estPostureCle(trouverPosture("paschimottanasana")) &&
+    !estPostureCle(trouverPosture("balasana")) && !estPostureCle(trouverPosture("virabhadrasana-2")));
 
 // Test 36 : le choix du flow dans Practice (version 23).
 const groupesTest = groupesDeFlows(FLOWS_DE_BASE);

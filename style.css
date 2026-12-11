@@ -1270,9 +1270,9 @@ button:disabled {
     padding: 7px 16px;
 }
 
-.fenetre-connexion {
-    position: relative;
-}
+/* Version 23 (revue mobile) : plus de « position: relative » ici. Elle remplaçait la
+   position fixe de la fenêtre ouverte : sur téléphone, la feuille « Unlock Yogia » (longue)
+   sortait par le haut de l'écran. Une fenêtre ouverte sert déjà de repère à la croix. */
 
 .bouton-fermer {
     position: absolute;
@@ -4190,9 +4190,14 @@ li.vide {
     margin: 0 0 16px;
 }
 
-@media (max-width: 600px) {
+/* Sur téléphone (version 23, revue mobile) : les deux styles côte à côte, en court */
+@media (max-width: 700px) {
     .bandeau-styles {
-        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .carte-style .texte-style {
+        display: none;
     }
 }
 
@@ -4982,6 +4987,10 @@ body.savasana-ouvert {
         font-size: 0.85rem;
     }
 
+    .option-seance.option-large {
+        grid-column: 1 / -1;
+    }
+
     .grille-reglages {
         grid-template-columns: 1fr;
     }
@@ -5162,4 +5171,272 @@ body.savasana-ouvert {
         max-height: 94vh;
         padding: 28px 32px;
     }
+}
+
+/* ----- Version 23 : choisir son propre rythme de respiration ----- */
+.fenetre-rythme {
+    width: min(440px, 92vw);
+}
+
+.curseur-rythme {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 8px;
+    accent-color: var(--couleur-accent);
+}
+
+.valeur-rythme {
+    margin: 4px 0 18px;
+    color: var(--couleur-accent);
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.boutons-fenetre {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.boutons-fenetre > * {
+    min-height: 44px;
+}
+
+/* ----- Version 23 (revue mobile) : réglages de séance et interrupteur ----- */
+.titre-reglages {
+    margin: 14px 0 0;
+    color: var(--couleur-texte-doux);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* Un interrupteur (role="switch") : le texte à gauche, la piste à droite */
+.interrupteur {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+    min-height: 56px;
+    margin-top: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 16px;
+    background-color: var(--couleur-carte);
+    color: var(--couleur-texte);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.interrupteur:focus-visible {
+    outline: 3px solid var(--couleur-touche);
+    outline-offset: 2px;
+}
+
+.interrupteur-textes {
+    display: grid;
+    gap: 2px;
+}
+
+.interrupteur-titre {
+    font-weight: 600;
+}
+
+.interrupteur-aide {
+    color: var(--couleur-texte-doux);
+    font-size: 0.85rem;
+}
+
+.interrupteur-piste {
+    position: relative;
+    flex: 0 0 48px;
+    height: 28px;
+    border-radius: 999px;
+    background-color: var(--couleur-bordure);
+    transition: background-color var(--transition);
+}
+
+.interrupteur-piste::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: var(--couleur-carte);
+    box-shadow: var(--ombre);
+    transition: transform var(--transition);
+}
+
+.interrupteur[aria-checked="true"] .interrupteur-piste {
+    background-color: var(--couleur-accent);
+}
+
+.interrupteur[aria-checked="true"] .interrupteur-piste::after {
+    transform: translateX(20px);
+}
+
+@media (max-width: 700px) {
+    /* Le haut de Practice : seulement « 🌊 Vinyasa », le flow et les tours */
+    .accroche-longue {
+        display: none;
+    }
+
+    /* Les commandes ne collent en bas que pendant la séance (mode focus) :
+       avant, elles ne cachent plus les pieds du personnage ni les conseils */
+    body:not(.seance-active) .lecteur .commandes {
+        position: static;
+        box-shadow: none;
+    }
+}
+
+/* Align et Practice : ce que coûte la caméra, au-dessus du bouton (version 23) */
+.commandes-camera {
+    flex-direction: column;
+    align-items: center;
+}
+
+.note-cout-camera {
+    margin: 0;
+    color: var(--couleur-texte-doux);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+/* ----- Version 23 (revue mobile) : des cibles de 44 px au moins pour le doigt ----- */
+@media (max-width: 700px), (pointer: coarse) {
+    .puce,
+    .effacer-filtres,
+    .onglet,
+    .lien-fiche {
+        min-height: 44px;
+    }
+
+    .effacer-filtres {
+        padding-inline: 12px;
+    }
+
+    .choix-vue button {
+        min-width: 64px;
+        min-height: 44px;
+    }
+
+    .bouton-replier {
+        flex-basis: 44px;
+        width: 44px;
+        height: 44px;
+    }
+
+    .titre-flow {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    /* « Show », « Forgot password? » : des liens discrets, mais faciles à toucher */
+    .lien-bouton {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .pied-page a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: 8px;
+    }
+
+    .marque {
+        min-height: 44px;
+    }
+
+    .menu-profil a,
+    .menu-profil button {
+        min-height: 44px;
+    }
+}
+
+/* Today : « ▶ Continue … » (version 23) */
+.reprendre-seance {
+    display: grid;
+    gap: 2px;
+    margin: 0 0 16px;
+    padding: 14px 18px;
+    border-radius: 18px;
+    background-color: var(--couleur-accent);
+    color: var(--couleur-sur-accent);
+    text-decoration: none;
+    box-shadow: var(--ombre);
+}
+
+.reprendre-seance[hidden] {
+    display: none;
+}
+
+.reprendre-seance:hover {
+    filter: brightness(1.06);
+}
+
+.reprendre-seance:focus-visible {
+    outline: 3px solid var(--couleur-touche);
+    outline-offset: 3px;
+}
+
+.titre-reprise {
+    font-weight: 700;
+}
+
+.detail-reprise {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+/* Today : l'aperçu des postures de la séance conseillée (version 23) */
+.bande-today {
+    margin: 8px 0 4px;
+}
+
+/* Création de flow sur téléphone (version 23, revue mobile) : « Pick poses » en grille
+   de 3 colonnes, qu'on fait défiler vers le bas (on voit 9 postures au lieu de 3) */
+@media (max-width: 700px) {
+    .choix-postures .carrousel {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        max-height: 46vh;
+        overflow-x: hidden;
+        overflow-y: auto;
+        scroll-snap-type: none;
+    }
+
+    .choix-postures .mini-posture {
+        min-width: 0;
+    }
+
+    .choix-postures .fleche {
+        display: none;
+    }
+}
+
+/* « ✨ Ask AI » pour un invité : des exemples et un bouton pour créer un compte */
+.exemples-ia {
+    display: grid;
+    gap: 6px;
+    margin: 10px 0 14px;
+    padding: 0;
+    list-style: none;
+}
+
+.exemples-ia li {
+    padding: 10px 14px;
+    border-radius: 14px;
+    background-color: var(--couleur-accent-clair);
+    color: var(--couleur-texte);
+    font-style: italic;
 }

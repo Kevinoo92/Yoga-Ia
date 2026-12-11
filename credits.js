@@ -63,6 +63,16 @@ function texteCredits(etat, maintenant = new Date()) {
     return "✦ " + solde + (solde === 1 ? " credit" : " credits");
 }
 
+// Version 23 (revue mobile) : ce que coûte la caméra, dit AVANT d'appuyer sur le bouton.
+// connecte : la personne a un compte ; etat : ses crédits (ou null si on ne les connaît pas encore).
+function noteCoutCamera(connecte, etat, maintenant = new Date()) {
+    if (!connecte) return "📷 The camera coach needs a free account: " + CREDITS_BIENVENUE + " credits on us.";
+    if (estPremium(etat, maintenant)) return "📷 Camera coach included in Premium.";
+    const cout = COUTS_CREDITS.camera;
+    if (!etat) return "📷 " + cout + " credits per camera session.";
+    return "📷 " + cout + " credits per camera session · you have " + soldeCredits(etat) + ".";
+}
+
 function messageManqueCredits(action, etat) {
     const cout = COUTS_CREDITS[action];
     const solde = soldeCredits(etat);
@@ -310,16 +320,30 @@ function installerPastilleCredits() {
     lireEtatCredits();
 }
 
+// La petite phrase au-dessus de « Turn on camera » (Align et Practice).
+function afficherNoteCamera() {
+    const notes = document.querySelectorAll(".note-cout-camera");
+    if (!notes.length) return;
+    const texte = noteCoutCamera(Boolean(profilActuel()), etatCredits);
+    notes.forEach((note) => {
+        note.textContent = texte;
+        note.hidden = false;
+    });
+}
+
 window.addEventListener("yogia:credits", (evenement) => {
     const pastille = document.querySelector(".pastille-credits");
     if (pastille && evenement.detail) pastille.textContent = texteCredits(evenement.detail);
+    afficherNoteCamera();
 });
 // entete.js refait la zone du compte à la connexion : on remet la pastille ensuite.
 window.addEventListener("yogia:compte", () => {
     etatCredits = null;
     installerPastilleCredits();
+    afficherNoteCamera();
 });
 if (typeof document !== "undefined" && document.querySelector) {
     installerPastilleCredits();
+    afficherNoteCamera();
     if (document.body && !document.getElementById("resume")) accueillirRetourPaiement(); // pas dans tests.html
 }

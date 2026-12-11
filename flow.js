@@ -1,5 +1,8 @@
 // La page Flows : une vitrine avec un flow par ligne, et la création de flows.
 
+// Sur téléphone, les flows sont repliés par défaut (version 23, revue mobile).
+const REPLI_PAR_DEFAUT = window.matchMedia("(max-width: 700px)").matches;
+
 const vitrine = document.getElementById("vitrine");
 
 // --- La vitrine ---
@@ -22,14 +25,14 @@ function creerLigneFlow(flow) {
     replier.className = "bouton-replier";
     replier.textContent = "▾";
     function afficherEtatReplie() {
-        const replie = flowEstReplie(flow.id);
+        const replie = flowEstReplie(flow.id, REPLI_PAR_DEFAUT);
         ligne.classList.toggle("repliee", replie);
         replier.setAttribute("aria-expanded", !replie);
         replier.setAttribute("aria-label", (replie ? "Show " : "Hide ") + "the poses of " + flow.titre);
         replier.title = replie ? "Show poses" : "Hide poses";
     }
     replier.addEventListener("click", () => {
-        changerRepli(flow.id, !flowEstReplie(flow.id));
+        changerRepli(flow.id, !flowEstReplie(flow.id, REPLI_PAR_DEFAUT));
         afficherEtatReplie();
     });
     afficherEtatReplie();
@@ -177,8 +180,12 @@ function creerBandeauStyles() {
         const titre = document.createElement("strong");
         titre.textContent = style.icone + " " + style.nom;
         const texte = document.createElement("span");
-        texte.textContent = style.texte + " Breath: " + style.rythme + " s.";
-        carte.append(titre, texte);
+        texte.className = "texte-style";
+        texte.textContent = style.texte;
+        const rythme = document.createElement("span");
+        rythme.className = "rythme-style";
+        rythme.textContent = "Breath: " + style.rythme + " s";
+        carte.append(titre, texte, rythme);
         bandeau.append(carte);
     }
     return bandeau;
@@ -201,12 +208,12 @@ function afficherErreurVitrine(erreur) {
 const boutonToutReplier = document.getElementById("bouton-tout-replier");
 
 function afficherBoutonToutReplier() {
-    const tousReplies = flowsAffiches.every((flow) => flowEstReplie(flow.id));
+    const tousReplies = flowsAffiches.every((flow) => flowEstReplie(flow.id, REPLI_PAR_DEFAUT));
     boutonToutReplier.textContent = tousReplies ? "Expand all" : "Collapse all";
 }
 
 boutonToutReplier.addEventListener("click", () => {
-    const tousReplies = flowsAffiches.every((flow) => flowEstReplie(flow.id));
+    const tousReplies = flowsAffiches.every((flow) => flowEstReplie(flow.id, REPLI_PAR_DEFAUT));
     for (const flow of flowsAffiches) changerRepli(flow.id, !tousReplies);
     afficherVitrine();
 });
