@@ -185,6 +185,18 @@ async function relireCreditsApresAchat(afficher, essais = 6, pause = 2500) {
     }
 }
 
+// Sur le site : la politique de remboursement, en une ligne, avant de payer. Pas de case à
+// cocher : on rembourse pendant 14 jours, donc on ne demande à personne d'y renoncer.
+const TEXTE_REMBOURSEMENT = "Premium renews automatically; cancel anytime. 14-day refunds (for packs: unused credits). ";
+
+function creerPiedOffresSite() {
+    const pied = creerElement("p", "compteur", TEXTE_REMBOURSEMENT);
+    const lien = creerElement("a", "", "Terms and refunds");
+    lien.href = "terms.html#refunds";
+    pied.append(lien);
+    return pied;
+}
+
 // Ce que l'appli ajoute en bas de « Unlock Yogia » : retrouver un achat (obligatoire chez
 // Apple) et les conditions de l'abonnement.
 function creerPiedOffresAppli(profil, afficherNote, montrerSolde) {
@@ -379,6 +391,8 @@ function ouvrirOffres(options = {}) {
                 if (prix) prixAffiches[offre.id].textContent = prix + (offre.periode || "");
             }
         });
+    } else {
+        fenetre.append(creerPiedOffresSite());
     }
     fenetre.showModal();
     lireEtatCredits().then((etat) => { if (etat) solde.textContent = texteCredits(etat); });

@@ -16,7 +16,9 @@
 //
 // Secrets (Supabase → Edge Functions → Secrets, jamais dans le dépôt) :
 // STRIPE_SECRET_KEY (sk_test_… pour les essais), STRIPE_PRIX (les ids price_…),
-// et STRIPE_TAXE_AUTO = "oui" si Stripe Tax est activé.
+// Managed Payments (Stripe s'occupe de la TVA et des litiges) est allumé. Si Stripe le
+// refusait pour notre compte : STRIPE_GESTION = "non", et STRIPE_TAXE_AUTO = "oui" si
+// Stripe Tax est activé.
 // ============================================================
 
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
@@ -62,7 +64,7 @@ function lireCleSecrete(): string | undefined {
 async function appelStripe(cle: string, chemin: string, params: string[][]): Promise<any> {
     const resultat = await fetch("https://api.stripe.com/v1/" + chemin, {
         method: "POST",
-        headers: { "Authorization": "Bearer " + cle, "Content-Type": "application/x-www-form-urlencoded" },
+        headers: { "Authorization": "Bearer " + cle, "Content-Type": "application/x-www-form-urlencoded", "Stripe-Version": VERSION_API_STRIPE },
         body: encoderFormulaireStripe(params),
     });
     const donnees = await resultat.json();
@@ -147,6 +149,7 @@ async function gererRequete(requete: Request): Promise<Response> {
             idClient,
             origine: retour,
             page: demande.page,
+            gestionStripe: Deno.env.get("STRIPE_GESTION") !== "non",
             taxeAuto: Deno.env.get("STRIPE_TAXE_AUTO") === "oui",
         }));
         console.log("Paiement : page ouverte", demande.offre);

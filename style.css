@@ -2731,6 +2731,11 @@ main > .version-appli {
     font-size: 1.1rem;
 }
 
+/* Un lien direct (terms.html#refunds) : le titre ne se cache pas sous la bannière. */
+.carte-texte h2[id] {
+    scroll-margin-top: 90px;
+}
+
 .carte-texte p,
 .carte-texte li {
     line-height: 1.6;

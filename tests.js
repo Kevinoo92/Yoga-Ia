@@ -1191,6 +1191,26 @@ verifier("Stripe: a paid pack adds its credits; unpaid or unknown → nothing",
     creditsDeSessionStripe({ mode: "payment", payment_status: "unpaid", metadata: { user_id: "u1", offre: "credits-30" } }) === null &&
     creditsDeSessionStripe({ mode: "subscription", payment_status: "paid", metadata: { user_id: "u1", offre: "premium-annuel" } }) === null &&
     creditsDeSessionStripe({ mode: "payment", payment_status: "paid", metadata: { user_id: "u1", offre: "premium-annuel" } }) === null);
+const parametresGeres = new Map(parametresSessionPaiement({ offre: "premium-mensuel", prix: "price_m", idPersonne: "u1",
+    idClient: "cus_1", origine: "http://localhost:3000", page: "accueil.html", gestionStripe: true, taxeAuto: true }));
+verifier("Stripe: with Managed Payments, Stripe handles the taxes (no automatic_tax, which it refuses)",
+    parametresGeres.get("managed_payments[enabled]") === "true" && !parametresGeres.has("automatic_tax[enabled]") &&
+    !parametresGeres.has("customer_update[address]") && !parametresPack.has("managed_payments[enabled]"));
+verifier("Stripe: a refund takes back the credits of the pack, in proportion",
+    creditsARetirer({ amount: 1199, amount_refunded: 1199, refunded: true }, 30) === 30 &&
+    creditsARetirer({ amount: 1000, amount_refunded: 500, refunded: false }, 30) === 15 &&
+    creditsARetirer({ amount: 1000, amount_refunded: 0, refunded: false }, 30) === 0 && creditsARetirer(null, 30) === 0);
+const aboStripe = { source: "stripe", produit: "premium-mensuel", actif_jusqu_au: "2026-12-31T00:00:00Z" };
+const leJour = (texte) => new Date(texte).getTime() / 1000;
+verifier("Stripe: refunding the current period stops Premium; an older month, a partial refund or an Apple purchase doesn't",
+    remboursementArretePremium({ refunded: true, created: leJour("2026-11-30T12:00:00Z") }, aboStripe) &&
+    !remboursementArretePremium({ refunded: true, created: leJour("2026-10-30T12:00:00Z") }, aboStripe) &&
+    !remboursementArretePremium({ refunded: false, created: leJour("2026-12-01T00:00:00Z") }, aboStripe) &&
+    !remboursementArretePremium({ refunded: true, created: leJour("2026-12-01T00:00:00Z") }, { ...aboStripe, source: "apple" }) &&
+    remboursementArretePremium({ refunded: true, created: leJour("2026-01-02T00:00:00Z") }, { ...aboStripe, produit: "premium-annuel" }));
+
+verifier("Credits: the line shown before paying on the website says how to cancel and the 14-day refund rule",
+    TEXTE_REMBOURSEMENT.includes("cancel anytime") && TEXTE_REMBOURSEMENT.includes("14-day refunds"));
 
 // Test 34 : les listes déroulantes à nos couleurs (version 22).
 const optionsTest = [{ texte: "🗣️ Voice: automatic" }, { texte: "Samantha · en-US" }, { texte: "Daniel · en-GB", desactivee: true }, { texte: "Karen · en-AU" }];

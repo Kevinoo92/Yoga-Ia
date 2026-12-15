@@ -11,12 +11,14 @@
 //    la signature Stripe, vérifiée ci-dessous avec STRIPE_WEBHOOK_SECRET.
 //
 // Ce que fait chaque message :
-// - checkout.session.completed (un pack payé) → les crédits du pack ;
+// - checkout.session.completed ou async_payment_succeeded (un pack payé) → ses crédits ;
+// - charge.refunded (remboursé par nous ou par Stripe) → on reprend les crédits du pack,
+//   ou on arrête Premium ;
 // - customer.subscription.created / updated / deleted → Premium jusqu'à la fin
 //   de la période payée, ou arrêté.
 // Chaque message n'est traité qu'une fois (table stripe_evenements).
 //
-// Secrets : STRIPE_SECRET_KEY et STRIPE_WEBHOOK_SECRET (whsec_…), dans Supabase.
+// Secret : STRIPE_WEBHOOK_SECRET (whsec_…), dans Supabase. Demande 010_remboursements_stripe.sql.
 // ============================================================
 
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
@@ -43,6 +45,10 @@ const OFFRES_STRIPE = {
     "credits-10": { type: "credits", credits: 10 },
     "credits-30": { type: "credits", credits: 30 },
 };
+
+// La version de l'API de Stripe qu'on utilise : toujours la même, pour que nos demandes ne
+// changent pas de comportement quand Stripe évolue (Managed Payments demande 2025-03-31 ou plus).
+const VERSION_API_STRIPE = "2026-04-22.dahlia";
 
 // Les pages où l'on peut revenir après un paiement (pas d'adresse venue de l'extérieur).
 const PAGES_RETOUR_PAIEMENT = ["accueil.html", "camera.html", "seance.html", "flow.html", "dashboard.html", "index.html"];
@@ -82,7 +88,9 @@ function origineRetourPaiement(origine, autorisees) {
 }
 
 // Les réglages de la page de paiement Stripe (Checkout), sous forme de liste [nom, valeur].
-// options : { offre, prix, idPersonne, idClient, origine, page, taxeAuto }
+// options : { offre, prix, idPersonne, idClient, origine, page, gestionStripe, taxeAuto }
+// gestionStripe : « Managed Payments » (choix de Kevin, décembre 2026). Stripe devient le
+// vendeur officiel : il s'occupe de la TVA, des litiges et des questions sur les paiements.
 function parametresSessionPaiement(options) {
     const offre = OFFRES_STRIPE[options.offre];
     const retour = options.origine + "/" + options.page + "?paiement=";
@@ -103,7 +111,10 @@ function parametresSessionPaiement(options) {
         params.push(["subscription_data[metadata][user_id]", options.idPersonne]);
         params.push(["subscription_data[metadata][offre]", options.offre]);
     }
-    if (options.taxeAuto) {
+    if (options.gestionStripe) {
+        // Stripe gère déjà la TVA : avec Managed Payments, « automatic_tax » est interdit.
+        params.push(["managed_payments[enabled]", "true"]);
+    } else if (options.taxeAuto) {
         // Stripe Tax calcule la TVA du pays de la personne (à activer dans Stripe).
         params.push(["automatic_tax[enabled]", "true"]);
         params.push(["customer_update[address]", "auto"]);
@@ -172,6 +183,24 @@ function creditsDeSessionStripe(session) {
     if (!offre || offre.type !== "credits" || !idPersonne) return null;
     return { idPersonne, credits: offre.credits };
 }
+
+// Un paiement remboursé (objet « charge ») → combien de crédits du pack doivent être repris
+// en tout. Remboursé à moitié : la moitié des crédits.
+function creditsARetirer(charge, credits) {
+    if (!charge || !(charge.amount > 0) || !(charge.amount_refunded > 0)) return 0;
+    if (charge.refunded) return credits;
+    return Math.min(credits, Math.round(credits * charge.amount_refunded / charge.amount));
+}
+
+// Un paiement d'abonnement remboursé en entier arrête Premium, mais seulement si c'est le
+// paiement de la période EN COURS (rembourser un ancien mois n'arrête pas le mois payé).
+// abonnement : la ligne de la table « abonnements ».
+function remboursementArretePremium(charge, abonnement) {
+    if (!charge || !charge.refunded || !abonnement || abonnement.source !== "stripe") return false;
+    const joursPeriode = abonnement.produit === "premium-annuel" ? 367 : 32;
+    const debut = new Date(abonnement.actif_jusqu_au).getTime() / 1000 - joursPeriode * 86400;
+    return charge.created >= debut;
+}
 // ----- Fin de la copie de paiement-regles.js -----
 
 function lireCleSecrete(): string | undefined {
@@ -222,16 +251,59 @@ async function appliquerAbonnement(admin: any, abonnement: any): Promise<void> {
     }
 }
 
+// Un paiement remboursé : les crédits du pack sont repris, ou Premium s'arrête.
+async function appliquerRemboursement(admin: any, charge: any): Promise<void> {
+    const { data: achat, error: erreurAchat } = await admin.from("stripe_achats")
+        .select("credits").eq("payment_intent", charge.payment_intent).maybeSingle();
+    if (erreurAchat) throw new Error("achats");
+    if (achat) {
+        const { error } = await admin.rpc("rembourser_achat_stripe", {
+            paiement: charge.payment_intent, total: creditsARetirer(charge, achat.credits),
+        });
+        if (error) throw new Error("remboursement");
+        console.log("Webhook : pack remboursé");
+        return;
+    }
+    // Pas un pack : un paiement d'abonnement.
+    const { data: lien, error: erreurLien } = await admin.from("stripe_clients")
+        .select("user_id").eq("customer_id", charge.customer).maybeSingle();
+    if (erreurLien) throw new Error("clients");
+    if (!lien) {
+        console.log("Webhook : remboursement sans personne connue");
+        return;
+    }
+    const { data: abonnement, error: erreurAbonnement } = await admin.from("abonnements")
+        .select("actif_jusqu_au, source, produit, reference").eq("user_id", lien.user_id).maybeSingle();
+    if (erreurAbonnement) throw new Error("abonnements");
+    if (!remboursementArretePremium(charge, abonnement)) return;
+    const { error } = await admin.from("abonnements")
+        .update({ actif_jusqu_au: new Date().toISOString(), updated_at: new Date().toISOString() })
+        .eq("user_id", lien.user_id).eq("reference", abonnement.reference);
+    if (error) throw new Error("abonnements");
+    console.log("Webhook : Premium arrêté après un remboursement");
+}
+
 async function traiterEvenement(admin: any, evenement: any): Promise<void> {
     const objet = evenement.data && evenement.data.object;
-    if (evenement.type === "checkout.session.completed") {
+    // Certains moyens de paiement ne confirment que plus tard (async_payment_succeeded) :
+    // creditsDeSessionStripe ne répond que si c'est vraiment payé.
+    if (evenement.type === "checkout.session.completed" || evenement.type === "checkout.session.async_payment_succeeded") {
         const achat = creditsDeSessionStripe(objet);
         if (achat) {
+            // On note l'achat d'abord, pour savoir quoi reprendre en cas de remboursement.
+            const { error: erreurAchat } = await admin.from("stripe_achats").upsert(
+                { payment_intent: objet.payment_intent, user_id: achat.idPersonne, credits: achat.credits },
+                { onConflict: "payment_intent", ignoreDuplicates: true });
+            if (erreurAchat) throw new Error("achats");
             const { error } = await admin.from("credits_mouvements").insert({ user_id: achat.idPersonne, quantite: achat.credits, raison: "achat" });
             if (error) throw new Error("credits");
             console.log("Webhook : pack de crédits ajouté", achat.credits);
         }
         // Un abonnement : c'est customer.subscription.created qui active Premium.
+        return;
+    }
+    if (evenement.type === "charge.refunded") {
+        await appliquerRemboursement(admin, objet);
         return;
     }
     if (["customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted"].includes(evenement.type)) {

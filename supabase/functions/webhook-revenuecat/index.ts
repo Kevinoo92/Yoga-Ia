@@ -43,6 +43,10 @@ const OFFRES_STRIPE = {
     "credits-30": { type: "credits", credits: 30 },
 };
 
+// La version de l'API de Stripe qu'on utilise : toujours la même, pour que nos demandes ne
+// changent pas de comportement quand Stripe évolue (Managed Payments demande 2025-03-31 ou plus).
+const VERSION_API_STRIPE = "2026-04-22.dahlia";
+
 // Les pages où l'on peut revenir après un paiement (pas d'adresse venue de l'extérieur).
 const PAGES_RETOUR_PAIEMENT = ["accueil.html", "camera.html", "seance.html", "flow.html", "dashboard.html", "index.html"];
 
@@ -81,7 +85,9 @@ function origineRetourPaiement(origine, autorisees) {
 }
 
 // Les réglages de la page de paiement Stripe (Checkout), sous forme de liste [nom, valeur].
-// options : { offre, prix, idPersonne, idClient, origine, page, taxeAuto }
+// options : { offre, prix, idPersonne, idClient, origine, page, gestionStripe, taxeAuto }
+// gestionStripe : « Managed Payments » (choix de Kevin, décembre 2026). Stripe devient le
+// vendeur officiel : il s'occupe de la TVA, des litiges et des questions sur les paiements.
 function parametresSessionPaiement(options) {
     const offre = OFFRES_STRIPE[options.offre];
     const retour = options.origine + "/" + options.page + "?paiement=";
@@ -102,7 +108,10 @@ function parametresSessionPaiement(options) {
         params.push(["subscription_data[metadata][user_id]", options.idPersonne]);
         params.push(["subscription_data[metadata][offre]", options.offre]);
     }
-    if (options.taxeAuto) {
+    if (options.gestionStripe) {
+        // Stripe gère déjà la TVA : avec Managed Payments, « automatic_tax » est interdit.
+        params.push(["managed_payments[enabled]", "true"]);
+    } else if (options.taxeAuto) {
         // Stripe Tax calcule la TVA du pays de la personne (à activer dans Stripe).
         params.push(["automatic_tax[enabled]", "true"]);
         params.push(["customer_update[address]", "auto"]);
@@ -170,6 +179,24 @@ function creditsDeSessionStripe(session) {
     const idPersonne = meta.user_id || session.client_reference_id;
     if (!offre || offre.type !== "credits" || !idPersonne) return null;
     return { idPersonne, credits: offre.credits };
+}
+
+// Un paiement remboursé (objet « charge ») → combien de crédits du pack doivent être repris
+// en tout. Remboursé à moitié : la moitié des crédits.
+function creditsARetirer(charge, credits) {
+    if (!charge || !(charge.amount > 0) || !(charge.amount_refunded > 0)) return 0;
+    if (charge.refunded) return credits;
+    return Math.min(credits, Math.round(credits * charge.amount_refunded / charge.amount));
+}
+
+// Un paiement d'abonnement remboursé en entier arrête Premium, mais seulement si c'est le
+// paiement de la période EN COURS (rembourser un ancien mois n'arrête pas le mois payé).
+// abonnement : la ligne de la table « abonnements ».
+function remboursementArretePremium(charge, abonnement) {
+    if (!charge || !charge.refunded || !abonnement || abonnement.source !== "stripe") return false;
+    const joursPeriode = abonnement.produit === "premium-annuel" ? 367 : 32;
+    const debut = new Date(abonnement.actif_jusqu_au).getTime() / 1000 - joursPeriode * 86400;
+    return charge.created >= debut;
 }
 // ----- Fin de la copie de paiement-regles.js -----
 

@@ -11,12 +11,14 @@
 //    la signature Stripe, vérifiée ci-dessous avec STRIPE_WEBHOOK_SECRET.
 //
 // Ce que fait chaque message :
-// - checkout.session.completed (un pack payé) → les crédits du pack ;
+// - checkout.session.completed ou async_payment_succeeded (un pack payé) → ses crédits ;
+// - charge.refunded (remboursé par nous ou par Stripe) → on reprend les crédits du pack,
+//   ou on arrête Premium ;
 // - customer.subscription.created / updated / deleted → Premium jusqu'à la fin
 //   de la période payée, ou arrêté.
 // Chaque message n'est traité qu'une fois (table stripe_evenements).
 //
-// Secrets : STRIPE_SECRET_KEY et STRIPE_WEBHOOK_SECRET (whsec_…), dans Supabase.
+// Secret : STRIPE_WEBHOOK_SECRET (whsec_…), dans Supabase. Demande 010_remboursements_stripe.sql.
 // ============================================================
 
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
@@ -71,16 +73,59 @@ async function appliquerAbonnement(admin: any, abonnement: any): Promise<void> {
     }
 }
 
+// Un paiement remboursé : les crédits du pack sont repris, ou Premium s'arrête.
+async function appliquerRemboursement(admin: any, charge: any): Promise<void> {
+    const { data: achat, error: erreurAchat } = await admin.from("stripe_achats")
+        .select("credits").eq("payment_intent", charge.payment_intent).maybeSingle();
+    if (erreurAchat) throw new Error("achats");
+    if (achat) {
+        const { error } = await admin.rpc("rembourser_achat_stripe", {
+            paiement: charge.payment_intent, total: creditsARetirer(charge, achat.credits),
+        });
+        if (error) throw new Error("remboursement");
+        console.log("Webhook : pack remboursé");
+        return;
+    }
+    // Pas un pack : un paiement d'abonnement.
+    const { data: lien, error: erreurLien } = await admin.from("stripe_clients")
+        .select("user_id").eq("customer_id", charge.customer).maybeSingle();
+    if (erreurLien) throw new Error("clients");
+    if (!lien) {
+        console.log("Webhook : remboursement sans personne connue");
+        return;
+    }
+    const { data: abonnement, error: erreurAbonnement } = await admin.from("abonnements")
+        .select("actif_jusqu_au, source, produit, reference").eq("user_id", lien.user_id).maybeSingle();
+    if (erreurAbonnement) throw new Error("abonnements");
+    if (!remboursementArretePremium(charge, abonnement)) return;
+    const { error } = await admin.from("abonnements")
+        .update({ actif_jusqu_au: new Date().toISOString(), updated_at: new Date().toISOString() })
+        .eq("user_id", lien.user_id).eq("reference", abonnement.reference);
+    if (error) throw new Error("abonnements");
+    console.log("Webhook : Premium arrêté après un remboursement");
+}
+
 async function traiterEvenement(admin: any, evenement: any): Promise<void> {
     const objet = evenement.data && evenement.data.object;
-    if (evenement.type === "checkout.session.completed") {
+    // Certains moyens de paiement ne confirment que plus tard (async_payment_succeeded) :
+    // creditsDeSessionStripe ne répond que si c'est vraiment payé.
+    if (evenement.type === "checkout.session.completed" || evenement.type === "checkout.session.async_payment_succeeded") {
         const achat = creditsDeSessionStripe(objet);
         if (achat) {
+            // On note l'achat d'abord, pour savoir quoi reprendre en cas de remboursement.
+            const { error: erreurAchat } = await admin.from("stripe_achats").upsert(
+                { payment_intent: objet.payment_intent, user_id: achat.idPersonne, credits: achat.credits },
+                { onConflict: "payment_intent", ignoreDuplicates: true });
+            if (erreurAchat) throw new Error("achats");
             const { error } = await admin.from("credits_mouvements").insert({ user_id: achat.idPersonne, quantite: achat.credits, raison: "achat" });
             if (error) throw new Error("credits");
             console.log("Webhook : pack de crédits ajouté", achat.credits);
         }
         // Un abonnement : c'est customer.subscription.created qui active Premium.
+        return;
+    }
+    if (evenement.type === "charge.refunded") {
+        await appliquerRemboursement(admin, objet);
         return;
     }
     if (["customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted"].includes(evenement.type)) {
