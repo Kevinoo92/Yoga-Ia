@@ -200,6 +200,7 @@ async function connecterAvecGoogle() {
     const active = await googleEstActive();
     if (active === null) return SANS_SERVICE;
     if (!active) return { ok: false, erreur: "Google sign-in isn't set up yet. Use your email for now." };
+    if (dansAppli()) return window.pontAppli.connecterAvecGoogle(); // par le navigateur du téléphone
     const { error } = await clientSupabase.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: ADRESSE_RETOUR + "index.html" },
@@ -233,9 +234,14 @@ async function changerMotDePasse(motDePasse) {
 // « avecBase » : faut-il aussi retirer la ligne dans Supabase ?
 async function oublierRappelsDeCetAppareil(avecBase) {
     try {
-        if (!("serviceWorker" in navigator)) return;
-        const enregistrement = await navigator.serviceWorker.getRegistration();
-        const abonnement = enregistrement && await enregistrement.pushManager.getSubscription();
+        let abonnement = null;
+        if (dansAppli()) {
+            abonnement = window.pontAppli.notifications.abonnement();
+        } else {
+            if (!("serviceWorker" in navigator)) return;
+            const enregistrement = await navigator.serviceWorker.getRegistration();
+            abonnement = enregistrement && await enregistrement.pushManager.getSubscription();
+        }
         if (!abonnement) return;
         if (avecBase && clientSupabase) {
             await clientSupabase.from("push_abonnements").delete().eq("endpoint", abonnement.endpoint);
@@ -516,7 +522,9 @@ async function lireMesRappels(profil) {
     }
 }
 
-function telechargerJson(nomFichier, donnees) {
+async function telechargerJson(nomFichier, donnees) {
+    // Dans l'appli : la feuille de partage du téléphone (Enregistrer, envoyer par email…).
+    if (dansAppli()) return window.pontAppli.partagerFichier(nomFichier, JSON.stringify(donnees, null, 2));
     const blob = new Blob([JSON.stringify(donnees, null, 2)], { type: "application/json" });
     const lien = document.createElement("a");
     lien.href = URL.createObjectURL(blob);

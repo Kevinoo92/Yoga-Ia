@@ -335,6 +335,20 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] Création d'un flow Vinyasa de 6 postures ou plus, toutes à 1 respiration : « Flow advice » conseille de tenir quelques postures 3 à 5 respirations ; le conseil disparaît quand Downward Dog et un guerrier passent à 5 respirations, et le flow reste « Vinyasa ».
 - [ ] Practice : sous le titre, le style du flow ; la liste du rythme commence par « Auto: Hatha breath (4 s) » ou « Auto: Vinyasa breath (2.5 s) » ; choisir un autre rythme le garde pour la suite ; Ashtanga reste à 8 s ; Guided Relaxation dure 5 min.
 
+## L'appli iPhone et Android (version 24)
+
+Sur un vrai téléphone (le `.apk` d'essai de GitHub Actions, puis TestFlight) :
+- [ ] L'icône ◎ est nette, l'écran de démarrage est bleu-vert avec le logo, puis Today s'ouvre.
+- [ ] Rien n'est caché par l'encoche ou la barre du bas, en clair et en sombre.
+- [ ] Practice : la voix parle (aussi avec le bouton silencieux de l'iPhone), la liste « Voice » marche, l'écran ne s'éteint pas pendant une tenue longue.
+- [ ] Align : l'autorisation de la caméra s'affiche avec notre phrase, le squelette suit le corps, 3 crédits sont dépensés.
+- [ ] Mode avion : l'appli démarre, une séance se lance.
+- [ ] Android : le bouton retour ferme d'abord la fenêtre ouverte.
+- [ ] « Continue with Google » : le navigateur s'ouvre, puis on revient connecté. Annuler → un message, pas de blocage.
+- [ ] « Export my data » : la feuille de partage s'ouvre.
+- [ ] Premier lancement : les notifications sont demandées une seule fois. Une fois connecté : Progress → « Send a test notification » arrive, et la toucher ouvre Yogia.
+- [ ] Sans clé RevenueCat : « Purchases aren't open yet ». Avec : le prix du magasin, un achat d'essai ajoute les crédits, « Restore purchases » marche.
+
 ## Avant le lancement public
 
 À faire avant d'ouvrir Yogia à tout le monde (et avant de la faire payer) :
@@ -345,4 +359,5 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] Les offres payantes : Supabase Pro (pas de mise en pause du projet, sauvegardes) et une offre Netlify adaptée au trafic.
 - [ ] L'adresse de contact des notifications (secret `VAPID_CONTACT`) : une adresse dédiée à Yogia.
 - [ ] Anthropic : un plafond de dépense mensuel dans console.anthropic.com (Limits), et vérifier le coût réel par création d'un flow par IA.
+- [ ] Retirer le secret Supabase `REVENUECAT_ESSAIS` (sinon les faux achats donnent de vrais crédits).
 - [ ] Ouvrir le site au public (retirer l'accès privé de Netlify).

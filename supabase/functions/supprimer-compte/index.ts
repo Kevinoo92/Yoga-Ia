@@ -26,6 +26,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 const ORIGINES_AUTORISEES = [
     "https://yoga-ia-yvkl.netlify.app",
     "http://localhost:3000",
+    "capacitor://localhost", // l'appli iPhone
+    "https://localhost",     // l'appli Android
 ];
 
 function entetesCors(origine: string | null): Record<string, string> {

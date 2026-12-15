@@ -80,6 +80,9 @@
                 <li>payments on our website are handled by Stripe: you type your card on Stripe's secure page, and we
                     never see or keep your card number. We only keep your Stripe customer number, to link your purchases
                     to your account.</li>
+                <li>purchases in the iPhone and Android apps are handled by Apple or Google, with the help of
+                    RevenueCat. We never see your payment details: we only receive what you bought, when, and until when
+                    Premium is active.</li>
             </ul>
             <p>Your settings (voice, live coaching, collapsed flows) and an offline copy of your data stay on your
                 device.</p>
@@ -90,7 +93,10 @@
                 send, so that we never send more than one a day. We use your session history to choose the right
                 moment (for example, your usual practice time) and to suggest a flow. The notification itself is
                 delivered by your browser's push service (for example Google for Chrome, Apple for Safari, Mozilla for
-                Firefox); its content is encrypted so that only your device can read it.</p>
+                Firefox); its content is encrypted so that only your device can read it.
+                In the iPhone and Android apps, we store the delivery address that Apple or Google gives us for your
+                phone, and they deliver the notification: its short text (for example a suggested flow) passes through
+                their service.</p>
             <p><strong>If you create a flow with AI</strong> (Flows → <em>Create a new flow</em> → <em>Ask AI</em>), the text
                 you write, the level and the duration you choose are sent to our AI provider to design the flow. We
                 don't keep that text: we only count how many AI flows you created in the last 24 hours (to limit usage).
@@ -124,7 +130,10 @@
                     and privacy policy, outside the European Union.</li>
                 <li>If you turn on practice reminders, your browser's <strong>push service</strong> (Google,
                     Apple or Mozilla, depending on your browser) delivers them to your device. The message is
-                    encrypted: the push service can't read it.</li>
+                    encrypted: the push service can't read it. In our iPhone and Android apps, <strong>Apple</strong>
+                    (APNs) or <strong>Google</strong> (Firebase) delivers them.</li>
+                <li><strong>RevenueCat</strong> tells us about purchases made in the iPhone and Android apps. It receives
+                    your Yogia account number (not your name or email) and your purchases.</li>
                 <li><strong>Netlify</strong> hosts the Yogia website. Like any web host, it receives technical
                     information such as your IP address.</li>
                 <li><strong>jsDelivr</strong> and <strong>Google Cloud Storage</strong> deliver the code libraries and

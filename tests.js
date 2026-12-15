@@ -1642,8 +1642,172 @@ async function testsAsynchrones() {
     verifier("Stripe: the app only opens a secure (https) payment page", !(await demanderPaiement("payer", "credits-10")).ok);
     fauxPaiement.reponseFonction = { data: { ok: true }, error: null };
 
+    await testsAppli();
+
     // On remet tout comme avant (pas de compte, pas de faux client).
     definirClientPourTests(null, null);
+}
+
+// --- Version 24 : l'appli iPhone / Android (Capacitor) ---
+
+// De faux plugins de téléphone : ils notent les appels et répondent ce qu'on leur dit.
+function creerFauxTelephone(plateforme, reponses = {}) {
+    const appels = [];
+    const ecoutes = {};
+    const fauxPlugin = (nom) => new Proxy({}, {
+        get(_cible, methode) {
+            if (methode === "addListener") {
+                return async (evenement, fonction) => {
+                    (ecoutes[evenement] = ecoutes[evenement] || []).push(fonction);
+                    return { remove() { ecoutes[evenement] = ecoutes[evenement].filter((f) => f !== fonction); } };
+                };
+            }
+            return async (options) => {
+                appels.push([nom + "." + methode, options]);
+                const reponse = reponses[nom + "." + methode];
+                return typeof reponse === "function" ? reponse(options) : reponse;
+            };
+        },
+    });
+    return {
+        appels,
+        annoncer(evenement, donnees) { (ecoutes[evenement] || []).forEach((f) => f(donnees)); },
+        capacitor: { Capacitor: { getPlatform: () => plateforme }, registerPlugin: fauxPlugin },
+    };
+}
+
+async function testsAppli() {
+    verifier("App: on the website, nothing changes (no phone bridge)", !dansAppli());
+
+    // Les offres et les messages de RevenueCat.
+    verifier("RevenueCat: the same offers and credits as on the website",
+        Object.keys(PRODUITS_MAGASIN).join() === Object.keys(OFFRES_STRIPE).join() &&
+        Object.entries(PRODUITS_MAGASIN).every(([id, p]) => p.credits === OFFRES_STRIPE[id].credits && p.type === OFFRES_STRIPE[id].type));
+    verifier("RevenueCat: a Google product with its base plan is recognised",
+        offreDuProduit("yogia_premium_annual:annual") === "premium-annuel" && offreDuProduit("other") === null);
+    const compte = "11111111-2222-4333-8444-555555555555", autreCompte = "99999999-2222-4333-8444-555555555555";
+    const achat = (plus) => ({ id: "e1", environment: "PRODUCTION", store: "APP_STORE", app_user_id: compte, original_transaction_id: "t1",
+        expiration_at_ms: Date.parse("2027-01-14T00:00:00Z"), product_id: "yogia_premium_monthly", ...plus });
+    const abonne = actionRevenueCat(achat({ type: "INITIAL_PURCHASE" }), false);
+    verifier("RevenueCat: a subscription gives Premium until the date paid for",
+        abonne.action === "premium" && abonne.source === "apple" && abonne.fin === "2027-01-14T00:00:00.000Z" && abonne.idPersonne === compte);
+    const pack = achat({ type: "NON_RENEWING_PURCHASE", product_id: "yogia_credits_30", store: "PLAY_STORE", expiration_at_ms: null });
+    verifier("RevenueCat: a pack adds its credits, and a refund takes them back",
+        actionRevenueCat(pack, false).credits === 30 && actionRevenueCat({ ...pack, type: "CANCELLATION" }, false).credits === -30);
+    verifier("RevenueCat: cancelling keeps Premium until the end; a refund stops it now",
+        actionRevenueCat(achat({ type: "CANCELLATION", cancel_reason: "UNSUBSCRIBE" }), false).action === "premium" &&
+        actionRevenueCat(achat({ type: "CANCELLATION", cancel_reason: "CUSTOMER_SUPPORT" }), false).action === "fin");
+    verifier("RevenueCat: test purchases count only when allowed, and unknown people or products never do",
+        actionRevenueCat(achat({ type: "RENEWAL", environment: "SANDBOX" }), false).action === "rien" &&
+        actionRevenueCat(achat({ type: "RENEWAL", environment: "SANDBOX" }), true).action === "premium" &&
+        actionRevenueCat(achat({ type: "RENEWAL", app_user_id: "$RCAnonymousID:abc" }), true).action === "rien" &&
+        actionRevenueCat(achat({ type: "RENEWAL", product_id: "x" }), true).action === "rien");
+    const transfert = actionRevenueCat({ id: "e2", type: "TRANSFER", transferred_from: ["$RCAnonymousID:a", autreCompte], transferred_to: [compte] }, false);
+    verifier("RevenueCat: a restored purchase moves to the new account",
+        transfert.action === "transfert" && transfert.vers === compte && transfert.depuis.join() === autreCompte);
+
+    // Les messages pour Apple et Google, signés avec de fausses clés de test.
+    const enPem = async (cle) => "-----BEGIN PRIVATE KEY-----\n" +
+        btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("pkcs8", cle)))) + "\n-----END PRIVATE KEY-----";
+    const depuisBase64Url = (texte) => cleEnOctets(texte);
+    const signatureValide = async (jeton, clePublique, algorithme) => {
+        const [entete, contenu, signature] = jeton.split(".");
+        return crypto.subtle.verify(algorithme, clePublique, depuisBase64Url(signature), new TextEncoder().encode(entete + "." + contenu));
+    };
+    const clesApple = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const jetonApple = await creerJetonApns({ cle: await enPem(clesApple.privateKey), idCle: "CLE", idEquipe: "EQUIPE" }, 1800000000);
+    verifier("Push: the Apple token is correctly signed",
+        await signatureValide(jetonApple, clesApple.publicKey, { name: "ECDSA", hash: "SHA-256" }) &&
+        JSON.parse(atob(jetonApple.split(".")[0])).kid === "CLE");
+    const clesGoogle = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
+    const jetonGoogle = await creerDemandeAccesGoogle({ client_email: "a@b.c", private_key: await enPem(clesGoogle.privateKey) }, 1800000000);
+    verifier("Push: the Google request is correctly signed", await signatureValide(jetonGoogle, clesGoogle.publicKey, "RSASSA-PKCS1-v1_5"));
+    const contenu = contenuRappel("test", [], "2026-12-14T10:00:00Z", "Europe/Paris");
+    verifier("Push: Apple and Google get the same reminder and the page to open",
+        messageApns(contenu).aps.alert.body === contenu.body && messageApns(contenu).url === contenu.url &&
+        messageFcm("jeton", contenu).message.notification.body === contenu.body && messageFcm("jeton", contenu).message.data.url === contenu.url);
+    verifier("Push: an uninstalled app is forgotten, a passing error is not",
+        resultatApns(410, "Unregistered") === "expire" && resultatApns(503, "") === "erreur" && resultatApns(200) === "ok" &&
+        resultatFcm(404, { error: { details: [{ errorCode: "UNREGISTERED" }] } }) === "expire" && resultatFcm(500, {}) === "erreur");
+    verifier("App: a notification only opens a Yogia page",
+        pageDeNotification(contenu.url) === contenu.url && pageDeNotification("https://evil.example") === "accueil.html" &&
+        pageDeNotification("javascript:alert(1)") === "accueil.html");
+    verifier("App: the Google sign-in code is read only from our own address",
+        codeDeRetour("com.karmaandco.yogia://connexion?code=abc") === "abc" && codeDeRetour("https://evil.example?code=abc") === null &&
+        codeDeRetour("com.karmaandco.yogia://connexion?error=access_denied") === null);
+
+    // La voix du téléphone.
+    const finsDePhrase = [];
+    const telephone = creerFauxTelephone("android", {
+        "TextToSpeech.getSupportedVoices": { voices: [
+            { name: "English United States", lang: "en-US", voiceURI: "a", localService: true },
+            { name: "English United States", lang: "en-US", voiceURI: "b", localService: false }] },
+        "TextToSpeech.speak": () => new Promise((fini) => finsDePhrase.push(fini)),
+    });
+    const voix = creerVoixTelephone(telephone.capacitor.registerPlugin("TextToSpeech"), true);
+    await voix.charger();
+    verifier("App voice: Android voices get different names", voix.getVoices().map((v) => v.name).join() === "Voice 1,Voice 2 (online)");
+    voix.speak({ text: "Inhale", voice: voix.getVoices()[1] });
+    voix.speak({ text: "Exhale" });
+    const avantLaFin = voix.speaking;
+    finsDePhrase[0]();
+    await Promise.resolve(); await Promise.resolve();
+    const premiereFinie = voix.speaking;
+    finsDePhrase[1]();
+    await new Promise((suite) => setTimeout(suite, 0));
+    verifier("App voice: 'speaking' follows the last sentence only", avantLaFin && premiereFinie && !voix.speaking);
+    verifier("App voice: the chosen voice is used",
+        telephone.appels.filter((a) => a[0] === "TextToSpeech.speak").map((a) => a[1].voice).join() === "1,-1");
+
+    // Les notifications et les achats, avec un faux compte et un faux magasin.
+    const CLES_TEST = [CLE_JETON_APPLI, CLE_NOTIFICATIONS_DEMANDEES, "iaYoga.rappels." + compte];
+    const gardees = CLES_TEST.map((cle) => localStorage.getItem(cle));
+    CLES_TEST.forEach((cle) => localStorage.removeItem(cle));
+    try {
+        const faux = creerFauxClient(compte);
+        definirClientPourTests(faux, { id: compte, email: "test@example.com", nom: "Test" });
+        let permission = "prompt";
+        let achatsFaits = 0;
+        const iphone = creerFauxTelephone("ios", {
+            "PushNotifications.checkPermissions": () => ({ receive: permission }),
+            "PushNotifications.requestPermissions": () => ({ receive: (permission = "granted") }),
+            "PushNotifications.register": () => iphone.annoncer("registration", { value: "jeton-iphone" }),
+            "Purchases.isConfigured": { isConfigured: false },
+            "Purchases.getProducts": ({ productIdentifiers }) => ({ products: productIdentifiers.map((identifier) => ({ identifier, priceString: "$5" })) }),
+            "Purchases.purchaseStoreProduct": () => { achatsFaits++; if (achatsFaits > 1) throw Object.assign(new Error("cancelled"), { code: "1" }); return {}; },
+        });
+        window.pontAppli = creerPontAppli(iphone.capacitor, { notificationsAndroid: false, clesRevenueCat: { ios: "appl_test", android: "" } });
+
+        verifier("App: first launch asks for notifications once, then saves this phone",
+            await preparerRappelsAppli() === "actifs" && faux.tables.push_abonnements.length === 1 &&
+            faux.tables.push_abonnements[0].type === "apns" && faux.tables.push_abonnements[0].endpoint === "jeton-iphone");
+        await desactiverRappels();
+        verifier("App: reminders turned off stay off at the next launch",
+            faux.tables.push_abonnements.length === 0 && await preparerRappelsAppli() === "coupes" &&
+            iphone.appels.filter((a) => a[0] === "PushNotifications.requestPermissions").length === 2);
+        permission = "denied";
+        verifier("App: notifications refused → the card explains where to turn them on",
+            diagnosticNotifications(await etatDeCetAppareil({ id: compte })) === "appli-refuse");
+
+        const bonAchat = await acheterDansAppli("credits-10");
+        verifier("App: buying uses the store, linked to the Yogia account, and never Stripe",
+            bonAchat.ok && iphone.appels.some((a) => a[0] === "Purchases.configure" && a[1].appUserID === compte) &&
+            iphone.appels.some((a) => a[0] === "Purchases.purchaseStoreProduct" && a[1].product.identifier === "yogia_credits_10") &&
+            !(faux.appelsFonction || []).includes("paiement-stripe"));
+        verifier("App: a cancelled purchase isn't shown as an error", (await acheterDansAppli("credits-10")).annule === true);
+        verifier("App: prices come from the store", (await window.pontAppli.achats.prix(compte)).prix["premium-annuel"] === "$5");
+
+        const android = creerFauxTelephone("android");
+        window.pontAppli = creerPontAppli(android.capacitor, { notificationsAndroid: false, clesRevenueCat: { ios: "", android: "" } });
+        verifier("App: without Firebase, Android never touches notifications (it would crash)",
+            await preparerRappelsAppli() === "rien" && diagnosticNotifications(await etatDeCetAppareil({ id: compte })) === "appli-indisponible" &&
+            !android.appels.some((a) => a[0].startsWith("PushNotifications")));
+        verifier("App: without a RevenueCat key, nothing is for sale and nothing breaks",
+            (await acheterDansAppli("credits-10")).nonConfigure === true && android.appels.length === 0);
+    } finally {
+        delete window.pontAppli;
+        CLES_TEST.forEach((cle, i) => { if (gardees[i] === null) localStorage.removeItem(cle); else localStorage.setItem(cle, gardees[i]); });
+    }
 }
 
 testsAsynchrones().catch((erreur) => {

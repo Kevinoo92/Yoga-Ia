@@ -225,6 +225,8 @@ const MODELE = "claude-sonnet-5-5";
 const ORIGINES_AUTORISEES = [
     "https://yoga-ia-yvkl.netlify.app",
     "http://localhost:3000",
+    "capacitor://localhost", // l'appli iPhone
+    "https://localhost",     // l'appli Android
 ];
 
 function entetesCors(origine: string | null): Record<string, string> {

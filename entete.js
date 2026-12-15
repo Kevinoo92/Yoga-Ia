@@ -124,7 +124,7 @@ function creerZoneCompte() {
     boutonExport.addEventListener("click", async () => {
         boutonExport.disabled = true;
         try {
-            telechargerJson("yogia-my-data.json", await exporterMesDonnees());
+            await telechargerJson("yogia-my-data.json", await exporterMesDonnees());
         } catch (erreur) {
             alert(erreur.message);
         }
@@ -231,6 +231,8 @@ function creerBoutonsExternes(message) {
             if (!resultat.ok) {
                 bouton.disabled = false;
                 afficherMessage(message, "erreur", resultat.erreur);
+            } else if (dansAppli()) {
+                window.location.reload(); // on est déjà revenu dans l'appli, connecté
             }
             // Sinon, le navigateur part vers Google, puis revient connecté.
         });
@@ -391,8 +393,8 @@ function ouvrirSuppressionCompte() {
     exporter.type = "button";
     exporter.addEventListener("click", async () => {
         try {
-            telechargerJson("yogia-my-data.json", await exporterMesDonnees());
-            afficherMessage(message, "info", "Your data file has been downloaded.");
+            await telechargerJson("yogia-my-data.json", await exporterMesDonnees());
+            afficherMessage(message, "info", dansAppli() ? "Your data file is ready." : "Your data file has been downloaded.");
         } catch (erreur) {
             afficherMessage(message, "erreur", erreur.message);
         }

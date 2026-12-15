@@ -14,6 +14,7 @@ function serviceWorkerVoulu() {
         if (parametre === "off") sessionStorage.removeItem("iaYoga.swLocal");
     } catch (erreur) { /* navigation privée : tant pis */ }
     const demandeEnLocal = (() => { try { return sessionStorage.getItem("iaYoga.swLocal") === "on"; } catch (e) { return false; } })();
+    if (dansAppli()) return false; // l'appli contient déjà tous ses fichiers
     return VERSION_APPLI !== "dev" && (!enLocal || demandeEnLocal);
 }
 

@@ -65,16 +65,22 @@ function morceau(type, donnees) {
     return Buffer.concat([longueur, typeEtDonnees, crc]);
 }
 
-function ecrirePng(fichier, taille, pixels) {
+// « transparence » : false pour l'App Store, qui refuse une icône avec transparence.
+function ecrirePng(fichier, taille, pixels, { hauteur = taille, transparence = true } = {}) {
+    const canaux = transparence ? 4 : 3;
     const entete = Buffer.alloc(13);
     entete.writeUInt32BE(taille, 0);
-    entete.writeUInt32BE(taille, 4);
+    entete.writeUInt32BE(hauteur, 4);
     entete[8] = 8;  // 8 bits par couleur
-    entete[9] = 6;  // rouge, vert, bleu + transparence
+    entete[9] = transparence ? 6 : 2;  // rouge, vert, bleu (+ transparence)
     // Chaque ligne commence par un octet « filtre » (0 = aucun).
-    const lignes = Buffer.alloc(taille * (taille * 4 + 1));
-    for (let y = 0; y < taille; y++) {
-        pixels.copy(lignes, y * (taille * 4 + 1) + 1, y * taille * 4, (y + 1) * taille * 4);
+    const longueurLigne = taille * canaux + 1;
+    const lignes = Buffer.alloc(hauteur * longueurLigne);
+    for (let y = 0; y < hauteur; y++) {
+        for (let x = 0; x < taille; x++) {
+            const i = (y * taille + x) * 4;
+            pixels.copy(lignes, y * longueurLigne + 1 + x * canaux, i, i + canaux);
+        }
     }
     const png = Buffer.concat([
         Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), // la signature PNG
@@ -83,13 +89,21 @@ function ecrirePng(fichier, taille, pixels) {
         morceau("IEND", Buffer.alloc(0)),
     ]);
     fs.writeFileSync(path.join(RACINE, fichier), png);
-    console.log(fichier + " (" + taille + " × " + taille + ")");
+    console.log(fichier + " (" + taille + " × " + hauteur + ")");
 }
 
-ecrirePng("icone-192.png", 192, dessinerIcone(192, false));
-ecrirePng("icone-512.png", 512, dessinerIcone(512, false));
-// « maskable » : le téléphone découpe lui-même la forme (rond, carré arrondi…),
-// donc le fond doit remplir tout le carré. Le logo reste dans la zone centrale.
-ecrirePng("icone-maskable-512.png", 512, dessinerIcone(512, true));
-// Apple arrondit lui-même les coins de l'icône.
-ecrirePng("apple-touch-icon.png", 180, dessinerIcone(180, true));
+function creerIconesSite() {
+    ecrirePng("icone-192.png", 192, dessinerIcone(192, false));
+    ecrirePng("icone-512.png", 512, dessinerIcone(512, false));
+    // « maskable » : le téléphone découpe lui-même la forme (rond, carré arrondi…),
+    // donc le fond doit remplir tout le carré. Le logo reste dans la zone centrale.
+    ecrirePng("icone-maskable-512.png", 512, dessinerIcone(512, true));
+    // Apple arrondit lui-même les coins de l'icône.
+    ecrirePng("apple-touch-icon.png", 180, dessinerIcone(180, true));
+}
+
+// Lancé directement : on fabrique les icônes du site. Appelé par creer-icones-appli.js :
+// on lui prête seulement les outils de dessin.
+if (require.main === module) creerIconesSite();
+
+module.exports = { ACCENT, BLANC, couleurPoint, dessinerIcone, ecrirePng };

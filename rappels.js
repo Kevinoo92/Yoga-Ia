@@ -32,6 +32,11 @@ function estAppareilIOS(agent, plateforme, pointsTactiles) {
 // « refuse » ou « possible ».
 function diagnosticNotifications(appareil) {
     if (!appareil.connecte) return "non-connecte";
+    // L'appli iPhone / Android : de vraies notifications du téléphone.
+    if (appareil.appli) {
+        if (!appareil.pushPossible) return "appli-indisponible";
+        return appareil.permission === "denied" ? "appli-refuse" : "possible";
+    }
     // Sur iPhone, les notifications ne marchent que depuis l'écran d'accueil (iOS 16.4 et plus).
     if (appareil.ios && !appareil.installe) return "ios-installer";
     if (!appareil.pushPossible) return "non-supporte";
@@ -61,12 +66,23 @@ const TEXTES_DIAGNOSTIC = {
     "non-supporte": "This browser can't show notifications. Try a recent Chrome, Edge, Firefox or Safari.",
     "developpement": "Reminders only work on the online version of Yogia, not on localhost. " +
         "You can still look at the settings here.",
+    "appli-indisponible": "Reminders aren't available in this version of the app yet.",
+    "appli-refuse": "Notifications are off for Yogia. Turn them on in your phone's settings (Notifications → Yogia), then come back here.",
     "refuse": "Notifications are blocked for Yogia. Allow them in your browser or phone settings, then come back here.",
 };
 
 // --- Ce que l'on sait de cet appareil ---
 
-function etatDeCetAppareil(profil) {
+async function etatDeCetAppareil(profil) {
+    if (dansAppli()) {
+        const { notifications } = window.pontAppli;
+        return {
+            connecte: Boolean(profil),
+            appli: true,
+            pushPossible: notifications.disponible,
+            permission: await notifications.permission().catch(() => "denied"),
+        };
+    }
     const swActif = typeof serviceWorkerVoulu === "function" ? serviceWorkerVoulu() : false;
     return {
         connecte: Boolean(profil),
@@ -102,14 +118,16 @@ function ecrireReglagesRappels(profil, preferences) {
 // --- Les échanges avec Supabase (testés avec le faux client) ---
 
 // Range (ou met à jour) l'abonnement de cet appareil. « abonnement » est le
-// résultat de PushSubscription.toJSON() : { endpoint, keys: { p256dh, auth } }.
+// résultat de PushSubscription.toJSON() : { endpoint, keys: { p256dh, auth } } dans un
+// navigateur, ou { endpoint, type: "apns" | "fcm" } dans l'appli (migration 009).
 async function enregistrerAbonnement(abonnement, preferences, fuseau) {
     const profil = await utilisateurConnecte();
     if (!profil || !clientSupabase) return { ok: false, erreur: "Log in first." };
+    const adresse = abonnement.type
+        ? { endpoint: abonnement.endpoint, type: abonnement.type }
+        : { endpoint: abonnement.endpoint, p256dh: abonnement.keys.p256dh, auth: abonnement.keys.auth };
     const { error } = await clientSupabase.from("push_abonnements").upsert({
-        endpoint: abonnement.endpoint,
-        p256dh: abonnement.keys.p256dh,
-        auth: abonnement.keys.auth,
+        ...adresse,
         fuseau: fuseau,
         preferences: preferences,
         updated_at: new Date().toISOString(),
@@ -152,12 +170,14 @@ async function demanderNotificationTest() {
 // --- Le navigateur : permission et abonnement ---
 
 async function abonnementDeCetAppareil() {
+    if (dansAppli()) return window.pontAppli.notifications.abonnement();
     if (!("serviceWorker" in navigator)) return null;
     const enregistrement = await navigator.serviceWorker.getRegistration();
     return enregistrement ? enregistrement.pushManager.getSubscription() : null;
 }
 
 async function activerRappels(preferences) {
+    if (dansAppli()) return activerRappelsAppli(preferences);
     // La permission n'est demandée qu'ici, après un clic.
     const permission = await Notification.requestPermission();
     if (permission !== "granted") {
@@ -172,6 +192,45 @@ async function activerRappels(preferences) {
         });
     }
     return enregistrerAbonnement(abonnement.toJSON(), { ...preferences, actif: true }, fuseauDeCetAppareil());
+}
+
+// --- Dans l'appli iPhone / Android ---
+
+async function activerRappelsAppli(preferences) {
+    const { notifications } = window.pontAppli;
+    if (await notifications.demander() !== "granted") return { ok: false, erreur: TEXTES_DIAGNOSTIC["appli-refuse"] };
+    const ancien = notifications.abonnement();
+    const abonnement = await notifications.abonner();
+    const resultat = await enregistrerAbonnement(abonnement.toJSON(), { ...preferences, actif: true }, fuseauDeCetAppareil());
+    // Apple et Google changent parfois l'adresse d'envoi : on retire l'ancienne.
+    if (resultat.ok && ancien && ancien.endpoint !== abonnement.endpoint) {
+        await clientSupabase.from("push_abonnements").delete().eq("endpoint", ancien.endpoint);
+    }
+    return resultat;
+}
+
+// Au premier lancement de l'appli, on demande l'autorisation des notifications, comme les
+// applis natives (décision du 4 décembre 2026). Une seule fois : la personne change ensuite
+// d'avis dans la carte « Practice reminders » ou dans les réglages du téléphone.
+// Puis, à chaque lancement, si elle est d'accord et connectée, on remet son adresse
+// d'envoi à jour. Renvoie ce qui a été fait (pour les tests).
+const CLE_NOTIFICATIONS_DEMANDEES = "iaYoga.appli.notificationsDemandees";
+
+async function preparerRappelsAppli() {
+    if (!dansAppli() || !window.pontAppli.notifications.disponible) return "rien";
+    const { notifications } = window.pontAppli;
+    let permission = await notifications.permission();
+    if (!lireStockage(CLE_NOTIFICATIONS_DEMANDEES, false)) {
+        ecrireStockage(CLE_NOTIFICATIONS_DEMANDEES, true);
+        if (permission !== "granted" && permission !== "denied") permission = await notifications.demander();
+    }
+    const profil = await utilisateurConnecte();
+    if (permission !== "granted" || !profil) return "rien";
+    // Elle a coupé les rappels elle-même : on ne les rallume pas.
+    const choisis = lireStockage(cleReglagesRappels(profil), null);
+    if (choisis && !choisis.actif) return "coupes";
+    const resultat = await activerRappelsAppli(lireReglagesRappels(profil));
+    return resultat.ok ? "actifs" : "erreur";
 }
 
 async function desactiverRappels() {
@@ -229,7 +288,7 @@ async function afficherCarteRappels(carte, seances) {
         await new Promise((suite) => document.addEventListener("DOMContentLoaded", suite, { once: true }));
     }
     const profil = await utilisateurConnecte();
-    const appareil = etatDeCetAppareil(profil);
+    const appareil = await etatDeCetAppareil(profil);
     const diagnostic = diagnosticNotifications(appareil);
     const abonnement = diagnostic === "possible" ? await abonnementDeCetAppareil().catch(() => null) : null;
     const preferences = lireReglagesRappels(profil);
@@ -376,7 +435,7 @@ function cleRefusInvitation(profil) {
 async function proposerRappelApresSeance(apres) {
     const profil = await utilisateurConnecte();
     if (!profil || document.getElementById("invitation-rappel")) return;
-    const diagnostic = diagnosticNotifications(etatDeCetAppareil(profil));
+    const diagnostic = diagnosticNotifications(await etatDeCetAppareil(profil));
     const abonnement = diagnostic === "possible" ? await abonnementDeCetAppareil().catch(() => null) : null;
     const refus = lireStockage(cleRefusInvitation(profil), { nombre: 0 });
     const abonne = Boolean(abonnement) && lireReglagesRappels(profil).actif;

@@ -1,0 +1,14 @@
+# Refait par « npm ci » et « npm run preparer »
+node_modules/
+www/
+
+# Firebase : propre au compte de Kevin. À donner à la fabrication dans le cloud, pas au dépôt.
+google-services.json
+GoogleService-Info.plist
+
+# Signature des applis : jamais dans le dépôt
+*.p8
+*.p12
+*.mobileprovision
+*.keystore
+*.jks

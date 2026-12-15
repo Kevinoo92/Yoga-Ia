@@ -10,8 +10,8 @@
 // Les crédits vivent sur le serveur (Supabase), jamais dans le navigateur : on ne peut
 // ni les modifier soi-même, ni les perdre en changeant de téléphone.
 // Les achats : sur le site, par Stripe (fonction « paiement-stripe », la carte est tapée
-// sur la page de Stripe) ; dans la future appli iPhone / Android, par Apple / Google
-// (RevenueCat). Tant que Stripe n'est pas branché sur le serveur, les boutons
+// sur la page de Stripe) ; dans l'appli iPhone / Android, par Apple / Google (RevenueCat,
+// voir appli/pont). Tant que Stripe n'est pas branché sur le serveur, les boutons
 // affichent « test mode » et ne débitent rien.
 // La bibliothèque, les séances et Practice sans caméra restent gratuits.
 
@@ -28,8 +28,8 @@ const NOMS_ACTIONS_CREDITS = {
 // Les offres affichées (les prix définitifs se règlent dans App Store Connect et Google Play).
 const OFFRES_YOGIA = {
     premium: [
-        { id: "premium-annuel", titre: "Premium · yearly", prix: "€69.99 / year", detail: "About €5.83 a month.", meilleure: true },
-        { id: "premium-mensuel", titre: "Premium · monthly", prix: "€9.99 / month", detail: "Cancel anytime." },
+        { id: "premium-annuel", titre: "Premium · yearly", prix: "€69.99 / year", periode: " / year", detail: "About €5.83 a month.", meilleure: true },
+        { id: "premium-mensuel", titre: "Premium · monthly", prix: "€9.99 / month", periode: " / month", detail: "Cancel anytime." },
     ],
     packs: [
         { id: "credits-10", credits: 10, prix: "€4.99" },
@@ -166,6 +166,52 @@ async function demanderPaiement(action, offre) {
     return { ok: false, erreur: message, nonConfigure };
 }
 
+// --- Les achats dans l'appli iPhone / Android (Apple, Google, par RevenueCat) ---
+// Apple et Google interdisent d'y vendre avec Stripe : dans l'appli, on n'appelle jamais
+// « paiement-stripe ». Mêmes réponses que demanderPaiement, sans adresse à ouvrir.
+async function acheterDansAppli(offre) {
+    const profil = await utilisateurConnecte();
+    if (!profil) return { ok: false, erreur: "Log in to buy credits or Premium." };
+    return window.pontAppli.achats.acheter(profil.id, offre);
+}
+
+// Après un achat, le magasin prévient le serveur en quelques secondes : on relit le solde
+// plusieurs fois. « pause » : pour les tests.
+async function relireCreditsApresAchat(afficher, essais = 6, pause = 2500) {
+    for (let i = 0; i < essais; i++) {
+        const etat = await lireEtatCredits();
+        if (etat) afficher(etat);
+        await new Promise((suite) => setTimeout(suite, pause));
+    }
+}
+
+// Ce que l'appli ajoute en bas de « Unlock Yogia » : retrouver un achat (obligatoire chez
+// Apple) et les conditions de l'abonnement.
+function creerPiedOffresAppli(profil, afficherNote, montrerSolde) {
+    const pied = creerElement("div", "pied-offres-appli");
+    const restaurer = creerElement("button", "lien-bouton", "Restore purchases");
+    restaurer.type = "button";
+    restaurer.addEventListener("click", async () => {
+        restaurer.disabled = true;
+        afficherNote("Looking for your purchases…");
+        const resultat = await window.pontAppli.achats.restaurer(profil.id);
+        restaurer.disabled = false;
+        afficherNote(resultat.ok ? "Done. If you have an active subscription, it will appear in a few seconds." : resultat.erreur,
+            resultat.ok || resultat.nonConfigure ? "info" : "erreur");
+        if (resultat.ok) relireCreditsApresAchat(montrerSolde);
+    });
+    const conditions = creerElement("p", "compteur", "Premium renews automatically until you cancel it, at least 24 hours before the end " +
+        "of the period, in your phone's store settings. ");
+    const lien = (texte, page) => {
+        const a = creerElement("a", "", texte);
+        a.href = page;
+        return a;
+    };
+    conditions.append(lien("Terms", "terms.html"), " · ", lien("Privacy", "privacy.html"));
+    pied.append(restaurer, conditions);
+    return pied;
+}
+
 // Au retour de Stripe (?paiement=ok ou ?paiement=annule) : un message, puis le nouveau solde
 // (Stripe prévient le serveur en quelques secondes, d'où plusieurs lectures).
 function accueillirRetourPaiement() {
@@ -231,11 +277,21 @@ function ouvrirOffres(options = {}) {
         note.textContent = texte;
         note.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
-    // Un clic sur une offre : la page de paiement Stripe (ou « test mode » si Stripe
+    const montrerSolde = (etat) => { solde.textContent = texteCredits(etat); };
+    // Un clic sur une offre : dans l'appli, l'achat d'Apple ou de Google ; sur le site, la page de paiement Stripe (ou « test mode » si Stripe
     // n'est pas encore branché sur le serveur).
     const choisir = async (evenement, idOffre) => {
         const carte = evenement.currentTarget;
         carte.disabled = true;
+        if (dansAppli()) {
+            afficherNote("Opening the store…");
+            const achat = await acheterDansAppli(idOffre);
+            carte.disabled = false;
+            afficherNote(achat.ok ? "Thank you! Your credits or Premium will appear in a few seconds." : achat.erreur,
+                achat.ok || achat.annule || achat.nonConfigure ? "info" : "erreur");
+            if (achat.ok) relireCreditsApresAchat(montrerSolde);
+            return;
+        }
         afficherNote("Opening the secure payment page…");
         const resultat = await demanderPaiement("payer", idOffre);
         if (resultat.ok) {
@@ -258,6 +314,13 @@ function ouvrirOffres(options = {}) {
         gerer.type = "button";
         gerer.addEventListener("click", async () => {
             gerer.disabled = true;
+            if (dansAppli()) {
+                const gestion = await window.pontAppli.achats.adresseGestion(profil.id);
+                gerer.disabled = false;
+                if (gestion.ok && gestion.url) window.pontAppli.ouvrir(gestion.url);
+                else afficherNote("This subscription wasn't started in this app: you can manage it where you subscribed.");
+                return;
+            }
             const resultat = await demanderPaiement("gerer");
             if (resultat.ok) {
                 location.assign(resultat.url);
@@ -272,6 +335,10 @@ function ouvrirOffres(options = {}) {
         return fenetre;
     }
 
+    // Les prix affichés : les nôtres sur le site, ceux du magasin dans l'appli.
+    const prixAffiches = {};
+    const prixOffre = (offre) => (prixAffiches[offre.id] = creerElement("span", "prix-offre", offre.prix));
+
     const titrePremium = creerElement("h3", "", "Premium: everything, unlimited");
     const listePremium = creerElement("ul", "liste-avantages");
     for (const avantage of ["The camera coach in every session", "AI feedback on your poses", "Flows designed for you by AI"]) {
@@ -282,8 +349,9 @@ function ouvrirOffres(options = {}) {
         const carte = creerElement("button", "carte-offre" + (offre.meilleure ? " meilleure" : ""));
         carte.type = "button";
         if (offre.meilleure) carte.append(creerElement("span", "badge-offre", "Best value"));
-        carte.append(creerElement("strong", "", offre.titre), creerElement("span", "prix-offre", offre.prix),
-            creerElement("span", "compteur", offre.detail));
+        carte.append(creerElement("strong", "", offre.titre), prixOffre(offre),
+            // Dans l'appli, le prix dépend du pays : on n'affiche pas notre calcul en euros.
+            creerElement("span", "compteur", dansAppli() && offre.meilleure ? "One payment a year." : offre.detail));
         carte.addEventListener("click", (evenement) => choisir(evenement, offre.id));
         cartesPremium.append(carte);
     }
@@ -293,7 +361,7 @@ function ouvrirOffres(options = {}) {
     for (const pack of OFFRES_YOGIA.packs) {
         const carte = creerElement("button", "carte-offre");
         carte.type = "button";
-        carte.append(creerElement("strong", "", pack.credits + " credits"), creerElement("span", "prix-offre", pack.prix),
+        carte.append(creerElement("strong", "", pack.credits + " credits"), prixOffre(pack),
             creerElement("span", "compteur", "About " + Math.floor(pack.credits / COUTS_CREDITS.camera) + " camera sessions"));
         carte.addEventListener("click", (evenement) => choisir(evenement, pack.id));
         cartesPacks.append(carte);
@@ -303,6 +371,15 @@ function ouvrirOffres(options = {}) {
         " credits · AI feedback: " + COUTS_CREDITS["bilan-ia"] + " credits · AI flow: " + COUTS_CREDITS["flow-ia"] + " credits");
 
     fenetre.append(solde, titrePremium, listePremium, cartesPremium, titrePacks, cartesPacks, note, grille);
+    if (dansAppli()) {
+        fenetre.append(creerPiedOffresAppli(profil, afficherNote, montrerSolde));
+        window.pontAppli.achats.prix(profil.id).then((resultat) => {
+            for (const offre of [...OFFRES_YOGIA.premium, ...OFFRES_YOGIA.packs]) {
+                const prix = (resultat.prix || {})[offre.id];
+                if (prix) prixAffiches[offre.id].textContent = prix + (offre.periode || "");
+            }
+        });
+    }
     fenetre.showModal();
     lireEtatCredits().then((etat) => { if (etat) solde.textContent = texteCredits(etat); });
     return fenetre;

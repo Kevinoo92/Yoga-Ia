@@ -3,7 +3,7 @@
 //
 // ⚠️ Ne pas coller CE fichier dans Supabase : coller index.ts, fabriqué par
 //    « node scripts/creer-fonction-rappels.js », qui ajoute ici une copie
-//    exacte des règles (rappels-regles.js) à l'endroit marqué plus bas.
+//    exacte des règles (rappels-regles.js et appli/pont/push-regles.js).
 //
 // Deux façons de l'appeler :
 // 1. le réveil de Supabase (toutes les 15 minutes, voir 004_cron_rappels.sql),
@@ -14,6 +14,9 @@
 //
 // Les secrets (jamais dans le dépôt) sont rangés dans Supabase → Edge
 // Functions → Secrets : VAPID_KEYS, VAPID_CONTACT et RAPPELS_CRON_SECRET.
+// Pour l'appli iPhone / Android (facultatifs : sans eux, ces appareils sont ignorés) :
+// - APNS_CLE (le contenu du fichier .p8), APNS_ID_CLE (Key ID), APNS_ID_EQUIPE (Team ID) ;
+// - FCM_COMPTE_SERVICE (le fichier JSON du compte de service Firebase).
 // ============================================================
 
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
@@ -24,6 +27,8 @@ import * as webpush from "jsr:@negrel/webpush@0.5.0";
 const ORIGINES_AUTORISEES = [
     "https://yoga-ia-yvkl.netlify.app",
     "http://localhost:3000",
+    "capacitor://localhost", // l'appli iPhone
+    "https://localhost",     // l'appli Android
 ];
 
 function entetesCors(origine: string | null): Record<string, string> {
@@ -74,8 +79,72 @@ async function creerServeurPush() {
     });
 }
 
-// Envoie une notification à un appareil. Renvoie « ok », « expire » ou « erreur ».
+// --- L'appli iPhone : Apple (APNs) ---
+let jetonApns: { valeur: string; creeLe: number } | null = null;
+
+async function envoyerApns(abonnement: any, contenu: Record<string, string>): Promise<string> {
+    const reglages = { cle: Deno.env.get("APNS_CLE"), idCle: Deno.env.get("APNS_ID_CLE"), idEquipe: Deno.env.get("APNS_ID_EQUIPE") };
+    if (!reglages.cle || !reglages.idCle || !reglages.idEquipe) return "ignore";
+    const maintenant = Math.floor(Date.now() / 1000);
+    // Apple demande de garder le même jeton 20 minutes au moins, 1 heure au plus.
+    if (!jetonApns || maintenant - jetonApns.creeLe > 45 * 60) {
+        jetonApns = { valeur: await creerJetonApns(reglages, maintenant), creeLe: maintenant };
+    }
+    let resultat = "erreur";
+    // L'appli du magasin (et TestFlight) utilise le premier serveur ; une version
+    // d'essai installée depuis Xcode, le second.
+    for (const serveurApple of ["api.push.apple.com", "api.sandbox.push.apple.com"]) {
+        const reponseApple = await fetch("https://" + serveurApple + "/3/device/" + encodeURIComponent(abonnement.endpoint), {
+            method: "POST",
+            headers: entetesApns(jetonApns.valeur, contenu, maintenant),
+            body: JSON.stringify(messageApns(contenu)),
+        });
+        const corps = await reponseApple.json().catch(() => ({}));
+        resultat = resultatApns(reponseApple.status, corps.reason);
+        if (corps.reason !== "BadDeviceToken") break;
+    }
+    return resultat;
+}
+
+// --- L'appli Android : Google (Firebase) ---
+let accesGoogle: { valeur: string; finit: number } | null = null;
+
+async function envoyerFcm(abonnement: any, contenu: Record<string, string>): Promise<string> {
+    const secret = Deno.env.get("FCM_COMPTE_SERVICE");
+    if (!secret) return "ignore";
+    const compte = JSON.parse(secret);
+    const maintenant = Math.floor(Date.now() / 1000);
+    if (!accesGoogle || accesGoogle.finit < maintenant + 60) {
+        const acces = await fetch("https://oauth2.googleapis.com/token", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({
+                grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+                assertion: await creerDemandeAccesGoogle(compte, maintenant),
+            }),
+        });
+        if (!acces.ok) return "erreur";
+        const recu = await acces.json();
+        accesGoogle = { valeur: recu.access_token, finit: maintenant + recu.expires_in };
+    }
+    const reponseGoogle = await fetch("https://fcm.googleapis.com/v1/projects/" + compte.project_id + "/messages:send", {
+        method: "POST",
+        headers: { authorization: "Bearer " + accesGoogle.valeur, "Content-Type": "application/json" },
+        body: JSON.stringify(messageFcm(abonnement.endpoint, contenu)),
+    });
+    return resultatFcm(reponseGoogle.status, await reponseGoogle.json().catch(() => ({})));
+}
+
+// Envoie une notification à un appareil. Renvoie « ok », « expire », « erreur », ou
+// « ignore » (appli pas encore réglée sur le serveur).
 async function envoyer(serveur: any, abonnement: any, contenu: Record<string, string>): Promise<string> {
+    if (abonnement.type === "apns" || abonnement.type === "fcm") {
+        try {
+            return abonnement.type === "apns" ? await envoyerApns(abonnement, contenu) : await envoyerFcm(abonnement, contenu);
+        } catch (_erreur) {
+            return "erreur";
+        }
+    }
     try {
         const appareil = serveur.subscribe({
             endpoint: abonnement.endpoint,

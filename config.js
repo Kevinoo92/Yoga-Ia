@@ -9,11 +9,25 @@
 const SUPABASE_URL = "https://hrtwlgufvdohsswjlmje.supabase.co";
 const SUPABASE_CLE_PUBLIQUE = "sb_publishable_-zcP9PgUT3NHQOO_Svu3Uw_5jTVzOnW";
 
+// Sommes-nous dans l'appli iPhone / Android (Capacitor), ou sur le site ?
+// window.pontAppli n'existe que dans l'appli (voir appli/pont/pont-appli.js).
+function dansAppli() {
+    return Boolean(window.pontAppli);
+}
+
+// Les clés PUBLIQUES de RevenueCat (achats dans l'appli), à coller ici quand le compte
+// existera : « appl_… » pour l'iPhone, « goog_… » pour Android. Vides : rien n'est en vente.
+// ⚠️ Jamais la clé secrète (« sk_… ») : elle ne va nulle part dans le dépôt.
+const CLES_REVENUECAT = { ios: "", android: "" };
+
+// L'adresse du site. Dans l'appli, les liens reçus par email s'ouvrent dans le navigateur
+// du téléphone : c'est donc sur le site qu'ils doivent mener.
+const ADRESSE_SITE = "https://yoga-ia-yvkl.netlify.app/";
+
 // L'adresse où renvoyer la personne après un email de Supabase (confirmation
 // du compte, nouveau mot de passe). On la calcule à partir de la page actuelle :
-// elle marche donc en local (localhost:3000), sur Netlify, et plus tard dans
-// l'appli iPhone (Capacitor), où on pourra la remplacer par une adresse fixe.
-const ADRESSE_RETOUR = window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
+// elle marche donc en local (localhost:3000) et sur Netlify. Dans l'appli : le site.
+const ADRESSE_RETOUR = dansAppli() ? ADRESSE_SITE : window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
 
 // La clé publique « VAPID » des notifications (rappels de pratique). Elle est
 // publique par conception : le navigateur s'en sert pour vérifier que les

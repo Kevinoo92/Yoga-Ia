@@ -1,0 +1,30 @@
+{
+  "appId": "com.karmaandco.yogia",
+  "appName": "Yogia",
+  "webDir": "www",
+  "backgroundColor": "#f3f7f8",
+  "server": {
+    "appStartPath": "/accueil.html"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 600,
+      "launchFadeOutDuration": 300,
+      "backgroundColor": "#2f6f73",
+      "showSpinner": false
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "sound",
+        "alert",
+        "banner",
+        "list"
+      ]
+    },
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+# Yogia en appli iPhone et Android
+
+L'appli affiche les mêmes pages que le site, rangées DANS l'appli. Capacitor leur donne accès au téléphone (voix, caméra, notifications, achats). Le site, lui, n'utilise rien de ce dossier.
+
+## Ce qu'il y a ici
+
+| Dossier ou fichier | Rôle |
+|---|---|
+| `capacitor.config.json` | Le nom, l'identifiant (`com.karmaandco.yogia`) et les réglages de l'appli |
+| `pont/pont-appli.js` | Le « pont » entre nos pages et le téléphone |
+| `pont/revenuecat-regles.js`, `pont/push-regles.js` | Les règles des achats et de l'envoi des notifications (testées, copiées dans les Edge Functions) |
+| `ios/`, `android/` | Les projets iPhone (Xcode) et Android |
+| `www/`, `node_modules/` | Refaits automatiquement, jamais dans Git |
+
+## Après un changement sur le site
+
+Dans le dossier `appli/` (la première fois, lancer d'abord `npm ci`) :
+
+```bash
+npm run preparer
+```
+
+## Vérifier que les applis se construisent (gratuit, sans compte à créer)
+
+GitHub → onglet **Actions** → « Applis iPhone et Android » → **Run workflow** → `android`.
+Un peu plus tard, le fichier `yogia-android-essai` (un `.apk`) se télécharge en bas de la page : il s'installe sur un téléphone Android. Pour l'iPhone, ce test dit seulement si l'appli se construit.
+
+## Ce qu'il reste à faire, dans l'ordre
+
+⚠️ **Avant tout : confirmer l'identifiant `com.karmaandco.yogia`.** Une fois l'appli envoyée à Apple ou Google, il ne peut plus changer. S'il change, le corriger partout : `grep -rn "com.karmaandco.yogia" appli --include="*" --exclude-dir=node_modules`.
+
+### 1. Supabase
+- [ ] Lancer `supabase/migrations/009_appli.sql` (après 007 et 008).
+- [ ] Recoller `supprimer-compte`, `envoyer-rappels`, `creer-flow-ia` et `conseil-alignement-ia` (elles acceptent maintenant l'appli).
+- [ ] Authentication → URL Configuration → Redirect URLs : ajouter `com.karmaandco.yogia://connexion` (pour « Continue with Google »).
+
+### 2. Apple (compte Apple Developer, payant)
+- [ ] Créer l'identifiant de l'appli avec la capacité « Push Notifications », puis l'appli dans App Store Connect.
+- [ ] Créer une clé APNs (`.p8`). Dans Supabase → Edge Functions → Secrets : `APNS_CLE` (le contenu du fichier), `APNS_ID_CLE` (Key ID), `APNS_ID_EQUIPE` (Team ID).
+- [ ] Ajouter « Sign in with Apple » : Apple le demande quand une appli propose « Continue with Google ».
+- [ ] Brancher la signature et l'envoi vers TestFlight.
+
+### 3. Google (compte Google Play, payant une fois ; Firebase, gratuit)
+- [ ] Firebase : créer l'appli Android, télécharger `google-services.json` dans `appli/android/app/` (ignoré par Git : la fabrication dans le cloud devra le recevoir comme secret). Sans lui, l'appli marche mais ne propose pas les rappels.
+- [ ] Le compte de service Firebase (JSON) dans le secret Supabase `FCM_COMPTE_SERVICE`.
+
+### 4. Les achats (RevenueCat)
+- [ ] Créer les 4 produits, avec exactement ces identifiants, dans App Store Connect ET Google Play : `yogia_premium_annual`, `yogia_premium_monthly` (abonnements), `yogia_credits_10`, `yogia_credits_30` (consommables).
+- [ ] RevenueCat : créer le projet, y relier les deux magasins et les 4 produits.
+- [ ] Coller les deux clés PUBLIQUES (`appl_…`, `goog_…`) dans `CLES_REVENUECAT` (`config.js`).
+- [ ] Déployer `webhook-revenuecat` (décocher « Verify JWT »). Dans RevenueCat → Integrations → Webhooks : son adresse, et activer « HMAC webhook signing ». Ranger le secret dans Supabase : `REVENUECAT_WEBHOOK_SECRET`. D'après leur documentation, les webhooks demandent leur formule « Pro » : vérifier le tarif avant.
+- [ ] Pendant les essais (TestFlight) : secret `REVENUECAT_ESSAIS` = `oui`. **Le retirer avant l'ouverture au public**, sinon les faux achats donneraient de vrais crédits.
+
+### 5. Sur un vrai téléphone
+Voir « L'appli iPhone et Android » dans `TESTS-MANUELS.md`.
