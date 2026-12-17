@@ -120,6 +120,10 @@ function afficherEtape(index) {
     nomPosture.setAttribute("aria-label", posture.nom + ": see details");
     phaseDynamique = -1;
     detailsPosture.textContent = posture.nomSanskrit + (etape.note ? " · " + etape.note : "");
+    // La mention des postures à risque (version 29), avec la raison.
+    const zoneRisque = document.getElementById("risque-posture");
+    zoneRisque.hidden = !estARisque(posture);
+    zoneRisque.textContent = estARisque(posture) ? "⚠️ High risk: " + raisonsRisque(posture).join(" ") + " Skip it unless a teacher has taught it to you." : "";
     afficherAstuces(posture);
     afficherApercuSuivant(index);
     tempsRestant = dureeEtape(etape);
@@ -203,7 +207,15 @@ function construireSuite() {
     // Un clic sur une carte saute à cette étape (la séance continue si elle tourne).
     [...bandeSuite.children].forEach((carte, index) => {
         carte.classList.add("carte-cliquable");
+        // Au clavier aussi (version 30) : Tab, puis Entrée.
+        carte.tabIndex = 0;
+        carte.setAttribute("role", "button");
         carte.addEventListener("click", () => {
+            afficherEtape(index);
+        });
+        carte.addEventListener("keydown", (evenement) => {
+            if (evenement.key !== "Enter" && evenement.key !== " ") return;
+            evenement.preventDefault();
             afficherEtape(index);
         });
     });
@@ -264,9 +276,18 @@ function mettreAJourDynamique() {
 }
 
 // Appelée 10 fois par seconde pendant la séance.
+// Version 30 : on mesure le temps vraiment passé. Dans un onglet en arrière-plan, le
+// navigateur n'appelle plus tic() qu'une fois par seconde : compter « 0,1 s » à chaque
+// appel ralentissait la séance par dix. (2 s au plus : après une mise en veille du
+// téléphone, on reprend là où on en était, au lieu de sauter des postures.)
+let dernierTic = 0;
+
 function tic() {
-    tempsRestant -= 0.1;
-    secondesPratiquees += 0.1;
+    const maintenant = performance.now();
+    const ecoule = Math.min(2, Math.max(0, (maintenant - dernierTic) / 1000));
+    dernierTic = maintenant;
+    tempsRestant -= ecoule;
+    secondesPratiquees += ecoule;
     if (tempsRestant > 0) {
         mettreAJourCompteur();
         mettreAJourDynamique();
@@ -316,6 +337,8 @@ function direPhraseGuidee() {
 }
 
 function demarrer() {
+    clearInterval(minuteur); // jamais deux minuteurs à la fois
+    dernierTic = performance.now();
     minuteur = setInterval(tic, 100);
     ecrireBoutonLecture("Pause");
     sons.demarrer();
@@ -378,7 +401,7 @@ function sauterEtape(decalage) {
     // Version 23 (revue mobile) : ⏭ sur la dernière étape d'une séance commencée = « Finish ».
     if (decalage > 0 && indexEtape === flow.etapes.length - 1 && secondesPratiquees > 0) {
         arreterVoix();
-        terminerSeance(true);
+        terminerSeance();
         return;
     }
     const depart = indexEtape < 0 ? (decalage > 0 ? -1 : flow.etapes.length) : indexEtape;
@@ -393,9 +416,12 @@ boutonSuivant.addEventListener("click", () => sauterEtape(1));
 
 // Au clavier (ordinateur) : Espace = lecture / pause, flèches = posture précédente / suivante.
 document.addEventListener("keydown", (evenement) => {
-    if (evenement.target.closest("input, select, textarea, button, a, [role=button], dialog") ||
+    if (evenement.target.closest("input, select, textarea, dialog, .liste-panneau, .carrousel") || document.querySelector("dialog[open]") ||
         evenement.altKey || evenement.ctrlKey || evenement.metaKey) return;
+    // Version 30 : juste après un clic sur Start, le bouton garde le « focus » : les flèches
+    // marchent quand même. Espace, lui, appuie déjà sur le bouton choisi.
     if (evenement.key === " ") {
+        if (evenement.target.closest("button, a, summary, [role=button]")) return;
         evenement.preventDefault();
         boutonLecture.click();
     } else if (evenement.key === "ArrowRight") {
@@ -428,7 +454,12 @@ function noterJourDeProgramme(bilan) {
 // Où on en est, pour « ▶ Continue » sur Today (version 23) : seulement une séance commencée.
 function noterSeanceEnCours() {
     if (secondesPratiquees <= 0 || indexEtape < 1) return;
+    // Le jour de programme (s'il y en a un) et le temps déjà pratiqué sont gardés aussi (version 30).
+    const parametres = new URLSearchParams(window.location.search);
+    const programme = parametres.get("programme");
     ecrireStockage(cleUtilisateur(CLE_SEANCE_EN_COURS), {
+        ...(programme && parametres.get("flow") === flowBase.id ? { programme, jour: Number(parametres.get("jour")) } : {}),
+        secondes: Math.round(secondesPratiquees),
         flow: flowBase.id, titre: flowBase.titre, tours, index: indexEtape,
         total: flow.etapes.length, date: new Date().toISOString(),
     });
@@ -438,9 +469,9 @@ function oublierSeanceEnCours() {
     ecrireStockage(cleUtilisateur(CLE_SEANCE_EN_COURS), null);
 }
 
-// enAvance : la personne a fini avec ⏭ avant la fin du minuteur ; on ne compte alors
-// que le temps vraiment pratiqué (et rien sous une minute).
-async function terminerSeance(enAvance = false) {
+// On ne compte que le temps vraiment pratiqué (et rien sous une minute). Version 30 : même
+// si on laisse finir la dernière posture : sauter presque tout un flow comptait sa durée entière.
+async function terminerSeance() {
     mettreEnPause();
     tempsRestant = 0;
     mettreAJourCompteur();
@@ -452,9 +483,7 @@ async function terminerSeance(enAvance = false) {
     const seance = {
         flowId: flowBase.id,
         titre: flowBase.titre + (tours > 1 ? " × " + tours : ""),
-        secondes: enAvance
-            ? Math.round(Math.min(secondesPratiquees, dureeFlow(flow, DUREE_RESPIRATION)))
-            : Math.round(dureeFlow(flow, DUREE_RESPIRATION)),
+        secondes: Math.round(secondesPratiquees),
         postures: flow.etapes.map((etape) => etape.posture),
     };
     secondesPratiquees = 0;
@@ -503,9 +532,10 @@ function construireBilan(seance) {
     const titre = element("h2", "", "Well done!");
     const sousTitre = element("p", "compteur", seance.titre + " is complete.");
     const chiffres = element("div", "chiffres-fin");
-    const minutes = Math.max(1, Math.round(seance.secondes / 60));
+    // Moins d'une minute : « <1 », car la séance n'est alors pas comptée (version 30).
+    const minutes = seance.secondes < 60 ? "<1" : Math.round(seance.secondes / 60);
     const differentes = new Set(seance.postures).size;
-    for (const [valeur, libelle] of [[minutes, minutes === 1 ? "minute" : "minutes"], [differentes, differentes === 1 ? "pose" : "poses"]]) {
+    for (const [valeur, libelle] of [[minutes, minutes === 1 || minutes === "<1" ? "minute" : "minutes"], [differentes, differentes === 1 ? "pose" : "poses"]]) {
         const tuile = element("div", "chiffre-fin");
         tuile.append(element("strong", "", String(valeur)), element("span", "", libelle));
         chiffres.append(tuile);
@@ -583,7 +613,7 @@ function choisirFlow(id, nombreTours = tours) {
     mettreEnPause();
     ecrireBoutonLecture("Start");
     flowBase = flowsDisponibles().find((unFlow) => unFlow.id === id) || FLOWS_DE_BASE[0];
-    tours = Number(nombreTours) || 1;
+    tours = Math.max(1, Math.min(10, Math.round(Number(nombreTours)) || 1)); // comme repeterFlow
     // Version 23 : les tenues choisies dans « Holds » (ou le flow tel qu'il est écrit).
     flow = allongerPosturesCles(ajusterTenues(repeterFlow(flowBase, tours), lireReglageTenue()), lirePosturesCles());
     // Le rythme : celui conseillé par le flow (Ashtanga : 8 s), sinon le réglage gardé,
@@ -597,10 +627,13 @@ function choisirFlow(id, nombreTours = tours) {
     titreChoixFlow.textContent = flowBase.titre;
     construireSuite();
     // « &etape=6 » (« ▶ Continue » de Today) : on reprend à cette étape, une seule fois.
-    const reprise = etapeDemandee !== null && flowBase.id === parametresPage.get("flow") ? etapeDemandee : 0;
+    const demande = parametresPage.get("flow") || (flowPosture && flowPosture.id);
+    const reprise = etapeDemandee !== null && flowBase.id === demande ? etapeDemandee : 0;
     if (reprise > 0 && reprise < flow.etapes.length) {
         etapeDemandee = null;
-        secondesPratiquees = 0.1; // la séance compte comme commencée
+        // La séance compte comme commencée, avec le temps déjà pratiqué (version 30).
+        const sauvegarde = seanceAReprendre(lireStockage(cleUtilisateur(CLE_SEANCE_EN_COURS), null));
+        secondesPratiquees = Math.max(0.1, sauvegarde && sauvegarde.flow === flowBase.id ? Number(sauvegarde.secondes) || 0 : 0);
         ecrireBoutonLecture("Resume");
         afficherEtape(reprise);
         return;
@@ -832,14 +865,24 @@ function ouvrirRythmePersonnel() {
     curseur.focus();
 }
 
+// Après un changement de réglage : on reste sur la même étape, en pause. Version 30 : si le
+// bilan de fin est affiché, on le laisse (il n'y a plus d'étape en cours : la page plantait).
+function revenirALEtape() {
+    if (indexEtape < 0) {
+        ecrireBoutonLecture("Start");
+        return;
+    }
+    mettreEnPause();
+    ecrireBoutonLecture(indexEtape === 0 ? "Start" : "Resume");
+    afficherEtape(Math.min(indexEtape, flow.etapes.length - 1));
+}
+
 // Garde le rythme choisi, puis reprend la séance en pause sur la même étape.
 function appliquerChoixRythme(valeur) {
     const reglage = changerRythme(valeur);
     utiliserRythme(reglage === RYTHME_AUTO ? rythmeDuFlow(flowBase) : reglage);
     afficherChoixRythme(reglage);
-    mettreEnPause();
-    ecrireBoutonLecture(indexEtape === 0 ? "Start" : "Resume");
-    afficherEtape(indexEtape);
+    revenirALEtape();
 }
 
 // La petite phrase sous le titre : le style du flow (Vinyasa ou Hatha).
@@ -873,8 +916,7 @@ boutonPosturesCles.addEventListener("click", () => {
     mettreEnPause();
     flow = allongerPosturesCles(ajusterTenues(repeterFlow(flowBase, tours), lireReglageTenue()), lirePosturesCles());
     construireSuite();
-    ecrireBoutonLecture(indexEtape === 0 ? "Start" : "Resume");
-    afficherEtape(Math.min(indexEtape, flow.etapes.length - 1));
+    revenirALEtape();
 });
 
 // Le nombre de respirations par posture tenue (version 23) : on garde l'étape en cours.
@@ -894,8 +936,7 @@ choixTenue.addEventListener("change", () => {
     mettreEnPause();
     flow = allongerPosturesCles(ajusterTenues(repeterFlow(flowBase, tours), lireReglageTenue()), lirePosturesCles());
     construireSuite();
-    ecrireBoutonLecture(indexEtape === 0 ? "Start" : "Resume");
-    afficherEtape(Math.min(indexEtape, flow.etapes.length - 1));
+    revenirALEtape();
 });
 
 // Les clics sur les boutons.
@@ -981,7 +1022,7 @@ choisirFlow(parametres.get("flow") || (flowPosture ? flowPosture.id : FLOWS_DE_B
 
 async function chargerFlows() {
     try {
-        listeFlows = await tousLesFlows();
+        listeFlows = (await tousLesFlows()).filter((unFlow) => unFlow.etapes.length > 0);
     } catch (erreur) {
         listeFlows = FLOWS_DE_BASE;
     }
@@ -994,6 +1035,9 @@ async function chargerFlows() {
     } else {
         choixFlow.value = enCours;
     }
+    // Version 30 : un lien vers un flow supprimé (ou d'un autre compte) ouvrait un autre flow
+    // sans rien dire.
+    document.getElementById("flow-introuvable").hidden = !demande || Boolean(flowsDisponibles().find((unFlow) => unFlow.id === demande));
 }
 chargerFlows();
 window.addEventListener("yogavela:compte", chargerFlows);

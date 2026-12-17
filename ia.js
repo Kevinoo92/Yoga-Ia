@@ -33,7 +33,7 @@ async function demanderFlowIA(entree) {
     const { data, error } = resultat;
     if (!error) {
         // On revérifie aussi côté appli : on n'utilise jamais une réponse sans contrôle.
-        const verifie = validerFlowIA(data && data.flow, POSTURES, demande.niveau);
+        const verifie = validerFlowIA(data && data.flow, POSTURES.filter((p) => !estARisque(p)), demande.niveau);
         if (!verifie.ok) return verifie;
         if (typeof noterSoldeRecu === "function") noterSoldeRecu(data && data.solde);
         return { ok: true, flow: verifie.flow, conseils: (data.conseils || []).slice(0, LIMITES_IA.CONSEILS_MAX), restants: data.restants };
@@ -127,6 +127,7 @@ function construirePanneauIA(panneau, remplirBrouillon) {
         if (typeof lireEtatCredits === "function") {
             const etat = await lireEtatCredits();
             if (etat && !peutPayer(etat, "flow-ia")) {
+                message.textContent = ""; // l'ancien message ne parle plus de cette demande
                 ouvrirOffres({ action: "flow-ia", message: messageManqueCredits("flow-ia", etat) });
                 return;
             }

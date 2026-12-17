@@ -77,8 +77,9 @@ function construireEntete() {
     document.body.append(construireOngletsMobile(pageActuelle));
     // Le pied de page : confidentialité, conditions et numéro de version.
     document.body.append(construirePiedDePage());
-    // Le bateau, les vagues et le soleil (ou la lune) des en-têtes : decor.js.
+    // Le lotus des en-têtes, les chakras et le Om des marges : decor.js.
     decorerEntetes();
+    decorerPage();
 }
 
 // --- Le pied de page, commun à toutes les pages ---
@@ -90,7 +91,8 @@ function construirePiedDePage() {
     const conditions = creerElement("a", "", "Terms");
     conditions.href = "terms.html";
     // Le numéro est écrit par hors-ligne.js (voir texteVersion).
-    pied.append(confidentialite, conditions, creerElement("span", "version-appli"));
+    // Les sept chakras, en petit, ferment la page (decor.js).
+    pied.append(creerLigneChakras("ligne-chakras"), confidentialite, conditions, creerElement("span", "version-appli"));
     return pied;
 }
 
@@ -151,6 +153,18 @@ function creerZoneCompte() {
     boutonProfil.addEventListener("click", () => {
         menuProfil.hidden = !menuProfil.hidden;
     });
+    // Version 30 : un clic ailleurs, ou Échap, referme le menu.
+    boutonProfil.setAttribute("aria-expanded", "false");
+    new MutationObserver(() => boutonProfil.setAttribute("aria-expanded", String(!menuProfil.hidden)))
+        .observe(menuProfil, { attributes: true, attributeFilter: ["hidden"] });
+    document.addEventListener("click", (evenement) => {
+        if (!zoneCompte.contains(evenement.target)) menuProfil.hidden = true;
+    });
+    document.addEventListener("keydown", (evenement) => {
+        if (evenement.key !== "Escape" || menuProfil.hidden) return;
+        menuProfil.hidden = true;
+        boutonProfil.focus();
+    });
     zoneCompte.append(boutonProfil, menuProfil);
     return zoneCompte;
 }
@@ -200,6 +214,27 @@ function creerFenetre(titreTexte, classe) {
     fenetre.append(fermer, creerElement("h2", "", titreTexte));
     fenetre.addEventListener("close", () => fenetre.remove());
     return fenetre;
+}
+
+// Une question avant une action qu'on ne peut pas annuler (version 30). Renvoie une
+// promesse : true si la personne confirme ; false avec l'autre bouton, ✕ ou Échap.
+function demanderConfirmation({ titre, texte, oui, non = "Cancel" }) {
+    return new Promise((resoudre) => {
+        const fenetre = creerFenetre(titre, "fenetre-confirmation");
+        const boutonNon = creerElement("button", "bouton-secondaire", non);
+        const boutonOui = creerElement("button", "bouton-danger", oui);
+        boutonNon.type = boutonOui.type = "button";
+        let reponse = false;
+        boutonNon.addEventListener("click", () => fenetre.close());
+        boutonOui.addEventListener("click", () => { reponse = true; fenetre.close(); });
+        fenetre.addEventListener("close", () => resoudre(reponse));
+        const boutons = creerElement("div", "boutons-fenetre");
+        boutons.append(boutonNon, boutonOui);
+        fenetre.append(creerElement("p", "", texte), boutons);
+        document.body.append(fenetre);
+        fenetre.showModal();
+        boutonNon.focus(); // le choix sans risque d'abord
+    });
 }
 
 function afficherMessage(message, type, texte) {

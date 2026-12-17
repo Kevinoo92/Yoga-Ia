@@ -1,4 +1,4 @@
-// Fabrique les icônes de l'appli (le logo de YogaVela : deux voiles et une vague) en PNG, pour l'écran
+// Fabrique les icônes de l'appli (le logo de YogaVela : un lotus posé sur une vague) en PNG, pour l'écran
 // d'accueil des téléphones. Aucun module à installer : on calcule chaque pixel
 // nous-mêmes, puis on écrit le fichier PNG avec zlib (fourni avec Node).
 //
@@ -14,7 +14,7 @@ const RACINE = path.join(__dirname, "..");
 const ACCENT = [47, 111, 115];   // #2f6f73
 const HAUT = [36, 90, 102];      // #245a66, le haut du dégradé
 const BAS = [93, 156, 151];      // #5d9c97, le bas du dégradé
-const PECHE = [246, 205, 187];   // #f6cdbb, la petite voile
+const PECHE = [246, 205, 187];   // #f6cdbb, les pétales du milieu
 const BLANC = [255, 255, 255];
 
 function melanger(a, b, t) {
@@ -24,7 +24,7 @@ function melanger(a, b, t) {
 // --- Le logo, dans un carré de 100 × 100 (les mêmes courbes que icone.svg et decor.js) ---
 
 // Une courbe de Bézier, transformée en petits segments. points : 3 ou 4 points [x, y].
-function tracerCourbe(points, pas = 40) {
+function tracerCourbe(points, pas = 24) {
     const trace = [];
     for (let i = 0; i <= pas; i++) {
         let reste = points;
@@ -36,9 +36,22 @@ function tracerCourbe(points, pas = 40) {
     return trace;
 }
 
-const GRANDE_VOILE = [...tracerCourbe([[53, 19], [67, 30], [77, 47], [79, 64]]), [53, 64]];
-const PETITE_VOILE = [...tracerCourbe([[47, 30], [45, 45], [38, 57], [25, 64]]), [47, 64]];
-const VAGUE = [...tracerCourbe([[24, 76], [37, 67], [50, 76]], 14), ...tracerCourbe([[50, 76], [63, 85], [76, 76]], 14)];
+// Un pétale : deux courbes qui se rejoignent. « miroir » : le même, de l'autre côté.
+function petale(premiere, seconde) {
+    return [...tracerCourbe(premiere), ...tracerCourbe(seconde)];
+}
+const miroir = (forme) => forme.map(([x, y]) => [100 - x, y]);
+
+const PETALE_BAS = petale([[50, 69], [58, 56], [71, 50], [88, 51]], [[88, 51], [83, 65], [68, 73], [50, 69]]);
+const PETALE_MILIEU = petale([[50, 69], [51, 50], [60, 38], [76, 32]], [[76, 32], [81, 49], [69, 65], [50, 69]]);
+const PETALE_HAUT = petale([[50, 20], [63, 34], [63, 55], [50, 69]], [[50, 69], [37, 55], [37, 34], [50, 20]]);
+// Du premier plan vers le fond.
+const PETALES = [[PETALE_HAUT, BLANC], [PETALE_MILIEU, PECHE], [miroir(PETALE_MILIEU), PECHE], [PETALE_BAS, BLANC], [miroir(PETALE_BAS), BLANC]]
+    .map(([forme, couleur]) => {
+        const xs = forme.map((p) => p[0]), ys = forme.map((p) => p[1]);
+        return [forme, couleur, [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]];
+    });
+const VAGUE = [...tracerCourbe([[30, 80], [40, 74], [50, 80]], 14), ...tracerCourbe([[50, 80], [60, 86], [70, 80]], 14)];
 
 // Est-ce que le point est dans la forme ? On compte les bords croisés vers la droite.
 function estDans(forme, x, y) {
@@ -63,9 +76,12 @@ function estSurTrait(trait, x, y, largeur) {
 
 // La couleur du logo à cet endroit (x, y de 0 à 100), ou null en dehors.
 function couleurLogo(x, y) {
-    if (x < 21 || x > 80 || y < 18 || y > 84) return null;
-    if (y < 64.5) return x > 50 ? (estDans(GRANDE_VOILE, x, y) ? BLANC : null) : (estDans(PETITE_VOILE, x, y) ? PECHE : null);
-    return estSurTrait(VAGUE, x, y, 2.5) ? BLANC : null;
+    if (x < 11 || x > 89 || y < 19 || y > 86) return null;
+    if (y > 73) return estSurTrait(VAGUE, x, y, 2) ? BLANC : null;
+    // D'abord un test rapide : le point est-il dans le rectangle autour du pétale ?
+    const trouve = PETALES.find(([forme, , [gauche, droite, haut, bas]]) =>
+        x >= gauche && x <= droite && y >= haut && y <= bas && estDans(forme, x, y));
+    return trouve ? trouve[1] : null;
 }
 
 // La couleur d'un point (x, y entre 0 et 1) : un dégradé bleu-vert, et le logo au centre.

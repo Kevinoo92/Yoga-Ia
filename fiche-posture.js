@@ -37,6 +37,35 @@ function creerNoteZonesAMenager(posture) {
     return note;
 }
 
+// La mention « ⚠️ High risk » (version 29), la même sur les cartes, la fiche et Practice.
+function creerBadgeRisque() {
+    const badge = document.createElement("span");
+    badge.className = "badge badge-risque";
+    badge.textContent = "⚠️ High risk";
+    return badge;
+}
+
+// L'encadré de la fiche : pourquoi cette posture est à risque, et quoi faire.
+function creerNoteRisque(posture) {
+    const raisons = raisonsRisque(posture);
+    if (raisons.length === 0) return null;
+    const note = document.createElement("div");
+    note.className = "note-risque";
+    note.setAttribute("role", "note");
+    const titre = document.createElement("strong");
+    titre.textContent = "⚠️ High-risk pose";
+    const liste = document.createElement("ul");
+    for (const raison of raisons) {
+        const element = document.createElement("li");
+        element.textContent = raison;
+        liste.append(element);
+    }
+    const conseil = document.createElement("p");
+    conseil.textContent = "For experienced practitioners only. Learn it in person with a qualified teacher, never from an app alone, and stop at the first pain.";
+    note.append(titre, liste, conseil);
+    return note;
+}
+
 // La section « Variations » : les postures de la même famille (FAMILLES_POSTURES),
 // en deux rangées, « Easier » et « More challenging ». Chaque carte ouvre la fiche
 // de la variante (allerA). Renvoie null si la posture n'a pas de famille.
@@ -68,6 +97,10 @@ function creerSectionVariantes(posture, allerA) {
             niveau.className = "badge niveau";
             niveau.textContent = autre.niveau;
             carte.append(dessinerPosture(autre), nom, niveau);
+            if (estARisque(autre)) {
+                carte.append(creerBadgeRisque());
+                carte.setAttribute("aria-label", carte.getAttribute("aria-label") + ", high risk");
+            }
             carte.addEventListener("click", () => allerA(autre.id));
             rangee.append(carte);
         }
@@ -218,6 +251,8 @@ function contenuFiche(posture, options, liste, voisine, allerA) {
         etiquettes.append(badge);
     }
 
+    if (estARisque(posture)) etiquettes.prepend(creerBadgeRisque());
+
     const description = document.createElement("p");
     description.className = "description-fiche";
     description.textContent = posture.description;
@@ -260,6 +295,8 @@ function contenuFiche(posture, options, liste, voisine, allerA) {
         elements.push(ligneVue);
     }
     elements.push(titre, sanskrit, etiquettes, description, tenue);
+    const noteRisque = creerNoteRisque(posture);
+    if (noteRisque) elements.push(noteRisque);
 
     // Version 21 : si la personne a demandé de ménager une zone (profil de pratique,
     // gardé seulement sur cet appareil) et que cette posture la concerne, une note douce.

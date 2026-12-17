@@ -453,7 +453,10 @@ function cleImportRefuse(profil) {
 // ce que ce compte avait laissé dans ce navigateur.
 
 const PREFIXES_DONNEES_DU_COMPTE = ["iaYoga.copie.flows.", "iaYoga.copie.seances.", "iaYoga.fileAttente.",
-    "iaYoga.importRefuse.", "iaYoga.mesFlows.", "iaYoga.seances.", "iaYoga.rappels.", "iaYoga.rappels.refus."];
+    "iaYoga.importRefuse.", "iaYoga.mesFlows.", "iaYoga.seances.", "iaYoga.rappels.", "iaYoga.rappels.refus.",
+    // Version 30 : le profil de pratique (zones à ménager : une donnée de santé), les programmes,
+    // les ressentis, l'objectif et la séance en cours restaient sur l'appareil.
+    "iaYoga.quiz.", "iaYoga.programmes.", "iaYoga.humeurs.", "iaYoga.objectifMois.", "iaYoga.seanceEnCours."];
 
 function effacerDonneesLocalesDuCompte(profil) {
     for (const prefixe of PREFIXES_DONNEES_DU_COMPTE) effacerStockage(prefixe + profil.id);
@@ -500,6 +503,13 @@ async function exporterMesDonnees() {
         flows: await lireMesFlows(),
         sessions: await lireSeances(),
         reminders: await lireMesRappels(profil),
+        // Version 30 : ce qui n'est gardé que sur cet appareil (la page Privacy promet « everything »).
+        onThisDevice: {
+            practiceProfile: lireStockage(cleUtilisateur("iaYoga.quiz"), null),
+            programs: lireStockage(cleUtilisateur("iaYoga.programmes"), null),
+            feelings: lireStockage(cleUtilisateur("iaYoga.humeurs"), []),
+            monthlyGoal: lireStockage(cleUtilisateur("iaYoga.objectifMois"), null),
+        },
     };
 }
 

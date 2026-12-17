@@ -347,6 +347,7 @@ function creerFauxClient(idUtilisateur) {
             insert(v) { operation = "insert"; valeurs = [].concat(v); return constructeur; },
             upsert(v, options) { operation = "upsert"; valeurs = [].concat(v); optionsUpsert = options || {}; return constructeur; },
             delete() { operation = "delete"; return constructeur; },
+            update(v) { operation = "update"; valeurs = v; return constructeur; },
             eq(colonne, valeur) { filtres.push([colonne, valeur]); return constructeur; },
             order(colonne, options) { tri = [colonne, options && options.ascending !== false]; return constructeur; },
             single() { une = true; return constructeur; },
@@ -388,6 +389,10 @@ function creerFauxClient(idUtilisateur) {
                 }));
                 table.push(...nouvelles);
                 return { data: renvoyer ? (une ? nouvelles[0] : nouvelles) : null, error: null };
+            }
+            if (operation === "update") {
+                for (const ligne of visibles()) Object.assign(ligne, valeurs);
+                return { data: null, error: null };
             }
             if (operation === "delete") {
                 const aSupprimer = new Set(visibles());
@@ -671,7 +676,7 @@ verifier("Search: empty words are ignored (a pose for my hips = hips)",
 verifier("Search: several words narrow the list, or widen it if no pose has them all",
     rechercherPostures(POSTURES, "hips standing").every((p) => p.position === "Standing") &&
     ["vrksasana", "sirsasana"].every((id) => rechercherPostures(POSTURES, "tree headstand").some((p) => p.id === id)) &&
-    rechercherPostures(POSTURES, "tree headstand").length < 6);
+    rechercherPostures(POSTURES, "tree headstand").length < 10);
 verifier("Search: an empty search shows every pose", rechercherPostures(POSTURES, "  ").length === POSTURES.length);
 verifier("Search: the edit distance counts the letters to change",
     distanceEdition("warior", "warrior") === 1 && distanceEdition("chair", "chair") === 0 && distanceEdition("kitten", "sitting") === 3);
@@ -759,6 +764,12 @@ verifier("Breathing pace: only 2.5, 4, 5 or 8 seconds are allowed (anything else
         seanceAReprendre({ ...sauvegarde, index: 70 }, maintenant) === null &&
         seanceAReprendre(null, maintenant) === null &&
         adresseReprise(sauvegarde) === "seance.html?flow=morning-wake-up&tours=2&etape=6");
+    verifier("Continue: a single pose and a day of a program are found again",
+        adresseReprise({ ...sauvegarde, flow: "pose-vrksasana", tours: 1 }) === "seance.html?posture=vrksasana&tours=1&etape=6" &&
+        adresseReprise({ ...sauvegarde, programme: "back-5", jour: 0 }).endsWith("&etape=6&programme=back-5&jour=0"));
+    verifier("Search: poses with the word in their name come first, high-risk ones last when you search for a need",
+        !estARisque(rechercherPostures(POSTURES, "sleep")[0]) && estARisque(rechercherPostures(POSTURES, "sleep").at(-1)) &&
+        /tree/i.test(rechercherPostures(POSTURES, "tree")[0].nom) && /warrior/i.test(rechercherPostures(POSTURES, "warrior")[0].nom));
 }
 verifier("Camera cost (mobile review): said before tapping, for guests, members and Premium",
     noteCoutCamera(false, null).includes("free account") &&
@@ -1379,22 +1390,83 @@ if (typeof document !== "undefined") {
     cadreTest.remove();
 }
 
+// ----- Version 28 : la revue de la bibliothèque et les nouvelles postures -----
+{
+    const nouvelles = ["cactus-mountain", "baddha-parsvakonasana", "star-to-goddess", "parivrtta-anjaneyasana", "open-hip-dog",
+        "simhasana", "kapotasana", "parsva-sukhasana", "mrigasana", "dead-bug", "supta-gomukhasana", "vrischikasana"];
+    verifier("Library: the new poses are there, and each one can be practised on its own",
+        POSTURES.length >= 229 && nouvelles.every((id) => trouverPosture(id) && flowPourPosture(trouverPosture(id)).etapes[0].posture === id));
+    // Le point le plus bas d'un corps qui porte son poids doit être près du sol (y = 95).
+    const auSol = ["virabhadrasana-2", "utthita-parsvakonasana", "parivrtta-parsvakonasana", "parsvottanasana", "padahastasana", "prasarita-padottanasana"];
+    verifier("Figure: in standing poses, both feet are on the floor (none is floating)",
+        auSol.every((id) => {
+            const p = completerPoints(trouverPosture(id).avatar);
+            return Math.max(p.cheville[1], p.pied[1]) >= 91 && Math.max(p.cheville2[1], p.pied2[1]) >= 91;
+        }));
+    verifier("Figure: in Half Moon and Triangle, the lower hand reaches the floor or the foot",
+        ["ardha-chandrasana", "parivrtta-ardha-chandrasana", "ardha-chandra-chapasana", "utthita-trikonasana", "parivrtta-trikonasana"]
+            .every((id) => trouverPosture(id).avatar.main[1] >= 90));
+    verifier("Figure: nothing goes under the floor in any drawing",
+        POSTURES.every((p) => [p.avatar, p.avatarB, p.avatarFace].every((a) => !a || pointLePlusBas(completerPoints(a)) <= 94)));
+}
+
+// ----- Version 29 : les postures à risque -----
+{
+    const aRisque = POSTURES.filter(estARisque);
+    verifier("High risk: every listed pose exists, is advanced and has known reasons",
+        Object.keys(POSTURES_A_RISQUE).every((id) => trouverPosture(id) && trouverPosture(id).niveau === "Advanced" &&
+            POSTURES_A_RISQUE[id].length > 0 && POSTURES_A_RISQUE[id].every((raison) => RAISONS_RISQUE[raison])));
+    verifier("High risk: headstand and foot behind the head are marked, Mountain and Crow are not",
+        ["sirsasana", "eka-pada-sirsasana", "ganda-bherundasana"].every((id) => estARisque(trouverPosture(id))) &&
+        !estARisque(trouverPosture("samasthiti")) && !estARisque(trouverPosture("bakasana")) && raisonsRisque(undefined).length === 0);
+    verifier("High risk: never the pose of the day (a whole year, advanced level)",
+        Array.from({ length: 366 }, (_, i) => postureDuJour(POSTURES, new Date(2027, 0, 1 + i, 9), "Advanced")).every((p) => !estARisque(p)));
+    verifier("High risk: never chosen by the automatic generator",
+        Array.from({ length: 40 }, () => genererEtapes("Inversion", 12, "Advanced")).flat().every((e) => !estARisque(trouverPosture(e.posture))));
+    verifier("High risk: practised alone, the pose is not held longer than usual",
+        aRisque.every((p) => flowPourPosture(p).etapes.every((e) => e.respirations === p.tenue)));
+    verifier("High risk: the flow advice warns about it, by name",
+        conseilsPourFlow([etapeTenue(trouverPosture("vrischikasana"), 5)], "Advanced").some((c) => c.texte.includes("High-risk pose in your flow: Scorpion Pose")));
+    verifier("High risk: the details window explains why (and says nothing for other poses)",
+        creerNoteRisque(trouverPosture("sirsasana")).querySelectorAll("li").length === 2 && creerNoteRisque(trouverPosture("balasana")) === null);
+}
+
 // ----- Version 27 : le logo et les décorations (decor.js) -----
 verifier("Decor: the sky follows the hour",
     [5, 10, 11, 16, 17, 20, 21, 4].map(momentDuJour).join(" ") === "matin matin jour jour soir soir nuit nuit");
 {
     const logo = creerLogo();
     verifier("Decor: the logo is a drawing, hidden from screen readers",
-        logo.className === "logo" && logo.getAttribute("aria-hidden") === "true" && logo.querySelectorAll("path").length === 3);
+        logo.className === "logo" && logo.getAttribute("aria-hidden") === "true" && logo.querySelectorAll("path").length === 6);
 
     const essai = document.createElement("div");
     essai.innerHTML = '<header class="entete-page"><h1>Essai</h1></header>';
     document.body.append(essai);
     decorerEntetes(22);
     decorerEntetes(22);
-    verifier("Decor: each page header gets its boat only once, and the night sky",
+    verifier("Decor: each page header gets its lotus only once, and the night sky",
         essai.querySelectorAll(".decor-entete").length === 1 && document.documentElement.dataset.moment === "nuit");
     delete document.documentElement.dataset.moment;
+
+    verifier("Decor: each chakra has its own number of petals",
+        [1, 2, 3, 4, 5, 6, 7].map((n) => creerChakra(n).querySelectorAll("path[transform]").length).join() === "4,6,10,12,16,2,24");
+    verifier("Decor: each page has its chakra, Today has the crown",
+        chakraDeLaPage("/camera.html") === 6 && chakraDeLaPage("/flow.html") === 2 && chakraDeLaPage("/") === 7);
+
+    const ce = (jour) => infoYogaDuJour(new Date(2026, 11, jour, 12)).texte;
+    const unMatin = new Date(2026, 11, 17, 0, 5), unSoir = new Date(2026, 11, 17, 23, 55);
+    verifier("Yoga facts: the same all day, another one the next day",
+        infoYogaDuJour(unMatin) === infoYogaDuJour(unSoir) && ce(17) !== ce(18) && infoYogaDuJour(unSoir, 1).texte === ce(18));
+    verifier("Yoga facts: every fact is different, short, and has a theme",
+        new Set(INFOS_YOGA.map((i) => i.texte)).size === INFOS_YOGA.length &&
+        INFOS_YOGA.every((i) => i.theme && i.texte.length <= 150 && (!i.chakra || CHAKRAS[i.chakra - 1])));
+    verifier("Yoga facts: no repeat for at least 50 days",
+        new Set(Array.from({ length: 50 }, (_, i) => infoYogaDuJour(unMatin, i).texte)).size === 50);
+    afficherInfoYoga(essai, unMatin);
+    const premiere = essai.querySelector(".texte-info-yoga").textContent;
+    essai.querySelector("button").click();
+    verifier("Yoga facts: “Another one” shows another fact",
+        premiere === ce(17) && essai.querySelector(".texte-info-yoga").textContent === ce(18));
 
     essai.innerHTML = '<button class="bouton-principal">Play</button><button class="bouton-principal" disabled>Play</button>';
     const [actif, eteint] = essai.children;
@@ -1422,6 +1494,23 @@ async function testsAsynchrones() {
     faux.tables.flows.push({ id: "autre", user_id: "utilisateur-2", titre: "Not mine", etapes: [], created_at: "2026-01-01" });
     verifier("Online: you never see someone else's flows", (await lireMesFlows()).every((f) => f.titre !== "Not mine"));
 
+    // Version 30 : modifier un flow enregistré.
+    await modifierFlow(nouveau.id, "Evening test", [...etapes, etapeTenue(trouverPosture("savasana"), 10)]);
+    const modifie = (await lireMesFlows())[0];
+    verifier("Online: editing a flow changes its name and poses, without making a second one",
+        faux.tables.flows.length === 2 && modifie.id === nouveau.id && modifie.titre === "Evening test" && modifie.etapes.length === 2);
+    faux.horsLigne = true;
+    const refus = await modifierFlow(nouveau.id, "Lost?", etapes).then(() => null, (erreur) => erreur.message);
+    faux.horsLigne = false;
+    verifier("Offline: editing a saved flow says so, and keeps the old one",
+        /offline/i.test(refus || "") && (await lireMesFlows())[0].titre === "Evening test");
+    faux.tables.flows.push({ id: "futur", user_id: "utilisateur-1", titre: "From a newer version", created_at: "2027-01-01",
+        etapes: [{ posture: "pose-of-the-future", respirations: 5 }, ...etapes] });
+    verifier("A flow with an unknown pose keeps its other poses (the page doesn't break), and nothing is lost online",
+        (await tousLesFlows()).find((f) => f.id === "futur").etapes.length === 1 &&
+        (await lireMesFlows()).find((f) => f.id === "futur").etapes.length === 2);
+    await supprimerFlow("futur");
+
     await supprimerFlow(nouveau.id);
     verifier("Online: deleting a flow removes it", (await lireMesFlows()).length === 0);
 
@@ -1431,6 +1520,16 @@ async function testsAsynchrones() {
         seances.length === 1 && seances[0].flowId === "sun-a" && seances[0].secondes === 38 && Boolean(seances[0].date));
 
     const export_ = await exporterMesDonnees();
+    verifier("Export: also what is only on this device (practice profile, programs, feelings, goal)",
+        ["practiceProfile", "programs", "feelings", "monthlyGoal"].every((cle) => cle in export_.onThisDevice));
+    {
+        const idEssai = "compte-a-effacer";
+        const cles = ["quiz", "programmes", "humeurs", "objectifMois", "seanceEnCours"].map((nom) => "iaYoga." + nom + "." + idEssai);
+        cles.forEach((cle) => ecrireStockage(cle, { essai: true }));
+        effacerDonneesLocalesDuCompte({ id: idEssai });
+        verifier("Delete my account: the practice profile (health areas) and feelings leave this device too",
+            cles.every((cle) => lireStockage(cle, null) === null));
+    }
     verifier("Export my data: the file has your account, flows and sessions",
         export_.account.email === "test@example.com" && Array.isArray(export_.flows) && export_.sessions.length === 1);
 

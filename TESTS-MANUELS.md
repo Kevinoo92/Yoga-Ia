@@ -90,7 +90,7 @@ Ce qui est installé mais pas encore essayé pour de vrai (à cocher, puis à re
 - [ ] V10 · Flows → « Create a new flow » s'ouvre aussi en feuille depuis le bas ; tout reste lisible.
 - [ ] V10 · Practice → le gros bouton « Start » et les autres boutons restent en bas, au-dessus des onglets, même en faisant défiler.
 - [ ] V10 · iPhone avec encoche → rien n'est caché sous l'encoche ni sous la barre d'accueil en bas.
-- [ ] V10 · iPhone (Safari) : bouton Partager → « Sur l'écran d'accueil » → l'icône YogaVela (une voile) apparaît ; en l'ouvrant, YogaVela s'affiche en plein écran, sans la barre de Safari.
+- [ ] V10 · iPhone (Safari) : bouton Partager → « Sur l'écran d'accueil » → l'icône YogaVela (un lotus) apparaît ; en l'ouvrant, YogaVela s'affiche en plein écran, sans la barre de Safari.
 - [ ] V10 · Android (Chrome) : menu ⋮ → « Installer l'application » (ou « Ajouter à l'écran d'accueil ») → même résultat.
 - [ ] V10 · sur ordinateur → rien n'a changé : le menu est toujours en haut, pas de barre en bas.
 
@@ -283,7 +283,7 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 
 ## Les variantes des postures (V20)
 
-- [ ] Poses : 183 postures (« 183 of 183 poses ») ; les cartes d'une posture qui a une famille affichent « ↕ 2 variations » (par exemple).
+- [ ] Poses : 245 postures (« 245 of 245 poses ») ; les cartes d'une posture qui a une famille affichent « ↕ 2 variations » (par exemple).
 - [ ] Fiche de Tree Pose : en bas, « Variations · Tree » avec « Easier » (Kickstand Tree) et « More challenging » (Half Bound Lotus Forward Bend) ; un clic ouvre la fiche de la variante dans la même fenêtre, et on peut revenir par la variante.
 - [ ] Fiche de Plank Pose : Plank on the Knees en « Easier », Forearm Plank, Knees-Chest-Chin et Four-Limbed Staff en « More challenging ».
 - [ ] Sur téléphone : la rangée de variantes défile au doigt, les cartes se touchent facilement.
@@ -338,16 +338,35 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 
 ## YogaVela, le nouveau décor (version 27)
 
-- [ ] Le nom « YogaVela » et le logo (une voile) sur toutes les pages, dans l'onglet du navigateur et sur l'écran d'accueil du téléphone (supprimer l'ancienne icône puis l'ajouter de nouveau).
-- [ ] Le bateau se balance dans les en-têtes ; le ciel change : matin, jour, soir (dès 17 h), nuit avec la lune (dès 21 h).
+- [ ] Le nom « YogaVela » et le logo (un lotus) sur toutes les pages, dans l'onglet du navigateur et sur l'écran d'accueil du téléphone (supprimer l'ancienne icône puis l'ajouter de nouveau).
+- [ ] Le lotus flotte dans les en-têtes, devant le chakra de la page (chaque page a le sien) ; le ciel change : matin, jour, soir (dès 17 h), nuit avec la lune et les étoiles (dès 21 h).
+- [ ] Les sept chakras en bas de chaque page ; sur un grand écran, aussi dans la marge de gauche, et le Om à droite.
+- [ ] Today : la bannière « Today's yoga fact » change chaque jour ; « Another one » en montre une autre, avec le chakra ou le Om qui correspond.
 - [ ] Appuyer sur un bouton fait un rond dans l'eau ; avec « Réduire les animations », plus rien ne bouge.
-- [ ] Flows et Practice sur téléphone : le soleil ou la lune ne cache aucun bouton. Tout reste lisible en clair et en sombre.
+- [ ] Flows et Practice sur téléphone : le chakra ne cache aucun bouton. Tout reste lisible en clair et en sombre.
 - [ ] Align et Practice : caméra éteinte, un viseur dessiné ; allumée, la vidéo le recouvre entièrement.
+
+## La bibliothèque revue et agrandie (version 28)
+
+- [ ] Poses : chercher « lion », « frog », « scorpion », « side bend » : les nouvelles postures sortent.
+- [ ] Filtre Movement : 19 postures en mouvement ; leurs deux formes s'alternent sans saut.
+- [ ] Fiche de Low Lunge : les variantes « Low Lunge Twist » et « Low Lunge Quad Stretch » apparaissent.
+- [ ] Practice : lancer une nouvelle posture seule (« ▶ Practice this pose »), côté droit puis côté gauche.
+- [ ] Warrior II, Half Moon, Triangle, Child's Pose : les pieds et les mains touchent le sol.
+- [ ] Après le redéploiement de `creer-flow-ia` : demander un flow à l'IA ; il peut contenir une nouvelle posture.
+
+## Les postures à risque (version 29)
+
+- [ ] Poses → Filters → Safety « ⚠️ High risk » : 36 postures, toutes avec la mention rouge.
+- [ ] Fiche de Headstand : l'encadré rouge explique pourquoi ; celle de Child's Pose n'en a pas.
+- [ ] Practice, une posture à risque seule : la phrase rouge est sous le nom, et disparaît pour une autre posture.
+- [ ] Créer un flow avec Headstand : « Flow advice » prévient.
+- [ ] Après le redéploiement de `creer-flow-ia` : l'IA ne propose jamais de posture à risque.
 
 ## L'appli iPhone et Android (version 24)
 
 Sur un vrai téléphone (le `.apk` d'essai de GitHub Actions, puis TestFlight) :
-- [ ] L'icône (une voile) est nette, l'écran de démarrage est bleu-vert avec le logo, puis Today s'ouvre.
+- [ ] L'icône (un lotus) est nette, l'écran de démarrage est bleu-vert avec le logo, puis Today s'ouvre.
 - [ ] Rien n'est caché par l'encoche ou la barre du bas, en clair et en sombre.
 - [ ] Practice : la voix parle (aussi avec le bouton silencieux de l'iPhone), la liste « Voice » marche, l'écran ne s'éteint pas pendant une tenue longue.
 - [ ] Align : l'autorisation de la caméra s'affiche avec notre phrase, le squelette suit le corps, 3 crédits sont dépensés.

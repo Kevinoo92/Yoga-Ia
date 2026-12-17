@@ -219,6 +219,7 @@ window.addEventListener("yogavela:compte", () => {
 });
 
 if (!ouvrirQuestionnaireSiPremiereFois()) {
+    afficherInfoYoga(document.getElementById("info-yoga"));
     afficherBonjour();
     afficherPropositions();
 }

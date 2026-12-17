@@ -56,6 +56,8 @@ const GROUPES = [
     // Ce groupe n'est pas une information de la posture : on la calcule avec « lire ».
     { titre: "Movement", champ: "mouvement", valeurs: ["Static", "Dynamic"],
         lire: (posture) => posture.dynamique ? "Dynamic" : "Static" },
+    { titre: "Safety", champ: "risque", valeurs: ["Standard", "⚠️ High risk"],
+        lire: (posture) => estARisque(posture) ? "⚠️ High risk" : "Standard" },
 ];
 
 // Les valeurs d'une posture pour un groupe de filtres.
@@ -168,7 +170,7 @@ function creerCarteCompacte(posture) {
     titre.textContent = posture.nom;
     const details = document.createElement("span");
     details.className = "compteur";
-    details.textContent = posture.niveau + (posture.dynamique ? " · Dynamic" : "");
+    details.textContent = posture.niveau + (posture.dynamique ? " · Dynamic" : "") + (estARisque(posture) ? " · ⚠️ High risk" : "");
     nom.append(titre, details);
     // La fiche s'ouvre par-dessus le sélecteur : en la fermant, on y revient.
     nom.addEventListener("click", () => ouvrirFicheListe(posture, { ajout: (choisie) => ajouterEtRevenir(choisie) }));
@@ -198,6 +200,7 @@ function creerCarte(posture) {
     const niveau = document.createElement("span");
     niveau.className = "badge niveau";
     niveau.textContent = posture.niveau;
+    if (estARisque(posture)) etiquettes.append(creerBadgeRisque());
     etiquettes.append(niveau);
     for (const valeur of [posture.position, ...posture.types]) {
         const badge = document.createElement("span");
@@ -237,7 +240,7 @@ function creerCarte(posture) {
     // Un clic sur la carte : choisir la posture (mode Alignment) ou ouvrir sa fiche.
     carte.classList.add("carte-cliquable");
     carte.tabIndex = 0;
-    carte.setAttribute("aria-label", posture.nom + (modeChoix ? ": choose this pose" : ": see details"));
+    carte.setAttribute("aria-label", posture.nom + (estARisque(posture) ? ", high risk" : "") + (modeChoix ? ": choose this pose" : ": see details"));
     const action = () => {
         if (modeChoix) {
             window.location.href = adresseAlignement(posture);

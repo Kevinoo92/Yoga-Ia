@@ -15,6 +15,7 @@ function formaterDuree(secondes) {
 function creerLigneFlow(flow) {
     const ligne = document.createElement("section");
     ligne.className = "ligne-flow";
+    ligne.dataset.flow = flow.id;
 
     // En-tête : titre, infos et boutons
     const entete = document.createElement("div");
@@ -56,7 +57,7 @@ function creerLigneFlow(flow) {
     niveau.textContent = resume.niveau;
     const duree = document.createElement("span");
     duree.className = "badge clair";
-    duree.textContent = "⏱ " + formaterDuree(dureeFlow(flow)) + " · " + flow.etapes.length + " steps";
+    duree.textContent = "⏱ " + formaterDuree(dureeFlow(flow)) + " · " + flow.etapes.length + (flow.etapes.length === 1 ? " step" : " steps");
     // Le style (version 21) : Vinyasa (enchaîné) ou Hatha (tenues longues).
     const style = STYLES_FLOW[styleFlow(flow)];
     const badgeStyle = document.createElement("span");
@@ -91,18 +92,32 @@ function creerLigneFlow(flow) {
     boutons.append(jouer);
 
     if (flow.personnel) {
+        // Version 30 : changer un flow déjà enregistré.
+        const modifier = document.createElement("button");
+        modifier.className = "lien-bouton bouton-modifier-flow";
+        modifier.textContent = "Edit";
+        modifier.setAttribute("aria-label", "Edit " + flow.titre);
+        modifier.addEventListener("click", () => ouvrirAvecFlow(flow, flow.id));
+        boutons.append(modifier);
+
         const supprimer = document.createElement("button");
         supprimer.className = "lien-bouton bouton-supprimer-flow";
         supprimer.textContent = "Delete";
         supprimer.setAttribute("aria-label", "Delete " + flow.titre);
         supprimer.addEventListener("click", async () => {
+            const sur = await demanderConfirmation({
+                titre: "Delete this flow?",
+                texte: "“" + flow.titre + "” will be deleted for good. Your past sessions stay in Progress.",
+                oui: "Delete", non: "Keep it",
+            });
+            if (!sur) return;
             supprimer.disabled = true;
             try {
                 await supprimerFlow(flow.id);
                 await afficherVitrine();
             } catch (erreur) {
                 supprimer.disabled = false;
-                afficherErreurVitrine(erreur);
+                afficherErreurVitrine(erreur, "Your flow couldn't be deleted. ");
             }
         });
         boutons.append(supprimer);
@@ -136,6 +151,17 @@ function creerLigneFlow(flow) {
     });
 
     ligne.append(entete, infos, cadre);
+
+    // Version 30 : partir d'un flow de YogaVela pour faire le sien (on travaille sur une copie).
+    if (!flow.personnel) {
+        const copier = document.createElement("button");
+        copier.type = "button";
+        copier.className = "lien-bouton bouton-copier-flow";
+        copier.textContent = "✎ Make my own version";
+        copier.setAttribute("aria-label", "Make my own version of " + flow.titre);
+        copier.addEventListener("click", () => ouvrirAvecFlow(flow, null));
+        ligne.append(copier);
+    }
     return ligne;
 }
 
@@ -146,6 +172,7 @@ let flowsAffiches = FLOWS_DE_BASE;
 async function afficherVitrine() {
     try {
         flowsAffiches = await tousLesFlows();
+        document.getElementById("erreur-vitrine")?.remove(); // tout va bien : l'ancien message s'en va
     } catch (erreur) {
         flowsAffiches = FLOWS_DE_BASE;
         afficherErreurVitrine(erreur);
@@ -192,7 +219,7 @@ function creerBandeauStyles() {
 }
 
 // Un message en haut de la page si internet ne répond pas.
-function afficherErreurVitrine(erreur) {
+function afficherErreurVitrine(erreur, debut = "Your own flows couldn't be loaded. ") {
     let message = document.getElementById("erreur-vitrine");
     if (!message) {
         message = document.createElement("p");
@@ -201,7 +228,8 @@ function afficherErreurVitrine(erreur) {
         message.setAttribute("role", "alert");
         vitrine.before(message);
     }
-    message.textContent = "Your own flows couldn't be loaded. " + erreur.message;
+    message.textContent = debut + erreur.message;
+    message.scrollIntoView({ block: "nearest" });
 }
 
 // Le bouton « Collapse all / Expand all » en haut de la page.
@@ -232,6 +260,10 @@ const resumeCreation = document.getElementById("resume-creation");
 
 // Le flow en cours de création : une liste d'étapes.
 let brouillon = [];
+// L'identifiant du flow qu'on modifie (version 30), ou null pour un nouveau flow.
+let idModifie = null;
+// Le brouillon tel qu'il était à l'ouverture : « Cancel » ne demande rien si on n'a rien changé.
+let brouillonDepart = "";
 // Le niveau du flow, pour la boîte « Flow advice » (choisi dans l'onglet IA).
 let niveauBrouillon = "Intermediate";
 
@@ -245,10 +277,57 @@ function ouvrirCreation(proposerReprise = false) {
     const sauvegarde = lireBrouillon();
     brouillon = sauvegarde ? sauvegarde.etapes : [];
     champNom.value = sauvegarde ? sauvegarde.nom : "";
+    idModifie = sauvegarde && sauvegarde.modifie || null;
     message.textContent = "";
+    afficherTitreCreation();
     afficherBrouillon();
+    // Un brouillon repris contient déjà du travail : il compte comme modifié.
+    brouillonDepart = sauvegarde ? "" : etatBrouillon();
     afficherReprise(proposerReprise && sauvegarde && sauvegarde.etapes.length > 0 ? sauvegarde : null);
     fenetre.showModal();
+}
+
+// Fenêtre fermée (Échap) sans rien avoir changé : il n'y a pas de brouillon à garder.
+fenetre.addEventListener("close", () => {
+    if (etatBrouillon() === brouillonDepart) effacerBrouillon();
+});
+
+function etatBrouillon() {
+    return JSON.stringify([champNom.value, brouillon]);
+}
+
+function afficherTitreCreation() {
+    document.getElementById("titre-creation").textContent = idModifie ? "Edit flow" : "New flow";
+    document.getElementById("bouton-enregistrer").textContent = idModifie ? "Save changes" : "Save flow";
+}
+
+// Ouvre la création avec un flow déjà rempli (version 30) : pour le modifier (« id »),
+// ou pour en faire sa propre version (id = null).
+async function ouvrirAvecFlow(flow, id) {
+    const ancien = lireBrouillon();
+    // On était déjà en train de modifier ce flow : on reprend là où on en était.
+    if (id && ancien && ancien.modifie === id) {
+        ouvrirCreation();
+        return;
+    }
+    if (ancien && ancien.etapes.length > 0) {
+        const remplacer = await demanderConfirmation({
+            titre: "You have an unsaved draft",
+            texte: "Opening “" + flow.titre + "” replaces your draft" + (ancien.nom ? " “" + ancien.nom + "”" : "") + ".",
+            oui: "Replace it", non: "Keep my draft",
+        });
+        if (!remplacer) return;
+    }
+    // Une copie de chaque étape : on ne touche jamais au flow d'origine.
+    enregistrerBrouillon({
+        nom: id ? flow.titre : ("My " + flow.titre).slice(0, 80),
+        etapes: flow.etapes.map((etape) => ({ ...etape })),
+        modifie: id,
+    });
+    ouvrirCreation();
+    niveauBrouillon = resumeFlow(flow).niveau;
+    afficherConseilsFlow();
+    brouillonDepart = etatBrouillon();
 }
 
 document.getElementById("bouton-nouveau").addEventListener("click", () => ouvrirCreation(true));
@@ -283,6 +362,8 @@ function afficherReprise(sauvegarde) {
         effacerBrouillon();
         brouillon = [];
         champNom.value = "";
+        idModifie = null;
+        afficherTitreCreation();
         niveauBrouillon = "Intermediate";
         afficherBrouillon();
         afficherReprise(null);
@@ -295,7 +376,16 @@ function afficherReprise(sauvegarde) {
 }
 
 // « Cancel » abandonne le brouillon.
-document.getElementById("bouton-annuler").addEventListener("click", () => {
+// Version 30 : on demande d'abord, s'il y a du travail à perdre.
+document.getElementById("bouton-annuler").addEventListener("click", async () => {
+    if (brouillon.length > 0 && etatBrouillon() !== brouillonDepart) {
+        const abandonner = await demanderConfirmation({
+            titre: idModifie ? "Discard your changes?" : "Discard this draft?",
+            texte: idModifie ? "Your flow stays as it was before." : "The poses you picked will be lost.",
+            oui: "Discard", non: "Keep editing",
+        });
+        if (!abandonner) return;
+    }
     effacerBrouillon();
     fenetre.close();
 });
@@ -303,7 +393,7 @@ document.getElementById("bouton-annuler").addEventListener("click", () => {
 champNom.addEventListener("input", sauvegarderBrouillon);
 
 function sauvegarderBrouillon() {
-    enregistrerBrouillon({ nom: champNom.value, etapes: brouillon });
+    enregistrerBrouillon({ nom: champNom.value, etapes: brouillon, modifie: idModifie });
 }
 
 // Avant d'aller dans la bibliothèque, on enregistre le brouillon.
@@ -356,7 +446,7 @@ function creerMiniPosture(posture) {
     nom.textContent = posture.nom;
     const niveau = document.createElement("span");
     niveau.className = "niveau-mini";
-    niveau.textContent = posture.niveau;
+    niveau.textContent = posture.niveau + (estARisque(posture) ? " · ⚠️ High risk" : "");
     bouton.append(dessinerPosture(posture), nom, niveau);
     // On peut aussi la faire glisser jusqu'à l'endroit voulu dans le flow.
     brancherGlisser(bouton, { type: "liste", posture });
@@ -373,9 +463,12 @@ function creerMiniPosture(posture) {
 }
 
 function afficherChoixPostures() {
-    const texte = rechercheCreation.value.trim().toLowerCase();
-    const postures = POSTURES.filter((p) =>
-        (p.nom + " " + p.nomSanskrit).toLowerCase().includes(texte));
+    // Version 30 : la même recherche que la page Poses (« hips », « warior »… marchent aussi).
+    let postures = rechercherPostures(POSTURES, rechercheCreation.value);
+    if (postures.length === 0) {
+        const suggestion = suggestionRecherche(rechercheCreation.value, POSTURES);
+        if (suggestion) postures = rechercherPostures(POSTURES, suggestion);
+    }
     if (postures.length === 0) {
         const vide = document.createElement("p");
         vide.className = "compteur";
@@ -766,7 +859,8 @@ document.getElementById("bouton-enregistrer").addEventListener("click", async ()
     bouton.disabled = true;
     message.textContent = "Saving…";
     try {
-        await ajouterFlow(nom, brouillon);
+        if (idModifie) await modifierFlow(idModifie, nom, brouillon);
+        else await ajouterFlow(nom, brouillon);
     } catch (erreur) {
         message.textContent = "Your flow couldn't be saved. " + erreur.message;
         bouton.disabled = false;
@@ -776,8 +870,10 @@ document.getElementById("bouton-enregistrer").addEventListener("click", async ()
     effacerBrouillon();
     fenetre.close();
     await afficherVitrine();
-    // On fait défiler la page jusqu'au nouveau flow, tout en bas.
-    vitrine.lastElementChild.scrollIntoView({ behavior: "smooth" });
+    // On fait défiler la page jusqu'au flow : celui qu'on a modifié, sinon le nouveau, tout en bas.
+    const lignes = vitrine.querySelectorAll(".ligne-flow");
+    const ligne = (idModifie && [...lignes].find((l) => l.dataset.flow === idModifie)) || lignes[lignes.length - 1];
+    ligne.scrollIntoView({ behavior: "smooth", block: "center" });
 });
 
 // Si on se connecte ou se déconnecte, la liste change : on la recharge.

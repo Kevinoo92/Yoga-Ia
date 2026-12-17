@@ -4,10 +4,10 @@
 
 // On importe MediaPipe depuis internet, en précisant la version exacte.
 // Bonne pratique : une version fixe ne change pas sans prévenir.
-import {
-    PoseLandmarker,
-    FilesetResolver,
-} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21";
+// Version 30 : seulement au moment d'allumer la caméra (import() au lieu d'un import en haut).
+// Avant, tout le fichier attendait ce téléchargement : sur une connexion lente ou sans
+// internet, le bouton « Turn on camera » ne répondait pas, sans rien dire.
+const ADRESSE_MEDIAPIPE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21";
 
 const ADRESSE_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm";
 // Version 21 : le modèle « full », plus précis que « lite » (un peu plus lourd à
@@ -26,6 +26,7 @@ let detecteur = null; // le modèle MediaPipe, chargé une seule fois
 
 async function chargerDetecteur() {
     if (detecteur !== null) return;
+    const { PoseLandmarker, FilesetResolver } = await import(ADRESSE_MEDIAPIPE);
     const fichiers = await FilesetResolver.forVisionTasks(ADRESSE_WASM);
     const options = (adresse) => ({
         baseOptions: { modelAssetPath: adresse, delegate: "GPU" },
@@ -44,7 +45,28 @@ async function chargerDetecteur() {
     }
 }
 
+function eteindreVideo(video) {
+    if (video.srcObject) video.srcObject.getTracks().forEach((piste) => piste.stop());
+    video.srcObject = null;
+}
+
+// Une erreur de caméra en phrase simple (version 30) : avant, on lisait « Permission denied ».
+export function messageErreurCamera(erreur) {
+    const nom = (erreur && erreur.name) || "";
+    if (nom === "NotAllowedError" || nom === "SecurityError") {
+        return "The camera is blocked. Allow it for YogaVela in your browser or phone settings, then try again. No credits were used.";
+    }
+    if (nom === "NotFoundError" || nom === "OverconstrainedError") return "No camera was found on this device. No credits were used.";
+    if (nom === "NotReadableError" || nom === "AbortError") return "Another app is using the camera. Close it, then try again. No credits were used.";
+    if (nom === "ModeleIndisponible") return "The pose detector couldn't load. Check your internet connection, then try again. No credits were used.";
+    if (nom === "SansCamera") return "This browser can't use the camera here. Try Safari or Chrome. No credits were used.";
+    return "The camera couldn't start. Please try again. No credits were used.";
+}
+
 async function allumerCamera(video, calque) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw Object.assign(new Error("getUserMedia missing"), { name: "SansCamera" });
+    }
     const flux = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "user", width: 640, height: 480 },
         audio: false,
@@ -106,8 +128,15 @@ function dessinerSquelette(contexte, points, resultats) {
 //   visible), les angles du corps (mesuresCompletes, dans alignement.js) et le bilan
 //   { note, placement } (version 21 : la note de 0 à 100, ou le conseil pour se placer)
 export async function demarrerCorrection({ video, calque, obtenirPosture, surResultats }) {
-    await chargerDetecteur();
+    // Version 30 : la caméra d'abord (la question du navigateur arrive tout de suite), puis
+    // le modèle, qui peut être long à télécharger la première fois.
     await allumerCamera(video, calque);
+    try {
+        await chargerDetecteur();
+    } catch (erreur) {
+        eteindreVideo(video);
+        throw Object.assign(new Error("The pose detector couldn't load."), { name: "ModeleIndisponible", cause: erreur });
+    }
     const contexte = calque.getContext("2d");
     let dernierTemps = -1;
     let derniersConseils = 0;
@@ -150,8 +179,7 @@ export async function demarrerCorrection({ video, calque, obtenirPosture, surRes
     return {
         arreter() {
             arrete = true;
-            if (video.srcObject) video.srcObject.getTracks().forEach((piste) => piste.stop());
-            video.srcObject = null;
+            eteindreVideo(video);
             contexte.clearRect(0, 0, calque.width, calque.height);
         },
     };

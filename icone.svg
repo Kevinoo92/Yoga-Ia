@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <!-- Le logo de YogaVela : deux voiles et une vague, sur un rond en dégradé bleu-vert.
+  <!-- Le logo de YogaVela : un lotus posé sur une vague, sur un rond en dégradé bleu-vert.
        Les mêmes courbes sont dans decor.js et scripts/creer-icones.js. -->
   <defs>
     <linearGradient id="degrade" x1="0" y1="0" x2="1" y2="1">
@@ -8,7 +8,14 @@
     </linearGradient>
   </defs>
   <circle cx="50" cy="50" r="50" fill="url(#degrade)"/>
-  <path d="M53 19C67 30 77 47 79 64H53Z" fill="#fff"/>
-  <path d="M47 30C45 45 38 57 25 64H47Z" fill="#f6cdbb"/>
-  <path d="M24 76Q37 67 50 76T76 76" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#fff">
+    <path d="M50 69C58 56 71 50 88 51C83 65 68 73 50 69Z"/>
+    <path d="M50 69C42 56 29 50 12 51C17 65 32 73 50 69Z"/>
+  </g>
+  <g fill="#f6cdbb">
+    <path d="M50 69C51 50 60 38 76 32C81 49 69 65 50 69Z"/>
+    <path d="M50 69C49 50 40 38 24 32C19 49 31 65 50 69Z"/>
+  </g>
+  <path d="M50 20C63 34 63 55 50 69C37 55 37 34 50 20Z" fill="#fff"/>
+  <path d="M30 80Q40 74 50 80T70 80" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
 </svg>

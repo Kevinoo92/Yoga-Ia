@@ -241,6 +241,14 @@ function respirationsFlow(flow) {
 const CLE_MES_FLOWS = "iaYoga.mesFlows";
 
 // Une ligne de la table « flows » ↔ un flow dans l'appli.
+// Version 30 : un flow enregistré avec une posture que cette version ne connaît pas (créé
+// avec une version plus récente, par exemple) ne doit pas casser la page : on retire
+// seulement ces étapes à l'affichage, jamais dans ce qui est enregistré.
+function retirerPosturesInconnues(flow) {
+    const etapes = (Array.isArray(flow.etapes) ? flow.etapes : []).filter((etape) => etape && trouverPosture(etape.posture));
+    return flow.etapes && etapes.length === flow.etapes.length ? flow : { ...flow, etapes };
+}
+
 function ligneVersFlow(ligne) {
     return { id: ligne.id, titre: ligne.titre, description: "Created by you", personnel: true, etapes: ligne.etapes || [] };
 }
@@ -259,7 +267,7 @@ async function lireMesFlows() {
 }
 
 async function tousLesFlows() {
-    return [...FLOWS_DE_BASE, ...await lireMesFlows()];
+    return [...FLOWS_DE_BASE, ...(await lireMesFlows()).map(retirerPosturesInconnues)];
 }
 
 async function trouverFlow(id) {
@@ -290,6 +298,26 @@ async function ajouterFlow(titre, etapes) {
     };
     ecrireStockage(cleUtilisateur(CLE_MES_FLOWS), [...lireStockage(cleUtilisateur(CLE_MES_FLOWS), []), flow]);
     return flow;
+}
+
+// Version 30 : changer le nom ou les postures d'un de ses flows.
+async function modifierFlow(id, titre, etapes) {
+    const profil = await utilisateurConnecte();
+    if (profil && clientSupabase) {
+        // Un flow qui attend encore d'être envoyé : on le change dans la file.
+        const attente = lireFileAttente(profil).find((e) => e.id === id);
+        if (attente) {
+            mettreEnAttente(profil, { ...attente, donnees: { ...attente.donnees, titre, etapes } });
+            return;
+        }
+        const { titre: titreCourt } = flowVersLigne({ titre, etapes });
+        const { error } = await clientSupabase.from("flows").update({ titre: titreCourt, etapes }).eq("id", id);
+        if (!error) return;
+        if (estErreurReseau(error, navigator.onLine)) throw new Error("You're offline: save your changes when you're back online.");
+        throw new Error(traduireErreur(error));
+    }
+    const cle = cleUtilisateur(CLE_MES_FLOWS);
+    ecrireStockage(cle, lireStockage(cle, []).map((flow) => (flow.id === id ? { ...flow, titre, etapes } : flow)));
 }
 
 async function supprimerFlow(id) {
@@ -447,7 +475,9 @@ function resumeFlow(flow) {
 // Un petit flow pour pratiquer UNE posture (bouton « ▶ Practice this pose » de la fiche) :
 // une tenue plus longue que d'habitude, des deux côtés si la posture en a deux.
 function flowPourPosture(posture) {
-    const respirations = posture.dynamique ? posture.tenue * 2 : Math.max(8, posture.tenue * 2);
+    // Une posture à risque n'est jamais tenue plus longtemps que d'habitude.
+    const respirations = estARisque(posture) ? posture.tenue
+        : posture.dynamique ? posture.tenue * 2 : Math.max(8, posture.tenue * 2);
     const etape = etapeTenue(posture, respirations);
     const etapes = posture.deuxCotes
         ? [{ ...etape, note: "Right side" }, { ...etape, note: "Left side" }]
@@ -498,6 +528,7 @@ function genererEtapes(focus, nombre, niveau = "Intermediate") {
         posture.id !== "samasthiti" &&
         posture.id !== "savasana" &&
         (focus === "Any" || posture.types.includes(focus)) &&
+        !estARisque(posture) && // à risque : jamais proposée toute seule (version 29)
         convientAuNiveau(posture, niveau));
 
     // Mélange de la liste (algorithme de Fisher-Yates).
@@ -726,9 +757,13 @@ function seanceAReprendre(sauvegarde, maintenant = new Date()) {
 }
 
 // « seance.html?flow=morning-wake-up&tours=1&etape=6 » (étape comptée à partir de 1)
+// Version 30 : une posture seule (« pose-vrksasana ») a sa propre adresse, et un jour de
+// programme garde son programme (sinon, il n'était pas noté comme fait à la fin).
 function adresseReprise(sauvegarde) {
-    return "seance.html?flow=" + encodeURIComponent(sauvegarde.flow) +
-        "&tours=" + (Number(sauvegarde.tours) || 1) + "&etape=" + (Number(sauvegarde.index) + 1);
+    const posture = sauvegarde.flow.startsWith("pose-") ? sauvegarde.flow.slice(5) : null;
+    return "seance.html?" + (posture ? "posture=" + encodeURIComponent(posture) : "flow=" + encodeURIComponent(sauvegarde.flow)) +
+        "&tours=" + (Number(sauvegarde.tours) || 1) + "&etape=" + (Number(sauvegarde.index) + 1) +
+        (sauvegarde.programme ? "&programme=" + encodeURIComponent(sauvegarde.programme) + "&jour=" + Number(sauvegarde.jour) : "");
 }
 
 // La petite bande de postures d'un flow (fenêtre « Choose a flow » de Practice, Today) :

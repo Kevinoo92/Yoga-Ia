@@ -44,6 +44,9 @@
             </div>
         </header>
 
+        <!-- Le flow demandé n'existe pas (ou plus) : on le dit (version 30) -->
+        <p id="flow-introuvable" class="bandeau-info" role="status" hidden>We couldn't find that flow: it may have been deleted, or saved in another account. Here's another one to practise.</p>
+
         <!-- Deux colonnes : le pantin à gauche, la caméra à droite -->
         <div class="espace-pratique">
             <section class="lecteur">
@@ -68,6 +71,8 @@
                         <button id="nom-posture" class="lien-fiche" type="button"></button>
                     </h2>
                     <p id="details-posture" class="sanskrit-posture"></p>
+                    <!-- Seulement pour les postures à risque (version 29) -->
+                    <p id="risque-posture" class="risque-posture" hidden></p>
                     <!-- 2 ou 3 conseils pour bien réaliser la posture -->
                     <ul id="astuces-posture" class="astuces-posture"></ul>
                 </div>

@@ -1,5 +1,5 @@
 // La caméra de la page Practice : elle vérifie la posture en cours du flow.
-import { demarrerCorrection, afficherConseils, verifierCreditsCamera, payerSeanceCamera } from "./correcteur.js";
+import { demarrerCorrection, afficherConseils, verifierCreditsCamera, payerSeanceCamera, messageErreurCamera } from "./correcteur.js";
 
 const video = document.getElementById("video");
 const calque = document.getElementById("calque");
@@ -51,14 +51,32 @@ function recevoirResultats(resultats, angles, bilan) {
         (bilan && bilan.note !== null ? " Alignment " + bilan.note + "%" : "");
 }
 
+// Version 30 : on peut éteindre la caméra, et la rallumer sur la même page sans repayer.
+let controleCamera = null;
+let cameraPayee = false;
+const texteAllumer = boutonCamera.textContent;
+
+function eteindreCamera() {
+    controleCamera.arreter();
+    controleCamera = null;
+    boutonCamera.textContent = texteAllumer;
+    listeConseils.replaceChildren();
+    statut.textContent = "The camera is off. You can turn it on again on this page without using more credits.";
+    document.querySelector(".cadre-camera").classList.remove("allumee");
+}
+
 boutonCamera.addEventListener("click", async () => {
+    if (controleCamera) {
+        eteindreCamera();
+        return;
+    }
     boutonCamera.disabled = true;
     // Version 22 : la séance avec la caméra coûte des crédits (Premium : illimité).
-    if (!(await verifierCreditsCamera())) {
+    if (!cameraPayee && !(await verifierCreditsCamera())) {
         boutonCamera.disabled = false;
         return;
     }
-    statut.textContent = "Loading the AI model, then please allow camera access…";
+    statut.textContent = "Please allow the camera. The first time, the AI model takes a moment to load…";
     try {
         const controle = await demarrerCorrection({
             video, calque,
@@ -66,15 +84,20 @@ boutonCamera.addEventListener("click", async () => {
             obtenirPosture: () => postureEnCours(),
             surResultats: recevoirResultats,
         });
-        if (!(await payerSeanceCamera(controle, statut))) {
+        if (!cameraPayee && !(await payerSeanceCamera(controle, statut))) {
             boutonCamera.disabled = false;
             return;
         }
-        boutonCamera.hidden = true;
+        cameraPayee = true;
+        controleCamera = controle;
+        boutonCamera.disabled = false;
+        boutonCamera.textContent = "Turn off camera";
+        const note = document.querySelector(".note-cout-camera");
+        if (note) note.remove(); // déjà payé pour cette page
         document.querySelector(".cadre-camera").classList.add("allumee");
     } catch (erreur) {
         console.error(erreur);
-        statut.textContent = "Oops, something went wrong: " + erreur.message;
+        statut.textContent = messageErreurCamera(erreur);
         boutonCamera.disabled = false;
     }
 });

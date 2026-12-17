@@ -40,12 +40,12 @@
     </main>
 
     <!-- La fenêtre de création (une « dialog » s'affiche par-dessus la page) -->
-    <dialog id="fenetre-creation" class="fenetre">
-        <h2>New flow</h2>
+    <dialog id="fenetre-creation" class="fenetre" aria-labelledby="titre-creation">
+        <h2 id="titre-creation">New flow</h2>
 
         <!-- Le nom du flow, en haut : on le voit quel que soit l'onglet -->
         <label for="nom-flow">Flow name</label>
-        <input id="nom-flow" class="recherche champ-nom-flow" type="text" placeholder="My morning flow">
+        <input id="nom-flow" class="recherche champ-nom-flow" type="text" placeholder="My morning flow" maxlength="80">
 
         <div class="onglets">
             <button class="onglet actif" data-onglet="choisir">Pick poses</button>
@@ -54,7 +54,7 @@
 
         <!-- Onglet 1 : choisir les postures dans la bibliothèque -->
         <section id="panneau-choisir" class="panneau">
-            <input id="recherche-creation" class="recherche" type="search" placeholder="Search a pose…">
+            <input id="recherche-creation" class="recherche" type="search" placeholder="Search a pose…" aria-label="Search a pose">
             <div class="ligne-aide-creation">
                 <p class="compteur aide-creation">Click a pose to add it, or drag it to the right place in your flow.</p>
                 <a id="lien-bibliotheque" class="bouton-secondaire petit" href="index.html?pour=flow">📚 Browse full library</a>
@@ -77,7 +77,7 @@
             <h3>Flow advice</h3>
             <ul id="liste-conseils-flow" class="liste-conseils-flow"></ul>
         </section>
-        <p id="message-creation" class="compteur"></p>
+        <p id="message-creation" class="compteur" role="status"></p>
 
         <div class="commandes">
             <button id="bouton-annuler" class="bouton-secondaire">Cancel</button>
@@ -103,6 +103,7 @@
     <!-- Les listes déroulantes à nos couleurs (version 22) -->
     <script src="listes.js"></script>
     <script src="flows.js"></script>
+    <script src="recherche.js"></script>
     <script src="conseils-flow.js"></script>
     <script src="fiche-posture.js"></script>
     <script src="ia-regles.js"></script>

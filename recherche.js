@@ -66,10 +66,20 @@ function motCorrespond(mot, texte) {
 function rechercherPostures(postures, texte) {
     const mots = motsRecherche(texte);
     if (mots.length === 0) return postures;
+    // Version 30 : les postures qui ont un de ces mots dans leur nom d'abord, et celles à risque
+    // en dernier. Un besoin (« sleep », « back ») n'est pas un nom : sinon « sleep » montrait
+    // d'abord Yogi's Sleep, une posture extrême. (sort garde l'ordre des autres.)
+    const motsDeNom = mots.filter((mot) => !SYNONYMES_RECHERCHE[mot]);
+    const rang = (posture) => {
+        const nom = normaliserTexte(posture.nom + " " + posture.nomSanskrit);
+        if (motsDeNom.some((mot) => nom.includes(mot))) return 0;
+        return estARisque(posture) ? 2 : 1;
+    };
+    const trier = (liste) => [...liste].sort((a, b) => rang(a) - rang(b));
     const textes = postures.map(texteRecherchePosture);
     const tous = postures.filter((posture, i) => mots.every((mot) => motCorrespond(mot, textes[i])));
-    if (tous.length > 0 || mots.length === 1) return tous;
-    return postures.filter((posture, i) => mots.some((mot) => motCorrespond(mot, textes[i])));
+    if (tous.length > 0 || mots.length === 1) return trier(tous);
+    return trier(postures.filter((posture, i) => mots.some((mot) => motCorrespond(mot, textes[i]))));
 }
 
 // Le nombre de lettres à changer pour passer d'un mot à l'autre (« distance d'édition »).

@@ -346,7 +346,8 @@ function planDeDepart(flows, reponses) {
 // Version 21 : sans les postures qui touchent une zone à ménager (s'il en reste).
 function postureDuJour(postures, maintenant, niveau = "Beginner", zones = []) {
     const niveauMax = Math.max(0, NIVEAUX.indexOf(niveau));
-    const permises = postures.filter((p) => NIVEAUX.indexOf(p.niveau) <= niveauMax && p.id !== "samasthiti" && p.id !== "savasana");
+    const permises = postures.filter((p) => NIVEAUX.indexOf(p.niveau) <= niveauMax && p.id !== "samasthiti" && p.id !== "savasana" &&
+        !estARisque(p)); // jamais une posture à risque (version 29)
     const douces = permises.filter((p) => zonesAMenagerPour(p, zones).length === 0);
     const candidates = douces.length > 0 ? douces : permises;
     if (candidates.length === 0) return null;

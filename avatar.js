@@ -168,7 +168,7 @@ function melangerPostures(avatarDepart, avatarArrivee, t) {
 // --- Le dessin du personnage (version 23, demande de Kevin) ---
 // Une femme ou un homme en 2D, habillés pour le yoga : peau, cheveux, visage,
 // haut, legging ou pantalon, mains et pieds. Le personnage est calculé à partir
-// des mêmes articulations que l'ancien pantin : les 183 postures, l'animation,
+// des mêmes articulations que l'ancien pantin : toutes les postures, l'animation,
 // le côté gauche et les zones travaillées marchent sans rien changer aux données.
 // Les couleurs sont des variables (--peau, --haut, --bas, --cheveux) dans style.css.
 

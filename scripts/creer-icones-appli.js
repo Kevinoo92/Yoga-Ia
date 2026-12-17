@@ -22,8 +22,8 @@ function dessinerLogo(largeur, hauteur, rayon, fond) {
                 for (let s = 0; s < N * N; s++) {
                     const x = px + ((s % N) + 0.5) / N - largeur / 2;
                     const y = py + (Math.floor(s / N) + 0.5) / N - hauteur / 2;
-                    // Le logo tient dans un rond de 36 autour du point (51, 50) de son dessin.
-                    const couleur = couleurLogo(51 + (x / rayon) * 36, 50 + (y / rayon) * 36);
+                    // Le logo tient dans un rond de 39 autour du point (50, 50) de son dessin.
+                    const couleur = couleurLogo(50 + (x / rayon) * 39, 50 + (y / rayon) * 39);
                     if (couleur) { touches++; somme = somme.map((v, c) => v + couleur[c]); }
                 }
             }

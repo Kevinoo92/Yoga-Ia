@@ -121,6 +121,13 @@ function conseilsPourFlow(etapes, niveau = "Intermediate") {
         conseils.push({ type: "attention", texte: "Many advanced poses: keep this flow for experienced practitioners, or swap some for easier ones." });
     }
 
+    // Règle 11 (version 29) : les postures à risque.
+    const aRisque = [...new Set(postures.filter((p) => estARisque(p)).map((p) => p.nom))];
+    if (aRisque.length > 0) {
+        conseils.push({ type: "attention", texte: "⚠️ High-risk pose" + (aRisque.length > 1 ? "s" : "") + " in your flow: " +
+            aRisque.join(", ") + ". Only with a teacher's training and a good warm-up." });
+    }
+
     // Règle 8 : la durée totale.
     const minutes = dureeFlow({ etapes }) / 60;
     if (indexPratique.length >= 3 && minutes < 1) {

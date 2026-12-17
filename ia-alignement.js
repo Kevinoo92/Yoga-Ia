@@ -76,6 +76,7 @@ function creerBilanIA(zone, posture) {
     const bouton = document.createElement("button");
     bouton.type = "button";
     bouton.className = "bouton-principal";
+    bouton.hidden = true; // montré par mettreAJour(), une fois qu'on sait si la personne est connectée
     const message = document.createElement("p");
     message.className = "message-connexion";
     message.setAttribute("aria-live", "polite");
@@ -206,6 +207,10 @@ function creerBilanIA(zone, posture) {
                 angles,
                 regles: resultats.map((r) => ({ mesure: r.regle.mesure, angle: r.angle, statut: r.statut })),
             });
+        },
+        cameraEteinte() {
+            camera = false;
+            mettreAJour();
         },
         cameraPrete() {
             camera = true;
