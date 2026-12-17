@@ -37,12 +37,22 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle # garde les outils téléchargés : les essais suivants vont plus vite
       - name: Préparer les pages de l'appli
         working-directory: appli
         run: npm ci && npm run preparer
       - name: Fabriquer l'appli Android
         working-directory: appli/android
-        run: ./gradlew assembleDebug --no-daemon
+        # Maven Central (où Gradle prend ses outils) refuse parfois : « 429 Too Many Requests ».
+        # Dans ce cas seulement, on attend puis on réessaie (3 essais). Une vraie erreur arrête tout.
+        run: |
+          set -o pipefail
+          for essai in 1 2 3; do
+            if ./gradlew assembleDebug --no-daemon 2>&1 | tee construction.log; then exit 0; fi
+            if [ "$essai" = 3 ] || ! grep -qE "status code (429|5[0-9][0-9])" construction.log; then exit 1; fi
+            echo "Téléchargement refusé : nouvel essai dans $((essai * 2)) minutes."
+            sleep $((essai * 120))
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: yogia-android-essai
