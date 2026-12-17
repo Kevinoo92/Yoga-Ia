@@ -1,4 +1,4 @@
-// Prépare la version en ligne de Yogia : copie seulement les fichiers de
+// Prépare la version en ligne de YogaVela : copie seulement les fichiers de
 // l'appli dans le dossier « dist/ », que Netlify publie (voir netlify.toml).
 //
 // Pourquoi ? Pour ne pas mettre en ligne ce qui ne sert qu'à nous : les tests,

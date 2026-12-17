@@ -12,13 +12,13 @@
 // Nos offres et leur identifiant dans App Store Connect ET Google Play (les mêmes des deux
 // côtés). ⚠️ Un identifiant déjà créé dans un magasin ne peut plus être changé ni réutilisé.
 const PRODUITS_MAGASIN = {
-    "premium-annuel": { produit: "yogia_premium_annual", type: "abonnement" },
-    "premium-mensuel": { produit: "yogia_premium_monthly", type: "abonnement" },
-    "credits-10": { produit: "yogia_credits_10", type: "credits", credits: 10 },
-    "credits-30": { produit: "yogia_credits_30", type: "credits", credits: 30 },
+    "premium-annuel": { produit: "yogavela_premium_annual", type: "abonnement" },
+    "premium-mensuel": { produit: "yogavela_premium_monthly", type: "abonnement" },
+    "credits-10": { produit: "yogavela_credits_10", type: "credits", credits: 10 },
+    "credits-30": { produit: "yogavela_credits_30", type: "credits", credits: 30 },
 };
 
-// Google ajoute la formule de base après « : » (« yogia_premium_annual:annual »).
+// Google ajoute la formule de base après « : » (« yogavela_premium_annual:annual »).
 function offreDuProduit(idProduit) {
     const id = String(idProduit || "").split(":")[0];
     return Object.keys(PRODUITS_MAGASIN).find((offre) => PRODUITS_MAGASIN[offre].produit === id) || null;
@@ -41,7 +41,7 @@ const RAISONS_ARRET_IMMEDIAT = ["CUSTOMER_SUPPORT", "DEVELOPER_INITIATED"];
 // - « credits »     : ajouter (ou retirer, après un remboursement) des crédits ;
 // - « premium »     : Premium jusqu'à une date (jamais raccourci par ce message) ;
 // - « fin »         : Premium s'arrête tout de suite (remboursement) ;
-// - « transfert »   : l'abonnement passe d'un compte Yogia à un autre (« Restore purchases ») ;
+// - « transfert »   : l'abonnement passe d'un compte YogaVela à un autre (« Restore purchases ») ;
 // - « rien »        : rien à faire (la raison est dans « pourquoi »).
 // accepterTest : les achats d'essai (TestFlight, testeurs Google) comptent-ils ?
 function actionRevenueCat(evenement, accepterTest) {

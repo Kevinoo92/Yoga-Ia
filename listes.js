@@ -1,4 +1,4 @@
-// Les listes déroulantes de Yogia (version 22, demande de Kevin : les listes du
+// Les listes déroulantes de YogaVela (version 22, demande de Kevin : les listes du
 // navigateur, grises et carrées, « ne sont pas très belles »).
 //
 // Chaque <select> de l'appli reçoit un bouton et une liste à nos couleurs. Le <select>

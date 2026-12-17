@@ -1,4 +1,4 @@
-// La bannière en haut de chaque page : le nom Yogia à gauche, le menu,
+// La bannière en haut de chaque page : le nom YogaVela à gauche, le menu,
 // et la connexion à droite. Elle est fabriquée ici une seule fois,
 // au lieu d'être recopiée dans chaque fichier HTML.
 
@@ -55,9 +55,7 @@ function construireEntete() {
     // À gauche : le logo et le nom
     const marque = creerElement("a", "marque");
     marque.href = "accueil.html";
-    const logo = creerElement("span", "logo", "◎");
-    logo.setAttribute("aria-hidden", "true");
-    marque.append(logo, document.createTextNode("Yogia"));
+    marque.append(creerLogo(), document.createTextNode("YogaVela"));
 
     // Au milieu : le menu. On repère la page actuelle grâce à l'adresse.
     let pageActuelle = window.location.pathname.split("/").pop() || "accueil.html";
@@ -79,6 +77,8 @@ function construireEntete() {
     document.body.append(construireOngletsMobile(pageActuelle));
     // Le pied de page : confidentialité, conditions et numéro de version.
     document.body.append(construirePiedDePage());
+    // Le bateau, les vagues et le soleil (ou la lune) des en-têtes : decor.js.
+    decorerEntetes();
 }
 
 // --- Le pied de page, commun à toutes les pages ---
@@ -124,7 +124,7 @@ function creerZoneCompte() {
     boutonExport.addEventListener("click", async () => {
         boutonExport.disabled = true;
         try {
-            await telechargerJson("yogia-my-data.json", await exporterMesDonnees());
+            await telechargerJson("yogavela-my-data.json", await exporterMesDonnees());
         } catch (erreur) {
             alert(erreur.message);
         }
@@ -156,7 +156,7 @@ function creerZoneCompte() {
 }
 
 // Quand on se connecte ou se déconnecte (même dans un autre onglet), on refait la zone du compte.
-window.addEventListener("yogia:compte", () => {
+window.addEventListener("yogavela:compte", () => {
     const ancienne = document.querySelector(".banniere .zone-compte");
     if (ancienne) ancienne.replaceWith(creerZoneCompte());
 });
@@ -245,7 +245,7 @@ function creerBoutonsExternes(message) {
 // Trois modes : « Log in », « Create account », et « Forgot password ».
 
 function ouvrirConnexion(modeDeDepart = "connexion") {
-    const fenetre = creerFenetre("Welcome to Yogia");
+    const fenetre = creerFenetre("Welcome to YogaVela");
 
     const onglets = creerElement("div", "onglets");
     const ongletConnexion = creerElement("button", "onglet", "Log in");
@@ -376,7 +376,7 @@ function ouvrirNouveauMotDePasse() {
     fenetre.showModal();
 }
 
-window.addEventListener("yogia:nouveau-mot-de-passe", ouvrirNouveauMotDePasse);
+window.addEventListener("yogavela:nouveau-mot-de-passe", ouvrirNouveauMotDePasse);
 
 // --- « Delete my account » : la fenêtre de confirmation ---
 // Une confirmation forte : on propose d'abord d'exporter ses données, puis il
@@ -385,7 +385,7 @@ window.addEventListener("yogia:nouveau-mot-de-passe", ouvrirNouveauMotDePasse);
 function ouvrirSuppressionCompte() {
     const fenetre = creerFenetre("Delete my account", "fenetre-suppression");
     const explication = creerElement("p", "",
-        "This permanently deletes your Yogia account, your flows and your session history. It can't be undone.");
+        "This permanently deletes your YogaVela account, your flows and your session history. It can't be undone.");
     const message = creerElement("p", "message-connexion");
     message.setAttribute("role", "status");
 
@@ -393,7 +393,7 @@ function ouvrirSuppressionCompte() {
     exporter.type = "button";
     exporter.addEventListener("click", async () => {
         try {
-            await telechargerJson("yogia-my-data.json", await exporterMesDonnees());
+            await telechargerJson("yogavela-my-data.json", await exporterMesDonnees());
             afficherMessage(message, "info", dansAppli() ? "Your data file is ready." : "Your data file has been downloaded.");
         } catch (erreur) {
             afficherMessage(message, "erreur", erreur.message);

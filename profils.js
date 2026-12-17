@@ -55,7 +55,7 @@ function emailValide(email) {
 // --- Le client Supabase ---
 
 // « window.supabase » vient de la bibliothèque chargée depuis jsDelivr. Si elle
-// n'a pas pu se charger (pas d'internet), Yogia marche quand même, en invité.
+// n'a pas pu se charger (pas d'internet), YogaVela marche quand même, en invité.
 let clientSupabase = null;
 if (window.supabase && typeof SUPABASE_URL === "string") {
     clientSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_CLE_PUBLIQUE, {
@@ -91,7 +91,7 @@ function memoriserCompte(profil) {
     const avant = profilActuel();
     if (profil) ecrireStockage(CLE_COMPTE, profil); else effacerStockage(CLE_COMPTE);
     const change = (avant && avant.id) !== (profil && profil.id) || (avant && avant.nom) !== (profil && profil.nom);
-    if (change) window.dispatchEvent(new CustomEvent("yogia:compte", { detail: profil }));
+    if (change) window.dispatchEvent(new CustomEvent("yogavela:compte", { detail: profil }));
 }
 
 // La vérification auprès de Supabase, faite une fois au chargement de la page.
@@ -119,7 +119,7 @@ if (clientSupabase) {
     clientSupabase.auth.onAuthStateChange((evenement, session) => {
         if (evenement === "PASSWORD_RECOVERY") {
             // La personne revient du lien « mot de passe oublié » : entete.js ouvre la fenêtre.
-            window.dispatchEvent(new CustomEvent("yogia:nouveau-mot-de-passe"));
+            window.dispatchEvent(new CustomEvent("yogavela:nouveau-mot-de-passe"));
         }
         const profil = profilDepuisUtilisateur(session && session.user);
         promesseCompte = Promise.resolve(profil);
@@ -142,11 +142,11 @@ function traduireErreur(erreur) {
     if (/already registered|already been registered/i.test(texte)) return "An account already uses this email: log in instead.";
     if (/rate limit|too many|security purposes/i.test(texte)) return "Too many attempts. Please wait a few minutes and try again.";
     if (/password/i.test(texte) && /(short|weak|characters)/i.test(texte)) return "Choose a longer password (at least " + LONGUEUR_MINIMUM_MOT_DE_PASSE + " characters).";
-    if (/fetch|network|failed to/i.test(texte)) return "Can't reach Yogia's servers. Check your internet connection.";
+    if (/fetch|network|failed to/i.test(texte)) return "Can't reach YogaVela's servers. Check your internet connection.";
     return "Something went wrong: " + texte;
 }
 
-const SANS_SERVICE = { ok: false, erreur: "Can't reach Yogia's servers. Check your internet connection." };
+const SANS_SERVICE = { ok: false, erreur: "Can't reach YogaVela's servers. Check your internet connection." };
 
 // --- Inscription, connexion, mot de passe ---
 // Chaque fonction renvoie { ok: true, ... } ou { ok: false, erreur }.
@@ -181,7 +181,7 @@ async function connecterAvecEmail(email, motDePasse) {
 
 // --- Connexion avec Google ---
 // La personne part sur la page de Google, choisit son compte, puis revient sur
-// Yogia : supabase-js lit alors la connexion dans l'adresse (detectSessionInUrl).
+// YogaVela : supabase-js lit alors la connexion dans l'adresse (detectSessionInUrl).
 // Le « Client Secret » de Google n'est jamais ici : il est rangé dans Supabase.
 
 // Google est-il activé dans Supabase ? (Sinon, Supabase afficherait une page d'erreur brute.)
@@ -494,7 +494,7 @@ async function supprimerMonCompte() {
 async function exporterMesDonnees() {
     const profil = await utilisateurConnecte();
     return {
-        application: "Yogia",
+        application: "YogaVela",
         exportedAt: new Date().toISOString(),
         account: profil ? { email: profil.email, name: profil.nom } : null,
         flows: await lireMesFlows(),

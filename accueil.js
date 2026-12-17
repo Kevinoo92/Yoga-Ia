@@ -1,4 +1,4 @@
-// La page « Today » (version 19) : la page d'accueil de Yogia.
+// La page « Today » (version 19) : la page d'accueil de YogaVela.
 // Le bonjour et la série, la séance
 // conseillée, la posture du jour et les programmes sur plusieurs jours.
 // Les règles (quoi proposer) sont dans accueil-regles.js, testées.
@@ -97,7 +97,7 @@ function afficherProgrammes() {
     const zone = document.getElementById("programmes");
     const donnees = lireProgrammes();
     const maintenant = new Date();
-    // Le plan personnel d'abord, puis les programmes de Yogia.
+    // Le plan personnel d'abord, puis les programmes de YogaVela.
     const programmes = donnees.plan ? [donnees.plan, ...PROGRAMMES] : PROGRAMMES;
     zone.replaceChildren(...programmes.map((programme) => {
         const suivi = donnees.suivis[programme.id] || null;
@@ -212,7 +212,7 @@ function ouvrirQuestionnaireSiPremiereFois() {
 }
 
 // À la connexion ou déconnexion, les réponses et programmes changent de personne.
-window.addEventListener("yogia:compte", () => {
+window.addEventListener("yogavela:compte", () => {
     if (ouvrirQuestionnaireSiPremiereFois()) return;
     afficherBonjour();
     afficherPropositions();

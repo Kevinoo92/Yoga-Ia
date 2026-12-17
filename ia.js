@@ -69,7 +69,7 @@ function construirePanneauIA(panneau, remplirBrouillon) {
 
     const intro = document.createElement("p");
     intro.className = "compteur";
-    intro.textContent = "Describe the flow you'd like. The AI builds it from Yogia's poses, with tips. You can still edit it before saving.";
+    intro.textContent = "Describe the flow you'd like. The AI builds it from YogaVela's poses, with tips. You can still edit it before saving.";
 
     const etiquette = document.createElement("label");
     etiquette.htmlFor = "demande-ia";

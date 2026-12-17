@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Yogia</string>
+        <string>YogaVela</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -24,17 +24,17 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.karmaandco.yogia</string>
+			<string>com.karmaandco.yogavela</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.karmaandco.yogia</string>
+				<string>com.karmaandco.yogavela</string>
 			</array>
 		</dict>
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>Yogia uses the camera to check your alignment during yoga poses. The video is analysed on your device and never leaves it.</string>
+	<string>YogaVela uses the camera to check your alignment during yoga poses. The video is analysed on your device and never leaves it.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

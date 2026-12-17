@@ -1,5 +1,5 @@
 /* ==========================================================
-   Yogia : la feuille de style
+   YogaVela : la feuille de style
    Organisation : 1. réglages communs  2. bannière  3. éléments
    réutilisables (boutons, cartes…)  4. une section par page.
    ========================================================== */
@@ -1271,7 +1271,7 @@ button:disabled {
 }
 
 /* Version 23 (revue mobile) : plus de « position: relative » ici. Elle remplaçait la
-   position fixe de la fenêtre ouverte : sur téléphone, la feuille « Unlock Yogia » (longue)
+   position fixe de la fenêtre ouverte : sur téléphone, la feuille « Unlock YogaVela » (longue)
    sortait par le haut de l'écran. Une fenêtre ouverte sert déjà de repère à la croix. */
 
 .bouton-fermer {
@@ -2079,7 +2079,7 @@ button:disabled {
     z-index: 1;
 }
 
-/* Des cercles concentriques, comme des ronds dans l'eau (et comme le logo ◎) */
+/* Une première décoration (devenue la vague du fond en version 27, voir la fin du fichier) */
 .entete-page::before {
     content: "";
     position: absolute;
@@ -2254,7 +2254,7 @@ button:disabled {
 }
 
 /* ==========================================================
-   Version 10 : Yogia comme une appli mobile
+   Version 10 : YogaVela comme une appli mobile
    Sous 700 px de large (un téléphone), l'interface change :
    une barre d'onglets en bas, des cartes en 2 colonnes,
    des fenêtres qui montent du bas, de gros boutons.
@@ -2587,7 +2587,7 @@ html {
     }
 }
 
-/* Quand Yogia est ouverte depuis l'écran d'accueil (sans la barre du navigateur) */
+/* Quand YogaVela est ouverte depuis l'écran d'accueil (sans la barre du navigateur) */
 @media (display-mode: standalone) {
     body {
         overscroll-behavior-y: none; /* pas d'effet « élastique » qui fait bouger toute l'appli */
@@ -2654,7 +2654,7 @@ html {
     font-weight: 600;
 }
 
-/* Le bandeau « A new version of Yogia is available » */
+/* Le bandeau « A new version of YogaVela is available » */
 .bandeau-mise-a-jour {
     position: fixed;
     left: 50%;
@@ -4511,7 +4511,7 @@ body.savasana-ouvert {
 }
 
 /* ==========================================================
-   Version 22 : les crédits et l'écran « Unlock Yogia » (credits.js)
+   Version 22 : les crédits et l'écran « Unlock YogaVela » (credits.js)
    ========================================================== */
 .pastille-credits {
     align-self: center;
@@ -5444,4 +5444,438 @@ body.savasana-ouvert {
     background-color: var(--couleur-accent-clair);
     color: var(--couleur-texte);
     font-style: italic;
+}
+
+/* ==========================================================
+   Version 27 : YogaVela, « vela » = la voile
+   Un ciel et des vagues derrière la page, un bateau dans les en-têtes (les couleurs
+   suivent l'heure), des boutons en relief avec des ronds dans l'eau (decor.js),
+   des cartes plus douces. Tout est décoratif et s'arrête avec « moins d'animations ».
+   ========================================================== */
+
+:root {
+    --couleur-accent-profond: #265a6b;     /* le bas du dégradé des boutons (blanc dessus : 7,6:1) */
+    --couleur-soir: #8a6a9e;
+    --couleur-nuit: #3f5f95;
+    --couleur-soleil: #f3b48f;
+    --couleur-lune: #8fa6cf;
+    --couleur-voile-claire: #ffffff;
+    --couleur-reflet: rgba(255, 255, 255, 0.22); /* le bord éclairé des boutons */
+    --couleur-voile-peche: #f2c0ab;
+    --ombre-bouton: 0 4px 12px color-mix(in srgb, var(--couleur-accent) 28%, transparent);
+    --ombre: 0 1px 2px rgba(31, 52, 55, 0.05), 0 6px 18px rgba(31, 52, 55, 0.07);
+    --ombre-survol: 0 2px 4px rgba(31, 52, 55, 0.06), 0 14px 32px rgba(31, 52, 55, 0.14);
+    --arrondi: 18px;
+    /* Les lettres arrondies d'Apple, sinon la police habituelle (rien à télécharger) */
+    --police-titres: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    /* Une vague longue de 240 px, qui se répète sans raccord (elle sert de pochoir) */
+    --dessin-vague: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 60' preserveAspectRatio='none'%3E%3Cpath d='M0 18C40 2 80 2 120 18S200 34 240 18V60H0Z'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --couleur-accent-profond: #9ad6cd;
+        --couleur-soleil: #d99a78;
+        --couleur-lune: #b9c8e6;
+        --couleur-voile-claire: #d5e6e6;
+        --couleur-voile-peche: #c99582;
+        --ombre-bouton: 0 4px 12px rgba(0, 0, 0, 0.35);
+        --ombre: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 18px rgba(0, 0, 0, 0.25);
+        --ombre-survol: 0 2px 4px rgba(0, 0, 0, 0.3), 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+}
+
+h1,
+h2,
+h3,
+.marque,
+.bouton-principal,
+.bouton-secondaire {
+    font-family: var(--police-titres);
+}
+
+/* ----- Le fond de la page : une lueur dans le ciel, des vagues en bas ----- */
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+body::before {
+    top: 0;
+    bottom: 0;
+    background:
+        radial-gradient(60vw 420px at 100% 0, color-mix(in srgb, var(--couleur-touche) 26%, transparent), transparent 70%),
+        radial-gradient(70vw 520px at 0 30%, color-mix(in srgb, var(--couleur-accent) 13%, transparent), transparent 70%);
+}
+
+body::after {
+    bottom: 0;
+    height: 130px;
+    background:
+        linear-gradient(color-mix(in srgb, var(--couleur-accent) 16%, transparent), color-mix(in srgb, var(--couleur-accent) 5%, transparent));
+    -webkit-mask: var(--dessin-vague) repeat-x 0 100% / 480px 130px;
+    mask: var(--dessin-vague) repeat-x 0 100% / 480px 130px;
+}
+
+/* ----- Les en-têtes : le ciel suit l'heure (data-moment, écrit par decor.js) ----- */
+
+:root {
+    --ciel-gauche: var(--couleur-accent-clair);
+    --ciel-droite: var(--couleur-touche-claire);
+}
+
+:root[data-moment="matin"] {
+    --ciel-droite: color-mix(in srgb, var(--couleur-soleil) 34%, var(--couleur-carte));
+}
+
+:root[data-moment="soir"] {
+    --ciel-gauche: color-mix(in srgb, var(--couleur-soir) 16%, var(--couleur-carte));
+    --ciel-droite: color-mix(in srgb, var(--couleur-soleil) 42%, var(--couleur-carte));
+}
+
+:root[data-moment="nuit"] {
+    --ciel-gauche: color-mix(in srgb, var(--couleur-accent) 12%, var(--couleur-carte));
+    --ciel-droite: color-mix(in srgb, var(--couleur-nuit) 22%, var(--couleur-carte));
+}
+
+.entete-page {
+    min-height: 136px;
+    border: none;
+    border-radius: 24px;
+    background: linear-gradient(115deg, var(--ciel-gauche) 20%, var(--ciel-droite));
+    box-shadow: var(--ombre);
+}
+
+/* Deux vagues : une derrière le bateau, une devant */
+.entete-page::before,
+.entete-page::after {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    border-radius: 0;
+    background: none;
+    -webkit-mask: var(--dessin-vague) repeat-x 0 100% / 240px 100%;
+    mask: var(--dessin-vague) repeat-x 0 100% / 240px 100%;
+}
+
+.entete-page::before {
+    height: 38px;
+    background-color: color-mix(in srgb, var(--couleur-accent) 20%, transparent);
+    -webkit-mask-position: 90px 100%;
+    mask-position: 90px 100%;
+}
+
+.entete-page::after {
+    height: 26px;
+    background-color: color-mix(in srgb, var(--couleur-accent) 34%, var(--ciel-gauche));
+}
+
+.entete-page > .decor-entete {
+    position: absolute;
+    z-index: 0;
+    right: 12px;
+    bottom: 4px;
+    height: 132px;
+    pointer-events: none;
+}
+
+.decor-entete svg {
+    display: block;
+    height: 100%;
+    overflow: visible;
+}
+
+.decor-entete .halo { fill: var(--couleur-soleil); opacity: 0.22; }
+.decor-entete .soleil { fill: var(--couleur-soleil); opacity: 0.85; }
+.decor-entete .lune { display: none; fill: var(--couleur-lune); }
+.decor-entete .grande-voile { fill: var(--couleur-voile-claire); }
+.decor-entete .petite-voile { fill: var(--couleur-voile-peche); }
+.decor-entete .coque { fill: var(--couleur-accent); }
+
+.decor-entete .mat,
+.decor-entete .oiseaux {
+    fill: none;
+    stroke: var(--couleur-accent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+}
+
+.decor-entete .oiseaux {
+    stroke-width: 2;
+    opacity: 0.45;
+}
+
+:root[data-moment="nuit"] .decor-entete .soleil,
+:root[data-moment="nuit"] .decor-entete .oiseaux { display: none; }
+:root[data-moment="nuit"] .decor-entete .halo { fill: var(--couleur-lune); }
+:root[data-moment="nuit"] .decor-entete .lune { display: block; }
+
+/* Le bateau se balance doucement */
+.decor-entete .bateau {
+    transform-origin: 153px 124px;
+    animation: balancer 6s ease-in-out infinite;
+}
+
+@keyframes balancer {
+    0%, 100% { transform: rotate(-2.5deg) translateY(0); }
+    50% { transform: rotate(2.5deg) translateY(2px); }
+}
+
+/* Flows a ses boutons à droite : le bateau passe à leur gauche */
+.titre-page.entete-page:has(.bouton-creer) > .decor-entete {
+    right: 330px;
+}
+
+/* Un texte un peu plus foncé qu'ailleurs : il reste lisible sur tous les ciels */
+.entete-page .accroche {
+    color: color-mix(in srgb, var(--couleur-texte) 50%, var(--couleur-texte-doux));
+}
+
+/* ----- Le logo : la voile ----- */
+
+.logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--couleur-accent-profond), color-mix(in srgb, var(--couleur-accent) 78%, var(--couleur-touche)));
+    box-shadow: var(--ombre-bouton);
+}
+
+.logo svg {
+    width: 100%;
+    height: 100%;
+}
+
+.logo .voile-avant { fill: var(--couleur-sur-accent); }
+.logo .voile-arriere { fill: color-mix(in srgb, var(--couleur-touche) 65%, var(--couleur-sur-accent)); }
+
+.logo .vague-logo {
+    fill: none;
+    stroke: var(--couleur-sur-accent);
+    stroke-width: 5;
+    stroke-linecap: round;
+}
+
+/* Au survol, la voile prend le vent (avant : le rond tournait) */
+.marque:hover .logo {
+    transform: rotate(-8deg);
+}
+
+/* ----- Les boutons : un dégradé, un peu de relief, et des ronds dans l'eau ----- */
+
+.bouton-principal,
+.bouton-secondaire,
+.puce,
+.menu a {
+    position: relative;
+}
+
+.bouton-principal,
+.bouton-secondaire {
+    font-weight: 600;
+}
+
+.bouton-principal {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--couleur-accent), var(--couleur-accent-profond)) border-box;
+    box-shadow: var(--ombre-bouton), inset 0 1px 0 var(--couleur-reflet);
+}
+
+.bouton-principal:hover {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--couleur-accent-fonce), var(--couleur-accent-profond)) border-box;
+    box-shadow: var(--ombre-survol), inset 0 1px 0 var(--couleur-reflet);
+}
+
+.bouton-secondaire {
+    border-color: color-mix(in srgb, var(--couleur-accent) 38%, var(--couleur-carte));
+}
+
+.bouton-secondaire:hover,
+.bouton-secondaire.actif {
+    border-color: var(--couleur-accent);
+}
+
+.puce {
+    border-color: color-mix(in srgb, var(--couleur-accent) 38%, var(--couleur-carte));
+}
+
+.puce.active,
+.puce[aria-pressed="true"],
+.menu a.actif {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--couleur-accent), var(--couleur-accent-profond)) border-box;
+    color: var(--couleur-sur-accent);
+}
+
+/* L'onde (decor.js) : elle part du doigt et s'efface */
+.bassin-onde {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.onde {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, transparent 35%, color-mix(in srgb, currentColor 34%, transparent) 60%, transparent 70%);
+    animation: onde 0.6s ease-out forwards;
+}
+
+@keyframes onde {
+    from { transform: scale(0); opacity: 1; }
+    to { transform: scale(1); opacity: 0; }
+}
+
+/* ----- Les cartes : un bord très léger, et une lumière derrière les postures ----- */
+
+.carte-posture,
+.carte-dashboard,
+.ligne-flow,
+.filtres {
+    border: 1px solid color-mix(in srgb, var(--couleur-bordure) 65%, transparent);
+}
+
+.carte-posture > .avatar,
+.carte-posture > .avatar-dynamique {
+    border-radius: 14px;
+    background:
+        radial-gradient(circle at 50% 52%, color-mix(in srgb, var(--couleur-touche) 26%, transparent) 0 46px, transparent 47px),
+        linear-gradient(var(--couleur-accent-clair), transparent);
+}
+
+.carte-posture:hover,
+.carte-programme:hover,
+.ligne-flow:hover {
+    border-color: color-mix(in srgb, var(--couleur-accent) 35%, var(--couleur-carte));
+}
+
+/* Les deux styles : une petite vague au bas de la carte */
+.carte-style {
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 20px;
+}
+
+.carte-style::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 14px;
+    background-color: color-mix(in srgb, var(--couleur-accent) 22%, transparent);
+    -webkit-mask: var(--dessin-vague) repeat-x 0 100% / 120px 100%;
+    mask: var(--dessin-vague) repeat-x 0 100% / 120px 100%;
+}
+
+.carte-style.badge-hatha::after {
+    background-color: color-mix(in srgb, var(--couleur-touche) 60%, transparent);
+    -webkit-mask-size: 260px 100%;
+    mask-size: 260px 100%;
+}
+
+/* ----- La caméra éteinte : une mer calme et un viseur, au lieu d'un rectangle vide ----- */
+
+.cadre-camera {
+    border-radius: var(--arrondi);
+    background: linear-gradient(var(--scene-mer-ciel-haut), var(--scene-mer-ciel-bas) 72%, var(--scene-eau-nuit) 72%);
+}
+
+.cadre-camera::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--scene-texte);
+    opacity: 0.75;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 26V12Q8 8 12 8H26M74 8H88Q92 8 92 12V26M92 74V88Q92 92 88 92H74M26 92H12Q8 92 8 88V74'/%3E%3Cpath d='M30 40H39L43 34H57L61 40H70Q73 40 73 43V64Q73 67 70 67H30Q27 67 27 64V43Q27 40 30 40Z'/%3E%3Ccircle cx='50' cy='53' r='8'/%3E%3C/svg%3E") no-repeat center / auto 44%;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 26V12Q8 8 12 8H26M74 8H88Q92 8 92 12V26M92 74V88Q92 92 88 92H74M26 92H12Q8 92 8 88V74'/%3E%3Cpath d='M30 40H39L43 34H57L61 40H70Q73 40 73 43V64Q73 67 70 67H30Q27 67 27 64V43Q27 40 30 40Z'/%3E%3Ccircle cx='50' cy='53' r='8'/%3E%3C/svg%3E") no-repeat center / auto 44%;
+}
+
+@media (max-width: 700px) {
+    .logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+    }
+
+    .entete-page {
+        min-height: 112px;
+        padding-bottom: 32px; /* le texte reste au-dessus de l'eau */
+        border-radius: 20px;
+    }
+
+    .entete-page::before { height: 28px; }
+    .entete-page::after { height: 18px; }
+
+    .entete-page > .decor-entete {
+        right: -22px;
+        bottom: 6px;
+        height: 100px;
+    }
+
+    /* Le texte laisse la place au bateau */
+    .entete-page:not(.titre-page) .accroche {
+        max-width: calc(100% - 76px);
+    }
+
+    /* Flows et Practice ont leurs boutons dans l'en-tête : pas de bateau derrière eux,
+       seulement le soleil (ou la lune) en haut */
+    .titre-page.entete-page > .decor-entete,
+    .titre-page.entete-page:has(.bouton-creer) > .decor-entete {
+        top: -4px;
+        right: -8px;
+        bottom: auto;
+    }
+
+    .titre-page.entete-page .bateau,
+    .decor-entete .oiseaux {
+        display: none;
+    }
+
+    .onglet-mobile {
+        position: relative;
+    }
+
+    .onglet-mobile[aria-current="page"] svg {
+        background: linear-gradient(135deg, var(--couleur-accent), var(--couleur-accent-profond));
+        color: var(--couleur-sur-accent);
+        box-shadow: var(--ombre-bouton);
+    }
+
+    /* Les vagues du fond passent au-dessus de la barre d'onglets */
+    body::after {
+        bottom: calc(var(--hauteur-onglets) + env(safe-area-inset-bottom));
+        height: 90px;
+        -webkit-mask-size: 360px 90px;
+        mask-size: 360px 90px;
+    }
+}
+
+/* Sans barre d'onglets (questionnaire, séance en cours) : les vagues touchent le bas */
+body:not(:has(.barre-onglets))::after,
+body.seance-active::after {
+    bottom: 0;
+}
+
+/* Une colonne peut devenir plus étroite que son contenu : rien ne dépasse des petits téléphones */
+.grille-today > * {
+    min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .decor-entete .bateau,
+    .onde {
+        animation: none;
+    }
 }

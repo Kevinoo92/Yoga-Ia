@@ -1,11 +1,11 @@
-// Le « pont » entre Yogia et le téléphone, dans l'appli iPhone / Android (version 24).
+// Le « pont » entre YogaVela et le téléphone, dans l'appli iPhone / Android (version 24).
 //
 // L'appli affiche les mêmes pages que le site. Capacitor leur donne en plus accès aux
 // fonctions du téléphone, par des « plugins ». Ce fichier les réunit dans un seul objet,
 // window.pontAppli. Il n'est ajouté aux pages que par scripts/construire-appli.js : sur le
 // site, window.pontAppli n'existe pas et rien ne change (voir dansAppli, dans config.js).
 
-const ADRESSE_RETOUR_APPLI = "com.karmaandco.yogia://connexion"; // où Google nous renvoie
+const ADRESSE_RETOUR_APPLI = "com.karmaandco.yogavela://connexion"; // où Google nous renvoie
 const CLE_JETON_APPLI = "iaYoga.appli.jeton";                    // l'adresse d'envoi des notifications
 const PAGES_APPLI = ["accueil.html", "index.html", "flow.html", "seance.html", "camera.html", "dashboard.html"];
 
@@ -128,7 +128,7 @@ function creerNotificationsTelephone(plugin, plateforme, disponible) {
     };
 }
 
-// La page à ouvrir quand on touche une notification : seulement une page de Yogia.
+// La page à ouvrir quand on touche une notification : seulement une page de YogaVela.
 function pageDeNotification(url) {
     const page = String(url || "").split("?")[0];
     return PAGES_APPLI.includes(page) ? String(url) : "accueil.html";
@@ -136,7 +136,7 @@ function pageDeNotification(url) {
 
 // --- 4. « Continue with Google » ---
 // Google refuse sa page de connexion à l'intérieur d'une appli : on l'ouvre dans le
-// navigateur du téléphone, qui revient dans Yogia avec un code à usage unique. Ce code ne
+// navigateur du téléphone, qui revient dans YogaVela avec un code à usage unique. Ce code ne
 // sert à rien sans le secret resté dans l'appli (« PKCE »).
 function codeDeRetour(url) {
     if (!String(url || "").startsWith(ADRESSE_RETOUR_APPLI)) return null;
@@ -156,7 +156,7 @@ function creerConnexionGoogle(navigateur, application, creerClient) {
         if (error || !data.session) return { ok: false, erreur: "Google sign-in didn't work. Please try again." };
         const { access_token, refresh_token } = data.session;
         const resultat = await clientSupabase.auth.setSession({ access_token, refresh_token });
-        effacerStockage("yogia-google"); // la session vit dans le client habituel, pas en double
+        effacerStockage("yogavela-google"); // la session vit dans le client habituel, pas en double
         return resultat.error ? { ok: false, erreur: traduireErreur(resultat.error) } : { ok: true };
     }
     return {
@@ -176,7 +176,7 @@ function creerConnexionGoogle(navigateur, application, creerClient) {
                     finir(resultat);
                 };
                 (async () => {
-                    ecoutes.push(await application.addListener("yogia:retour-google", conclure));
+                    ecoutes.push(await application.addListener("yogavela:retour-google", conclure));
                     ecoutes.push(await navigateur.addListener("browserFinished", () => {
                         // Le navigateur s'est fermé : on laisse au retour le temps d'arriver.
                         setTimeout(() => {
@@ -195,7 +195,7 @@ function creerAchats(plugin, cle) {
     const PAS_PRET = { ok: false, nonConfigure: true, erreur: "Purchases aren't open yet in this version of the app." };
     let produits = null; // offre → produit du magasin (avec son prix dans la monnaie de la personne)
 
-    // Les achats sont toujours liés au compte Yogia : c'est lui qui reçoit les crédits.
+    // Les achats sont toujours liés au compte YogaVela : c'est lui qui reçoit les crédits.
     async function preparer(idPersonne) {
         if (!(await plugin.isConfigured()).isConfigured) {
             await plugin.configure({ apiKey: cle, appUserID: idPersonne });
@@ -278,7 +278,7 @@ function creerPontAppli(capacitor, reglages) {
         },
     };
     const google = creerConnexionGoogle(navigateur, relais, () => window.supabase.createClient(SUPABASE_URL, SUPABASE_CLE_PUBLIQUE, {
-        auth: { flowType: "pkce", storageKey: "yogia-google", detectSessionInUrl: false, autoRefreshToken: false },
+        auth: { flowType: "pkce", storageKey: "yogavela-google", detectSessionInUrl: false, autoRefreshToken: false },
     }));
 
     return {
@@ -329,8 +329,8 @@ function creerPontAppli(capacitor, reglages) {
             if (typeof preparerRappelsAppli !== "function") return;
             const profil = await utilisateurConnecte();
             const qui = profil ? profil.id : "invite";
-            if (sessionStorage.getItem("yogia.rappelsSuivis") === qui && (!profil || this.notifications.abonnement())) return;
-            sessionStorage.setItem("yogia.rappelsSuivis", qui);
+            if (sessionStorage.getItem("yogavela.rappelsSuivis") === qui && (!profil || this.notifications.abonnement())) return;
+            sessionStorage.setItem("yogavela.rappelsSuivis", qui);
             await preparerRappelsAppli();
         },
     };

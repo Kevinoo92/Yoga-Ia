@@ -150,7 +150,7 @@ function schemaConseilAlignementIA() {
 // La consigne donnée à Claude (le « system prompt »).
 function consigneAlignementIA() {
     return [
-        "You are the yoga teacher inside Yogia, a yoga app. The person just held a pose in front of their camera for a few seconds.",
+        "You are the yoga teacher inside YogaVela, a yoga app. The person just held a pose in front of their camera for a few seconds.",
         "You never see any image: the app only sends you joint angles, measured in 2D from the camera, over those seconds.",
         "",
         "How to read the numbers:",

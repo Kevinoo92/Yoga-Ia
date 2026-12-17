@@ -97,14 +97,14 @@ function proposerMiseAJour(nouveauServiceWorker) {
     bandeau.setAttribute("role", "status");
     if (typeof bandeau.showPopover === "function") bandeau.popover = "manual";
     const texte = document.createElement("span");
-    texte.textContent = "A new version of Yogia is available.";
+    texte.textContent = "A new version of YogaVela is available.";
     const bouton = document.createElement("button");
     bouton.type = "button";
     bouton.className = "bouton-principal petit";
     bouton.textContent = "Reload";
     bouton.addEventListener("click", () => {
         if (seanceEnCoursSurLaPage()) {
-            texte.textContent = "Yogia will update at the end of your session.";
+            texte.textContent = "YogaVela will update at the end of your session.";
             bouton.hidden = true;
         }
         nouveauServiceWorker.postMessage({ type: "ACTIVER" });
@@ -135,7 +135,7 @@ function afficherEtatReseau() {
         pastille.id = "pastille-hors-ligne";
         pastille.className = "pastille-hors-ligne";
         pastille.textContent = "Offline";
-        pastille.title = "No internet: Yogia works with what is saved on this device. Your sessions will be sent when you're back online.";
+        pastille.title = "No internet: YogaVela works with what is saved on this device. Your sessions will be sent when you're back online.";
         banniere.querySelector(".marque").after(pastille);
     }
     pastille.hidden = navigator.onLine;
@@ -146,7 +146,7 @@ window.addEventListener("online", async () => {
     afficherEtatReseau();
     // Retour d'internet : on envoie ce qui attendait (voir profils.js).
     const resultat = await synchroniserFileAttente();
-    if (resultat.envoyes > 0) window.dispatchEvent(new CustomEvent("yogia:synchronise"));
+    if (resultat.envoyes > 0) window.dispatchEvent(new CustomEvent("yogavela:synchronise"));
 });
 
 // --- 4. Le numéro de version, pour savoir quelle version tourne ---
@@ -161,5 +161,5 @@ for (const element of document.querySelectorAll(".version-appli")) element.textC
 afficherEtatReseau();
 demarrerServiceWorker().catch((erreur) => console.warn("Service worker:", erreur));
 synchroniserFileAttente().then((resultat) => {
-    if (resultat.envoyes > 0) window.dispatchEvent(new CustomEvent("yogia:synchronise"));
+    if (resultat.envoyes > 0) window.dispatchEvent(new CustomEvent("yogavela:synchronise"));
 });

@@ -61,14 +61,14 @@ function doitProposerRappel(etat) {
 
 const TEXTES_DIAGNOSTIC = {
     "non-connecte": "Log in (top right) to turn on practice reminders.",
-    "ios-installer": "On iPhone and iPad, reminders work once Yogia is on your Home Screen (iOS 16.4 or later): " +
-        "tap the Share button, choose “Add to Home Screen”, then open Yogia from its icon.",
+    "ios-installer": "On iPhone and iPad, reminders work once YogaVela is on your Home Screen (iOS 16.4 or later): " +
+        "tap the Share button, choose “Add to Home Screen”, then open YogaVela from its icon.",
     "non-supporte": "This browser can't show notifications. Try a recent Chrome, Edge, Firefox or Safari.",
-    "developpement": "Reminders only work on the online version of Yogia, not on localhost. " +
+    "developpement": "Reminders only work on the online version of YogaVela, not on localhost. " +
         "You can still look at the settings here.",
     "appli-indisponible": "Reminders aren't available in this version of the app yet.",
-    "appli-refuse": "Notifications are off for Yogia. Turn them on in your phone's settings (Notifications → Yogia), then come back here.",
-    "refuse": "Notifications are blocked for Yogia. Allow them in your browser or phone settings, then come back here.",
+    "appli-refuse": "Notifications are off for YogaVela. Turn them on in your phone's settings (Notifications → YogaVela), then come back here.",
+    "refuse": "Notifications are blocked for YogaVela. Allow them in your browser or phone settings, then come back here.",
 };
 
 // --- Ce que l'on sait de cet appareil ---
@@ -296,7 +296,7 @@ async function afficherCarteRappels(carte, seances) {
 
     carte.replaceChildren();
     carte.append(elementRappel("h2", "", "Practice reminders"));
-    carte.append(elementRappel("p", "compteur", "Turn them on and Yogia picks the right moment: one a day at most, " +
+    carte.append(elementRappel("p", "compteur", "Turn them on and YogaVela picks the right moment: one a day at most, " +
         "at your usual practice time, never at night, and never once you've practised."));
 
     const message = elementRappel("p", "message-connexion");

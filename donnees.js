@@ -6670,7 +6670,7 @@ const FLOWS_DE_BASE = [
         ],
     },
     // --- La Série 1 d'Ashtanga (version 19), dans l'ordre traditionnel, simplifiée :
-    // les postures que Yogia n'a pas encore sont laissées de côté. ---
+    // les postures que YogaVela n'a pas encore sont laissées de côté. ---
     {
         id: "ashtanga-primary",
         style: "vinyasa",

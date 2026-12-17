@@ -4,7 +4,7 @@
 // - une séance avec la caméra (Practice ou Alignment) : 3 crédits ; un bilan par IA
 //   (« AI feedback ») : 3 crédits ; un flow créé par IA : 2 crédits ;
 // - Premium : tout est illimité ;
-// - quand il n'y a plus assez de crédits : l'écran « Unlock Yogia » propose Premium
+// - quand il n'y a plus assez de crédits : l'écran « Unlock YogaVela » propose Premium
 //   (mis en avant) et des packs de crédits, volontairement moins avantageux.
 //
 // Les crédits vivent sur le serveur (Supabase), jamais dans le navigateur : on ne peut
@@ -26,7 +26,7 @@ const NOMS_ACTIONS_CREDITS = {
 };
 
 // Les offres affichées (les prix définitifs se règlent dans App Store Connect et Google Play).
-const OFFRES_YOGIA = {
+const OFFRES_YOGAVELA = {
     premium: [
         { id: "premium-annuel", titre: "Premium · yearly", prix: "€69.99 / year", periode: " / year", detail: "About €5.83 a month.", meilleure: true },
         { id: "premium-mensuel", titre: "Premium · monthly", prix: "€9.99 / month", periode: " / month", detail: "Cancel anytime." },
@@ -85,7 +85,7 @@ let etatCredits = null; // le dernier état connu : { solde, premiumJusquAu }
 
 function annoncerCredits(etat) {
     etatCredits = etat;
-    window.dispatchEvent(new CustomEvent("yogia:credits", { detail: etat }));
+    window.dispatchEvent(new CustomEvent("yogavela:credits", { detail: etat }));
 }
 
 // La fonction SQL n'existe pas encore (migration 007 pas lancée) : on ne bloque pas l'appli.
@@ -125,7 +125,7 @@ async function payerCamera() {
             console.warn("Credits aren't set up on the server yet (run 007_credits.sql).");
             return { ok: true, nonConfigure: true };
         }
-        if (error || !data) return { ok: false, raison: "reseau", message: "Can't reach Yogia's servers. Check your internet connection." };
+        if (error || !data) return { ok: false, raison: "reseau", message: "Can't reach YogaVela's servers. Check your internet connection." };
         if (!data.ok) {
             annoncerCredits({ solde: data.solde, premiumJusquAu: null });
             return { ok: false, raison: "credits", message: messageManqueCredits("camera", data) };
@@ -133,7 +133,7 @@ async function payerCamera() {
         annoncerCredits({ solde: data.solde, premiumJusquAu: data.premiumJusquAu });
         return { ok: true, solde: data.solde, premium: Boolean(data.premiumJusquAu) };
     } catch (erreur) {
-        return { ok: false, raison: "reseau", message: "Can't reach Yogia's servers. Check your internet connection." };
+        return { ok: false, raison: "reseau", message: "Can't reach YogaVela's servers. Check your internet connection." };
     }
 }
 
@@ -197,7 +197,7 @@ function creerPiedOffresSite() {
     return pied;
 }
 
-// Ce que l'appli ajoute en bas de « Unlock Yogia » : retrouver un achat (obligatoire chez
+// Ce que l'appli ajoute en bas de « Unlock YogaVela » : retrouver un achat (obligatoire chez
 // Apple) et les conditions de l'abonnement.
 function creerPiedOffresAppli(profil, afficherNote, montrerSolde) {
     const pied = creerElement("div", "pied-offres-appli");
@@ -256,10 +256,10 @@ function accueillirRetourPaiement() {
     }
 }
 
-// --- L'écran « Unlock Yogia » ---
+// --- L'écran « Unlock YogaVela » ---
 // options : { action, message } (pourquoi il s'ouvre, facultatif).
 function ouvrirOffres(options = {}) {
-    const fenetre = creerFenetre("Unlock Yogia", "fenetre-offres");
+    const fenetre = creerFenetre("Unlock YogaVela", "fenetre-offres");
     document.body.append(fenetre);
     const profil = profilActuel();
     const intro = creerElement("p", "intro-offres", options.message ||
@@ -312,7 +312,7 @@ function ouvrirOffres(options = {}) {
         }
         carte.disabled = false;
         if (resultat.nonConfigure) {
-            afficherNote("Payments aren't open yet. Yogia is in test mode: nothing is charged.");
+            afficherNote("Payments aren't open yet. YogaVela is in test mode: nothing is charged.");
         } else {
             afficherNote(resultat.erreur, "erreur");
         }
@@ -357,7 +357,7 @@ function ouvrirOffres(options = {}) {
         listePremium.append(creerElement("li", "", avantage));
     }
     const cartesPremium = creerElement("div", "cartes-offres");
-    for (const offre of OFFRES_YOGIA.premium) {
+    for (const offre of OFFRES_YOGAVELA.premium) {
         const carte = creerElement("button", "carte-offre" + (offre.meilleure ? " meilleure" : ""));
         carte.type = "button";
         if (offre.meilleure) carte.append(creerElement("span", "badge-offre", "Best value"));
@@ -370,7 +370,7 @@ function ouvrirOffres(options = {}) {
 
     const titrePacks = creerElement("h3", "", "Or a pack of credits");
     const cartesPacks = creerElement("div", "cartes-offres cartes-packs");
-    for (const pack of OFFRES_YOGIA.packs) {
+    for (const pack of OFFRES_YOGAVELA.packs) {
         const carte = creerElement("button", "carte-offre");
         carte.type = "button";
         carte.append(creerElement("strong", "", pack.credits + " credits"), prixOffre(pack),
@@ -386,7 +386,7 @@ function ouvrirOffres(options = {}) {
     if (dansAppli()) {
         fenetre.append(creerPiedOffresAppli(profil, afficherNote, montrerSolde));
         window.pontAppli.achats.prix(profil.id).then((resultat) => {
-            for (const offre of [...OFFRES_YOGIA.premium, ...OFFRES_YOGIA.packs]) {
+            for (const offre of [...OFFRES_YOGAVELA.premium, ...OFFRES_YOGAVELA.packs]) {
                 const prix = (resultat.prix || {})[offre.id];
                 if (prix) prixAffiches[offre.id].textContent = prix + (offre.periode || "");
             }
@@ -422,13 +422,13 @@ function afficherNoteCamera() {
     });
 }
 
-window.addEventListener("yogia:credits", (evenement) => {
+window.addEventListener("yogavela:credits", (evenement) => {
     const pastille = document.querySelector(".pastille-credits");
     if (pastille && evenement.detail) pastille.textContent = texteCredits(evenement.detail);
     afficherNoteCamera();
 });
 // entete.js refait la zone du compte à la connexion : on remet la pastille ensuite.
-window.addEventListener("yogia:compte", () => {
+window.addEventListener("yogavela:compte", () => {
     etatCredits = null;
     installerPastilleCredits();
     afficherNoteCamera();

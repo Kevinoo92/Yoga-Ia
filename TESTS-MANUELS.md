@@ -1,4 +1,4 @@
-# Tests manuels de Yogia
+# Tests manuels de YogaVela
 
 Les tests automatiques (`tests.html`) vérifient les calculs et les données. Cette liste couvre ce qu'ils ne peuvent pas vérifier : la caméra, la voix, l'affichage, les clics. Coche chaque case quand le résultat attendu est bon.
 
@@ -20,7 +20,7 @@ Ce qui est installé mais pas encore essayé pour de vrai (à cocher, puis à re
 
 ## Poses (`index.html`)
 
-- [ ] V3 · `index.html` → la bannière Yogia, le menu et « Log in / Sign up » sont en haut.
+- [ ] V3 · `index.html` → la bannière YogaVela, le menu et « Log in / Sign up » sont en haut.
 - [ ] V5 · `index.html` → chaque carte montre des « Tips » coupés ; « More tips ▾ » les agrandit, « Less ▴ » les referme.
 - [ ] V6 · `index.html` → un clic sur une carte ouvre sa fiche (Benefits, How to do it, Alignment points, Take care).
 - [ ] V6 · `index.html` → le filtre « Movement : Dynamic » affiche 8 postures avec un ruban « Dynamic », dont le pantin alterne entre deux formes.
@@ -71,7 +71,7 @@ Ce qui est installé mais pas encore essayé pour de vrai (à cocher, puis à re
 ## Affichage
 
 - [ ] V7 · toutes les pages → couleurs Océan calme (bleu-vert et pêche), en-tête encadré avec une phrase et une vague.
-- [ ] V7 · passe ton Mac en mode sombre (Réglages Système → Apparence) → Yogia passe en bleu nuit, tout reste lisible.
+- [ ] V7 · passe ton Mac en mode sombre (Réglages Système → Apparence) → YogaVela passe en bleu nuit, tout reste lisible.
 - [ ] V7 · sur ton téléphone (même Wi-Fi, avec l'adresse « Network » affichée par `npx serve`), ou en rétrécissant la fenêtre → aucune page ne défile sur le côté, le menu reste utilisable.
 - [ ] V6 · dans Réglages Système → Accessibilité → Affichage → « Réduire les animations » → les postures dynamiques montrent leurs deux formes fixes, côte à côte.
 
@@ -90,7 +90,7 @@ Ce qui est installé mais pas encore essayé pour de vrai (à cocher, puis à re
 - [ ] V10 · Flows → « Create a new flow » s'ouvre aussi en feuille depuis le bas ; tout reste lisible.
 - [ ] V10 · Practice → le gros bouton « Start » et les autres boutons restent en bas, au-dessus des onglets, même en faisant défiler.
 - [ ] V10 · iPhone avec encoche → rien n'est caché sous l'encoche ni sous la barre d'accueil en bas.
-- [ ] V10 · iPhone (Safari) : bouton Partager → « Sur l'écran d'accueil » → l'icône ◎ Yogia apparaît ; en l'ouvrant, Yogia s'affiche en plein écran, sans la barre de Safari.
+- [ ] V10 · iPhone (Safari) : bouton Partager → « Sur l'écran d'accueil » → l'icône YogaVela (une voile) apparaît ; en l'ouvrant, YogaVela s'affiche en plein écran, sans la barre de Safari.
 - [ ] V10 · Android (Chrome) : menu ⋮ → « Installer l'application » (ou « Ajouter à l'écran d'accueil ») → même résultat.
 - [ ] V10 · sur ordinateur → rien n'a changé : le menu est toujours en haut, pas de barre en bas.
 
@@ -99,28 +99,28 @@ Ce qui est installé mais pas encore essayé pour de vrai (à cocher, puis à re
 Avant : le script `supabase/migrations/001_init.sql` a été exécuté dans Supabase, et les adresses de retour sont réglées (voir les explications de la version 11).
 
 - [ ] V11 · « Sign up » avec ton vrai email → message « We sent a confirmation link… » ; l'email arrive (regarde aussi dans les spams).
-- [ ] V11 · clique sur le lien de l'email → tu reviens sur Yogia, connecté : ton nom est en haut à droite.
+- [ ] V11 · clique sur le lien de l'email → tu reviens sur YogaVela, connecté : ton nom est en haut à droite.
 - [ ] V11 · Supabase → Table Editor → profiles → une ligne avec ton nom.
 - [ ] V11 · crée un flow → il apparaît dans Supabase → Table Editor → flows, et sur ton téléphone une fois connecté avec le même compte.
 - [ ] V11 · termine une séance → une ligne dans seances, et le Dashboard la compte (sur l'ordinateur ET sur le téléphone).
 - [ ] V11 · « Log out », puis « Log in » avec un mauvais mot de passe → « Wrong email or password » ; avec le bon → connecté.
-- [ ] V11 · « Forgot password? » → un email arrive ; le lien ouvre Yogia avec la fenêtre « Choose a new password » ; le nouveau mot de passe marche.
+- [ ] V11 · « Forgot password? » → un email arrive ; le lien ouvre YogaVela avec la fenêtre « Choose a new password » ; le nouveau mot de passe marche.
 - [ ] V11 · si tu avais des flows ou des séances sur cet appareil avant : à la première connexion, la fenêtre « Keep your progress? » les propose ; « Import » les ajoute au compte.
-- [ ] V11 · menu du compte → « Export my data » → un fichier yogia-my-data.json se télécharge, avec tes flows et tes séances.
+- [ ] V11 · menu du compte → « Export my data » → un fichier yogavela-my-data.json se télécharge, avec tes flows et tes séances.
 - [ ] V11 · déconnecté (invité) → tu peux toujours créer des flows ; ils restent sur cet appareil.
 - [ ] V11 · deux comptes différents → chacun ne voit que ses propres flows et séances.
 
 ## Hors-ligne (V12)
 
-Avant : la version 12 est poussée, et tu as ouvert Yogia une fois avec internet (c'est là que le service worker garde la copie).
+Avant : la version 12 est poussée, et tu as ouvert YogaVela une fois avec internet (c'est là que le service worker garde la copie).
 
 - [ ] V12 · sur le site en ligne, menu du compte → tout en bas, « Version 2026-… » (et en bas de la page Dashboard).
-- [ ] V12 · iPhone : ajoute Yogia à l'écran d'accueil, ouvre-la une fois avec internet, puis active le mode avion → Yogia s'ouvre quand même, avec la pastille « Offline » en haut.
+- [ ] V12 · iPhone : ajoute YogaVela à l'écran d'accueil, ouvre-la une fois avec internet, puis active le mode avion → YogaVela s'ouvre quand même, avec la pastille « Offline » en haut.
 - [ ] V12 · en mode avion → Poses, Flows, Practice et Dashboard s'ouvrent ; une séance Practice se lance et la voix fonctionne.
 - [ ] V12 · ouvre une fois Alignment avec internet et allume la caméra ; ensuite, en mode avion, la caméra et les conseils marchent aussi.
 - [ ] V12 · connecté et en mode avion : termine une séance → « your session is saved on this device and will sync later » ; crée un flow → « will sync when you're back online ».
 - [ ] V12 · désactive le mode avion → la pastille « Offline » disparaît ; la séance et le flow apparaissent dans Supabase (Table Editor) et sur ton autre appareil, une seule fois.
-- [ ] V12 · après un nouveau « Push origin », rouvre Yogia → le bandeau « A new version of Yogia is available » apparaît ; « Reload » affiche la nouvelle version (le numéro change dans le menu du compte).
+- [ ] V12 · après un nouveau « Push origin », rouvre YogaVela → le bandeau « A new version of YogaVela is available » apparaît ; « Reload » affiche la nouvelle version (le numéro change dans le menu du compte).
 - [ ] V12 · pendant une séance Practice, si le bandeau apparaît → « Reload » attend la fin de la séance.
 - [ ] V12 · en local avec `npx serve` → la version affichée est « Development version » et tes changements apparaissent tout de suite (pas de copie gardée).
 
@@ -143,7 +143,7 @@ Avant : la fonction `supprimer-compte` est déployée dans Supabase (voir les ex
 Avant : `supabase/migrations/002_nom_google.sql` exécuté, l'identifiant OAuth créé dans Google Auth Platform, et Google activé dans Supabase (voir les explications de la version 14).
 
 - [ ] V14 · avant d'activer Google dans Supabase : « Continue with Google » → message « Google sign-in isn't set up yet ».
-- [ ] V14 · en local (`npx serve`, http://localhost:3000) : « Continue with Google » → la page de Google s'ouvre → choisis ton compte → retour sur Yogia, connecté, avec ton prénom en haut à droite.
+- [ ] V14 · en local (`npx serve`, http://localhost:3000) : « Continue with Google » → la page de Google s'ouvre → choisis ton compte → retour sur YogaVela, connecté, avec ton prénom en haut à droite.
 - [ ] V14 · pareil sur le site Netlify.
 - [ ] V14 · Supabase → Authentication → Users : le compte affiche « Google » comme fournisseur ; Table Editor → profiles : ton nom est rempli.
 - [ ] V14 · des flows ou des séances sur cet appareil avant la connexion → la fenêtre « Keep your progress? » les propose.
@@ -163,13 +163,13 @@ En local (`npx serve`) :
 Sur Mac, Chrome (site Netlify) :
 - [ ] V15 · Dashboard → « Turn on reminders » → Chrome demande la permission → Allow → « Reminders are on for this device ».
 - [ ] V15 · Supabase → Table Editor → `push_abonnements` : une ligne, avec ton fuseau (par exemple Europe/Paris).
-- [ ] V15 · « Send a test notification » → la notification « Yogia » arrive en quelques secondes (vérifie que les notifications de Chrome sont autorisées dans Réglages Système → Notifications).
-- [ ] V15 · clic sur la notification → Yogia s'ouvre sur la page Practice.
+- [ ] V15 · « Send a test notification » → la notification « YogaVela » arrive en quelques secondes (vérifie que les notifications de Chrome sont autorisées dans Réglages Système → Notifications).
+- [ ] V15 · clic sur la notification → YogaVela s'ouvre sur la page Practice.
 - [ ] V15 · change l'heure (par exemple dans 30 minutes, arrondie à la demi-heure), décoche un jour, « Save settings » → « Saved ».
 - [ ] V15 · à l'heure choisie (sans avoir pratiqué aujourd'hui), le rappel arrive (à 15 minutes près) ; `rappels_envois` a une nouvelle ligne.
 - [ ] V15 · fais une séance, puis attends l'heure le lendemain : pas de 2ᵉ rappel le même jour, et aucun rappel un jour où tu as déjà pratiqué.
 - [ ] V15 · « Turn off » → « Reminders are off » ; la ligne a disparu de `push_abonnements`.
-- [ ] V15 · bloque les notifications de Yogia dans Chrome → la carte explique comment les autoriser à nouveau.
+- [ ] V15 · bloque les notifications de YogaVela dans Chrome → la carte explique comment les autoriser à nouveau.
 - [ ] V15 · « Log out » → la ligne de cet appareil disparaît de `push_abonnements`.
 
 L'invitation de fin de séance (site Netlify, connecté, rappels pas encore activés) :
@@ -184,10 +184,10 @@ Sur Mac, Safari (site Netlify) :
 Sur iPhone (iOS 16.4 ou plus) :
 - [ ] V15 · dans Safari, sans installer → la carte explique « Add to Home Screen ».
 - [ ] V15 · installée sur l'écran d'accueil, ouverte depuis l'icône → « Turn on reminders » → Allow → « Send a test notification » → la notification arrive, même appli fermée.
-- [ ] V15 · toucher la notification → Yogia s'ouvre.
+- [ ] V15 · toucher la notification → YogaVela s'ouvre.
 
 Le bandeau de mise à jour :
-- [ ] V15 · publie une nouvelle version, ouvre le site avec une fenêtre ouverte (par exemple « Log in ») → le bandeau « A new version of Yogia is available » reste visible **au-dessus** de la fenêtre, et « Reload » marche.
+- [ ] V15 · publie une nouvelle version, ouvre le site avec une fenêtre ouverte (par exemple « Log in ») → le bandeau « A new version of YogaVela is available » reste visible **au-dessus** de la fenêtre, et « Reload » marche.
 
 ## Le créateur de flow par IA (V16)
 
@@ -273,7 +273,7 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] V19 · Practice → « Calm breath (4 s) » : le temps restant s'allonge, le cercle respire plus lentement ; le choix reste après un rechargement.
 - [ ] V19 · « 🔕 Bell off » → « 🔔 Bell on » : une cloche douce tout de suite, puis à chaque posture tenue 3 respirations ou plus (pas pendant les salutations rapides) et à la fin.
 - [ ] V19 · fond sonore « Ocean waves » ou « Soft rain » : il démarre avec Start, s'arrête en douceur avec Pause et à la fin ; il n'empêche pas d'entendre la voix.
-- [ ] V19 · la liste « Voice » : « automatic » choisit la plus belle voix anglaise de l'appareil ; en changer fait entendre une phrase d'essai. Sur iPhone : Réglages → Accessibilité → Contenu énoncé → Voix → Anglais → télécharger une voix « Premium » ou « Enhanced » (par exemple Ava), puis la choisir dans Yogia.
+- [ ] V19 · la liste « Voice » : « automatic » choisit la plus belle voix anglaise de l'appareil ; en changer fait entendre une phrase d'essai. Sur iPhone : Réglages → Accessibilité → Contenu énoncé → Voix → Anglais → télécharger une voix « Premium » ou « Enhanced » (par exemple Ava), puis la choisir dans YogaVela.
 - [ ] V19 · Savasana : à la fin d'une séance, une musique douce démarre (réglage « 🌙 Savasana: soft music », par défaut), s'arrête en douceur avec Pause et à la fin ; « silence » la coupe.
 - [ ] V19 · « 🌙 Savasana: guided + music » (voix allumée) : la voix guide la détente (bras, respiration, jambes, ventre, épaules, visage), sans parler par-dessus l'annonce, puis « Slowly deepen your breath… » avant la fin.
 - [ ] V19 · Flows → « Guided Relaxation » (5 min) : toujours guidée, même si le réglage est sur « soft music ».
@@ -293,7 +293,7 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 
 ## Pantin, profil de pratique, Vinyasa et Hatha (V21)
 
-- [ ] Premier lancement (navigateur vidé) : Today envoie vers la page « Welcome to Yogia » (bienvenue.html), barre de progression, pas de barre d'onglets sur téléphone. « Skip for now » ramène à Today, qui ne renvoie plus jamais au questionnaire. Today n'affiche plus de questionnaire. Fin : « You're all set », « ▶ Start day 1 », « Go to Today ».
+- [ ] Premier lancement (navigateur vidé) : Today envoie vers la page « Welcome to YogaVela » (bienvenue.html), barre de progression, pas de barre d'onglets sur téléphone. « Skip for now » ramène à Today, qui ne renvoie plus jamais au questionnaire. Today n'affiche plus de questionnaire. Fin : « You're all set », « ▶ Start day 1 », « Go to Today ».
 - [ ] La séance du jour change si on a fait ce flow hier (le profil n'est qu'un point de départ).
 - [ ] Dans le questionnaire : « ‹ Back » revient en arrière ; les questions à plusieurs choix (buts, zones) ont « Next » ; « Skip this question » pour les zones ; « Skip the rest » termine.
 - [ ] Question du temps : 15 minutes, 30 minutes, 1 hour, More than an hour. Avec « 1 hour », la séance du jour et le plan enchaînent plusieurs flows (« Morning Wake-Up + Strong & Steady + Evening Unwind ») ; Practice les joue à la suite, avec une seule position de départ et Savasana seulement à la fin.
@@ -301,7 +301,7 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] Un programme commencé (ou le plan du profil) apparaît en petit sous le bonjour de Today (« 📅 Back care week · Day 2 of 5 ») ; un clic descend jusqu'aux programmes ; après la séance du jour : « 1 of 5 days done ✓ ».
 - [ ] À la fin : la carte « Your first 2 weeks » apparaît en premier dans les programmes (2, 3 ou 5 séances par semaine selon la réponse), avec « ▶ Start day 1 » ; finir la séance dans Practice coche le jour.
 - [ ] Le questionnaire ne se refait pas : plus de lien « Edit my practice profile » ni « My practice profile » ; ouvrir bienvenue.html après avoir répondu ramène à Today.
-- [ ] Crédits (V22, après 007_credits.sql) : invité → « Turn on camera » ouvre « Unlock Yogia » avec « Create my free account ». Nouveau compte → « ✦ 20 credits » dans la bannière. Allumer la caméra (Alignment ou Practice) → 17. Un bilan IA → 14 ; un flow IA → 12. Avec moins de 3 crédits : la caméra ne s'allume pas, « Unlock Yogia » s'ouvre (Premium annuel mis en avant, packs), un clic sur une offre affiche « test mode: nothing is charged ». Premium (SQL en bas de 007) → « ✦ Premium » et plus rien n'est décompté.
+- [ ] Crédits (V22, après 007_credits.sql) : invité → « Turn on camera » ouvre « Unlock YogaVela » avec « Create my free account ». Nouveau compte → « ✦ 20 credits » dans la bannière. Allumer la caméra (Alignment ou Practice) → 17. Un bilan IA → 14 ; un flow IA → 12. Avec moins de 3 crédits : la caméra ne s'allume pas, « Unlock YogaVela » s'ouvre (Premium annuel mis en avant, packs), un clic sur une offre affiche « test mode: nothing is charged ». Premium (SQL en bas de 007) → « ✦ Premium » et plus rien n'est décompté.
 - [ ] Practice (V23) : les postures s'enchaînent en tournant (le corps se plie aux hanches, les bras et les jambes ne rétrécissent plus) ; ⏮ ⏭ en ronds, « ▶ Start » / « ❚❚ Pause » ; Restart, Voice, Live coaching et Bell dans un seul plateau (2 × 2 sur téléphone) ; « ⚙️ Session settings » déplie le rythme, les tenues, l'interrupteur et les listes (son, voix, personnage) ; sur téléphone, le haut de la page ne garde que le flow et les tours. Le bouton du flow ouvre « Choose a flow » : groupes, niveau, style, durée et premières postures ; un clic change de flow (1 round).
 - [ ] Flows (V23) : la fenêtre « New flow » est plus grande sur ordinateur.
 - [ ] Revue mobile (V23), sur téléphone : le haut de Practice ne montre que « 🌊 Vinyasa », le flow et les tours ; les commandes ne cachent plus le personnage avant « Start ».
@@ -312,14 +312,14 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] Flows (V23), téléphone : les flows sont repliés au premier passage ; un flow déplié reste déplié ; les deux styles en deux petites cartes.
 - [ ] Today (V23) : la séance conseillée montre ses premières postures en petit.
 - [ ] Flows, création (V23), téléphone : « Pick poses » en grille de 3 colonnes ; « ✨ Ask AI » pour un invité : 3 exemples et « Create a free account ».
-- [ ] Téléphone (V23) : la feuille « Unlock Yogia » (pastille des crédits) commence bien en bas de l'écran, la croix est visible.
+- [ ] Téléphone (V23) : la feuille « Unlock YogaVela » (pastille des crédits) commence bien en bas de l'écran, la croix est visible.
 - [ ] Practice (V23) : dans le rythme, « Custom… » ouvre un curseur (2 à 10 s, « 6 s per breath · 10 breaths a minute ») ; « Use this pace » change le temps restant et ajoute « Custom: 6 s » dans la liste (gardé après un rechargement) ; « Cancel » remet le choix d'avant. Pour l'Ashtanga, « Auto » dit « recommended for this flow (8 s) ».
 - [ ] Practice (V23) : l'interrupteur « Longer holds on key poses » (dans « ⚙️ Session settings ») : allumé, le Pigeon, les inversions et les étirements profonds durent 1,5 fois plus longtemps (« Hold for 12 breaths · key pose »), pas Savasana ni les postures de repos ; le temps restant augmente ; gardée après un rechargement.
 - [ ] Practice (V23) : liste « Holds » sous le rythme : « as planned » ou 3, 5, 8, 10, 15 breaths. Les tenues changent (le temps restant aussi), les transitions d'une respiration et Savasana non ; on reste sur la même étape ; le choix revient après un rechargement.
 - [ ] Personnage (V23) : dans Poses, une femme habillée (débardeur, legging, queue de cheval) ; dans Practice, liste « 🧍 Figure » : Woman / Man seulement, et changer redessine tout de suite le personnage (et ceux de la page). Liste « 💇 Hair » juste en dessous : par défaut cheveux longs (femme) et courts (homme) ; ses choix changent avec le personnage, et la coiffure choisie revient après un rechargement. Vérifier Crow (mains au sol, genoux sur les bras, pieds levés), la Chandelle et la Charrue (visage vers le haut), en mode sombre, et les zones travaillées en corail (fiche, Practice).
 - [ ] Listes déroulantes (V22) : dans Practice, chaque liste (flow, tours, rythme, son, Savasana, voix, pantin) s'ouvre à nos couleurs, avec ✓ sur le choix actuel ; au clavier (Tab, flèches, Entrée, Échap, taper « ka » pour Karen) ; sur téléphone, la liste monte du bas ; un choix change bien la séance. Plus de voix « Bulles », « Bouffon », « Mauvaises nouvelles »… dans la liste Voice. Les listes des rappels (Progress) et de « ✨ Ask AI » aussi.
-- [ ] Stripe (V22, mode test, après 008_stripe.sql et le déploiement des 2 fonctions) : « Unlock Yogia » → « 10 credits » ouvre la page Stripe ; carte de test 4242 4242 4242 4242 (date future, CVC au choix) → retour « Thank you! » et +10 crédits en quelques secondes. Premium annuel → « ✦ Premium » ; rouvrir « Unlock Yogia » → « Manage my subscription » ouvre le portail Stripe ; annuler l'abonnement → Premium jusqu'à la fin de la période (ou aussitôt si annulé tout de suite). « Cancel » sur la page Stripe → « Payment cancelled », rien de facturé. Stripe → Webhooks : les messages sont en 200.
-- [ ] Stripe Managed Payments (V25, après 010_remboursements_stripe.sql ; webhook abonné à `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `charge.refunded`) : le prix affiché par Stripe est exactement celui de Yogia, TVA comprise ; rembourser un pack de test depuis le tableau de bord → ses crédits sont repris ; rembourser Premium en entier (sans annuler avant) → Premium s'arrête, et l'abonnement est « Annulé » dans Stripe.
+- [ ] Stripe (V22, mode test, après 008_stripe.sql et le déploiement des 2 fonctions) : « Unlock YogaVela » → « 10 credits » ouvre la page Stripe ; carte de test 4242 4242 4242 4242 (date future, CVC au choix) → retour « Thank you! » et +10 crédits en quelques secondes. Premium annuel → « ✦ Premium » ; rouvrir « Unlock YogaVela » → « Manage my subscription » ouvre le portail Stripe ; annuler l'abonnement → Premium jusqu'à la fin de la période (ou aussitôt si annulé tout de suite). « Cancel » sur la page Stripe → « Payment cancelled », rien de facturé. Stripe → Webhooks : les messages sont en 200.
+- [ ] Stripe Managed Payments (V25, après 010_remboursements_stripe.sql ; webhook abonné à `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `charge.refunded`) : le prix affiché par Stripe est exactement celui de YogaVela, TVA comprise ; rembourser un pack de test depuis le tableau de bord → ses crédits sont repris ; rembourser Premium en entier (sans annuler avant) → Premium s'arrête, et l'abonnement est « Annulé » dans Stripe.
 - [ ] Alignment (V21) : Tree Pose, Warrior 2, Triangle, Goddess… se vérifient **de face** ; les autres **de profil**. De face pour une posture de profil → « Turn sideways to the camera for this pose. » (et l'inverse).
 - [ ] Alignment : pieds cachés → « Step back a little: I need to see your feet. » ; trop loin → « Come a little closer » ; au bord → « Move back to the middle ».
 - [ ] Alignment : la note « Alignment 86% · best 92% » s'affiche ; un petit écart est en orange (« Almost: … ») et le coach vocal ne le dit pas ; les points du squelette sont verts, orange ou rouges ; les mesures ne sautent plus d'une image à l'autre.
@@ -336,10 +336,18 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] Création d'un flow Vinyasa de 6 postures ou plus, toutes à 1 respiration : « Flow advice » conseille de tenir quelques postures 3 à 5 respirations ; le conseil disparaît quand Downward Dog et un guerrier passent à 5 respirations, et le flow reste « Vinyasa ».
 - [ ] Practice : sous le titre, le style du flow ; la liste du rythme commence par « Auto: Hatha breath (4 s) » ou « Auto: Vinyasa breath (2.5 s) » ; choisir un autre rythme le garde pour la suite ; Ashtanga reste à 8 s ; Guided Relaxation dure 5 min.
 
+## YogaVela, le nouveau décor (version 27)
+
+- [ ] Le nom « YogaVela » et le logo (une voile) sur toutes les pages, dans l'onglet du navigateur et sur l'écran d'accueil du téléphone (supprimer l'ancienne icône puis l'ajouter de nouveau).
+- [ ] Le bateau se balance dans les en-têtes ; le ciel change : matin, jour, soir (dès 17 h), nuit avec la lune (dès 21 h).
+- [ ] Appuyer sur un bouton fait un rond dans l'eau ; avec « Réduire les animations », plus rien ne bouge.
+- [ ] Flows et Practice sur téléphone : le soleil ou la lune ne cache aucun bouton. Tout reste lisible en clair et en sombre.
+- [ ] Align et Practice : caméra éteinte, un viseur dessiné ; allumée, la vidéo le recouvre entièrement.
+
 ## L'appli iPhone et Android (version 24)
 
 Sur un vrai téléphone (le `.apk` d'essai de GitHub Actions, puis TestFlight) :
-- [ ] L'icône ◎ est nette, l'écran de démarrage est bleu-vert avec le logo, puis Today s'ouvre.
+- [ ] L'icône (une voile) est nette, l'écran de démarrage est bleu-vert avec le logo, puis Today s'ouvre.
 - [ ] Rien n'est caché par l'encoche ou la barre du bas, en clair et en sombre.
 - [ ] Practice : la voix parle (aussi avec le bouton silencieux de l'iPhone), la liste « Voice » marche, l'écran ne s'éteint pas pendant une tenue longue.
 - [ ] Align : l'autorisation de la caméra s'affiche avec notre phrase, le squelette suit le corps, 3 crédits sont dépensés.
@@ -347,18 +355,18 @@ Sur un vrai téléphone (le `.apk` d'essai de GitHub Actions, puis TestFlight) :
 - [ ] Android : le bouton retour ferme d'abord la fenêtre ouverte.
 - [ ] « Continue with Google » : le navigateur s'ouvre, puis on revient connecté. Annuler → un message, pas de blocage.
 - [ ] « Export my data » : la feuille de partage s'ouvre.
-- [ ] Premier lancement : les notifications sont demandées une seule fois. Une fois connecté : Progress → « Send a test notification » arrive, et la toucher ouvre Yogia.
+- [ ] Premier lancement : les notifications sont demandées une seule fois. Une fois connecté : Progress → « Send a test notification » arrive, et la toucher ouvre YogaVela.
 - [ ] Sans clé RevenueCat : « Purchases aren't open yet ». Avec : le prix du magasin, un achat d'essai ajoute les crédits, « Restore purchases » marche.
 
 ## Avant le lancement public
 
-À faire avant d'ouvrir Yogia à tout le monde (et avant de la faire payer) :
+À faire avant d'ouvrir YogaVela à tout le monde (et avant de la faire payer) :
 - [ ] Google : une adresse email d'assistance dédiée (pas ton adresse personnelle) dans Google Auth Platform → Branding.
 - [ ] Google : publier l'écran de consentement (« Publish app », passer de « Testing » à « In production »).
 - [ ] Faire relire Privacy et Terms par un professionnel du droit, puis retirer le bandeau « Draft » des deux pages.
 - [ ] Un vrai service d'emails (par exemple Resend) branché sur Supabase : l'envoi par défaut est limité à quelques emails par heure.
 - [ ] Les offres payantes : Supabase Pro (pas de mise en pause du projet, sauvegardes) et une offre Netlify adaptée au trafic.
-- [ ] L'adresse de contact des notifications (secret `VAPID_CONTACT`) : une adresse dédiée à Yogia.
+- [ ] L'adresse de contact des notifications (secret `VAPID_CONTACT`) : une adresse dédiée à YogaVela.
 - [ ] Anthropic : un plafond de dépense mensuel dans console.anthropic.com (Limits), et vérifier le coût réel par création d'un flow par IA.
 - [ ] Retirer le secret Supabase `REVENUECAT_ESSAIS` (sinon les faux achats donnent de vrais crédits).
 - [ ] Ouvrir le site au public (retirer l'accès privé de Netlify).

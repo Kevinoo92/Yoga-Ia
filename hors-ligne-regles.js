@@ -5,7 +5,7 @@
 // --- 1. Quelle stratégie pour chaque fichier demandé ? ---
 // - « reseau-d-abord » : les pages HTML. On essaie internet pour avoir la
 //   dernière version ; sans internet, on prend la copie gardée.
-// - « cache-d-abord » : le JS, le CSS, les icônes de Yogia. Ils sont gardés à
+// - « cache-d-abord » : le JS, le CSS, les icônes de YogaVela. Ils sont gardés à
 //   l'installation et changent avec la version (le cache est refait).
 // - « au-premier-usage » : MediaPipe et son modèle, la bibliothèque Supabase.
 //   Gardés la première fois qu'on s'en sert, pour la caméra sans réseau.

@@ -1,4 +1,4 @@
-# Yogia en appli iPhone et Android
+# YogaVela en appli iPhone et Android
 
 L'appli affiche les mêmes pages que le site, rangées DANS l'appli. Capacitor leur donne accès au téléphone (voix, caméra, notifications, achats). Le site, lui, n'utilise rien de ce dossier.
 
@@ -6,7 +6,7 @@ L'appli affiche les mêmes pages que le site, rangées DANS l'appli. Capacitor l
 
 | Dossier ou fichier | Rôle |
 |---|---|
-| `capacitor.config.json` | Le nom, l'identifiant (`com.karmaandco.yogia`) et les réglages de l'appli |
+| `capacitor.config.json` | Le nom, l'identifiant (`com.karmaandco.yogavela`) et les réglages de l'appli |
 | `pont/pont-appli.js` | Le « pont » entre nos pages et le téléphone |
 | `pont/revenuecat-regles.js`, `pont/push-regles.js` | Les règles des achats et de l'envoi des notifications (testées, copiées dans les Edge Functions) |
 | `ios/`, `android/` | Les projets iPhone (Xcode) et Android |
@@ -23,16 +23,16 @@ npm run preparer
 ## Vérifier que les applis se construisent (gratuit, sans compte à créer)
 
 GitHub → onglet **Actions** → « Applis iPhone et Android » → **Run workflow** → `android`.
-Un peu plus tard, le fichier `yogia-android-essai` (un `.apk`) se télécharge en bas de la page : il s'installe sur un téléphone Android. Pour l'iPhone, ce test dit seulement si l'appli se construit.
+Un peu plus tard, le fichier `yogavela-android-essai` (un `.apk`) se télécharge en bas de la page : il s'installe sur un téléphone Android. Pour l'iPhone, ce test dit seulement si l'appli se construit.
 
 ## Ce qu'il reste à faire, dans l'ordre
 
-⚠️ **Avant tout : confirmer l'identifiant `com.karmaandco.yogia`.** Une fois l'appli envoyée à Apple ou Google, il ne peut plus changer. S'il change, le corriger partout : `grep -rn "com.karmaandco.yogia" appli --include="*" --exclude-dir=node_modules`.
+⚠️ **Avant tout : confirmer l'identifiant `com.karmaandco.yogavela`.** Une fois l'appli envoyée à Apple ou Google, il ne peut plus changer. S'il change, le corriger partout : `grep -rn "com.karmaandco.yogavela" appli --include="*" --exclude-dir=node_modules`.
 
 ### 1. Supabase
 - [ ] Lancer `supabase/migrations/009_appli.sql` (après 007 et 008).
 - [ ] Recoller `supprimer-compte`, `envoyer-rappels`, `creer-flow-ia` et `conseil-alignement-ia` (elles acceptent maintenant l'appli).
-- [ ] Authentication → URL Configuration → Redirect URLs : ajouter `com.karmaandco.yogia://connexion` (pour « Continue with Google »).
+- [ ] Authentication → URL Configuration → Redirect URLs : ajouter `com.karmaandco.yogavela://connexion` (pour « Continue with Google »).
 
 ### 2. Apple (compte Apple Developer, payant)
 - [ ] Créer l'identifiant de l'appli avec la capacité « Push Notifications », puis l'appli dans App Store Connect.
@@ -45,7 +45,7 @@ Un peu plus tard, le fichier `yogia-android-essai` (un `.apk`) se télécharge e
 - [ ] Le compte de service Firebase (JSON) dans le secret Supabase `FCM_COMPTE_SERVICE`.
 
 ### 4. Les achats (RevenueCat)
-- [ ] Créer les 4 produits, avec exactement ces identifiants, dans App Store Connect ET Google Play : `yogia_premium_annual`, `yogia_premium_monthly` (abonnements), `yogia_credits_10`, `yogia_credits_30` (consommables).
+- [ ] Créer les 4 produits, avec exactement ces identifiants, dans App Store Connect ET Google Play : `yogavela_premium_annual`, `yogavela_premium_monthly` (abonnements), `yogavela_credits_10`, `yogavela_credits_30` (consommables).
 - [ ] RevenueCat : créer le projet, y relier les deux magasins et les 4 produits.
 - [ ] Coller les deux clés PUBLIQUES (`appl_…`, `goog_…`) dans `CLES_REVENUECAT` (`config.js`).
 - [ ] Déployer `webhook-revenuecat` (décocher « Verify JWT »). Dans RevenueCat → Integrations → Webhooks : son adresse, et activer « HMAC webhook signing ». Ranger le secret dans Supabase : `REVENUECAT_WEBHOOK_SECRET`. D'après leur documentation, les webhooks demandent leur formule « Pro » : vérifier le tarif avant.

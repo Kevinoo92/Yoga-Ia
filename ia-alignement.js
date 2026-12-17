@@ -195,7 +195,7 @@ function creerBilanIA(zone, posture) {
         }, total * 1000);
     });
 
-    window.addEventListener("yogia:compte", mettreAJour);
+    window.addEventListener("yogavela:compte", mettreAJour);
     mettreAJour();
 
     return {

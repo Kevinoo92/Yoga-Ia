@@ -996,4 +996,4 @@ async function chargerFlows() {
     }
 }
 chargerFlows();
-window.addEventListener("yogia:compte", chargerFlows);
+window.addEventListener("yogavela:compte", chargerFlows);

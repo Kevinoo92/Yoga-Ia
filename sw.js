@@ -1,6 +1,6 @@
-// Le « service worker » de Yogia : un petit programme que le navigateur garde
+// Le « service worker » de YogaVela : un petit programme que le navigateur garde
 // en arrière-plan. Il se place entre l'appli et internet : il garde une copie
-// des fichiers de Yogia, et les sert quand il n'y a pas de réseau.
+// des fichiers de YogaVela, et les sert quand il n'y a pas de réseau.
 //
 // VERSION et FICHIERS_APPLI sont remplis automatiquement par
 // scripts/construire.js au moment de la mise en ligne. Ici (dans le dossier),
@@ -55,7 +55,7 @@ async function reseauDAbord(requete) {
         // « ignoreSearch » : seance.html?flow=sun-a utilise la copie de seance.html.
         return (await cache.match(requete, { ignoreSearch: true })) ||
             (await cache.match("index.html")) ||
-            new Response("Yogia is offline and this page wasn't saved yet.", { status: 503 });
+            new Response("YogaVela is offline and this page wasn't saved yet.", { status: 503 });
     }
 }
 
@@ -82,7 +82,7 @@ async function auPremierUsage(requete) {
 
 // 5. Les rappels de pratique (notifications Web Push, voir rappels.js).
 // La fonction « envoyer-rappels » envoie un petit texte JSON :
-// { title, body, url, tag }. On l'affiche, même si Yogia est fermée.
+// { title, body, url, tag }. On l'affiche, même si YogaVela est fermée.
 self.addEventListener("push", (evenement) => {
     let contenu = {};
     try {
@@ -90,7 +90,7 @@ self.addEventListener("push", (evenement) => {
     } catch (erreur) {
         contenu = { body: evenement.data ? evenement.data.text() : "" };
     }
-    evenement.waitUntil(self.registration.showNotification(contenu.title || "Yogia", {
+    evenement.waitUntil(self.registration.showNotification(contenu.title || "YogaVela", {
         body: contenu.body || "A few calm minutes are waiting for you.",
         icon: "icone-192.png",
         badge: "icone-192.png",
@@ -99,7 +99,7 @@ self.addEventListener("push", (evenement) => {
     }));
 });
 
-// On n'ouvre que des pages de Yogia (jamais une adresse venue d'ailleurs).
+// On n'ouvre que des pages de YogaVela (jamais une adresse venue d'ailleurs).
 function adresseDuRappel(url) {
     try {
         const adresse = new URL(url || "dashboard.html", self.registration.scope);
@@ -109,7 +109,7 @@ function adresseDuRappel(url) {
     }
 }
 
-// Un clic sur la notification : on reprend une fenêtre de Yogia déjà ouverte
+// Un clic sur la notification : on reprend une fenêtre de YogaVela déjà ouverte
 // (en l'emmenant sur la bonne page), ou on en ouvre une nouvelle.
 self.addEventListener("notificationclick", (evenement) => {
     evenement.notification.close();

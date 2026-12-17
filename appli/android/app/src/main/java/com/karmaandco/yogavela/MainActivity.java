@@ -1,4 +1,4 @@
-package com.karmaandco.yogia;
+package com.karmaandco.yogavela;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

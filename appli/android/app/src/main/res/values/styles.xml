@@ -19,7 +19,7 @@
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
         <!-- L'écran de démarrage : le logo blanc sur notre bleu-vert. -->
-        <item name="windowSplashScreenBackground">@color/fond_yogia</item>
+        <item name="windowSplashScreenBackground">@color/fond_yogavela</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>

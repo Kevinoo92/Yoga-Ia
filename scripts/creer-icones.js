@@ -1,4 +1,4 @@
-// Fabrique les icônes de l'appli (le logo ◎ de Yogia) en PNG, pour l'écran
+// Fabrique les icônes de l'appli (le logo de YogaVela : deux voiles et une vague) en PNG, pour l'écran
 // d'accueil des téléphones. Aucun module à installer : on calcule chaque pixel
 // nous-mêmes, puis on écrit le fichier PNG avec zlib (fourni avec Node).
 //
@@ -12,24 +12,69 @@ const RACINE = path.join(__dirname, "..");
 
 // Les couleurs du thème « Océan calme »
 const ACCENT = [47, 111, 115];   // #2f6f73
-const PECHE = [232, 180, 160];   // #e8b4a0
+const HAUT = [36, 90, 102];      // #245a66, le haut du dégradé
+const BAS = [93, 156, 151];      // #5d9c97, le bas du dégradé
+const PECHE = [246, 205, 187];   // #f6cdbb, la petite voile
 const BLANC = [255, 255, 255];
 
 function melanger(a, b, t) {
     return a.map((valeur, i) => Math.round(valeur + (b[i] - valeur) * t));
 }
 
-// La couleur d'un point (x, y entre 0 et 1) : un dégradé bleu-vert, et le
-// logo ◎ en blanc au centre (un anneau et un point).
+// --- Le logo, dans un carré de 100 × 100 (les mêmes courbes que icone.svg et decor.js) ---
+
+// Une courbe de Bézier, transformée en petits segments. points : 3 ou 4 points [x, y].
+function tracerCourbe(points, pas = 40) {
+    const trace = [];
+    for (let i = 0; i <= pas; i++) {
+        let reste = points;
+        while (reste.length > 1) {
+            reste = reste.slice(1).map((p, k) => [0, 1].map((c) => reste[k][c] + (p[c] - reste[k][c]) * (i / pas)));
+        }
+        trace.push(reste[0]);
+    }
+    return trace;
+}
+
+const GRANDE_VOILE = [...tracerCourbe([[53, 19], [67, 30], [77, 47], [79, 64]]), [53, 64]];
+const PETITE_VOILE = [...tracerCourbe([[47, 30], [45, 45], [38, 57], [25, 64]]), [47, 64]];
+const VAGUE = [...tracerCourbe([[24, 76], [37, 67], [50, 76]], 14), ...tracerCourbe([[50, 76], [63, 85], [76, 76]], 14)];
+
+// Est-ce que le point est dans la forme ? On compte les bords croisés vers la droite.
+function estDans(forme, x, y) {
+    let dedans = false;
+    for (let i = 0, j = forme.length - 1; i < forme.length; j = i++) {
+        const [xi, yi] = forme[i], [xj, yj] = forme[j];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) dedans = !dedans;
+    }
+    return dedans;
+}
+
+// Est-ce que le point est sur le trait (largeur : la moitié de son épaisseur) ?
+function estSurTrait(trait, x, y, largeur) {
+    for (let i = 1; i < trait.length; i++) {
+        const [ax, ay] = trait[i - 1], [bx, by] = trait[i];
+        const longueur = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
+        const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / longueur));
+        if (Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)) < largeur) return true;
+    }
+    return false;
+}
+
+// La couleur du logo à cet endroit (x, y de 0 à 100), ou null en dehors.
+function couleurLogo(x, y) {
+    if (x < 21 || x > 80 || y < 18 || y > 84) return null;
+    if (y < 64.5) return x > 50 ? (estDans(GRANDE_VOILE, x, y) ? BLANC : null) : (estDans(PETITE_VOILE, x, y) ? PECHE : null);
+    return estSurTrait(VAGUE, x, y, 2.5) ? BLANC : null;
+}
+
+// La couleur d'un point (x, y entre 0 et 1) : un dégradé bleu-vert, et le logo au centre.
 // « fondPlein » : un carré plein (icône « maskable » et Apple) ou un rond.
 function couleurPoint(x, y, fondPlein) {
     const dx = x - 0.5, dy = y - 0.5;
     const distance = Math.sqrt(dx * dx + dy * dy);
     if (!fondPlein && distance > 0.5) return null; // en dehors du rond : transparent
-    const fond = melanger(ACCENT, melanger(ACCENT, PECHE, 0.55), (x + y) / 2);
-    const dansAnneau = distance > 0.2 && distance < 0.27;
-    const dansPoint = distance < 0.085;
-    return dansAnneau || dansPoint ? BLANC : fond;
+    return couleurLogo(x * 100, y * 100) || melanger(HAUT, BAS, (x + y) / 2);
 }
 
 // On calcule 4 × 4 points par pixel et on fait la moyenne : les bords sont lisses.
@@ -106,4 +151,4 @@ function creerIconesSite() {
 // on lui prête seulement les outils de dessin.
 if (require.main === module) creerIconesSite();
 
-module.exports = { ACCENT, BLANC, couleurPoint, dessinerIcone, ecrirePng };
+module.exports = { ACCENT, couleurLogo, couleurPoint, dessinerIcone, ecrirePng };

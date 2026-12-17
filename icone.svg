@@ -1,12 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <!-- Le logo de Yogia : le symbole ◎ sur un rond en dégradé bleu-vert -->
+  <!-- Le logo de YogaVela : deux voiles et une vague, sur un rond en dégradé bleu-vert.
+       Les mêmes courbes sont dans decor.js et scripts/creer-icones.js. -->
   <defs>
     <linearGradient id="degrade" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2f6f73"/>
-      <stop offset="1" stop-color="#8a9289"/>
+      <stop offset="0" stop-color="#245a66"/>
+      <stop offset="1" stop-color="#5d9c97"/>
     </linearGradient>
   </defs>
   <circle cx="50" cy="50" r="50" fill="url(#degrade)"/>
-  <circle cx="50" cy="50" r="23.5" fill="none" stroke="#fff" stroke-width="7"/>
-  <circle cx="50" cy="50" r="8.5" fill="#fff"/>
+  <path d="M53 19C67 30 77 47 79 64H53Z" fill="#fff"/>
+  <path d="M47 30C45 45 38 57 25 64H47Z" fill="#f6cdbb"/>
+  <path d="M24 76Q37 67 50 76T76 76" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
 </svg>

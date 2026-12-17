@@ -3,7 +3,7 @@
 // - On ne le refait pas ensuite (décision de Kevin) : si on a déjà répondu (ou passé),
 //   la page renvoie directement à Today. Le pantin se change dans Practice.
 // Les réponses servent à bien démarrer (le plan « Your first 2 weeks », la séance du
-// jour, le pantin), sans enfermer : tout le reste de Yogia reste ouvert.
+// jour, le pantin), sans enfermer : tout le reste de YogaVela reste ouvert.
 // Les règles (questions, plan) sont dans accueil-regles.js ; tout reste dans ce navigateur.
 
 const zoneQuestionnaire = document.getElementById("questionnaire");

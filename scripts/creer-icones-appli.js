@@ -1,14 +1,14 @@
 // Fabrique l'icône et l'écran de démarrage des applis iPhone et Android, avec le même
-// logo ◎ que le site (voir creer-icones.js). Aucun module à installer.
+// logo que le site (voir creer-icones.js). Aucun module à installer.
 //
 // Lancement (seulement si on change le logo) : node scripts/creer-icones-appli.js
 
-const { ACCENT, BLANC, dessinerIcone, ecrirePng } = require("./creer-icones.js");
+const { ACCENT, couleurLogo, dessinerIcone, ecrirePng } = require("./creer-icones.js");
 
 const IOS = "appli/ios/App/App/Assets.xcassets/";
 const ANDROID = "appli/android/app/src/main/res/";
 
-// Le logo seul, en blanc sur fond uni ou transparent, au centre d'une image.
+// Le logo seul, sur fond uni ou transparent, au centre d'une image.
 // rayon : la taille du logo, en pixels.
 function dessinerLogo(largeur, hauteur, rayon, fond) {
     const pixels = Buffer.alloc(largeur * hauteur * 4);
@@ -17,17 +17,21 @@ function dessinerLogo(largeur, hauteur, rayon, fond) {
         for (let px = 0; px < largeur; px++) {
             const i = (py * largeur + px) * 4;
             const loin = Math.hypot(px + 0.5 - largeur / 2, py + 0.5 - hauteur / 2) > rayon + 2;
-            let blanc = 0;
+            let touches = 0, somme = [0, 0, 0];
             if (!loin) {
                 for (let s = 0; s < N * N; s++) {
                     const x = px + ((s % N) + 0.5) / N - largeur / 2;
                     const y = py + (Math.floor(s / N) + 0.5) / N - hauteur / 2;
-                    const d = Math.hypot(x, y) / rayon;
-                    if ((d > 0.74 && d < 1) || d < 0.315) blanc++;
+                    // Le logo tient dans un rond de 36 autour du point (51, 50) de son dessin.
+                    const couleur = couleurLogo(51 + (x / rayon) * 36, 50 + (y / rayon) * 36);
+                    if (couleur) { touches++; somme = somme.map((v, c) => v + couleur[c]); }
                 }
             }
-            const part = blanc / (N * N);
-            for (let c = 0; c < 3; c++) pixels[i + c] = fond ? Math.round(fond[c] + (BLANC[c] - fond[c]) * part) : BLANC[c];
+            const part = touches / (N * N);
+            for (let c = 0; c < 3; c++) {
+                const logo = touches ? somme[c] / touches : 255;
+                pixels[i + c] = Math.round(fond ? fond[c] + (logo - fond[c]) * part : logo);
+            }
             pixels[i + 3] = fond ? 255 : Math.round(255 * part);
         }
     }

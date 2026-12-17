@@ -313,7 +313,7 @@ verifier("Blending a side and a front view gives every joint (no hole in the dra
 const site = "https://yoga-ia-yvkl.netlify.app";
 verifier("Offline rules: pages come from the network first",
     strategiePour(site + "/seance.html?flow=sun-a", site) === "reseau-d-abord" && strategiePour(site + "/", site) === "reseau-d-abord");
-verifier("Offline rules: Yogia's JS and CSS come from the saved copy first",
+verifier("Offline rules: YogaVela's JS and CSS come from the saved copy first",
     strategiePour(site + "/style.css", site) === "cache-d-abord" && strategiePour(site + "/avatar.js", site) === "cache-d-abord");
 verifier("Offline rules: MediaPipe and its model are saved the first time they are used",
     strategiePour("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm/x.wasm", site) === "au-premier-usage" &&
@@ -576,7 +576,7 @@ verifier("AI: the request is checked and cleaned before sending",
     validerDemandeIA({ demande: "ok flow", minutes: 999 }).minutes === 15 &&
     !validerDemandeIA({ demande: "a" }).ok && !validerDemandeIA({ demande: "x".repeat(301) }).ok);
 const schemaIA = schemaFlowIA(POSTURES.map((p) => p.id));
-verifier("AI: the answer format only allows Yogia's " + POSTURES.length + " poses",
+verifier("AI: the answer format only allows YogaVela's " + POSTURES.length + " poses",
     schemaIA.properties.etapes.items.properties.posture.enum.length === POSTURES.length &&
     schemaIA.additionalProperties === false && schemaIA.properties.etapes.items.additionalProperties === false);
 verifier("AI: the catalogue sent to the AI has one line per pose, with levels and cautions",
@@ -1155,8 +1155,8 @@ verifier("Credits: 20 welcome credits = 6 camera sessions; the counter text",
     texteCredits({ solde: 1 }) === "✦ 1 credit" && texteCredits({ solde: 17 }) === "✦ 17 credits" &&
     texteCredits({ solde: 0, premiumJusquAu: demain }) === "✦ Premium");
 verifier("Credits: the packs are less interesting than Premium (yearly is the highlighted offer)",
-    OFFRES_YOGIA.premium.filter((o) => o.meilleure).map((o) => o.id).join() === "premium-annuel" &&
-    OFFRES_YOGIA.packs.every((pack) => pack.credits > 0 && pack.prix));
+    OFFRES_YOGAVELA.premium.filter((o) => o.meilleure).map((o) => o.id).join() === "premium-annuel" &&
+    OFFRES_YOGAVELA.packs.every((pack) => pack.credits > 0 && pack.prix));
 
 // Test 33 : les paiements Stripe (version 22), les règles sans réseau.
 verifier("Stripe: the app only sends an offer id; unknown offers and pages are refused",
@@ -1164,9 +1164,9 @@ verifier("Stripe: the app only sends an offer id; unknown offers and pages are r
     !validerDemandePaiement({ action: "payer", offre: "credits-1000" }).ok &&
     validerDemandePaiement({ action: "payer", offre: "credits-10", page: "https://evil.example" }).page === "accueil.html" &&
     validerDemandePaiement({ action: "gerer" }).ok && !validerDemandePaiement({ action: "rembourser" }).ok);
-verifier("Stripe: every offer shown in 'Unlock Yogia' can be paid",
-    [...OFFRES_YOGIA.premium, ...OFFRES_YOGIA.packs].every((offre) => OFFRES_STRIPE[offre.id]) &&
-    OFFRES_YOGIA.packs.every((pack) => OFFRES_STRIPE[pack.id].credits === pack.credits));
+verifier("Stripe: every offer shown in 'Unlock YogaVela' can be paid",
+    [...OFFRES_YOGAVELA.premium, ...OFFRES_YOGAVELA.packs].every((offre) => OFFRES_STRIPE[offre.id]) &&
+    OFFRES_YOGAVELA.packs.every((pack) => OFFRES_STRIPE[pack.id].credits === pack.credits));
 const prixTest = JSON.stringify({ "premium-annuel": "price_a", "premium-mensuel": "price_m", "credits-10": "price_10", "credits-30": "price_30" });
 verifier("Stripe: the STRIPE_PRIX secret needs a price for every offer",
     lirePrixStripe(prixTest).ok && !lirePrixStripe('{"credits-10":"price_10"}').ok && !lirePrixStripe("not json").ok);
@@ -1379,6 +1379,32 @@ if (typeof document !== "undefined") {
     cadreTest.remove();
 }
 
+// ----- Version 27 : le logo et les décorations (decor.js) -----
+verifier("Decor: the sky follows the hour",
+    [5, 10, 11, 16, 17, 20, 21, 4].map(momentDuJour).join(" ") === "matin matin jour jour soir soir nuit nuit");
+{
+    const logo = creerLogo();
+    verifier("Decor: the logo is a drawing, hidden from screen readers",
+        logo.className === "logo" && logo.getAttribute("aria-hidden") === "true" && logo.querySelectorAll("path").length === 3);
+
+    const essai = document.createElement("div");
+    essai.innerHTML = '<header class="entete-page"><h1>Essai</h1></header>';
+    document.body.append(essai);
+    decorerEntetes(22);
+    decorerEntetes(22);
+    verifier("Decor: each page header gets its boat only once, and the night sky",
+        essai.querySelectorAll(".decor-entete").length === 1 && document.documentElement.dataset.moment === "nuit");
+    delete document.documentElement.dataset.moment;
+
+    essai.innerHTML = '<button class="bouton-principal">Play</button><button class="bouton-principal" disabled>Play</button>';
+    const [actif, eteint] = essai.children;
+    for (const bouton of [actif, eteint]) faireUneOnde({ target: bouton, clientX: 0, clientY: 0 });
+    const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    verifier("Decor: pressing a button makes a ripple, without changing its text; never on a disabled one",
+        actif.querySelectorAll(".onde").length === (calme ? 0 : 1) && actif.textContent === "Play" && !eteint.querySelector(".onde"));
+    essai.remove();
+}
+
 async function testsAsynchrones() {
     const faux = creerFauxClient("utilisateur-1");
     definirClientPourTests(faux, { id: "utilisateur-1", email: "test@example.com", nom: "Test" });
@@ -1479,10 +1505,10 @@ async function testsAsynchrones() {
     const googleInactif = await connecterAvecGoogle();
     verifier("Google: a clear message while Google sign-in isn't set up in Supabase",
         !googleInactif.ok && googleInactif.erreur.includes("isn't set up yet") && faux.demandeOAuth === null);
-    // Google activé : on part vers Google, avec le retour prévu sur Yogia.
+    // Google activé : on part vers Google, avec le retour prévu sur YogaVela.
     window.fetch = async () => ({ json: async () => ({ external: { google: true, email: true } }) });
     const googleActif = await connecterAvecGoogle();
-    verifier("Google: asks Supabase for a Google sign-in that comes back to Yogia",
+    verifier("Google: asks Supabase for a Google sign-in that comes back to YogaVela",
         googleActif.ok && faux.demandeOAuth.provider === "google" && faux.demandeOAuth.options.redirectTo.endsWith("index.html"));
     window.fetch = vraiFetch;
     verifier("Google: the name comes from the Google account (full_name or name)",
@@ -1600,7 +1626,7 @@ async function testsAsynchrones() {
     faux.reponseFonction = { data: null, error: { message: "Payment required", context: { status: 402,
         json: async () => ({ erreur: "AI feedback costs 3 credits, and you have 1.", credits: true, solde: 1 }) } } };
     const sansCredits = await demanderConseilAlignementIA(chaise, resumeChaise);
-    verifier("Credits: when the AI says 'not enough credits', the app knows it (to open Unlock Yogia)",
+    verifier("Credits: when the AI says 'not enough credits', the app knows it (to open Unlock YogaVela)",
         !sansCredits.ok && sansCredits.credits === true && sansCredits.erreur === "AI feedback costs 3 credits, and you have 1.");
     faux.reponseFonction = { data: { ok: true }, error: null };
 
@@ -1632,7 +1658,7 @@ async function testsAsynchrones() {
         sql.includes("values (new.id, " + CREDITS_BIENVENUE + ", 'bienvenue')"));
 
     // Version 22 : la signature des messages de Stripe (avec un faux secret de test).
-    const secretTest = "whsec_test_yogia";
+    const secretTest = "whsec_test_yogavela";
     const corpsStripe = JSON.stringify({ id: "evt_1", type: "checkout.session.completed" });
     const maintenant = 1800000000;
     const cleTest = await crypto.subtle.importKey("raw", new TextEncoder().encode(secretTest), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -1704,14 +1730,14 @@ async function testsAppli() {
         Object.keys(PRODUITS_MAGASIN).join() === Object.keys(OFFRES_STRIPE).join() &&
         Object.entries(PRODUITS_MAGASIN).every(([id, p]) => p.credits === OFFRES_STRIPE[id].credits && p.type === OFFRES_STRIPE[id].type));
     verifier("RevenueCat: a Google product with its base plan is recognised",
-        offreDuProduit("yogia_premium_annual:annual") === "premium-annuel" && offreDuProduit("other") === null);
+        offreDuProduit("yogavela_premium_annual:annual") === "premium-annuel" && offreDuProduit("other") === null);
     const compte = "11111111-2222-4333-8444-555555555555", autreCompte = "99999999-2222-4333-8444-555555555555";
     const achat = (plus) => ({ id: "e1", environment: "PRODUCTION", store: "APP_STORE", app_user_id: compte, original_transaction_id: "t1",
-        expiration_at_ms: Date.parse("2027-01-14T00:00:00Z"), product_id: "yogia_premium_monthly", ...plus });
+        expiration_at_ms: Date.parse("2027-01-14T00:00:00Z"), product_id: "yogavela_premium_monthly", ...plus });
     const abonne = actionRevenueCat(achat({ type: "INITIAL_PURCHASE" }), false);
     verifier("RevenueCat: a subscription gives Premium until the date paid for",
         abonne.action === "premium" && abonne.source === "apple" && abonne.fin === "2027-01-14T00:00:00.000Z" && abonne.idPersonne === compte);
-    const pack = achat({ type: "NON_RENEWING_PURCHASE", product_id: "yogia_credits_30", store: "PLAY_STORE", expiration_at_ms: null });
+    const pack = achat({ type: "NON_RENEWING_PURCHASE", product_id: "yogavela_credits_30", store: "PLAY_STORE", expiration_at_ms: null });
     verifier("RevenueCat: a pack adds its credits, and a refund takes them back",
         actionRevenueCat(pack, false).credits === 30 && actionRevenueCat({ ...pack, type: "CANCELLATION" }, false).credits === -30);
     verifier("RevenueCat: cancelling keeps Premium until the end; a refund stops it now",
@@ -1749,12 +1775,12 @@ async function testsAppli() {
     verifier("Push: an uninstalled app is forgotten, a passing error is not",
         resultatApns(410, "Unregistered") === "expire" && resultatApns(503, "") === "erreur" && resultatApns(200) === "ok" &&
         resultatFcm(404, { error: { details: [{ errorCode: "UNREGISTERED" }] } }) === "expire" && resultatFcm(500, {}) === "erreur");
-    verifier("App: a notification only opens a Yogia page",
+    verifier("App: a notification only opens a YogaVela page",
         pageDeNotification(contenu.url) === contenu.url && pageDeNotification("https://evil.example") === "accueil.html" &&
         pageDeNotification("javascript:alert(1)") === "accueil.html");
     verifier("App: the Google sign-in code is read only from our own address",
-        codeDeRetour("com.karmaandco.yogia://connexion?code=abc") === "abc" && codeDeRetour("https://evil.example?code=abc") === null &&
-        codeDeRetour("com.karmaandco.yogia://connexion?error=access_denied") === null);
+        codeDeRetour("com.karmaandco.yogavela://connexion?code=abc") === "abc" && codeDeRetour("https://evil.example?code=abc") === null &&
+        codeDeRetour("com.karmaandco.yogavela://connexion?error=access_denied") === null);
 
     // La voix du téléphone.
     const finsDePhrase = [];
@@ -1810,9 +1836,9 @@ async function testsAppli() {
             diagnosticNotifications(await etatDeCetAppareil({ id: compte })) === "appli-refuse");
 
         const bonAchat = await acheterDansAppli("credits-10");
-        verifier("App: buying uses the store, linked to the Yogia account, and never Stripe",
+        verifier("App: buying uses the store, linked to the YogaVela account, and never Stripe",
             bonAchat.ok && iphone.appels.some((a) => a[0] === "Purchases.configure" && a[1].appUserID === compte) &&
-            iphone.appels.some((a) => a[0] === "Purchases.purchaseStoreProduct" && a[1].product.identifier === "yogia_credits_10") &&
+            iphone.appels.some((a) => a[0] === "Purchases.purchaseStoreProduct" && a[1].product.identifier === "yogavela_credits_10") &&
             !(faux.appelsFonction || []).includes("paiement-stripe"));
         verifier("App: a cancelled purchase isn't shown as an error", (await acheterDansAppli("credits-10")).annule === true);
         verifier("App: prices come from the store", (await window.pontAppli.achats.prix(compte)).prix["premium-annuel"] === "$5");

@@ -35,7 +35,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 // - Stripe prévient ensuite le serveur (le « webhook »), avec une signature qu'on
 //   vérifie : seul ce message ajoute des crédits ou active Premium.
 
-// Les offres qu'on vend (les mêmes ids que OFFRES_YOGIA dans credits.js : un test le vérifie).
+// Les offres qu'on vend (les mêmes ids que OFFRES_YOGAVELA dans credits.js : un test le vérifie).
 const OFFRES_STRIPE = {
     "premium-annuel": { type: "abonnement" },
     "premium-mensuel": { type: "abonnement" },
@@ -215,13 +215,13 @@ function remboursementArretePremium(charge, abonnement) {
 // Nos offres et leur identifiant dans App Store Connect ET Google Play (les mêmes des deux
 // côtés). ⚠️ Un identifiant déjà créé dans un magasin ne peut plus être changé ni réutilisé.
 const PRODUITS_MAGASIN = {
-    "premium-annuel": { produit: "yogia_premium_annual", type: "abonnement" },
-    "premium-mensuel": { produit: "yogia_premium_monthly", type: "abonnement" },
-    "credits-10": { produit: "yogia_credits_10", type: "credits", credits: 10 },
-    "credits-30": { produit: "yogia_credits_30", type: "credits", credits: 30 },
+    "premium-annuel": { produit: "yogavela_premium_annual", type: "abonnement" },
+    "premium-mensuel": { produit: "yogavela_premium_monthly", type: "abonnement" },
+    "credits-10": { produit: "yogavela_credits_10", type: "credits", credits: 10 },
+    "credits-30": { produit: "yogavela_credits_30", type: "credits", credits: 30 },
 };
 
-// Google ajoute la formule de base après « : » (« yogia_premium_annual:annual »).
+// Google ajoute la formule de base après « : » (« yogavela_premium_annual:annual »).
 function offreDuProduit(idProduit) {
     const id = String(idProduit || "").split(":")[0];
     return Object.keys(PRODUITS_MAGASIN).find((offre) => PRODUITS_MAGASIN[offre].produit === id) || null;
@@ -244,7 +244,7 @@ const RAISONS_ARRET_IMMEDIAT = ["CUSTOMER_SUPPORT", "DEVELOPER_INITIATED"];
 // - « credits »     : ajouter (ou retirer, après un remboursement) des crédits ;
 // - « premium »     : Premium jusqu'à une date (jamais raccourci par ce message) ;
 // - « fin »         : Premium s'arrête tout de suite (remboursement) ;
-// - « transfert »   : l'abonnement passe d'un compte Yogia à un autre (« Restore purchases ») ;
+// - « transfert »   : l'abonnement passe d'un compte YogaVela à un autre (« Restore purchases ») ;
 // - « rien »        : rien à faire (la raison est dans « pourquoi »).
 // accepterTest : les achats d'essai (TestFlight, testeurs Google) comptent-ils ?
 function actionRevenueCat(evenement, accepterTest) {
@@ -305,7 +305,7 @@ function texte(message: string, statut: number): Response {
 }
 
 function verifierBase(erreur: any): void {
-    // 23503 : le compte Yogia n'existe plus. Réessayer n'y changerait rien.
+    // 23503 : le compte YogaVela n'existe plus. Réessayer n'y changerait rien.
     if (erreur && erreur.code !== "23503") throw new Error("base de données");
 }
 

@@ -1,4 +1,4 @@
-# Fabrique les applis Yogia dans le cloud de GitHub, pour vérifier qu'elles se construisent
+# Fabrique les applis YogaVela dans le cloud de GitHub, pour vérifier qu'elles se construisent
 # (le Mac de Kevin ne peut pas faire tourner Xcode 27).
 #
 # Rien ne part tout seul : GitHub → onglet Actions → « Applis iPhone et Android » →
@@ -55,7 +55,7 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: yogia-android-essai
+          name: yogavela-android-essai
           path: appli/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7

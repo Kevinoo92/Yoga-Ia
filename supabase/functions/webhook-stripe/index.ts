@@ -39,7 +39,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 // - Stripe prévient ensuite le serveur (le « webhook »), avec une signature qu'on
 //   vérifie : seul ce message ajoute des crédits ou active Premium.
 
-// Les offres qu'on vend (les mêmes ids que OFFRES_YOGIA dans credits.js : un test le vérifie).
+// Les offres qu'on vend (les mêmes ids que OFFRES_YOGAVELA dans credits.js : un test le vérifie).
 const OFFRES_STRIPE = {
     "premium-annuel": { type: "abonnement" },
     "premium-mensuel": { type: "abonnement" },

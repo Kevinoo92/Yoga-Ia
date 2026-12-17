@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Yogia</string>
-    <string name="title_activity_main">Yogia</string>
-    <string name="package_name">com.karmaandco.yogia</string>
-    <string name="custom_url_scheme">com.karmaandco.yogia</string>
+    <string name="app_name">YogaVela</string>
+    <string name="title_activity_main">YogaVela</string>
+    <string name="package_name">com.karmaandco.yogavela</string>
+    <string name="custom_url_scheme">com.karmaandco.yogavela</string>
 </resources>

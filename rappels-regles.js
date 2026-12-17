@@ -211,7 +211,7 @@ const MESSAGES_RAPPELS = {
     test: ["This is a test reminder. Practice reminders are working on this device! 🎉"],
 };
 
-const TITRES_RAPPELS = { quotidien: "Yogia", serie: "Keep your streak 🔥", retour: "Yogia misses you", test: "Yogia" };
+const TITRES_RAPPELS = { quotidien: "YogaVela", serie: "Keep your streak 🔥", retour: "YogaVela misses you", test: "YogaVela" };
 
 // Le contenu de la notification : titre, texte, page à ouvrir, et « tag »
 // (un nouveau rappel remplace l'ancien au lieu de s'empiler).
@@ -224,7 +224,7 @@ function contenuRappel(type, seances, maintenant, fuseau) {
         .replace("{flow}", flow.titre)
         .replace("{serie}", String(serieEnCours(seances || [], fuseau, maintenant)));
     return {
-        title: TITRES_RAPPELS[type] || "Yogia",
+        title: TITRES_RAPPELS[type] || "YogaVela",
         body: texte,
         url: "seance.html?flow=" + encodeURIComponent(flow.id),
         tag: "yogia-rappel",

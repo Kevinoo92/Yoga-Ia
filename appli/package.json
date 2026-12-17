@@ -1,8 +1,8 @@
 {
-  "name": "yogia-appli",
+  "name": "yogavela-appli",
   "private": true,
   "version": "1.0.0",
-  "description": "Yogia en appli iPhone et Android (Capacitor). Le site, lui, n'utilise pas ce dossier.",
+  "description": "YogaVela en appli iPhone et Android (Capacitor). Le site, lui, n'utilise pas ce dossier.",
   "scripts": {
     "preparer": "node ../scripts/construire-appli.js && cap sync"
   },

@@ -5,7 +5,7 @@
 // dans rappels-regles.js. Ici, seulement la façon d'envoyer. Testé dans tests.html, et
 // copié dans la fonction « envoyer-rappels » par « node scripts/creer-fonction-rappels.js ».
 
-const ID_APPLI = "com.karmaandco.yogia"; // le même que dans appli/capacitor.config.json
+const ID_APPLI = "com.karmaandco.yogavela"; // le même que dans appli/capacitor.config.json
 
 function enBase64Url(donnees) {
     const octets = typeof donnees === "string" ? new TextEncoder().encode(donnees) : new Uint8Array(donnees);

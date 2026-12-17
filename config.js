@@ -1,4 +1,4 @@
-// Les réglages de Yogia qui dépendent de l'endroit où elle tourne.
+// Les réglages de YogaVela qui dépendent de l'endroit où elle tourne.
 //
 // La clé « publishable » de Supabase est faite pour être publique : elle est
 // dans le code de toutes les pages, et c'est la sécurité « RLS » de la base
@@ -31,6 +31,6 @@ const ADRESSE_RETOUR = dansAppli() ? ADRESSE_SITE : window.location.origin + win
 
 // La clé publique « VAPID » des notifications (rappels de pratique). Elle est
 // publique par conception : le navigateur s'en sert pour vérifier que les
-// notifications viennent bien de Yogia. Sa jumelle, la clé PRIVÉE, est rangée
+// notifications viennent bien de YogaVela. Sa jumelle, la clé PRIVÉE, est rangée
 // uniquement dans Supabase (Edge Functions → Secrets), jamais dans le dépôt.
 const CLE_PUBLIQUE_NOTIFICATIONS = "BN2U7-4qZYInbcJ5U1GxKeyQokNUZRNdGyYjBwWMSumsGub9IV0rPlV0ZdexRRGIAaNWR-H9esWn9-8firyX0vQ";

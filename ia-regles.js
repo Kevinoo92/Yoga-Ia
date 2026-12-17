@@ -80,9 +80,9 @@ function schemaFlowIA(ids) {
 // La consigne donnée à Claude (le « system prompt »).
 function consigneSystemeIA() {
     return [
-        "You are the yoga teacher inside Yogia, a yoga app. You design one flow (a sequence of poses) for the person, using ONLY the poses in the catalogue you are given.",
+        "You are the yoga teacher inside YogaVela, a yoga app. You design one flow (a sequence of poses) for the person, using ONLY the poses in the catalogue you are given.",
         "",
-        "How Yogia flows work:",
+        "How YogaVela flows work:",
         "- One breath lasts about 2.5 seconds. The flow's total breaths × 2.5 s should be close to the requested duration.",
         "- Start with samasthiti (1 breath) and end with savasana (10 breaths or more).",
         "- Typical holds: transitions in sun salutations 1 breath (downward dog 5), standing, seated poses and twists 5, deep stretches 8 to 10, inversions and savasana 10 or more. For a dynamic pose, the number is the count of repetitions.",
@@ -137,7 +137,7 @@ function raccourcir(texte, longueur) {
     return propre.length > longueur ? propre.slice(0, longueur - 1).trimEnd() + "…" : propre;
 }
 
-// Vérifie la réponse de Claude et la transforme en flow Yogia.
+// Vérifie la réponse de Claude et la transforme en flow YogaVela.
 // Renvoie { ok: true, flow: { titre, description, etapes }, conseils, corrections }
 // ou { ok: false, erreur }.
 function validerFlowIA(reponse, postures, niveau) {
@@ -167,7 +167,7 @@ function validerFlowIA(reponse, postures, niveau) {
     }
     if (etapes.length === 0) return { ok: false, erreur: "The AI couldn't build a flow from your request. Try rephrasing it." };
 
-    // Toujours le même début et la même fin, comme les autres flows de Yogia.
+    // Toujours le même début et la même fin, comme les autres flows de YogaVela.
     const savasana = parId.get("savasana");
     const finDemandee = reponse.etapes.find((e) => e && e.posture === "savasana");
     const reposFinal = Math.min(LIMITES_IA.RESPIRATIONS_MAX, Math.max(10, Math.round(Number(finDemandee && finDemandee.respirations)) || 10));

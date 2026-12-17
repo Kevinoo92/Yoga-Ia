@@ -343,7 +343,7 @@ function remplirBrouillonAvecIA(flow, niveau) {
 }
 
 // Après une connexion ou une déconnexion, l'onglet sera refait.
-window.addEventListener("yogia:compte", () => { document.getElementById("panneau-ia").dataset.etat = ""; });
+window.addEventListener("yogavela:compte", () => { document.getElementById("panneau-ia").dataset.etat = ""; });
 
 // Onglet 1 : le carrousel des postures à ajouter
 function creerMiniPosture(posture) {
@@ -781,9 +781,9 @@ document.getElementById("bouton-enregistrer").addEventListener("click", async ()
 });
 
 // Si on se connecte ou se déconnecte, la liste change : on la recharge.
-window.addEventListener("yogia:compte", afficherVitrine);
+window.addEventListener("yogavela:compte", afficherVitrine);
 // Retour d'internet : les flows en attente sont partis, on rafraîchit la liste.
-window.addEventListener("yogia:synchronise", afficherVitrine);
+window.addEventListener("yogavela:synchronise", afficherVitrine);
 
 // « flow.html?creer=1 » : on revient de la bibliothèque, on rouvre la création.
 // « &ajoute=1 » : une posture vient d'être ajoutée : on la montre (à la fin du flow).

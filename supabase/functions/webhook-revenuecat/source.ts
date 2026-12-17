@@ -40,7 +40,7 @@ function texte(message: string, statut: number): Response {
 }
 
 function verifierBase(erreur: any): void {
-    // 23503 : le compte Yogia n'existe plus. Réessayer n'y changerait rien.
+    // 23503 : le compte YogaVela n'existe plus. Réessayer n'y changerait rien.
     if (erreur && erreur.code !== "23503") throw new Error("base de données");
 }
 
