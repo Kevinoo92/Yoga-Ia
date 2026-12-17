@@ -13,12 +13,13 @@
 // Ce que fait chaque message :
 // - checkout.session.completed ou async_payment_succeeded (un pack payé) → ses crédits ;
 // - charge.refunded (remboursé par nous ou par Stripe) → on reprend les crédits du pack,
-//   ou on arrête Premium ;
+//   ou on arrête Premium, ET l'abonnement chez Stripe (sinon la personne serait débitée
+//   à nouveau le mois suivant) ;
 // - customer.subscription.created / updated / deleted → Premium jusqu'à la fin
 //   de la période payée, ou arrêté.
 // Chaque message n'est traité qu'une fois (table stripe_evenements).
 //
-// Secret : STRIPE_WEBHOOK_SECRET (whsec_…), dans Supabase. Demande 010_remboursements_stripe.sql.
+// Secrets : STRIPE_WEBHOOK_SECRET (whsec_…) et STRIPE_SECRET_KEY, dans Supabase. Demande 010_remboursements_stripe.sql.
 // ============================================================
 
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
@@ -73,6 +74,24 @@ async function appliquerAbonnement(admin: any, abonnement: any): Promise<void> {
     }
 }
 
+// Arrête tout de suite un abonnement chez Stripe : plus aucun paiement ensuite.
+// 404 = il est déjà arrêté : c'est ce qu'on voulait. Autre échec : Stripe renverra le message.
+async function annulerAbonnementStripe(idAbonnement: string): Promise<void> {
+    const cle = Deno.env.get("STRIPE_SECRET_KEY");
+    if (!cle) {
+        console.log("Webhook : réglage manquant STRIPE_SECRET_KEY");
+        throw new Error("stripe");
+    }
+    const resultat = await fetch("https://api.stripe.com/v1/subscriptions/" + encodeURIComponent(idAbonnement), {
+        method: "DELETE",
+        headers: { "Authorization": "Bearer " + cle, "Stripe-Version": VERSION_API_STRIPE },
+    });
+    if (!resultat.ok && resultat.status !== 404) {
+        console.log("Webhook : annulation refusée par Stripe", resultat.status);
+        throw new Error("stripe");
+    }
+}
+
 // Un paiement remboursé : les crédits du pack sont repris, ou Premium s'arrête.
 async function appliquerRemboursement(admin: any, charge: any): Promise<void> {
     const { data: achat, error: erreurAchat } = await admin.from("stripe_achats")
@@ -102,7 +121,8 @@ async function appliquerRemboursement(admin: any, charge: any): Promise<void> {
         .update({ actif_jusqu_au: new Date().toISOString(), updated_at: new Date().toISOString() })
         .eq("user_id", lien.user_id).eq("reference", abonnement.reference);
     if (error) throw new Error("abonnements");
-    console.log("Webhook : Premium arrêté après un remboursement");
+    await annulerAbonnementStripe(abonnement.reference);
+    console.log("Webhook : Premium et abonnement Stripe arrêtés après un remboursement");
 }
 
 async function traiterEvenement(admin: any, evenement: any): Promise<void> {
