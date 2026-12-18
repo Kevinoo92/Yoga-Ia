@@ -122,8 +122,19 @@ function afficherEtape(index) {
     detailsPosture.textContent = posture.nomSanskrit + (etape.note ? " · " + etape.note : "");
     // La mention des postures à risque (version 29), avec la raison.
     const zoneRisque = document.getElementById("risque-posture");
-    zoneRisque.hidden = !estARisque(posture);
-    zoneRisque.textContent = estARisque(posture) ? "⚠️ High risk: " + raisonsRisque(posture).join(" ") + " Skip it unless a teacher has taught it to you." : "";
+    // Version 31 : les postures expertes ont leur avertissement et une variante plus facile.
+    const textesPrudence = [];
+    if (estExperte(posture)) {
+        const facile = variantesPlusFacilesSures(posture, 1)[0];
+        textesPrudence.push("⚠️ Expert: " + AVERTISSEMENT_EXPERT + (facile ? " Easier: " + facile.nom + "." : ""));
+    }
+    if (estARisque(posture)) {
+        textesPrudence.push("⚠️ High risk: " + raisonsRisque(posture).join(" ") + " Skip it unless a teacher has taught it to you.");
+    }
+    zoneRisque.hidden = textesPrudence.length === 0;
+    // Experte seulement : en violet (le rouge reste pour les postures à risque).
+    zoneRisque.classList.toggle("prudence-expert", estExperte(posture) && !estARisque(posture));
+    zoneRisque.textContent = textesPrudence.join(" ");
     afficherAstuces(posture);
     afficherApercuSuivant(index);
     tempsRestant = dureeEtape(etape);

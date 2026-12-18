@@ -8093,6 +8093,103 @@ const POSTURES = [
         series: [],
         avatar: { taille: [49, 54], tete: [47, 80], epaule: [42, 70], hanche: [62, 57], coude: [45, 83], main: [56, 89], genou: [69, 74], cheville: [63, 91], pied: [70, 93], tient: { main: "cheville" } },
     },
+    // --- Version 31 : postures expertes ajoutées (voir POSTURES_EXPERTES plus bas) ---
+    {
+        id: "baddha-padmasana",
+        nomSanskrit: "Baddha Padmasana",
+        nom: "Bound Lotus",
+        description: "Seated in full lotus, the arms wrap behind the back and each hand holds the opposite big toe.",
+        niveau: "Advanced",
+        tenue: 5,
+        conseils: [
+            "Only come here when full lotus is already easy for you.",
+            "Wrap one arm at a time; a strap between the hands is a good start.",
+            "Lift the chest rather than pulling the shoulders back hard.",
+        ],
+        bienfaits: [
+            "Opens the shoulders and the front of the chest.",
+            "Gives a firm, quiet seat for breathing.",
+        ],
+        alignementCles: [
+            "Both knees down, no pain in the knees.",
+            "Chest open, spine tall.",
+            "Shoulders away from the ears.",
+        ],
+        precautions: [
+            "Never force the knees or the shoulders.",
+            "Avoid with knee, ankle or shoulder injuries.",
+        ],
+        zones: ["hips", "knees", "shoulders"],
+        deuxCotes: false,
+        types: ["Hip Opening"],
+        position: "Seated",
+        series: [],
+        avatar: { tete: [52, 53], epaule: [50, 64], hanche: [49, 88], coude: [40, 73], main: [38, 85], genou: [68, 90], cheville: [50, 93], pied: [44, 91], coude2: [42, 74], main2: [41, 86], genou2: [32, 90], cheville2: [50, 93], pied2: [56, 91] },
+    },
+    {
+        id: "dwi-pada-sirsasana",
+        nomSanskrit: "Dwi Pada Sirsasana",
+        nom: "Both Feet Behind the Head",
+        description: "Balancing on the sitting bones, both legs rest behind the head, hands together at the heart.",
+        niveau: "Advanced",
+        tenue: 3,
+        conseils: [
+            "Master Foot Behind the Head on each side first, for a long time.",
+            "Place one leg, then the other, and keep the back of the neck strong.",
+            "Come out at once if the head is pushed down.",
+        ],
+        bienfaits: [
+            "Asks for great mobility in the hips.",
+            "Builds balance and concentration.",
+        ],
+        alignementCles: [
+            "Spine as long as possible.",
+            "Chin level, neck long.",
+            "Feet crossed and flexed.",
+        ],
+        precautions: [
+            "Only practise with an experienced teacher's guidance.",
+            "Avoid with neck, back, hip or knee injuries, or during pregnancy.",
+        ],
+        zones: ["hips", "hamstrings", "neck"],
+        deuxCotes: false,
+        types: ["Hip Opening", "Balance"],
+        position: "Seated",
+        series: [],
+        avatar: { tete: [54, 58], epaule: [47, 68], hanche: [46, 90], coude: [57, 78], main: [60, 69], genou: [57, 73], cheville: [43, 62], pied: [37, 58], coude2: [56, 79], main2: [59, 70], genou2: [59, 75], cheville2: [45, 64], pied2: [39, 60] },
+    },
+    {
+        id: "mukta-hasta-sirsasana",
+        nomSanskrit: "Mukta Hasta Sirsasana",
+        nom: "Free-Hands Headstand",
+        description: "A headstand with the arms stretched forward on the floor: almost all the balance comes from the head and the core.",
+        niveau: "Advanced",
+        tenue: 5,
+        conseils: [
+            "Build a steady Headstand and Tripod Headstand first.",
+            "Press the hands into the floor and keep the shoulders lifted.",
+            "Come down slowly, one leg at a time, and rest in Child's Pose.",
+        ],
+        bienfaits: [
+            "Strengthens the core and shoulders.",
+            "Builds focus and fine balance.",
+        ],
+        alignementCles: [
+            "Crown of the head on the floor.",
+            "Shoulders lifted away from the floor.",
+            "Body in one line.",
+        ],
+        precautions: [
+            "Only practise with an experienced teacher's guidance.",
+            "Avoid with neck problems, high blood pressure, glaucoma or during pregnancy.",
+        ],
+        zones: ["neck", "shoulders", "core"],
+        deuxCotes: false,
+        types: ["Inversion", "Balance"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [50, 89], epaule: [50, 78], hanche: [50, 54], coude: [62, 86], main: [74, 91], coude2: [61, 87], main2: [73, 92], genou: [50, 36], cheville: [50, 18], pied: [50, 11] },
+    },
 ];
 
 // --- Les postures à risque (version 29, demande de Kevin) ---
@@ -8145,6 +8242,10 @@ const POSTURES_A_RISQUE = {
     "rajakapotasana": ["dos", "cou"],
     "padangustha-natarajasana": ["chute", "dos"],
     "tiryang-mukhottanasana": ["dos", "chute"],
+    // Version 31
+    "baddha-padmasana": ["articulations"],
+    "dwi-pada-sirsasana": ["cou", "articulations"],
+    "mukta-hasta-sirsasana": ["cou", "chute"],
 };
 
 // Les phrases qui expliquent le risque d'une posture ([] si elle n'est pas à risque).
@@ -8154,6 +8255,95 @@ function raisonsRisque(posture) {
 
 function estARisque(posture) {
     return raisonsRisque(posture).length > 0;
+}
+
+// --- Les postures expertes (version 31, demande de Kevin) ---
+// Six familles de postures qui demandent des années de pratique : jambes derrière la tête,
+// inversions sans appui, flexions arrière profondes, équilibres très avancés, grands écarts
+// et lotus. Elles portent le badge « ⚠️ Expert » et l'avertissement AVERTISSEMENT_EXPERT,
+// avec leurs variantes plus faciles à côté (chacune a une famille qui en contient, un test
+// le vérifie). YogaVela ne les propose jamais d'elle-même : ni posture du jour, ni
+// générateur, ni IA, ni séance conseillée, ni programme. La personne les choisit.
+const CATEGORIES_EXPERTES = {
+    "jambes-tete": "Legs behind the head",
+    inversion: "Inversion without support",
+    "flexion-arriere": "Deep backbend",
+    equilibre: "Very advanced balance",
+    "grand-ecart": "Full split",
+    lotus: "Lotus",
+};
+
+const AVERTISSEMENT_EXPERT = "Practice with a qualified teacher. Warm up first and never force.";
+
+const POSTURES_EXPERTES = {
+    "eka-pada-sirsasana": "jambes-tete",
+    "dwi-pada-sirsasana": "jambes-tete",
+    "yoga-nidrasana": "jambes-tete",
+    "supta-kurmasana": "jambes-tete",
+    "durvasasana": "jambes-tete",
+    "parivrtta-surya-yantrasana": "jambes-tete",
+    "adho-mukha-vrksasana": "inversion",
+    "eka-hasta-vrksasana": "inversion",
+    "taraksvasana": "inversion",
+    "pincha-mayurasana": "inversion",
+    "vrischikasana": "inversion",
+    "karandavasana": "inversion",
+    "sayanasana": "inversion",
+    "mukta-hasta-sirsasana": "inversion",
+    "sirsa-padmasana": "inversion",
+    "kapotasana": "flexion-arriere",
+    "rajakapotasana": "flexion-arriere",
+    "laghu-vajrasana": "flexion-arriere",
+    "full-one-legged-king-pigeon": "flexion-arriere",
+    "eka-pada-urdhva-dhanurasana": "flexion-arriere",
+    "dvi-pada-viparita-dandasana": "flexion-arriere",
+    "ganda-bherundasana": "flexion-arriere",
+    "tiryang-mukhottanasana": "flexion-arriere",
+    "padangustha-natarajasana": "flexion-arriere",
+    "astavakrasana": "equilibre",
+    "tittibhasana": "equilibre",
+    "eka-pada-koundinyasana": "equilibre",
+    "eka-pada-galavasana": "equilibre",
+    "eka-pada-bakasana": "equilibre",
+    "mayurasana": "equilibre",
+    "visvamitrasana": "equilibre",
+    "hanumanasana": "grand-ecart",
+    "samakonasana": "grand-ecart",
+    "padmasana": "lotus",
+    "baddha-padmasana": "lotus",
+    "yoga-mudra": "lotus",
+    "utpluthih": "lotus",
+    "garbha-pindasana": "lotus",
+    "kukkutasana": "lotus",
+    "urdhva-padmasana": "lotus",
+    "pindasana": "lotus",
+};
+
+function estExperte(posture) {
+    return Boolean(posture && POSTURES_EXPERTES[posture.id]);
+}
+
+// « Legs behind the head », « Lotus »… (ou null).
+function categorieExperte(posture) {
+    return estExperte(posture) ? CATEGORIES_EXPERTES[POSTURES_EXPERTES[posture.id]] : null;
+}
+
+// Une posture que YogaVela ne propose jamais d'elle-même : à risque (V29) ou experte (V31).
+function jamaisProposee(posture) {
+    return estARisque(posture) || estExperte(posture);
+}
+
+// Les variantes plus faciles à essayer d'abord : de la même famille, ni expertes ni à risque,
+// la plus proche en premier (au plus « nombre »).
+function variantesPlusFacilesSures(posture, nombre = 3) {
+    const variantes = posture && variantesDePosture(posture.id);
+    if (!variantes) return [];
+    return variantes.plusFaciles.filter((autre) => !jamaisProposee(autre)).reverse().slice(0, nombre);
+}
+
+// Un flow qui contient une posture experte (la Série 1 par exemple) : jamais conseillé.
+function flowAvecExperte(flow) {
+    return Boolean(flow && flow.etapes.some((etape) => estExperte(trouverPosture(etape.posture))));
 }
 
 // Les flows fournis avec l'appli. Chaque étape renvoie à une posture par son id.
@@ -8859,14 +9049,14 @@ const FAMILLES_POSTURES = [
     { nom: "Mountain", postures: ["samasthiti", "urdhva-hastasana", "cactus-mountain", "tiptoe-mountain", "indudalasana", "anuvittasana"] },
     { nom: "Chair", postures: ["utkatasana", "parivrtta-utkatasana", "chair-on-tiptoes", "eka-pada-utkatasana"] },
     { nom: "Standing forward fold", postures: ["ragdoll-fold", "ardha-uttanasana", "uttanasana", "parivrtta-uttanasana", "padangusthasana", "padahastasana"] },
-    { nom: "Downward Dog", postures: ["down-dog-bent-knees", "chien-tete-en-bas", "parivrtta-adho-mukha-svanasana", "eka-pada-adho-mukha-svanasana", "open-hip-dog"] },
+    { nom: "Downward Dog", postures: ["down-dog-bent-knees", "chien-tete-en-bas", "parivrtta-adho-mukha-svanasana", "open-hip-dog"] },
     { nom: "Plank", postures: ["plank-on-knees", "phalakasana", "forearm-plank", "ashtangasana", "eka-pada-phalakasana", "chaturanga"] },
     { nom: "Side Plank", postures: ["side-plank-on-knee", "side-forearm-plank", "vasisthasana", "camatkarasana", "star-side-plank", "visvamitrasana"] },
     { nom: "Cobra", postures: ["salamba-bhujangasana", "ardha-bhujangasana", "bhujangasana", "chien-tete-en-haut"] },
     { nom: "Locust", postures: ["ardha-salabhasana", "viparita-shalabhasana", "salabhasana", "sarpasana"] },
     { nom: "Bow", postures: ["ardha-dhanurasana", "dhanurasana"] },
     { nom: "Camel", postures: ["supported-camel", "ardha-ustrasana", "ustrasana", "laghu-vajrasana", "kapotasana", "rajakapotasana"] },
-    { nom: "Bridge and Wheel", postures: ["setu-bandha-sarvangasana", "eka-pada-setu-bandha-sarvangasana", "urdhva-dhanurasana", "eka-pada-urdhva-dhanurasana", "dvi-pada-viparita-dandasana"] },
+    { nom: "Bridge and Wheel", postures: ["setu-bandha-sarvangasana", "eka-pada-setu-bandha-sarvangasana", "urdhva-dhanurasana", "eka-pada-urdhva-dhanurasana", "dvi-pada-viparita-dandasana", "tiryang-mukhottanasana", "ganda-bherundasana"] },
     { nom: "Lunge", postures: ["ashva-sanchalanasana", "anjaneyasana", "parivrtta-anjaneyasana", "lizard-on-knee", "ashta-chandrasana", "low-lunge-quad-stretch", "parivrtta-ashta-chandrasana", "utthan-pristhasana"] },
     { nom: "Warrior I", postures: ["guerrier-1", "baddha-virabhadrasana"] },
     { nom: "Warrior II", postures: ["virabhadrasana-2", "viparita-virabhadrasana"] },
@@ -8882,15 +9072,15 @@ const FAMILLES_POSTURES = [
     { nom: "Seated forward fold", postures: ["dandasana", "paschimottanasana", "janu-sirsasana", "parivrtta-janu-sirsasana", "triang-mukhaikapada-paschimottanasana", "ardha-baddha-padma-paschimottanasana"] },
     { nom: "Boat", postures: ["ardha-navasana", "low-boat", "navasana", "ubhaya-padangusthasana", "urdhva-mukha-paschimottanasana"] },
     { nom: "Kneeling seat", postures: ["vajrasana", "simhasana", "toe-stretch", "virasana", "supta-virasana"] },
-    { nom: "Cross-legged seat", postures: ["sukhasana", "parivrtta-sukhasana", "parsva-sukhasana", "adho-mukha-sukhasana", "ardha-padmasana", "padmasana"] },
+    { nom: "Cross-legged seat", postures: ["sukhasana", "parivrtta-sukhasana", "parsva-sukhasana", "adho-mukha-sukhasana", "ardha-padmasana", "padmasana", "baddha-padmasana", "yoga-mudra", "utpluthih", "garbha-pindasana", "kukkutasana"] },
     { nom: "Seated twist", postures: ["bharadvajasana", "ardha-matsyendrasana"] },
     { nom: "Marichyasana", postures: ["marichyasana-a", "marichyasana-c", "marichyasana-b", "marichyasana-d"] },
     { nom: "Pigeon", postures: ["supta-kapotasana", "mrigasana", "eka-pada-rajakapotasana", "sleeping-pigeon", "mermaid", "full-one-legged-king-pigeon"] },
     { nom: "Child's Pose", postures: ["balasana", "prasarita-balasana", "parsva-balasana", "uttana-shishosana"] },
-    { nom: "Shoulder Stand", postures: ["viparita-karani", "ardha-sarvangasana", "salamba-sarvangasana", "halasana", "karnapidasana", "eka-pada-sarvangasana"] },
-    { nom: "Headstand", postures: ["headstand-prep", "sirsasana", "salamba-sirsasana-ii", "sirsa-padmasana"] },
+    { nom: "Shoulder Stand", postures: ["viparita-karani", "ardha-sarvangasana", "salamba-sarvangasana", "halasana", "karnapidasana", "eka-pada-sarvangasana", "urdhva-padmasana", "pindasana"] },
+    { nom: "Headstand", postures: ["headstand-prep", "sirsasana", "salamba-sirsasana-ii", "mukta-hasta-sirsasana", "sirsa-padmasana"] },
     { nom: "Forearm Stand", postures: ["ardha-pincha-mayurasana", "one-legged-dolphin", "pincha-mayurasana", "vrischikasana", "sayanasana", "karandavasana"] },
-    { nom: "Crow", postures: ["bakasana", "parsva-bakasana", "eka-pada-bakasana", "eka-pada-koundinyasana", "eka-pada-galavasana"] },
+    { nom: "Crow", postures: ["bakasana", "parsva-bakasana", "eka-pada-bakasana", "eka-pada-koundinyasana", "eka-pada-galavasana", "mayurasana"] },
     { nom: "Tabletop", postures: ["chakravakasana", "utthita-chakravakasana", "hovering-tabletop", "vyaghrasana"] },
     { nom: "Happy Baby", postures: ["ardha-ananda-balasana", "ananda-balasana"] },
     { nom: "Knees to chest", postures: ["eka-pada-pavanamuktasana", "apanasana"] },
@@ -8902,12 +9092,11 @@ const FAMILLES_POSTURES = [
     { nom: "Squat", postures: ["malasana", "prapadasana", "pasasana"] },
     { nom: "Arm pressure balances", postures: ["bhujapidasana", "tittibhasana"] },
     { nom: "Elephant's Trunk and Eight-Angle", postures: ["eka-hasta-bhujasana", "astavakrasana"] },
-    { nom: "Embryo", postures: ["garbha-pindasana", "kukkutasana"] },
     { nom: "Cow Face", postures: ["supta-gomukhasana", "gomukhasana"] },
     { nom: "Resting", postures: ["makarasana", "advasana"] },
     { nom: "Tortoise", postures: ["kurmasana", "supta-kurmasana"] },
-    { nom: "Handstand", postures: ["adho-mukha-vrksasana", "taraksvasana", "eka-hasta-vrksasana"] },
-    { nom: "Leg behind the head", postures: ["hindolasana", "parivrtta-surya-yantrasana", "eka-pada-sirsasana", "yoga-nidrasana", "durvasasana"] },
+    { nom: "Handstand", postures: ["eka-pada-adho-mukha-svanasana", "adho-mukha-vrksasana", "taraksvasana", "eka-hasta-vrksasana"] },
+    { nom: "Leg behind the head", postures: ["hindolasana", "parivrtta-surya-yantrasana", "eka-pada-sirsasana", "dwi-pada-sirsasana", "yoga-nidrasana", "durvasasana"] },
 ];
 
 // Les variantes d'une posture : les autres membres de sa famille, en deux groupes,

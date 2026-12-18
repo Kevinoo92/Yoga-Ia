@@ -1431,6 +1431,64 @@ if (typeof document !== "undefined") {
         creerNoteRisque(trouverPosture("sirsasana")).querySelectorAll("li").length === 2 && creerNoteRisque(trouverPosture("balasana")) === null);
 }
 
+// ----- Version 31 : les postures expertes -----
+{
+    const expertes = POSTURES.filter(estExperte);
+    verifier("Expert: every listed pose exists, is advanced and has a known category",
+        Object.keys(POSTURES_EXPERTES).every((id) => trouverPosture(id) && trouverPosture(id).niveau === "Advanced" &&
+            CATEGORIES_EXPERTES[POSTURES_EXPERTES[id]]));
+    verifier("Expert: the six categories asked for all have poses",
+        Object.keys(CATEGORIES_EXPERTES).every((cle) => Object.values(POSTURES_EXPERTES).includes(cle)) && expertes.length >= 30);
+    verifier("Expert: Splits, Lotus, Handstand and Foot Behind the Head are expert; Crow and Wheel are not",
+        ["hanumanasana", "padmasana", "adho-mukha-vrksasana", "eka-pada-sirsasana", "kapotasana", "astavakrasana"].every((id) => estExperte(trouverPosture(id))) &&
+        !estExperte(trouverPosture("bakasana")) && !estExperte(trouverPosture("urdhva-dhanurasana")) && !estExperte(undefined) &&
+        categorieExperte(trouverPosture("hanumanasana")) === "Full split" && categorieExperte(trouverPosture("balasana")) === null);
+    verifier("Expert: each one has an easier variation next to it, never expert nor high risk",
+        expertes.every((p) => variantesPlusFacilesSures(p).length > 0 &&
+            variantesPlusFacilesSures(p).every((v) => !jamaisProposee(v) && NIVEAUX.indexOf(v.niveau) <= NIVEAUX.indexOf(p.niveau))));
+    verifier("Expert: the closest easier variation comes first (Splits → Half Splits)",
+        variantesPlusFacilesSures(trouverPosture("hanumanasana"))[0].id === "ardha-hanumanasana" &&
+        variantesPlusFacilesSures(trouverPosture("padmasana"))[0].id === "ardha-padmasana");
+    verifier("Expert: the three new poses have their texts, a family and a drawing",
+        ["baddha-padmasana", "dwi-pada-sirsasana", "mukta-hasta-sirsasana"].every((id) => {
+            const p = trouverPosture(id);
+            return p && p.conseils.length >= 3 && p.precautions.length >= 2 && p.avatar && variantesDePosture(id) && estARisque(p);
+        }));
+    verifier("Expert: never the pose of the day (a whole year, advanced level)",
+        Array.from({ length: 366 }, (_, i) => postureDuJour(POSTURES, new Date(2027, 0, 1 + i, 9), "Advanced")).every((p) => !estExperte(p)));
+    verifier("Expert: never chosen by the automatic generator",
+        ["Any", "Hip Opening", "Backbend", "Balance", "Inversion"].every((focus) =>
+            Array.from({ length: 30 }, () => genererEtapes(focus, 12, "Advanced")).flat().every((e) => !estExperte(trouverPosture(e.posture)))));
+    verifier("Expert: the flows with an expert pose are the Ashtanga ones (Lotus)",
+        FLOWS_DE_BASE.filter(flowAvecExperte).map((f) => f.id).sort().join() === "ashtanga-finishing,ashtanga-primary");
+    const profilsAvances = ["matin", "soir"].flatMap((moment) => [10, 30, 60, 90].map((temps) =>
+        ({ experience: "plus-2-ans", frequence: 7, temps, moment, style: "vinyasa", buts: ["force", "souplesse"] })));
+    verifier("Expert: the suggested session never contains an expert pose, even for advanced people",
+        profilsAvances.every((profil) => [6, 12, 19].every((heure) =>
+            seanceConseillee(FLOWS_DE_BASE, profil, new Date(2027, 2, 3, heure)).blocs.every((bloc) => !flowAvecExperte(bloc.flow)))));
+    verifier("Expert: the 2-week plan and the programmes never contain an expert pose",
+        profilsAvances.every((profil) => planDeDepart(FLOWS_DE_BASE, profil).jours.every((jour) =>
+            jour.blocs.every((bloc) => !flowAvecExperte(FLOWS_DE_BASE.find((f) => f.id === bloc.flow))))) &&
+        PROGRAMMES.every((programme) => programme.jours.every((jour) =>
+            blocsDuJour(jour).every((bloc) => !flowAvecExperte(FLOWS_DE_BASE.find((f) => f.id === bloc.flow))))));
+    verifier("Expert: practised alone, the pose is not held longer than usual",
+        expertes.every((p) => flowPourPosture(p).etapes.every((e) => e.respirations === p.tenue)));
+    verifier("Expert: the search puts expert poses after the others for a need",
+        estExperte(rechercherPostures(POSTURES, "hips").at(-1)) || jamaisProposee(rechercherPostures(POSTURES, "hips").at(-1)));
+    verifier("Expert: the flow advice gives the warning and an easier variation",
+        conseilsPourFlow([etapeTenue(trouverPosture("hanumanasana"), 5)], "Advanced").some((c) =>
+            c.texte.includes("Expert pose: Splits.") && c.texte.includes(AVERTISSEMENT_EXPERT) && c.texte.includes("Easier: Half Splits")));
+    const note = creerNoteExperte(trouverPosture("hanumanasana"), () => {});
+    verifier("Expert: the details window shows the exact warning and buttons for easier variations",
+        AVERTISSEMENT_EXPERT === "Practice with a qualified teacher. Warm up first and never force." &&
+        note.textContent.includes(AVERTISSEMENT_EXPERT) && note.querySelector(".bouton-facile").textContent === "Half Splits" &&
+        creerNoteExperte(trouverPosture("balasana"), () => {}) === null);
+    verifier("Expert: the badge, and both badges for an expert pose that is also high risk",
+        creerBadgeExpert().textContent === "⚠️ Expert" && badgesPrudence(trouverPosture("adho-mukha-vrksasana")).length === 2 &&
+        badgesPrudence(trouverPosture("hanumanasana")).length === 1 && badgesPrudence(trouverPosture("balasana")).length === 0 &&
+        textePrudence(trouverPosture("hanumanasana")) === " · ⚠️ Expert");
+}
+
 // ----- Version 27 : le logo et les décorations (decor.js) -----
 verifier("Decor: the sky follows the hour",
     [5, 10, 11, 16, 17, 20, 21, 4].map(momentDuJour).join(" ") === "matin matin jour jour soir soir nuit nuit");

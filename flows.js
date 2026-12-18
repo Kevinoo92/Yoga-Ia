@@ -475,8 +475,8 @@ function resumeFlow(flow) {
 // Un petit flow pour pratiquer UNE posture (bouton « ▶ Practice this pose » de la fiche) :
 // une tenue plus longue que d'habitude, des deux côtés si la posture en a deux.
 function flowPourPosture(posture) {
-    // Une posture à risque n'est jamais tenue plus longtemps que d'habitude.
-    const respirations = estARisque(posture) ? posture.tenue
+    // Une posture à risque ou experte n'est jamais tenue plus longtemps que d'habitude.
+    const respirations = jamaisProposee(posture) ? posture.tenue
         : posture.dynamique ? posture.tenue * 2 : Math.max(8, posture.tenue * 2);
     const etape = etapeTenue(posture, respirations);
     const etapes = posture.deuxCotes
@@ -528,7 +528,7 @@ function genererEtapes(focus, nombre, niveau = "Intermediate") {
         posture.id !== "samasthiti" &&
         posture.id !== "savasana" &&
         (focus === "Any" || posture.types.includes(focus)) &&
-        !estARisque(posture) && // à risque : jamais proposée toute seule (version 29)
+        !jamaisProposee(posture) && // à risque (V29) ou experte (V31) : jamais proposée toute seule
         convientAuNiveau(posture, niveau));
 
     // Mélange de la liste (algorithme de Fisher-Yates).

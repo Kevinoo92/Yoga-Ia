@@ -56,8 +56,11 @@ const GROUPES = [
     // Ce groupe n'est pas une information de la posture : on la calcule avec « lire ».
     { titre: "Movement", champ: "mouvement", valeurs: ["Static", "Dynamic"],
         lire: (posture) => posture.dynamique ? "Dynamic" : "Static" },
-    { titre: "Safety", champ: "risque", valeurs: ["Standard", "⚠️ High risk"],
-        lire: (posture) => estARisque(posture) ? "⚠️ High risk" : "Standard" },
+    // Version 31 : une posture peut être « Expert » et « High risk » à la fois.
+    { titre: "Safety", champ: "risque", valeurs: ["Standard", "⚠️ Expert", "⚠️ High risk"],
+        lire: (posture) => jamaisProposee(posture)
+            ? [estExperte(posture) ? "⚠️ Expert" : null, estARisque(posture) ? "⚠️ High risk" : null].filter(Boolean)
+            : "Standard" },
 ];
 
 // Les valeurs d'une posture pour un groupe de filtres.
@@ -170,7 +173,7 @@ function creerCarteCompacte(posture) {
     titre.textContent = posture.nom;
     const details = document.createElement("span");
     details.className = "compteur";
-    details.textContent = posture.niveau + (posture.dynamique ? " · Dynamic" : "") + (estARisque(posture) ? " · ⚠️ High risk" : "");
+    details.textContent = posture.niveau + (posture.dynamique ? " · Dynamic" : "") + textePrudence(posture);
     nom.append(titre, details);
     // La fiche s'ouvre par-dessus le sélecteur : en la fermant, on y revient.
     nom.addEventListener("click", () => ouvrirFicheListe(posture, { ajout: (choisie) => ajouterEtRevenir(choisie) }));
@@ -200,7 +203,7 @@ function creerCarte(posture) {
     const niveau = document.createElement("span");
     niveau.className = "badge niveau";
     niveau.textContent = posture.niveau;
-    if (estARisque(posture)) etiquettes.append(creerBadgeRisque());
+    etiquettes.append(...badgesPrudence(posture));
     etiquettes.append(niveau);
     for (const valeur of [posture.position, ...posture.types]) {
         const badge = document.createElement("span");
@@ -210,6 +213,15 @@ function creerCarte(posture) {
     }
 
     carte.append(dessinerPosture(posture), titre, sanskrit, description, creerConseils(posture), etiquettes);
+
+    // Version 31 : une posture experte montre ses variantes plus faciles juste à côté.
+    if (estExperte(posture)) {
+        const faciles = variantesPlusFacilesSures(posture, 2);
+        const texteFaciles = document.createElement("p");
+        texteFaciles.className = "compteur faciles-carte";
+        texteFaciles.textContent = "With a teacher only." + (faciles.length > 0 ? " Start with: " + faciles.map((p) => p.nom).join(", ") + "." : "");
+        carte.append(texteFaciles);
+    }
 
     // Combien de variantes (plus faciles ou plus difficiles) cette posture a dans sa famille.
     const variantes = variantesDePosture(posture.id);
@@ -240,7 +252,7 @@ function creerCarte(posture) {
     // Un clic sur la carte : choisir la posture (mode Alignment) ou ouvrir sa fiche.
     carte.classList.add("carte-cliquable");
     carte.tabIndex = 0;
-    carte.setAttribute("aria-label", posture.nom + (estARisque(posture) ? ", high risk" : "") + (modeChoix ? ": choose this pose" : ": see details"));
+    carte.setAttribute("aria-label", posture.nom + (estExperte(posture) ? ", expert" : "") + (estARisque(posture) ? ", high risk" : "") + (modeChoix ? ": choose this pose" : ": see details"));
     const action = () => {
         if (modeChoix) {
             window.location.href = adresseAlignement(posture);

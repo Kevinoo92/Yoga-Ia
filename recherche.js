@@ -73,7 +73,7 @@ function rechercherPostures(postures, texte) {
     const rang = (posture) => {
         const nom = normaliserTexte(posture.nom + " " + posture.nomSanskrit);
         if (motsDeNom.some((mot) => nom.includes(mot))) return 0;
-        return estARisque(posture) ? 2 : 1;
+        return jamaisProposee(posture) ? 2 : 1;
     };
     const trier = (liste) => [...liste].sort((a, b) => rang(a) - rang(b));
     const textes = postures.map(texteRecherchePosture);

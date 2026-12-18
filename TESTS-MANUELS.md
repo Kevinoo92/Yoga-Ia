@@ -363,6 +363,20 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] Créer un flow avec Headstand : « Flow advice » prévient.
 - [ ] Après le redéploiement de `creer-flow-ia` : l'IA ne propose jamais de posture à risque.
 
+## Revue complète de l'expérience (version 30)
+
+- [ ] Practice : pendant une séance, changer d'onglet 30 s, revenir : le temps a continué normalement
+- [ ] Passer presque toutes les postures avec ⏭, puis finir : seul le temps vraiment pratiqué est compté
+- [ ] À la fin (« Well done! »), changer le rythme ou les tours : pas de plantage
+- [ ] Commencer un jour de programme, quitter, « ▶ Continue » sur Today, finir : le jour est noté comme fait
+- [ ] Flows : « Edit » sur un de tes flows, changer le nom, « Save changes » : pas de deuxième flow
+- [ ] Flows : « ✎ Make my own version » sur Morning Wake-Up : une copie, l'original ne change pas
+- [ ] « Delete » et « Cancel » posent une question avant d'effacer
+- [ ] Création : chercher « hips » puis « warior » dans « Pick poses » : des résultats
+- [ ] Align (connecté) : « Turn off camera », puis la rallumer : 3 crédits en tout, pas 6
+- [ ] Refuser la caméra : un message simple, aucun crédit dépensé
+- [ ] Compte de test : « Edit » un flow en ligne, le retrouver sur un autre appareil
+
 ## L'appli iPhone et Android (version 24)
 
 Sur un vrai téléphone (le `.apk` d'essai de GitHub Actions, puis TestFlight) :

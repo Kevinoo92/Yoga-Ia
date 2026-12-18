@@ -18,12 +18,12 @@ const RACINE = path.join(__dirname, "..");
 
 // On lit donnees.js comme le ferait le navigateur.
 const contexte = vm.createContext({});
-vm.runInContext(fs.readFileSync(path.join(RACINE, "donnees.js"), "utf8") + "\n;this.__POSTURES = POSTURES; this.__estARisque = estARisque;", contexte);
+vm.runInContext(fs.readFileSync(path.join(RACINE, "donnees.js"), "utf8") + "\n;this.__POSTURES = POSTURES; this.__jamaisProposee = jamaisProposee;", contexte);
 const toutesLesPostures = contexte.__POSTURES;
 
 // Pour le créateur de flow : ce dont l'IA a besoin pour choisir et ordonner les postures.
 // Les postures à risque (version 29) n'y sont pas : l'IA ne peut donc jamais les proposer.
-const posturesFlow = toutesLesPostures.filter((p) => !contexte.__estARisque(p)).map((p) => ({
+const posturesFlow = toutesLesPostures.filter((p) => !contexte.__jamaisProposee(p)).map((p) => ({
     id: p.id,
     nom: p.nom,
     niveau: p.niveau,

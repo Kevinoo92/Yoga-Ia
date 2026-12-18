@@ -446,7 +446,7 @@ function creerMiniPosture(posture) {
     nom.textContent = posture.nom;
     const niveau = document.createElement("span");
     niveau.className = "niveau-mini";
-    niveau.textContent = posture.niveau + (estARisque(posture) ? " · ⚠️ High risk" : "");
+    niveau.textContent = posture.niveau + textePrudence(posture);
     bouton.append(dessinerPosture(posture), nom, niveau);
     // On peut aussi la faire glisser jusqu'à l'endroit voulu dans le flow.
     brancherGlisser(bouton, { type: "liste", posture });

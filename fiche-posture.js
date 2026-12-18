@@ -45,6 +45,67 @@ function creerBadgeRisque() {
     return badge;
 }
 
+// Le badge « ⚠️ Expert » (version 31) : cartes, fiche, variantes, créateur de flow.
+function creerBadgeExpert() {
+    const badge = document.createElement("span");
+    badge.className = "badge badge-expert";
+    badge.textContent = "⚠️ Expert";
+    return badge;
+}
+
+// Les badges de prudence d'une posture : Expert, puis High risk (une posture peut avoir les deux).
+function badgesPrudence(posture) {
+    const badges = [];
+    if (estExperte(posture)) badges.push(creerBadgeExpert());
+    if (estARisque(posture)) badges.push(creerBadgeRisque());
+    return badges;
+}
+
+// Le petit texte des listes compactes : « · ⚠️ Expert · ⚠️ High risk ».
+function textePrudence(posture) {
+    return (estExperte(posture) ? " · ⚠️ Expert" : "") + (estARisque(posture) ? " · ⚠️ High risk" : "");
+}
+
+// L'encadré « Expert pose » de la fiche (version 31) : l'avertissement, puis les
+// variantes plus faciles à essayer d'abord (un clic ouvre leur fiche avec allerA).
+function creerNoteExperte(posture, allerA) {
+    if (!estExperte(posture)) return null;
+    const note = document.createElement("div");
+    note.className = "note-experte";
+    note.setAttribute("role", "note");
+    const titre = document.createElement("strong");
+    titre.textContent = "⚠️ Expert pose · " + categorieExperte(posture);
+    const avertissement = document.createElement("p");
+    avertissement.textContent = AVERTISSEMENT_EXPERT;
+    note.append(titre, avertissement);
+    const faciles = variantesPlusFacilesSures(posture);
+    if (faciles.length > 0) {
+        const ligne = document.createElement("div");
+        ligne.className = "faciles-experte";
+        const texte = document.createElement("span");
+        texte.textContent = "Start with:";
+        ligne.append(texte);
+        for (const autre of faciles) {
+            if (typeof allerA === "function") {
+                const bouton = document.createElement("button");
+                bouton.type = "button";
+                bouton.className = "bouton-secondaire bouton-facile";
+                bouton.textContent = autre.nom;
+                bouton.setAttribute("aria-label", "Easier variation: " + autre.nom);
+                bouton.addEventListener("click", () => allerA(autre.id));
+                ligne.append(bouton);
+            } else {
+                const nom = document.createElement("span");
+                nom.className = "badge clair";
+                nom.textContent = autre.nom;
+                ligne.append(nom);
+            }
+        }
+        note.append(ligne);
+    }
+    return note;
+}
+
 // L'encadré de la fiche : pourquoi cette posture est à risque, et quoi faire.
 function creerNoteRisque(posture) {
     const raisons = raisonsRisque(posture);
@@ -97,10 +158,9 @@ function creerSectionVariantes(posture, allerA) {
             niveau.className = "badge niveau";
             niveau.textContent = autre.niveau;
             carte.append(dessinerPosture(autre), nom, niveau);
-            if (estARisque(autre)) {
-                carte.append(creerBadgeRisque());
-                carte.setAttribute("aria-label", carte.getAttribute("aria-label") + ", high risk");
-            }
+            carte.append(...badgesPrudence(autre));
+            if (estExperte(autre)) carte.setAttribute("aria-label", carte.getAttribute("aria-label") + ", expert");
+            if (estARisque(autre)) carte.setAttribute("aria-label", carte.getAttribute("aria-label") + ", high risk");
             carte.addEventListener("click", () => allerA(autre.id));
             rangee.append(carte);
         }
@@ -251,7 +311,7 @@ function contenuFiche(posture, options, liste, voisine, allerA) {
         etiquettes.append(badge);
     }
 
-    if (estARisque(posture)) etiquettes.prepend(creerBadgeRisque());
+    etiquettes.prepend(...badgesPrudence(posture));
 
     const description = document.createElement("p");
     description.className = "description-fiche";
@@ -295,6 +355,8 @@ function contenuFiche(posture, options, liste, voisine, allerA) {
         elements.push(ligneVue);
     }
     elements.push(titre, sanskrit, etiquettes, description, tenue);
+    const noteExperte = creerNoteExperte(posture, allerA);
+    if (noteExperte) elements.push(noteExperte);
     const noteRisque = creerNoteRisque(posture);
     if (noteRisque) elements.push(noteRisque);
 

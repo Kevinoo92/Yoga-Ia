@@ -230,12 +230,14 @@ function minutesDesBlocs(blocs) {
     return minutesDeBase(combinerFlows(blocs));
 }
 
-// Les flows possibles pour ce profil : pas au-dessus de son niveau, et la Série 1
-// seulement pour « Advanced ».
+// Les flows possibles pour ce profil : pas au-dessus de son niveau. Version 31 : jamais
+// un flow qui contient une posture experte (la Série 1, le final d'Ashtanga avec le Lotus) :
+// la séance conseillée, le plan et les programmes ne les proposent pas d'eux-mêmes.
 function flowsPourProfil(flows, choix) {
     const niveauMax = NIVEAUX.indexOf(choix.niveau);
-    const candidats = flows.filter((flow) => niveauDuFlow(flow) <= niveauMax && (!flow.traditionnel || choix.niveau === "Advanced"));
-    return candidats.length > 0 ? candidats : flows;
+    const sansExperte = flows.filter((flow) => !flowAvecExperte(flow));
+    const candidats = sansExperte.filter((flow) => niveauDuFlow(flow) <= niveauMax);
+    return candidats.length > 0 ? candidats : sansExperte;
 }
 
 // Renvoie { flow, tours, minutes, raison } : le flow qui va le mieux avec le profil
@@ -347,7 +349,7 @@ function planDeDepart(flows, reponses) {
 function postureDuJour(postures, maintenant, niveau = "Beginner", zones = []) {
     const niveauMax = Math.max(0, NIVEAUX.indexOf(niveau));
     const permises = postures.filter((p) => NIVEAUX.indexOf(p.niveau) <= niveauMax && p.id !== "samasthiti" && p.id !== "savasana" &&
-        !estARisque(p)); // jamais une posture à risque (version 29)
+        !jamaisProposee(p)); // jamais une posture à risque (V29) ni experte (V31)
     const douces = permises.filter((p) => zonesAMenagerPour(p, zones).length === 0);
     const candidates = douces.length > 0 ? douces : permises;
     if (candidates.length === 0) return null;

@@ -29,6 +29,9 @@
     --couleur-ok-fond: #e6f4ec;
     --couleur-erreur: #b3261e;
     --couleur-erreur-fond: #fcebea;
+    /* Version 31 : les postures expertes (violet profond) */
+    --couleur-expert: #5e2b86;
+    --couleur-expert-fond: #f3ebfa;
     --couleur-neutre: #8a9799;
     --couleur-neutre-fond: #eef2f3;
     --couleur-voile: rgba(31, 52, 55, 0.45);   /* le fond grisé derrière les fenêtres */
@@ -101,6 +104,8 @@
         --couleur-ok-fond: #163a2a;
         --couleur-erreur: #f2a39c;
         --couleur-erreur-fond: #3d1c1a;
+        --couleur-expert: #d6b8f2;
+        --couleur-expert-fond: #2c1d3b;
         --couleur-neutre: #8fa3a4;
         --couleur-neutre-fond: #1f3433;
         --couleur-voile: rgba(0, 0, 0, 0.6);
@@ -6210,7 +6215,64 @@ body.seance-active::after {
 
 /* Écran très étroit : le titre passait sur le lotus. */
 @media (max-width: 350px) {
-    .entete-page .lotus-entete {
+    .entete-page .decor-entete {
         opacity: 0.25;
     }
+}
+
+/* =========================================================================
+   Version 31 : les postures expertes (badge « ⚠️ Expert » et avertissement)
+   ========================================================================= */
+
+.badge.badge-expert {
+    border: 1px solid var(--couleur-expert);
+    background-color: var(--couleur-expert-fond);
+    color: var(--couleur-expert);
+    font-weight: bold;
+}
+
+.note-experte {
+    margin: 10px 0;
+    padding: 10px 14px;
+    border-left: 4px solid var(--couleur-expert);
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-expert-fond);
+    color: var(--couleur-texte);
+    font-size: 0.92rem;
+}
+
+.note-experte strong {
+    color: var(--couleur-expert);
+}
+
+.note-experte p {
+    margin: 6px 0;
+}
+
+.faciles-experte {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.faciles-experte .bouton-facile {
+    min-height: 36px;
+    padding: 4px 12px;
+    font-size: 0.88rem;
+}
+
+.faciles-carte {
+    color: var(--couleur-expert);
+}
+
+@media (max-width: 699px), (pointer: coarse) {
+    .faciles-experte .bouton-facile {
+        min-height: 44px;
+    }
+}
+
+.risque-posture.prudence-expert {
+    background-color: var(--couleur-expert-fond);
+    color: var(--couleur-expert);
 }

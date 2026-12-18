@@ -128,6 +128,15 @@ function conseilsPourFlow(etapes, niveau = "Intermediate") {
             aRisque.join(", ") + ". Only with a teacher's training and a good warm-up." });
     }
 
+    // Règle 12 (version 31) : les postures expertes, avec une variante plus facile.
+    const expertes = [...new Set(postures.filter((p) => estExperte(p)))];
+    if (expertes.length > 0) {
+        const faciles = expertes.map((p) => variantesPlusFacilesSures(p, 1)[0]).filter(Boolean);
+        conseils.push({ type: "attention", texte: "⚠️ Expert pose" + (expertes.length > 1 ? "s" : "") + ": " +
+            expertes.map((p) => p.nom).join(", ") + ". " + AVERTISSEMENT_EXPERT +
+            (faciles.length > 0 ? " Easier: " + [...new Set(faciles.map((p) => p.nom))].join(", ") + "." : "") });
+    }
+
     // Règle 8 : la durée totale.
     const minutes = dureeFlow({ etapes }) / 60;
     if (indexPratique.length >= 3 && minutes < 1) {
