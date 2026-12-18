@@ -456,7 +456,9 @@ const PREFIXES_DONNEES_DU_COMPTE = ["iaYoga.copie.flows.", "iaYoga.copie.seances
     "iaYoga.importRefuse.", "iaYoga.mesFlows.", "iaYoga.seances.", "iaYoga.rappels.", "iaYoga.rappels.refus.",
     // Version 30 : le profil de pratique (zones à ménager : une donnée de santé), les programmes,
     // les ressentis, l'objectif et la séance en cours restaient sur l'appareil.
-    "iaYoga.quiz.", "iaYoga.programmes.", "iaYoga.humeurs.", "iaYoga.objectifMois.", "iaYoga.seanceEnCours."];
+    "iaYoga.quiz.", "iaYoga.programmes.", "iaYoga.humeurs.", "iaYoga.objectifMois.", "iaYoga.seanceEnCours.",
+    // Version 33 : l'historique d'alignement (des chiffres sur le corps) et son réglage.
+    "iaYoga.alignement.", "iaYoga.alignementSync."];
 
 function effacerDonneesLocalesDuCompte(profil) {
     for (const prefixe of PREFIXES_DONNEES_DU_COMPTE) effacerStockage(prefixe + profil.id);
@@ -509,6 +511,8 @@ async function exporterMesDonnees() {
             programs: lireStockage(cleUtilisateur("iaYoga.programmes"), null),
             feelings: lireStockage(cleUtilisateur("iaYoga.humeurs"), []),
             monthlyGoal: lireStockage(cleUtilisateur("iaYoga.objectifMois"), null),
+            // Version 33 : l'historique d'alignement (scores et angles typiques, jamais d'image).
+            alignmentHistory: lireStockage(cleUtilisateur("iaYoga.alignement"), []),
         },
     };
 }

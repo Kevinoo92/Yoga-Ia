@@ -25,6 +25,28 @@ document.getElementById("sanskrit-posture-choisie").textContent = postureChoisie
 brancherBoutonsVoix(document.getElementById("bouton-voix"), document.getElementById("bouton-coaching"));
 const coach = creerCoach(performance.now() / 1000);
 
+// Version 33 : la correction personnalisée. Le niveau règle la marge et le rythme du coach,
+// et le défaut habituel de cette posture (s'il y en a un) est rappelé ici.
+function afficherPointHabituel() {
+    const zone = document.getElementById("point-habituel");
+    if (typeof reglagesCorrection !== "function" || !postureChoisie.alignement) return;
+    const reglages = reglagesCorrection(postureChoisie);
+    coach.intervalle = reglages.intervalle;
+    const morceaux = [];
+    if (reglages.defaut) {
+        morceaux.push("🎯 Your usual point here: " + lettreMinuscule(reglages.defaut.message) +
+            " (" + reglages.defaut.fois + " of your last " + reglages.defaut.sur + " checks).");
+    } else if (reglages.tendances && reglages.tendances.seances > 0) {
+        morceaux.push("🎯 " + reglages.tendances.seances + (reglages.tendances.seances === 1 ? " earlier check" : " earlier checks") +
+            " of this pose" + (reglages.tendances.derniereNote !== null ? ", last score " + reglages.tendances.derniereNote + "%" : "") + ".");
+    }
+    if (reglages.niveau) morceaux.push("Tips adapted to your level: " + reglages.niveau + ".");
+    zone.textContent = morceaux.join(" ");
+    zone.hidden = morceaux.length === 0;
+}
+afficherPointHabituel();
+window.addEventListener("yogavela:alignement", afficherPointHabituel);
+
 // Le bilan par IA (ia-alignement.js) : il reçoit les angles, seulement pendant une vérification.
 const bilanIA = creerBilanIA(document.getElementById("bilan-ia"), postureChoisie);
 
@@ -76,6 +98,8 @@ boutonCamera.addEventListener("click", async () => {
         return;
     }
     boutonCamera.disabled = true;
+    // Version 32 : le son « You're in frame » doit être préparé pendant le clic (iPhone).
+    if (typeof preparerAudio === "function") preparerAudio();
     // Version 22 : une vérification à la caméra coûte des crédits (Premium : illimité).
     if (!cameraPayee && !(await verifierCreditsCamera())) {
         boutonCamera.disabled = false;

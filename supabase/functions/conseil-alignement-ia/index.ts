@@ -142,7 +142,52 @@ function validerResumeIA(entree, postures) {
     if (Object.keys(angles).length === 0 && regles.every((r) => r.mediane === null)) {
         return { ok: false, erreur: "I couldn't see you well enough. Step back so your whole body is in the picture, then try again." };
     }
-    return { ok: true, posture, resume: { nombre: Math.min(nombre, LIMITES_ALIGNEMENT_IA.ECHANTILLONS_MAX), angles, regles } };
+    return {
+        ok: true, posture,
+        resume: { nombre: Math.min(nombre, LIMITES_ALIGNEMENT_IA.ECHANTILLONS_MAX), angles, regles },
+        tendances: validerTendancesIA(entree.tendances, posture),
+    };
+}
+
+// --- Version 33 : les tendances de la personne (facultatives) ---
+// L'appli peut joindre un tout petit résumé de ses vérifications précédentes pour
+// cette posture, gardé sur son appareil : son niveau, le nombre de vérifications,
+// ses dernières notes (0 à 100) et son défaut habituel (une règle de la posture, et
+// si l'angle était en dessous ou au-dessus de la zone). Seulement des nombres et des
+// mots connus. Tout ce qui n'est pas propre est ignoré (null) : le bilan se fait quand même.
+const NIVEAUX_TENDANCES_IA = ["Beginner", "Intermediate", "Advanced"];
+
+function validerTendancesIA(tendances, posture) {
+    if (!tendances || typeof tendances !== "object" || !posture || !Array.isArray(posture.alignement)) return null;
+    const propres = { niveau: NIVEAUX_TENDANCES_IA.includes(tendances.niveau) ? tendances.niveau : null, seances: 0, notes: [], defaut: null };
+    const seances = Number(tendances.seances);
+    if (Number.isInteger(seances) && seances >= 0 && seances <= 10000) propres.seances = seances;
+    if (Array.isArray(tendances.notes)) {
+        propres.notes = tendances.notes.filter((n) => Number.isInteger(n) && n >= 0 && n <= 100).slice(-5);
+    }
+    const defaut = tendances.defaut;
+    if (defaut && posture.alignement.some((r) => r.mesure === defaut.mesure) && ["below", "above"].includes(defaut.sens) &&
+        Number.isInteger(defaut.fois) && Number.isInteger(defaut.sur) && defaut.fois >= 1 && defaut.fois <= defaut.sur && defaut.sur <= 20) {
+        propres.defaut = { mesure: defaut.mesure, sens: defaut.sens, fois: defaut.fois, sur: defaut.sur };
+    }
+    if (!propres.niveau && propres.seances === 0 && propres.notes.length === 0 && !propres.defaut) return null;
+    return propres;
+}
+
+// Les lignes ajoutées au message pour Claude (vide si pas de tendances).
+function lignesTendancesIA(posture, tendances) {
+    if (!tendances) return [];
+    const lignes = ["", "About this person (numbers only, kept on their device):"];
+    if (tendances.niveau) lignes.push("- Practice level: " + tendances.niveau);
+    if (tendances.seances > 0) lignes.push("- Earlier camera checks of this pose: " + tendances.seances);
+    if (tendances.notes.length > 0) lignes.push("- Recent alignment scores, oldest first (0-100): " + tendances.notes.join(", "));
+    if (tendances.defaut) {
+        const regle = posture.alignement.find((r) => r.mesure === tendances.defaut.mesure);
+        lignes.push("- Usual issue: " + NOMS_MESURES_IA[tendances.defaut.mesure] + " was " +
+            (tendances.defaut.sens === "below" ? "below" : "above") + " its target range (" + regle.min + "° to " + regle.max + "°) in " +
+            tendances.defaut.fois + " of their last " + tendances.defaut.sur + " checks.");
+    }
+    return lignes;
 }
 
 // Le « schéma » : la forme exacte de la réponse attendue de Claude.
@@ -189,6 +234,10 @@ function consigneAlignementIA() {
         "- Write simple, kind, practical instructions the person can feel (\"press the back heel down\"), not numbers.",
         "- If a rule was inside its range most of the time, say what is already good instead of inventing a problem.",
         "- If left and right differ a lot, you may mention it gently.",
+        "- You may also get a short history of this person (level, recent scores, usual issue). Adapt to the level:",
+        "  simpler cues and more reassurance for beginners, finer details for advanced people.",
+        "- If their usual issue shows up again today, put it first and name it kindly as a habit to work on.",
+        "  If today it is fixed, or the scores go up, say so warmly. Never blame.",
         "",
         "Safety, always:",
         "- You are not a doctor. Never diagnose anything or promise a medical result.",
@@ -198,7 +247,7 @@ function consigneAlignementIA() {
 }
 
 // Le message envoyé à Claude : la posture, ses règles, et les nombres mesurés.
-function messageAlignementIA(posture, resume) {
+function messageAlignementIA(posture, resume, tendances = null) {
     const lignes = ["Pose: " + posture.nom];
     if (posture.alignementCles && posture.alignementCles.length) lignes.push("Key alignment points: " + posture.alignementCles.join(" "));
     if (posture.precautions && posture.precautions.length) lignes.push("Cautions: " + posture.precautions.join(" "));
@@ -216,6 +265,7 @@ function messageAlignementIA(posture, resume) {
         const a = resume.angles[nom];
         lignes.push("- " + NOMS_ANGLES_IA[nom] + ": " + a.mediane + "° (" + a.min + "° to " + a.max + "°)");
     }
+    lignes.push(...lignesTendancesIA(posture, tendances));
     return lignes.join("\n");
 }
 
@@ -282,7 +332,7 @@ function lireCleSecrete(): string | undefined {
 }
 
 // Demande le bilan à Claude. Renvoie l'objet JSON de la réponse, ou une erreur claire.
-async function demanderAClaude(claude: Anthropic, posture: any, resume: any): Promise<{ ok: boolean; reponse?: any; erreur?: string }> {
+async function demanderAClaude(claude: Anthropic, posture: any, resume: any, tendances: any = null): Promise<{ ok: boolean; reponse?: any; erreur?: string }> {
     const message = await claude.beta.messages.create({
         model: MODELE,
         max_tokens: 4000,
@@ -295,7 +345,7 @@ async function demanderAClaude(claude: Anthropic, posture: any, resume: any): Pr
             format: { type: "json_schema", schema: schemaConseilAlignementIA() },
         },
         system: consigneAlignementIA(),
-        messages: [{ role: "user", content: messageAlignementIA(posture, resume) }],
+        messages: [{ role: "user", content: messageAlignementIA(posture, resume, tendances) }],
     });
     if (message.stop_reason === "refusal") {
         return { ok: false, erreur: "The AI can't help with this check. Please try again." };
@@ -375,7 +425,7 @@ async function gererRequete(requete: Request): Promise<Response> {
     // 3. et 4. Claude, puis la vérification de sa réponse.
     try {
         const claude = new Anthropic({ apiKey: cleIA });
-        const resultat = await demanderAClaude(claude, demande.posture, demande.resume);
+        const resultat = await demanderAClaude(claude, demande.posture, demande.resume, demande.tendances);
         if (!resultat.ok) return reponse({ erreur: resultat.erreur }, 502, origine);
         const verifie = validerConseilAlignementIA(resultat.reponse);
         if (!verifie.ok) return reponse({ erreur: verifie.erreur }, 502, origine);

@@ -164,22 +164,30 @@ const TOLERANCE_PRESQUE = 8;
 
 // Compare le corps de l'utilisateur aux règles d'une posture.
 // Renvoie une liste de résultats, un par règle.
-function verifierPosture(points, posture, largeur = 1, hauteur = 1) {
+// Version 33 (correction personnalisée) : « options » = { marge, defaut }.
+// - marge : des degrés de plus de chaque côté de la zone (selon le niveau : plus de marge
+//   pour un débutant). La règle d'origine (« regle ») ne change pas : la note reste comparable ;
+// - defaut : le défaut habituel de la personne ({ mesure }) : son résultat porte « habituel ».
+function verifierPosture(points, posture, largeur = 1, hauteur = 1, options = {}) {
+    const marge = Math.max(0, Number(options.marge) || 0);
+    const defaut = options.defaut || null;
     return posture.alignement.map((regle) => {
+        const habituel = Boolean(defaut && defaut.mesure === regle.mesure);
         const mesure = MESURES[regle.mesure](points, largeur, hauteur);
         if (mesure === null) {
-            return { regle, statut: "invisible", message: "I can't see this side of your body well enough" };
+            return { regle, statut: "invisible", message: "I can't see this side of your body well enough", habituel };
         }
         const angle = Math.round(mesure.angle);
-        const message = angle < regle.min ? (regle.siTropPetit || regle.siTropGrand) : regle.siTropGrand;
-        const ecart = angle < regle.min ? regle.min - angle : angle - regle.max;
+        const min = regle.min - marge, max = regle.max + marge;
+        const message = angle < min ? (regle.siTropPetit || regle.siTropGrand) : regle.siTropGrand;
+        const ecart = angle < min ? min - angle : angle - max;
         if (ecart <= 0) {
-            return { regle, angle, sommet: mesure.sommet, statut: "ok", message: "Well done!" };
+            return { regle, angle, sommet: mesure.sommet, statut: "ok", message: "Well done!", habituel };
         }
         if (ecart <= TOLERANCE_PRESQUE) {
-            return { regle, angle, sommet: mesure.sommet, statut: "presque", message: "Almost: " + lettreMinuscule(message) };
+            return { regle, angle, sommet: mesure.sommet, statut: "presque", message: "Almost: " + lettreMinuscule(message), habituel };
         }
-        return { regle, angle, sommet: mesure.sommet, statut: "a-corriger", message };
+        return { regle, angle, sommet: mesure.sommet, statut: "a-corriger", message, habituel };
     });
 }
 
@@ -236,18 +244,110 @@ function verifierCadrage(points, l = 1, h = 1) {
         return "Step back a little: I need to see your feet.";
     }
     const visibles = Object.values(POINTS).map((i) => points[i]).filter(estVisible);
-    const horsImage = visibles.some((p) => p.x < 0.01 || p.x > 0.99 || p.y < 0.01 || p.y > 0.99);
-    if (horsImage) return "Move back to the middle: part of your body is out of the picture.";
+    // Version 32 : on dit de quel côté aller. L'image est affichée en miroir : un point coupé
+    // à droite de l'image de la caméra (x > 0,99) apparaît à GAUCHE de l'écran.
+    if (visibles.some((p) => p.y < 0.01 || p.y > 0.99)) return "Step back: part of your body is out of the picture.";
+    // Les pieds sous le bas de l'image : MediaPipe devine leur place même quand il ne les
+    // voit pas (visibilité faible) ; s'ils sont sous l'image, la personne est trop près.
+    const pieds = [P.talonGauche, P.talonDroit, P.piedGauche, P.piedDroit].map((i) => points[i]).filter(Boolean);
+    if (pieds.some((p) => p.y > 0.99)) return "Step back: part of your body is out of the picture.";
+    if (visibles.some((p) => p.x > 0.99)) return "Move a little to your right: you're cut off on the left.";
+    if (visibles.some((p) => p.x < 0.01)) return "Move a little to your left: you're cut off on the right.";
     const xs = visibles.map((p) => p.x * l), ys = visibles.map((p) => p.y * h);
     const taille = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
     if (taille < 0.3 * Math.max(l, h)) return "Come a little closer to the camera.";
     return null;
 }
 
+// --- Version 32 : le cadre de la caméra en couleur (idée de Kevin) ---
+// D'un coup d'œil, la personne sait si la caméra voit bien tout son corps :
+// « visible » (vert), « partiel » (orange : on la voit, mais pas en entier, ou trop loin)
+// ou « absent » (rouge : personne). Avec un texte très court pour la pastille.
+const TEXTES_CADRAGE_COURTS = {
+    "Step back so your whole body is in the picture.": "Step back",
+    "Step back a little: I need to see your feet.": "Step back",
+    "Step back: part of your body is out of the picture.": "Step back",
+    "Move a little to your right: you're cut off on the left.": "Move right",
+    "Move a little to your left: you're cut off on the right.": "Move left",
+    "Come a little closer to the camera.": "Come closer",
+};
+
+// « sombre » : true s'il manque de lumière (voir manqueDeLumiere) : rouge, même si
+// quelqu'un est détecté, car les mesures deviennent alors peu fiables.
+function cadrageCourt(points, l = 1, h = 1, sombre = false) {
+    if (sombre) return { etat: "absent", texte: "More light needed" };
+    if (!points || points.length === 0) return { etat: "absent", texte: "No one in view" };
+    const conseil = verifierCadrage(points, l, h);
+    if (conseil === null) return { etat: "visible", texte: "Whole body in view" };
+    return { etat: "partiel", texte: TEXTES_CADRAGE_COURTS[conseil] || "Adjust your position" };
+}
+
+// La lumière : la moyenne de la luminosité d'une toute petite copie de l'image
+// (données RGBA d'un canvas, de 0 à 255). En dessous de SEUIL_LUMIERE, la pièce est trop sombre.
+const SEUIL_LUMIERE = 45;
+
+function luminositeMoyenne(donnees) {
+    if (!donnees || donnees.length < 4) return 255;
+    let total = 0;
+    for (let i = 0; i < donnees.length; i += 4) {
+        total += 0.2126 * donnees[i] + 0.7152 * donnees[i + 1] + 0.0722 * donnees[i + 2];
+    }
+    return total / (donnees.length / 4);
+}
+
+function manqueDeLumiere(luminosite) {
+    return luminosite < SEUIL_LUMIERE;
+}
+
+// Les points du corps qu'on ne voit pas (cachés ou hors de l'image), pour les faire
+// clignoter. Leur position est celle que devine MediaPipe, ramenée au bord de l'image :
+// la personne voit de quel côté il manque quelque chose. Renvoie [{ nom, x, y }].
+const POINTS_A_MONTRER = ["epauleGauche", "epauleDroite", "coudeGauche", "coudeDroit", "poignetGauche", "poignetDroit",
+    "hancheGauche", "hancheDroite", "genouGauche", "genouDroit", "chevilleGauche", "chevilleDroite", "piedGauche", "piedDroit"];
+
+function pointsManquants(points) {
+    if (!points || points.length === 0) return [];
+    const borne = (valeur) => Math.min(0.97, Math.max(0.03, valeur));
+    return POINTS_A_MONTRER
+        .map((nom) => ({ nom, point: points[POINTS[nom]] }))
+        .filter(({ point }) => point && (!estVisible(point) || point.x < 0.01 || point.x > 0.99 || point.y < 0.01 || point.y > 0.99))
+        .map(({ nom, point }) => ({ nom, x: borne(point.x), y: borne(point.y) }));
+}
+
+// Faut-il dire « You're in frame » (avec un petit son) ? Quand on passe au vert,
+// mais pas plus d'une fois toutes les 8 secondes (sinon ça devient pénible).
+const PAUSE_ANNONCE_CADRAGE = 8;
+
+function doitAnnoncerCadrage(precedent, nouveau, temps, derniereAnnonce = -Infinity) {
+    return nouveau === "visible" && precedent !== "visible" && temps - derniereAnnonce >= PAUSE_ANNONCE_CADRAGE;
+}
+
+// La couleur ne change que si le nouvel état dure un peu (0,4 s par défaut) :
+// sinon le cadre clignoterait à chaque petit tremblement de la détection.
+// suivre(cle, temps en secondes) renvoie la clé à afficher.
+function creerSuiviCadrage(delai = 0.4) {
+    let affichee = null;
+    let candidate = null;
+    let depuis = 0;
+    return function suivre(cle, temps) {
+        if (affichee === null) {
+            affichee = candidate = cle;
+            depuis = temps;
+            return affichee;
+        }
+        if (cle !== candidate) {
+            candidate = cle;
+            depuis = temps;
+        }
+        if (candidate !== affichee && temps - depuis >= delai) affichee = candidate;
+        return affichee;
+    };
+}
+
 // Tout le bilan d'une image : d'abord le placement (cadrage, puis orientation),
 // ensuite les règles de la posture et la note.
 // Renvoie { placement: message ou null, resultats, note }.
-function analyserAlignement(points, posture, l = 1, h = 1) {
+function analyserAlignement(points, posture, l = 1, h = 1, options = {}) {
     if (!posture || !posture.alignement) return { placement: null, resultats: [], note: null };
     let placement = verifierCadrage(points, l, h);
     if (placement === null) {
@@ -260,7 +360,7 @@ function analyserAlignement(points, posture, l = 1, h = 1) {
         const resultat = { regle: { mesure: "placement", min: 0, max: 0 }, statut: "a-corriger", message: placement };
         return { placement, resultats: [resultat], note: null };
     }
-    const resultats = verifierPosture(points, posture, l, h);
+    const resultats = verifierPosture(points, posture, l, h, options);
     return { placement: null, resultats, note: noteAlignement(resultats) };
 }
 

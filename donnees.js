@@ -8095,38 +8095,6 @@ const POSTURES = [
     },
     // --- Version 31 : postures expertes ajoutées (voir POSTURES_EXPERTES plus bas) ---
     {
-        id: "baddha-padmasana",
-        nomSanskrit: "Baddha Padmasana",
-        nom: "Bound Lotus",
-        description: "Seated in full lotus, the arms wrap behind the back and each hand holds the opposite big toe.",
-        niveau: "Advanced",
-        tenue: 5,
-        conseils: [
-            "Only come here when full lotus is already easy for you.",
-            "Wrap one arm at a time; a strap between the hands is a good start.",
-            "Lift the chest rather than pulling the shoulders back hard.",
-        ],
-        bienfaits: [
-            "Opens the shoulders and the front of the chest.",
-            "Gives a firm, quiet seat for breathing.",
-        ],
-        alignementCles: [
-            "Both knees down, no pain in the knees.",
-            "Chest open, spine tall.",
-            "Shoulders away from the ears.",
-        ],
-        precautions: [
-            "Never force the knees or the shoulders.",
-            "Avoid with knee, ankle or shoulder injuries.",
-        ],
-        zones: ["hips", "knees", "shoulders"],
-        deuxCotes: false,
-        types: ["Hip Opening"],
-        position: "Seated",
-        series: [],
-        avatar: { tete: [52, 53], epaule: [50, 64], hanche: [49, 88], coude: [40, 73], main: [38, 85], genou: [68, 90], cheville: [50, 93], pied: [44, 91], coude2: [42, 74], main2: [41, 86], genou2: [32, 90], cheville2: [50, 93], pied2: [56, 91] },
-    },
-    {
         id: "dwi-pada-sirsasana",
         nomSanskrit: "Dwi Pada Sirsasana",
         nom: "Both Feet Behind the Head",
@@ -8243,7 +8211,6 @@ const POSTURES_A_RISQUE = {
     "padangustha-natarajasana": ["chute", "dos"],
     "tiryang-mukhottanasana": ["dos", "chute"],
     // Version 31
-    "baddha-padmasana": ["articulations"],
     "dwi-pada-sirsasana": ["cou", "articulations"],
     "mukta-hasta-sirsasana": ["cou", "chute"],
 };
@@ -8310,7 +8277,6 @@ const POSTURES_EXPERTES = {
     "hanumanasana": "grand-ecart",
     "samakonasana": "grand-ecart",
     "padmasana": "lotus",
-    "baddha-padmasana": "lotus",
     "yoga-mudra": "lotus",
     "utpluthih": "lotus",
     "garbha-pindasana": "lotus",
@@ -9072,7 +9038,7 @@ const FAMILLES_POSTURES = [
     { nom: "Seated forward fold", postures: ["dandasana", "paschimottanasana", "janu-sirsasana", "parivrtta-janu-sirsasana", "triang-mukhaikapada-paschimottanasana", "ardha-baddha-padma-paschimottanasana"] },
     { nom: "Boat", postures: ["ardha-navasana", "low-boat", "navasana", "ubhaya-padangusthasana", "urdhva-mukha-paschimottanasana"] },
     { nom: "Kneeling seat", postures: ["vajrasana", "simhasana", "toe-stretch", "virasana", "supta-virasana"] },
-    { nom: "Cross-legged seat", postures: ["sukhasana", "parivrtta-sukhasana", "parsva-sukhasana", "adho-mukha-sukhasana", "ardha-padmasana", "padmasana", "baddha-padmasana", "yoga-mudra", "utpluthih", "garbha-pindasana", "kukkutasana"] },
+    { nom: "Cross-legged seat", postures: ["sukhasana", "parivrtta-sukhasana", "parsva-sukhasana", "adho-mukha-sukhasana", "ardha-padmasana", "padmasana", "yoga-mudra", "utpluthih", "garbha-pindasana", "kukkutasana"] },
     { nom: "Seated twist", postures: ["bharadvajasana", "ardha-matsyendrasana"] },
     { nom: "Marichyasana", postures: ["marichyasana-a", "marichyasana-c", "marichyasana-b", "marichyasana-d"] },
     { nom: "Pigeon", postures: ["supta-kapotasana", "mrigasana", "eka-pada-rajakapotasana", "sleeping-pigeon", "mermaid", "full-one-legged-king-pigeon"] },

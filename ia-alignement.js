@@ -14,7 +14,11 @@ async function demanderConseilAlignementIA(posture, resume) {
     const profil = await utilisateurConnecte();
     if (!profil || !clientSupabase) return { ok: false, erreur: "Log in to get AI feedback." };
     // On vérifie ici aussi ce qu'on envoie : seulement des nombres.
-    const demande = validerResumeIA({ posture: posture.id, resume }, [posture]);
+    // Version 33 : les tendances de la personne pour cette posture (des nombres, gardés
+    // sur l'appareil), revérifiées comme le reste.
+    const tendances = typeof reglagesCorrection === "function"
+        ? tendancesPourIA(reglagesCorrection(posture).tendances, niveauDePratique()) : null;
+    const demande = validerResumeIA({ posture: posture.id, resume, tendances }, [posture]);
     if (!demande.ok) return demande;
     if (!navigator.onLine) return { ok: false, erreur: "You're offline: the AI needs an internet connection." };
 
@@ -23,7 +27,7 @@ async function demanderConseilAlignementIA(posture, resume) {
         minuterie = setTimeout(() => resoudre({ tropLong: true }), ATTENTE_MAX_ALIGNEMENT_IA);
     });
     const appel = clientSupabase.functions.invoke("conseil-alignement-ia", {
-        body: { posture: posture.id, resume: demande.resume },
+        body: { posture: posture.id, resume: demande.resume, tendances: demande.tendances },
     });
     const resultat = await Promise.race([appel, tropLong]);
     clearTimeout(minuterie);
@@ -35,7 +39,7 @@ async function demanderConseilAlignementIA(posture, resume) {
         const verifie = validerConseilAlignementIA(data && data.conseil);
         if (!verifie.ok) return verifie;
         if (typeof noterSoldeRecu === "function") noterSoldeRecu(data && data.solde);
-        return { ok: true, conseil: verifie.conseil, restants: data.restants, envoye: demande.resume };
+        return { ok: true, conseil: verifie.conseil, restants: data.restants, envoye: demande.resume, tendances: demande.tendances };
     }
     let message = traduireErreur(error);
     let manqueCredits = false;
@@ -130,7 +134,7 @@ function creerBilanIA(zone, posture) {
         resumeDetails.textContent = "What was sent to the AI";
         const envoye = document.createElement("p");
         envoye.className = "compteur";
-        envoye.textContent = texteEnvoyeIA(reponse.envoye);
+        envoye.textContent = texteEnvoyeIA(reponse.envoye, reponse.tendances);
         details.append(resumeDetails, envoye);
         resultat.replaceChildren(titreBilan, texteResume, liste, encouragement, details);
         resultat.hidden = false;
@@ -220,8 +224,13 @@ function creerBilanIA(zone, posture) {
 }
 
 // Le texte « What was sent to the AI » : la posture et les angles, rien d'autre.
-function texteEnvoyeIA(resume) {
+function texteEnvoyeIA(resume, tendances = null) {
     const angles = Object.entries(resume.angles).map(([nom, a]) => NOMS_ANGLES_IA[nom].split(" (")[0] + " " + a.mediane + "°");
+    // Version 33 : et le résumé de ses vérifications précédentes, s'il y en a.
+    const histoire = [];
+    if (tendances && tendances.niveau) histoire.push("your level (" + tendances.niveau + ")");
+    if (tendances && tendances.notes.length) histoire.push("your last scores (" + tendances.notes.join(", ") + ")");
+    if (tendances && tendances.defaut) histoire.push("your usual point (" + NOMS_MESURES_IA[tendances.defaut.mesure].split(" (")[0] + ")");
     return "Only numbers, from " + resume.nombre + " measurements: " + (angles.length ? angles.join(", ") : "no joint angles") +
-        ". No image or video ever leaves your device.";
+        (histoire.length ? "; and " + histoire.join(", ") : "") + ". No image or video ever leaves your device.";
 }

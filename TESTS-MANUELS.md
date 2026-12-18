@@ -403,3 +403,42 @@ Sur un vrai téléphone (le `.apk` d'essai de GitHub Actions, puis TestFlight) :
 - [ ] Anthropic : un plafond de dépense mensuel dans console.anthropic.com (Limits), et vérifier le coût réel par création d'un flow par IA.
 - [ ] Retirer le secret Supabase `REVENUECAT_ESSAIS` (sinon les faux achats donnent de vrais crédits).
 - [ ] Ouvrir le site au public (retirer l'accès privé de Netlify).
+
+## Postures expertes (version 31)
+
+- [ ] Poses : le filtre « Safety » → « ⚠️ Expert » montre 40 postures, chacune avec le badge violet et la ligne « With a teacher only. Start with: … »
+- [ ] Poses : Splits, Lotus Pose, Handstand, King Pigeon, Eight-Angle Pose et Foot Behind the Head ont le badge « ⚠️ Expert »
+- [ ] Fiche d'une posture experte : l'encadré violet dit exactement « Practice with a qualified teacher. Warm up first and never force. »
+- [ ] Fiche : un clic sur un bouton « Start with: » ouvre la variante plus facile dans la même fenêtre
+- [ ] Fiche de Handstand : les deux badges (Expert et High risk) et les deux encadrés
+- [ ] Mode sombre : le badge et l'encadré violets se lisent bien
+- [ ] Practice d'une posture experte : la phrase violette avec la variante plus facile (rouge si elle est aussi à risque)
+- [ ] Créateur de flow : « · ⚠️ Expert » sous le nom dans « Pick poses », et un conseil « ⚠️ Expert pose » dans « Flow advice »
+- [ ] Today : profil « More than 2 years », plusieurs jours de suite : jamais la Série 1 ni une posture experte comme posture du jour
+- [ ] ✨ Ask AI (connecté) : demander « splits and lotus » : l'IA propose des variantes plus faciles, jamais Splits ni Lotus
+
+## Cadre de la caméra en couleur (version 32)
+
+- [ ] Align, sur téléphone posé au sol : caméra allumée, personne devant → cadre rouge et « No one in view »
+- [ ] On entre à moitié dans l'image (pieds cachés) → cadre orange, « ⚠️ Step back », et les points des pieds clignotent en bas de l'image
+- [ ] Trop loin → « ⚠️ Come closer » ; coupé sur le bord gauche de l'écran → « ⚠️ Move right » (et l'inverse) : vérifier que le sens est le bon en se regardant
+- [ ] Lumière éteinte → cadre rouge et « More light needed »
+- [ ] Tout le corps visible → cadre vert, « ✓ Whole body in view », deux notes douces, la voix « You're in frame » (si la voix est allumée) et une petite vibration (Android)
+- [ ] Sur iPhone : le son et la voix marchent aussi
+- [ ] On sort et on revient tout de suite : pas de nouvelle annonce avant 8 secondes
+- [ ] La couleur ne clignote pas quand on bouge un peu
+- [ ] Practice avec la caméra : le même cadre, aussi pendant le mode « focus » sur téléphone
+- [ ] « Turn off camera » : le cadre coloré et la pastille disparaissent
+
+
+## Correction personnalisée (version 33)
+
+- [ ] Align, compte connecté : tenir une posture qui a des règles (Warrior II) au moins 3 secondes, puis changer de posture ou éteindre la caméra : Progress → « 🎯 My alignment » montre la posture, « 1 check » et la note
+- [ ] Après 3 vérifications avec le même défaut : « Your usual point: … » dans My alignment, l'encadré 🎯 au-dessus de la caméra dans Align, la pastille « Your usual point » sur le conseil, et le coach dit « Remember: … »
+- [ ] Profil de pratique débutant : moins de corrections à la voix, petites erreurs en orange plutôt qu'en rouge ; avancé : corrections plus fréquentes
+- [ ] « ✨ AI feedback » : « What was sent to the AI » mentionne le niveau, les dernières notes et le point habituel ; le bilan en tient compte (après le redéploiement de conseil-alignement-ia)
+- [ ] « Save it in my account too » (après la migration 011) : se connecter sur un autre appareil → l'historique arrive ; décocher → confirmation, la copie du compte est effacée, l'appareil garde tout
+- [ ] Sans la migration 011 : cocher la case → message « Syncing isn't set up on the server yet », la case se décoche
+- [ ] « Delete my alignment history » → confirmation, la section est vide
+- [ ] « Export my data » contient `alignmentHistory` ; « Delete my account » efface l'historique de l'appareil
+- [ ] Privacy : le paragraphe « Your alignment history » est là

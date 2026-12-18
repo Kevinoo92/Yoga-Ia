@@ -66,7 +66,7 @@ function lireCleSecrete(): string | undefined {
 }
 
 // Demande le bilan à Claude. Renvoie l'objet JSON de la réponse, ou une erreur claire.
-async function demanderAClaude(claude: Anthropic, posture: any, resume: any): Promise<{ ok: boolean; reponse?: any; erreur?: string }> {
+async function demanderAClaude(claude: Anthropic, posture: any, resume: any, tendances: any = null): Promise<{ ok: boolean; reponse?: any; erreur?: string }> {
     const message = await claude.beta.messages.create({
         model: MODELE,
         max_tokens: 4000,
@@ -79,7 +79,7 @@ async function demanderAClaude(claude: Anthropic, posture: any, resume: any): Pr
             format: { type: "json_schema", schema: schemaConseilAlignementIA() },
         },
         system: consigneAlignementIA(),
-        messages: [{ role: "user", content: messageAlignementIA(posture, resume) }],
+        messages: [{ role: "user", content: messageAlignementIA(posture, resume, tendances) }],
     });
     if (message.stop_reason === "refusal") {
         return { ok: false, erreur: "The AI can't help with this check. Please try again." };
@@ -159,7 +159,7 @@ async function gererRequete(requete: Request): Promise<Response> {
     // 3. et 4. Claude, puis la vérification de sa réponse.
     try {
         const claude = new Anthropic({ apiKey: cleIA });
-        const resultat = await demanderAClaude(claude, demande.posture, demande.resume);
+        const resultat = await demanderAClaude(claude, demande.posture, demande.resume, demande.tendances);
         if (!resultat.ok) return reponse({ erreur: resultat.erreur }, 502, origine);
         const verifie = validerConseilAlignementIA(resultat.reponse);
         if (!verifie.ok) return reponse({ erreur: verifie.erreur }, 502, origine);

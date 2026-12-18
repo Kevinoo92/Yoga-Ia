@@ -28,6 +28,7 @@ const PHRASE_ABSENCE = "Step back so I can see you.";
 
 function creerCoach(maintenant = 0) {
     return {
+        intervalle: REGLAGES_COACH.INTERVALLE_MINIMUM, // version 33 : selon le niveau (reglagesSelonNiveau)
         debut: maintenant,          // quand la posture a commencé
         erreur: null,               // l'erreur en cours : { cle, message }
         erreurDepuis: 0,            // depuis quand elle dure
@@ -47,6 +48,7 @@ function reinitialiserCoach(coach, maintenant) {
         derniereParole: coach.derniereParole,
         dernierePhrase: coach.dernierePhrase,
         felicitation: coach.felicitation,
+        intervalle: coach.intervalle,
     });
 }
 
@@ -59,17 +61,26 @@ function ecartRegle(resultat) {
 }
 
 // La correction la plus importante : celle dont l'écart est le plus grand.
+// Version 33 : le défaut habituel de la personne passe en premier, avec « Remember: ».
 function correctionPrincipale(resultats) {
     const aCorriger = resultats.filter((r) => r.statut === "a-corriger");
     if (aCorriger.length === 0) return null;
+    const habituel = aCorriger.find((r) => r.habituel && typeof r.angle === "number");
+    if (habituel && !aCorriger.some((r) => typeof r.angle !== "number")) {
+        return { cle: habituel.regle.mesure + " " + habituel.message, message: "Remember: " + lettreMinusculeCoach(habituel.message) };
+    }
     const pire = aCorriger.reduce((a, b) => (ecartRegle(b) > ecartRegle(a) ? b : a));
     return { cle: pire.regle.mesure + " " + pire.message, message: pire.message };
+}
+
+function lettreMinusculeCoach(texte) {
+    return texte.charAt(0).toLowerCase() + texte.slice(1);
 }
 
 // Le coach parle-t-il trop souvent ? Peut-il dire cette phrase ?
 function peutDire(coach, phrase, maintenant, voixOccupee) {
     if (voixOccupee) return false;
-    if (maintenant - coach.derniereParole < REGLAGES_COACH.INTERVALLE_MINIMUM) return false;
+    if (maintenant - coach.derniereParole < (coach.intervalle || REGLAGES_COACH.INTERVALLE_MINIMUM)) return false;
     if (phrase === coach.dernierePhrase && maintenant - coach.derniereParole < REGLAGES_COACH.ANTI_REPETITION) return false;
     return true;
 }

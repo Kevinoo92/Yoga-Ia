@@ -10,6 +10,10 @@ const listeConseils = document.getElementById("conseils");
 // Le coach vocal (coach.js) : il ne parle que pendant les postures tenues
 // au moins 3 respirations, quand la séance tourne et que la voix est allumée.
 const coach = creerCoach(0);
+// Version 33 : le rythme du coach suit le niveau de pratique (historique-alignement.js).
+if (typeof reglagesSelonNiveau === "function" && typeof niveauDePratique === "function") {
+    coach.intervalle = reglagesSelonNiveau(niveauDePratique()).intervalle;
+}
 let etapeDuCoach = null;
 
 function secondes() {
@@ -71,6 +75,8 @@ boutonCamera.addEventListener("click", async () => {
         return;
     }
     boutonCamera.disabled = true;
+    // Version 32 : le son « You're in frame » doit être préparé pendant le clic (iPhone).
+    if (typeof preparerAudio === "function") preparerAudio();
     // Version 22 : la séance avec la caméra coûte des crédits (Premium : illimité).
     if (!cameraPayee && !(await verifierCreditsCamera())) {
         boutonCamera.disabled = false;

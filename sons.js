@@ -121,6 +121,31 @@ function jouerCloche(volume = 0.12) {
     }
 }
 
+// Version 32 : à appeler pendant un clic (bouton de la caméra), pour que le navigateur
+// (surtout l'iPhone) accepte de jouer un son plus tard.
+function preparerAudio() {
+    contexte();
+}
+
+// Version 32 : le petit signal « You're in frame » : deux notes douces qui montent.
+function jouerSignalCadrage(volume = 0.1) {
+    const ctx = contexte();
+    if (!ctx) return;
+    const debut = ctx.currentTime;
+    [[660, 0], [880, 0.14]].forEach(([frequence, decalage]) => {
+        const onde = ctx.createOscillator();
+        onde.type = "sine";
+        onde.frequency.value = frequence;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, debut + decalage);
+        gain.gain.exponentialRampToValueAtTime(volume, debut + decalage + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, debut + decalage + 0.6);
+        onde.connect(gain).connect(ctx.destination);
+        onde.start(debut + decalage);
+        onde.stop(debut + decalage + 0.65);
+    });
+}
+
 // Quelques secondes de bruit « brun » (grave et doux), qu'on fera tourner en boucle.
 function creerBruit(ctx, secondes = 4) {
     const tampon = ctx.createBuffer(1, ctx.sampleRate * secondes, ctx.sampleRate);

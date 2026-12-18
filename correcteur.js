@@ -122,6 +122,115 @@ function dessinerSquelette(contexte, points, resultats) {
     }
 }
 
+// Version 33 : les réglages de la correction (niveau, défaut habituel) d'une posture,
+// recalculés seulement quand la posture change ou quand une nouvelle trace est gardée.
+function creerCacheReglages() {
+    let cle = null;
+    let reglages = {};
+    return function reglagesPour(posture) {
+        if (typeof reglagesCorrection !== "function" || !posture) return {};
+        const nouvelleCle = posture.id + "|" + versionHistoriqueAlignement;
+        if (nouvelleCle !== cle) {
+            cle = nouvelleCle;
+            reglages = reglagesCorrection(posture);
+        }
+        return reglages;
+    };
+}
+
+// Version 32 : les points du corps qui manquent clignotent en orange (deux fois par
+// seconde ; fixes si la personne préfère moins d'animations).
+const MOUVEMENT_REDUIT = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function dessinerPointsManquants(contexte, manquants, maintenant) {
+    if (manquants.length === 0) return;
+    const l = contexte.canvas.width, h = contexte.canvas.height;
+    const opacite = MOUVEMENT_REDUIT.matches ? 1 : 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(maintenant / 1000 * 4 * Math.PI));
+    contexte.save();
+    contexte.globalAlpha = opacite;
+    contexte.fillStyle = couleurCss("--couleur-squelette-presque");
+    contexte.strokeStyle = couleurCss("--couleur-squelette");
+    contexte.lineWidth = 3;
+    for (const point of manquants) {
+        contexte.beginPath();
+        contexte.arc(point.x * l, point.y * h, 12, 0, 2 * Math.PI);
+        contexte.fill();
+        contexte.stroke();
+    }
+    contexte.restore();
+}
+
+// Version 32 : la lumière de la pièce, mesurée une fois par seconde sur une toute
+// petite copie de l'image (32 × 24 points). Rien ne quitte l'appareil.
+function creerMesureLumiere(video) {
+    const petit = document.createElement("canvas");
+    petit.width = 32;
+    petit.height = 24;
+    const ctx = petit.getContext("2d", { willReadFrequently: true });
+    let derniere = -Infinity;
+    let estSombre = false;
+    return {
+        sombre(maintenant) {
+            if (maintenant - derniere < 1000 || !ctx || video.readyState < 2) return estSombre;
+            derniere = maintenant;
+            try {
+                ctx.drawImage(video, 0, 0, petit.width, petit.height);
+                estSombre = manqueDeLumiere(luminositeMoyenne(ctx.getImageData(0, 0, petit.width, petit.height).data));
+            } catch {
+                estSombre = false;
+            }
+            return estSombre;
+        },
+    };
+}
+
+// Version 32 (idée de Kevin) : le cadre de la vidéo devient vert quand tout le corps
+// est visible, orange s'il en manque une partie, rouge si personne n'est visible,
+// avec une pastille courte en haut (« Whole body in view », « Show your feet »…).
+// Le texte complet reste dans la ligne d'état (lue par les lecteurs d'écran).
+function creerAffichageCadrage(calque) {
+    const cadre = calque.closest(".cadre-camera");
+    if (!cadre) return { mettreAJour() {}, retirer() {} };
+    const pastille = document.createElement("p");
+    pastille.className = "pastille-cadrage";
+    pastille.setAttribute("aria-hidden", "true");
+    cadre.append(pastille);
+    const suivre = creerSuiviCadrage();
+    const vus = {};
+    let affichee = null;
+    let derniereAnnonce = -Infinity;
+    return {
+        mettreAJour(etat, temps) {
+            const cle = etat.etat + "|" + etat.texte;
+            vus[cle] = etat;
+            const cleStable = suivre(cle, temps);
+            if (cleStable === affichee) return;
+            const precedent = affichee ? vus[affichee] : null;
+            affichee = cleStable;
+            const stable = vus[cleStable];
+            cadre.dataset.cadrage = stable.etat;
+            pastille.textContent = (stable.etat === "visible" ? "✓ " : stable.etat === "partiel" ? "⚠️ " : "") + stable.texte;
+            // Quand on passe au vert : un petit son, la voix « You're in frame » (si elle est
+            // allumée et libre) et, sur téléphone, une petite vibration.
+            if (doitAnnoncerCadrage(precedent && precedent.etat, stable.etat, temps, derniereAnnonce)) {
+                derniereAnnonce = temps;
+                if (typeof jouerSignalCadrage === "function") jouerSignalCadrage();
+                if (typeof parler === "function" && typeof voixActive !== "undefined" && voixActive &&
+                    !(typeof voixOccupee === "function" && voixOccupee())) {
+                    parler("You're in frame");
+                }
+                if (typeof navigator.vibrate === "function" && window.matchMedia("(pointer: coarse)").matches) {
+                    navigator.vibrate(40);
+                }
+            }
+        },
+        retirer() {
+            delete cadre.dataset.cadrage;
+            pastille.remove();
+        },
+    };
+}
+
 // Démarre la caméra et l'analyse.
 // - obtenirPosture() : renvoie la posture à vérifier à cet instant
 // - surResultats(resultats, angles, bilan) : reçoit les conseils (ou null si personne n'est
@@ -142,6 +251,14 @@ export async function demarrerCorrection({ video, calque, obtenirPosture, surRes
     let derniersConseils = 0;
     let arrete = false;
     const lisser = creerLisseur(); // des mesures plus stables (alignement.js)
+    const cadrage = creerAffichageCadrage(calque);
+    const lumiere = creerMesureLumiere(video);
+    // Version 33 : la correction personnalisée (historique-alignement.js) : chaque tenue
+    // laisse une trace en chiffres, et la correction suit le niveau et le défaut habituel.
+    const enregistreur = typeof creerEnregistreurAlignement === "function" ? creerEnregistreurAlignement() : null;
+    const reglagesPour = creerCacheReglages();
+    const quandOnQuitte = () => enregistreur && enregistreur.terminer(performance.now() / 1000);
+    window.addEventListener("pagehide", quandOnQuitte);
 
     function analyserImage() {
         if (arrete) return;
@@ -156,16 +273,22 @@ export async function demarrerCorrection({ video, calque, obtenirPosture, surRes
                 const posture = obtenirPosture();
                 // Certaines postures n'ont pas encore de règles : on dessine
                 // quand même le squelette, sans conseils.
-                const bilan = analyserAlignement(points, posture, calque.width, calque.height);
+                const bilan = analyserAlignement(points, posture, calque.width, calque.height, reglagesPour(posture));
                 dessinerSquelette(contexte, points, bilan.resultats);
+                const etatCadrage = cadrageCourt(points, calque.width, calque.height, lumiere.sombre(maintenant));
+                // Version 32 : les points du corps qui manquent clignotent.
+                if (etatCadrage.etat === "partiel") dessinerPointsManquants(contexte, pointsManquants(points), maintenant);
+                cadrage.mettreAJour(etatCadrage, maintenant / 1000);
                 if (tempsDesConseils) {
                     derniersConseils = maintenant;
+                    if (enregistreur) enregistreur.recevoir(posture, bilan.resultats, bilan, maintenant / 1000);
                     // Les angles des deux côtés : seulement des nombres (pour le bilan par IA).
                     surResultats(bilan.resultats, mesuresCompletes(points, calque.width, calque.height),
                         { note: bilan.note, placement: bilan.placement });
                 }
             } else {
                 contexte.clearRect(0, 0, calque.width, calque.height);
+                cadrage.mettreAJour(cadrageCourt(null, 1, 1, lumiere.sombre(maintenant)), maintenant / 1000);
                 if (tempsDesConseils) {
                     derniersConseils = maintenant;
                     surResultats(null);
@@ -179,6 +302,9 @@ export async function demarrerCorrection({ video, calque, obtenirPosture, surRes
     return {
         arreter() {
             arrete = true;
+            quandOnQuitte();
+            window.removeEventListener("pagehide", quandOnQuitte);
+            cadrage.retirer();
             eteindreVideo(video);
             contexte.clearRect(0, 0, calque.width, calque.height);
         },
@@ -233,9 +359,16 @@ const NOMS_MESURES = {
 export function afficherConseils(liste, resultats) {
     liste.replaceChildren(...resultats.map((r) => {
         const element = document.createElement("li");
-        element.className = "conseil " + r.statut;
+        element.className = "conseil " + r.statut + (r.habituel ? " conseil-habituel" : "");
         const angle = r.angle === undefined ? "" : " (" + r.angle + "°)";
         element.textContent = NOMS_MESURES[r.regle.mesure] + angle + ": " + r.message;
+        // Version 33 : le défaut habituel de la personne est signalé.
+        if (r.habituel && r.statut !== "ok" && r.statut !== "invisible") {
+            const marque = document.createElement("span");
+            marque.className = "badge badge-habituel";
+            marque.textContent = "Your usual point";
+            element.append(" ", marque);
+        }
         return element;
     }));
 }

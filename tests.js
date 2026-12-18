@@ -338,7 +338,7 @@ verifier("Offline: 'Failed to fetch' is a network error, 'Invalid login' is not"
 // Un faux client qui imite la petite partie de supabase-js qu'on utilise :
 // from(table).select() / insert() / delete() / eq() / order() / single().
 function creerFauxClient(idUtilisateur) {
-    const tables = { flows: [], seances: [], profiles: [], push_abonnements: [], rappels_envois: [] };
+    const tables = { flows: [], seances: [], profiles: [], push_abonnements: [], rappels_envois: [], alignement_historique: [] };
     let compteur = 0;
     function requete(nomTable) {
         let operation = "select", valeurs = [], filtres = [], tri = null, une = false, renvoyer = false, optionsUpsert = {};
@@ -1141,8 +1141,52 @@ const auBord = deProfil.map((p) => ({ ...p, x: p.x + 0.5 }));
 verifier("Alignment: framing tips when the feet are hidden, when you're too far, or out of the picture",
     verifierCadrage(sansPieds) === "Step back a little: I need to see your feet." &&
     verifierCadrage(tropLoin) === "Come a little closer to the camera." &&
-    verifierCadrage(auBord) === "Move back to the middle: part of your body is out of the picture." &&
+    verifierCadrage(auBord) === "Move a little to your right: you're cut off on the left." &&
     verifierCadrage(deProfil) === null);
+// Version 32 : le cadre de la caméra en couleur
+verifier("Camera frame: green when the whole body is visible, orange with a short tip, red when nobody is there",
+    cadrageCourt(deProfil).etat === "visible" && cadrageCourt(deProfil).texte === "Whole body in view" &&
+    cadrageCourt(sansPieds).etat === "partiel" && cadrageCourt(sansPieds).texte === "Step back" &&
+    cadrageCourt(tropLoin).texte === "Come closer" && cadrageCourt(auBord).texte === "Move right" &&
+    cadrageCourt(null).etat === "absent" && cadrageCourt([]).etat === "absent");
+verifier("Camera frame: every framing tip has a short text for the badge",
+    [sansPieds, tropLoin, auBord, deProfil.map((p) => ({ ...p, visibility: 0 }))].every((points) =>
+        Object.keys(TEXTES_CADRAGE_COURTS).includes(verifierCadrage(points)) && cadrageCourt(points).texte.length <= 20));
+{
+    const aGauche = deProfil.map((p) => ({ ...p, x: p.x - 0.5 }));
+    const enHaut = deProfil.map((p) => ({ ...p, y: p.y - 0.4 }));
+    verifier("Camera frame: the tip says which way to move (the video is shown as a mirror)",
+        cadrageCourt(aGauche).texte === "Move left" && cadrageCourt(auBord).texte === "Move right" &&
+        cadrageCourt(enHaut).texte === "Step back" &&
+        cadrageCourt(deProfil.map((p, i) => (i >= 29 ? { ...p, y: 1.05, visibility: 0.1 } : p))).texte === "Step back");
+    verifier("Camera frame: red with “More light needed” when the room is too dark, even with someone in view",
+        cadrageCourt(deProfil, 1, 1, true).etat === "absent" && cadrageCourt(deProfil, 1, 1, true).texte === "More light needed" &&
+        cadrageCourt(null, 1, 1, true).texte === "More light needed");
+    const sombre = new Uint8ClampedArray(32 * 24 * 4).fill(20);
+    const clair = new Uint8ClampedArray(32 * 24 * 4).fill(160);
+    verifier("Camera frame: the light is measured on a tiny copy of the image",
+        Math.round(luminositeMoyenne(clair)) === 160 && manqueDeLumiere(luminositeMoyenne(sombre)) &&
+        !manqueDeLumiere(luminositeMoyenne(clair)) && luminositeMoyenne(null) === 255);
+    const manquants = pointsManquants(sansPieds);
+    verifier("Camera frame: the hidden or cut-off points are found, and kept inside the picture to blink",
+        manquants.map((m) => m.nom).sort().join() === "chevilleDroite,chevilleGauche,piedDroit,piedGauche" &&
+        pointsManquants(deProfil).length === 0 && pointsManquants(null).length === 0 &&
+        pointsManquants(auBord).every((m) => m.x <= 0.97 && m.x >= 0.03 && m.y <= 0.97 && m.y >= 0.03) &&
+        pointsManquants(auBord).length > 0);
+    verifier("Camera frame: “You're in frame” only when it turns green, at most once every 8 seconds",
+        doitAnnoncerCadrage("partiel", "visible", 10) && doitAnnoncerCadrage(null, "visible", 0) &&
+        !doitAnnoncerCadrage("visible", "visible", 10) && !doitAnnoncerCadrage("visible", "partiel", 10) &&
+        !doitAnnoncerCadrage("partiel", "visible", 15, 10) && doitAnnoncerCadrage("absent", "visible", 18, 10));
+    verifier("Camera frame: the “in frame” sound exists and does nothing without audio",
+        typeof jouerSignalCadrage === "function" && typeof preparerAudio === "function");
+}
+{
+    const suivre = creerSuiviCadrage(0.4);
+    const etapes = [suivre("absent", 0), suivre("visible", 0.1), suivre("visible", 0.3), suivre("visible", 0.5),
+        suivre("partiel", 0.6), suivre("visible", 0.7), suivre("visible", 1.2)];
+    verifier("Camera frame: the colour only changes when the new state lasts (no flicker)",
+        etapes.join(",") === "absent,absent,absent,visible,visible,visible,visible");
+}
 const lisser = creerLisseur(0.5);
 lisser([{ x: 0, y: 0, visibility: 1 }], 0);
 const lisse = lisser([{ x: 1, y: 1, visibility: 1 }], 0.03);
@@ -1449,8 +1493,8 @@ if (typeof document !== "undefined") {
     verifier("Expert: the closest easier variation comes first (Splits → Half Splits)",
         variantesPlusFacilesSures(trouverPosture("hanumanasana"))[0].id === "ardha-hanumanasana" &&
         variantesPlusFacilesSures(trouverPosture("padmasana"))[0].id === "ardha-padmasana");
-    verifier("Expert: the three new poses have their texts, a family and a drawing",
-        ["baddha-padmasana", "dwi-pada-sirsasana", "mukta-hasta-sirsasana"].every((id) => {
+    verifier("Expert: the two new poses have their texts, a family and a drawing",
+        ["dwi-pada-sirsasana", "mukta-hasta-sirsasana"].every((id) => {
             const p = trouverPosture(id);
             return p && p.conseils.length >= 3 && p.precautions.length >= 2 && p.avatar && variantesDePosture(id) && estARisque(p);
         }));
@@ -1487,6 +1531,120 @@ if (typeof document !== "undefined") {
         creerBadgeExpert().textContent === "⚠️ Expert" && badgesPrudence(trouverPosture("adho-mukha-vrksasana")).length === 2 &&
         badgesPrudence(trouverPosture("hanumanasana")).length === 1 && badgesPrudence(trouverPosture("balasana")).length === 0 &&
         textePrudence(trouverPosture("hanumanasana")) === " · ⚠️ Expert");
+}
+
+// ----- Version 33 : la correction personnalisée (historique-alignement.js) -----
+{
+    const guerrier = trouverPosture("virabhadrasana-2");
+    // Une vérification : genou avant trop tendu (130°, zone 80-120), le reste dans la zone.
+    const echantillon = (genou, note = 70) => ({
+        regles: [{ mesure: "genouLePlusPlie", angle: genou }, { mesure: "genouLePlusTendu", angle: 170 },
+            { mesure: "brasHorizontaux", angle: 5 }, { mesure: "tibiaAvant", angle: 8 }, { mesure: "buste", angle: 4 }],
+        note,
+    });
+    const trace = (jour, genou, note) => resumerVerification(guerrier, Array.from({ length: 8 }, () => echantillon(genou, note)),
+        new Date(2027, 0, jour, 9), "id-" + jour);
+    const t1 = trace(1, 130, 60);
+    verifier("My alignment: a check becomes a few numbers (typical angle, time in range, direction, score)",
+        t1.posture === "virabhadrasana-2" && t1.note === 60 && t1.echantillons === 8 &&
+        t1.regles.find((r) => r.mesure === "genouLePlusPlie").mediane === 130 &&
+        t1.regles.find((r) => r.mesure === "genouLePlusPlie").partOk === 0 &&
+        t1.regles.find((r) => r.mesure === "genouLePlusPlie").sens === "haut" &&
+        t1.regles.find((r) => r.mesure === "buste").sens === null && t1.regles.find((r) => r.mesure === "buste").partOk === 100);
+    verifier("My alignment: too few measurements (under 3 seconds) leave no trace",
+        resumerVerification(guerrier, [echantillon(130)], Date.now()) === null &&
+        resumerVerification(trouverPosture("balasana"), Array.from({ length: 8 }, () => echantillon(130)), Date.now()) === null);
+    const historique = ajouterAuHistorique([], [trace(1, 130, 60), trace(2, 128, 64), trace(3, 100, 80), trace(4, 132, 62), trace(5, 131, 66)]);
+    const tendances = tendancesPosture(historique, guerrier);
+    verifier("My alignment: the usual point is found (3 of the last 5 checks or more)",
+        tendances.seances === 5 && tendances.defaut && tendances.defaut.mesure === "genouLePlusPlie" &&
+        tendances.defaut.sens === "haut" && tendances.defaut.fois === 4 && tendances.defaut.sur === 5 &&
+        tendances.defaut.message === "Bend your front knee more");
+    verifier("My alignment: scores, best score and progress",
+        tendances.notes.join() === "60,64,80,62,66" && tendances.derniereNote === 66 && tendances.meilleureNote === 80 &&
+        tendances.progression === Math.round((80 + 62 + 66) / 3 - (60 + 64) / 2));
+    verifier("My alignment: no usual point with too few checks, or when it's fixed",
+        tendancesPosture(ajouterAuHistorique([], [trace(1, 130), trace(2, 130)]), guerrier).defaut === null &&
+        tendancesPosture(ajouterAuHistorique([], [trace(1, 100), trace(2, 130), trace(3, 100), trace(4, 100)]), guerrier).defaut === null);
+    const beaucoup = ajouterAuHistorique([], Array.from({ length: 30 }, (_, i) => trace(i + 1, 100, 80)));
+    verifier("My alignment: at most 20 checks per pose are kept (the latest), without duplicates",
+        beaucoup.length === 20 && beaucoup[0].id === "id-11" &&
+        ajouterAuHistorique(historique, [trace(5, 131, 66)]).length === 5);
+    verifier("My alignment: anything that isn't clean numbers is thrown away",
+        ajouterAuHistorique([], [{ id: "x", posture: "unknown", date: "2027-01-01", note: 50, regles: [] },
+            { ...trace(6, 100, 80), note: 500 }, { ...trace(7, 100, 80), regles: [{ mesure: "genouLePlusPlie", mediane: "<script>", partOk: 300, sens: "loin" }] }])
+            .map((e) => JSON.stringify(e.regles)).join() === JSON.stringify([{ mesure: "genouLePlusPlie", mediane: null, partOk: 0, sens: null }]));
+    verifier("My alignment: all the poses, the latest first",
+        toutesLesTendances([...historique, { ...trace(9, 170, 90), id: "c", posture: "utkatasana",
+            regles: [{ mesure: "genou", mediane: 120, partOk: 90, sens: null }] }].map(validerEntreeAlignement)).map((t) => t.posture).join() === "utkatasana,virabhadrasana-2");
+
+    // Ce qui part vers l'IA : seulement des nombres et des mots connus.
+    const pourIA = tendancesPourIA(tendances, "Beginner");
+    verifier("My alignment → AI: the trends sent are numbers and known words only",
+        JSON.stringify(pourIA) === JSON.stringify({ niveau: "Beginner", seances: 5, notes: [60, 64, 80, 62, 66],
+            defaut: { mesure: "genouLePlusPlie", sens: "above", fois: 4, sur: 5 } }) &&
+        JSON.stringify(validerTendancesIA(pourIA, guerrier)) === JSON.stringify({ niveau: "Beginner", seances: 5, notes: [60, 64, 80, 62, 66],
+            defaut: { mesure: "genouLePlusPlie", sens: "above", fois: 4, sur: 5 } }));
+    verifier("My alignment → AI: anything strange in the trends is dropped (the check still works)",
+        validerTendancesIA({ niveau: "Guru", seances: -4, notes: [50, "x", 900], defaut: { mesure: "nez", sens: "above", fois: 2, sur: 3 } }, guerrier)
+            .notes.join() === "50" &&
+        validerTendancesIA({ niveau: "Guru", seances: "a", notes: "x", defaut: { mesure: "nez" } }, guerrier) === null &&
+        validerTendancesIA(null, guerrier) === null &&
+        validerResumeIA({ posture: "virabhadrasana-2", resume: { nombre: 8, angles: { genouGauche: { mediane: 100, min: 90, max: 110 } }, regles: [] },
+            tendances: pourIA }, [guerrier]).tendances.defaut.fois === 4);
+    const messageIA = messageAlignementIA(guerrier, { nombre: 8, angles: {}, regles: [] }, validerTendancesIA(pourIA, guerrier));
+    verifier("My alignment → AI: the message tells Claude the level, the scores and the usual point",
+        messageIA.includes("Practice level: Beginner") && messageIA.includes("60, 64, 80, 62, 66") &&
+        messageIA.includes("front knee (the more bent one) was above its target range (80° to 120°) in 4 of their last 5 checks") &&
+        !messageAlignementIA(guerrier, { nombre: 8, angles: {}, regles: [] }).includes("About this person") &&
+        consigneAlignementIA().includes("usual issue"));
+
+    // La correction en direct : la marge du niveau et le défaut habituel.
+    const debutant = reglagesSelonNiveau("Beginner"), avance = reglagesSelonNiveau("Advanced");
+    verifier("Live tips: more room and fewer spoken tips for beginners, exact ranges for advanced people",
+        debutant.marge > avance.marge && avance.marge === 0 && debutant.intervalle > avance.intervalle &&
+        reglagesSelonNiveau(null).marge === 0 && reglagesSelonNiveau(null).intervalle === 6);
+    const deboutPoints = pointsDepuisAvatar(completerPoints(trouverPosture("samasthiti").avatar));
+    const montagne = { ...trouverPosture("samasthiti"), alignement: [{ mesure: "genou", min: 179, max: 180,
+        siTropPetit: "Straighten your legs a little more", siTropGrand: "Straighten your legs a little more" }] };
+    const angleGenou = verifierPosture(deboutPoints, montagne)[0].angle;
+    const regleSerree = { ...montagne, alignement: [{ ...montagne.alignement[0], min: angleGenou + 10, max: 180 }] };
+    verifier("Live tips: the level's margin turns a small error into 'almost' or 'ok' (the score stays the same)",
+        verifierPosture(deboutPoints, regleSerree)[0].statut === "a-corriger" &&
+        verifierPosture(deboutPoints, regleSerree, 1, 1, { marge: 6 })[0].statut === "presque" &&
+        verifierPosture(deboutPoints, regleSerree, 1, 1, { marge: 10 })[0].statut === "ok" &&
+        noteAlignement(verifierPosture(deboutPoints, regleSerree, 1, 1, { marge: 10 })) === noteAlignement(verifierPosture(deboutPoints, regleSerree)));
+    const avecDefaut = verifierPosture(deboutPoints, regleSerree, 1, 1, { defaut: { mesure: "genou" } });
+    verifier("Live tips: the usual point is flagged", avecDefaut[0].habituel === true &&
+        verifierPosture(deboutPoints, regleSerree)[0].habituel === false);
+    const deuxErreurs = [
+        { regle: { mesure: "buste", min: 0, max: 8 }, angle: 40, statut: "a-corriger", message: "Stand tall", habituel: false },
+        { regle: { mesure: "genou", min: 165, max: 180 }, angle: 158, statut: "a-corriger", message: "Straighten your legs", habituel: true },
+    ];
+    verifier("Coach: the usual point is said first, with “Remember:”",
+        correctionPrincipale(deuxErreurs).message === "Remember: straighten your legs" &&
+        correctionPrincipale(deuxErreurs.map((r) => ({ ...r, habituel: false }))).message === "Stand tall");
+    const coachLent = creerCoach(0);
+    coachLent.intervalle = 8;
+    coachLent.derniereParole = 0;
+    verifier("Coach: the time between two tips follows the level (and survives a new pose)",
+        !peutDire(coachLent, "x", 7) && peutDire(coachLent, "x", 8.5) &&
+        (reinitialiserCoach(coachLent, 10), coachLent.intervalle === 8));
+
+    // L'enregistreur : une trace par posture tenue.
+    const gardees = [];
+    const enregistreur = creerEnregistreurAlignement((entree) => gardees.push(entree));
+    const resultatsGuerrier = (genou) => guerrier.alignement.map((regle) => ({ regle, angle: regle.mesure === "genouLePlusPlie" ? genou : regle.min, statut: "ok" }));
+    for (let i = 0; i < 10; i++) enregistreur.recevoir(guerrier, resultatsGuerrier(130), { note: 70, placement: null }, i * 0.5);
+    enregistreur.recevoir(guerrier, resultatsGuerrier(130), { note: null, placement: "Step back" }, 5.5);
+    enregistreur.recevoir(guerrier, null, null, 6);
+    enregistreur.recevoir(trouverPosture("utkatasana"), [], { note: null, placement: null }, 6.5);
+    const apresChangement = gardees.length;
+    for (let i = 0; i < 3; i++) enregistreur.recevoir(trouverPosture("balasana"), [], null, 7 + i);
+    enregistreur.terminer(10);
+    verifier("My alignment: one trace per pose held, only when well placed, nothing for short holds",
+        apresChangement === 1 && gardees.length === 1 && gardees[0].echantillons === 10 && gardees[0].note === 70 &&
+        gardees[0].regles.find((r) => r.mesure === "genouLePlusPlie").mediane === 130);
 }
 
 // ----- Version 27 : le logo et les décorations (decor.js) -----
@@ -1767,7 +1925,7 @@ async function testsAsynchrones() {
     const envoi = faux.optionsFonction.body;
     verifier("AI alignment: only the pose id and numbers are sent to 'conseil-alignement-ia'",
         bilan.ok && faux.appelsFonction[0] === "conseil-alignement-ia" && envoi.posture === "utkatasana" &&
-        Object.keys(envoi).join(",") === "posture,resume" && envoi.resume.angles.genouGauche.mediane === 120 &&
+        Object.keys(envoi).join(",") === "posture,resume,tendances" && envoi.resume.angles.genouGauche.mediane === 120 &&
         textesDans(envoi.resume).every((texte) => texte === "genou" || texte === "epaule"));
     verifier("AI alignment: the answer is checked again (unknown zones removed)",
         bilan.conseil.points.length === 1 && bilan.conseil.points[0].zone === "knees" && bilan.restants === 9);
@@ -1778,6 +1936,66 @@ async function testsAsynchrones() {
     verifier("AI alignment: a clear message if the function isn't deployed yet",
         (await demanderConseilAlignementIA(chaise, resumeChaise)).erreur.includes("'conseil-alignement-ia' function is missing"));
     faux.reponseFonction = { data: { ok: true }, error: null };
+
+    // Version 33 : la synchronisation de l'historique d'alignement (facultative).
+    {
+        const compteAvant = profilActuel();
+        memoriserCompte({ id: "utilisateur-1", email: "test@example.com", nom: "Test" });
+        const cleHistorique = cleUtilisateur(CLE_HISTORIQUE_ALIGNEMENT), cleSync = cleUtilisateur(CLE_SYNC_ALIGNEMENT);
+        const guerrier = trouverPosture("virabhadrasana-2");
+        const uneTrace = (jour, id) => resumerVerification(guerrier, Array.from({ length: 8 }, () => ({
+            regles: [{ mesure: "genouLePlusPlie", angle: 130 }], note: 60 })), new Date(2027, 0, jour, 9), id);
+        ecrireHistoriqueAlignement([uneTrace(1, "11111111-1111-4111-8111-111111111111")]);
+        faux.tables.alignement_historique = [];
+        enregistrerVerification(uneTrace(2, "22222222-2222-4222-8222-222222222222"));
+        verifier("My alignment sync: off by default, nothing leaves the device",
+            !syncAlignementActive() && faux.tables.alignement_historique.length === 0 && lireHistoriqueAlignement().length === 2);
+        // Une trace venue d'un autre appareil, déjà dans le compte.
+        faux.tables.alignement_historique.push({ id: "33333333-3333-4333-8333-333333333333", user_id: "utilisateur-1",
+            posture: "virabhadrasana-2", cree_le: new Date(2027, 0, 3, 9).toISOString(), note: 75, echantillons: 8,
+            regles: [{ mesure: "genouLePlusPlie", mediane: 110, partOk: 100, sens: null }] });
+        const allumee = await changerSyncAlignement(true);
+        verifier("My alignment sync: turned on, the checks go to the account and come back from other devices",
+            allumee.ok && syncAlignementActive() && faux.tables.alignement_historique.length === 3 &&
+            lireHistoriqueAlignement().length === 3 && lireHistoriqueAlignement().every((e) => e.envoye) &&
+            faux.tables.alignement_historique.every((l) => l.user_id === "utilisateur-1" && typeof l.note === "number" && !("envoye" in l)));
+        verifier("My alignment sync: nothing is sent twice", (await synchroniserAlignement()).envoyees === 0 &&
+            faux.tables.alignement_historique.length === 3);
+        const eteinte = await changerSyncAlignement(false);
+        verifier("My alignment sync: turned off, the copy in the account is deleted, the device keeps its history",
+            eteinte.ok && !syncAlignementActive() && faux.tables.alignement_historique.length === 0 && lireHistoriqueAlignement().length === 3);
+        // La table n'existe pas encore (migration 011 pas exécutée) : un message clair, et la synchronisation reste éteinte.
+        const vraiFrom = faux.from;
+        faux.from = () => ({ upsert: async () => ({ error: { code: "PGRST205", message: "Could not find the table 'public.alignement_historique' in the schema cache" } }) });
+        const sansTable = await changerSyncAlignement(true);
+        faux.from = vraiFrom;
+        verifier("My alignment sync: a clear message if the server isn't ready, and the switch goes back off",
+            !sansTable.ok && sansTable.erreur.includes("isn't set up on the server yet") && !syncAlignementActive());
+        verifier("My alignment: the history is part of “Export my data” and deleted with the account",
+            (await exporterMesDonnees()).onThisDevice.alignmentHistory.length === 3 &&
+            PREFIXES_DONNEES_DU_COMPTE.includes("iaYoga.alignement.") && PREFIXES_DONNEES_DU_COMPTE.includes("iaYoga.alignementSync."));
+        faux.tables.alignement_historique.push({ id: "x", user_id: "utilisateur-1" });
+        await effacerHistoriqueAlignement();
+        verifier("My alignment: “Delete my alignment history” empties the device and the account",
+            lireHistoriqueAlignement().length === 0 && faux.tables.alignement_historique.length === 0);
+        // L'IA reçoit les tendances de la posture.
+        ecrireHistoriqueAlignement([1, 2, 3].map((jour) => uneTrace(jour, "4444444" + jour + "-4444-4444-8444-444444444444")));
+        faux.appelsFonction = [];
+        faux.reponseFonction = { data: { ok: true, restants: 8, conseil: { resume: "Good.", encouragement: "Keep going!", points: [] } }, error: null };
+        const resumeGuerrier = resumerEchantillons(Array.from({ length: 8 }, () => ({ angles: { genouGauche: 130 },
+            regles: [{ mesure: "genouLePlusPlie", angle: 130, statut: "a-corriger" }] })));
+        const avecTendances = await demanderConseilAlignementIA(guerrier, resumeGuerrier);
+        const corpsEnvoye = faux.optionsFonction.body;
+        verifier("My alignment → AI: the trends of this pose go with the AI check (numbers only)",
+            avecTendances.ok && corpsEnvoye.tendances && corpsEnvoye.tendances.seances === 3 &&
+            corpsEnvoye.tendances.defaut.mesure === "genouLePlusPlie" && corpsEnvoye.tendances.defaut.sens === "above" &&
+            textesDans(corpsEnvoye.tendances).every((texte) => ["genouLePlusPlie", "above", "below", "Beginner", "Intermediate", "Advanced"].includes(texte)) &&
+            texteEnvoyeIA(avecTendances.envoye, avecTendances.tendances).includes("your usual point (front knee)"));
+        effacerStockage(cleHistorique);
+        effacerStockage(cleSync);
+        memoriserCompte(compteAvant);
+        faux.reponseFonction = { data: { ok: true }, error: null };
+    }
 
     // Version 22 : les crédits.
     faux.reponseFonction = { data: null, error: { message: "Payment required", context: { status: 402,

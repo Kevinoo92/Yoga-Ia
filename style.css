@@ -59,6 +59,14 @@
     --couleur-squelette-ok: #43a047;
     --couleur-squelette-presque: #f59e0b;
     --couleur-squelette-erreur: #e53935;
+    /* Version 32 : le cadre de la caméra (sur la vidéo : les mêmes en mode sombre) */
+    --cadrage-visible: #43a047;
+    --cadrage-partiel: #f59e0b;
+    --cadrage-absent: #e53935;
+    --cadrage-pastille-visible: #2e7d4f;
+    --cadrage-pastille-partiel: #8a5a00;
+    --cadrage-pastille-absent: #b3261e;
+    --cadrage-pastille-texte: #ffffff;
     --scene-texte: #f6f1ea;
     --scene-voile: rgba(10, 20, 28, 0.45);
     --scene-ombre: rgba(0, 0, 0, 0.45);
@@ -6275,4 +6283,235 @@ body.seance-active::after {
 .risque-posture.prudence-expert {
     background-color: var(--couleur-expert-fond);
     color: var(--couleur-expert);
+}
+
+/* =========================================================================
+   Version 32 : le cadre de la caméra en couleur (idée de Kevin)
+   Vert = tout le corps est visible, orange = il en manque une partie, rouge = personne.
+   ========================================================================= */
+
+.cadre-camera[data-cadrage]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border: 5px solid var(--couleur-cadrage);
+    border-radius: inherit;
+    pointer-events: none;
+    transition: border-color 0.25s ease;
+}
+
+.cadre-camera[data-cadrage="visible"] {
+    --couleur-cadrage: var(--cadrage-visible);
+    --fond-pastille-cadrage: var(--cadrage-pastille-visible);
+}
+
+.cadre-camera[data-cadrage="partiel"] {
+    --couleur-cadrage: var(--cadrage-partiel);
+    --fond-pastille-cadrage: var(--cadrage-pastille-partiel);
+}
+
+.cadre-camera[data-cadrage="absent"] {
+    --couleur-cadrage: var(--cadrage-absent);
+    --fond-pastille-cadrage: var(--cadrage-pastille-absent);
+}
+
+.pastille-cadrage {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    z-index: 3;
+    max-width: calc(100% - 24px);
+    margin: 0;
+    padding: 6px 14px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background-color: var(--fond-pastille-cadrage);
+    color: var(--cadrage-pastille-texte);
+    font-size: 0.95rem;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    transition: background-color 0.25s ease;
+}
+
+.cadre-camera:not([data-cadrage]) .pastille-cadrage {
+    display: none;
+}
+
+/* Sur téléphone : un cadre un peu plus épais, bien visible de loin (le téléphone est posé au sol) */
+@media (max-width: 700px) {
+    .cadre-camera[data-cadrage]::after {
+        border-width: 7px;
+    }
+
+    .pastille-cadrage {
+        font-size: 1.05rem;
+        padding: 8px 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cadre-camera[data-cadrage]::after,
+    .pastille-cadrage {
+        transition: none;
+    }
+}
+
+/* =========================================================================
+   Version 33 : la correction personnalisée (historique d'alignement)
+   ========================================================================= */
+
+/* Align : le point habituel de la posture, au-dessus de la caméra */
+.note-point-habituel {
+    margin: 10px 0 0;
+    padding: 8px 12px;
+    border-left: 4px solid var(--couleur-attention);
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-accent-clair);
+    color: var(--couleur-texte);
+    font-size: 0.92rem;
+}
+
+/* Le conseil en direct qui correspond au défaut habituel */
+.badge.badge-habituel {
+    border: 1px solid var(--couleur-attention);
+    background-color: var(--couleur-carte);
+    color: var(--couleur-attention);
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
+/* Progress : les raccourcis sous l'en-tête */
+.raccourcis-progres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 16px;
+}
+
+.raccourcis-progres .puce {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    text-decoration: none;
+}
+
+/* Progress : la section « My alignment » */
+.mon-alignement {
+    margin-top: 16px;
+    scroll-margin-top: 80px;
+}
+
+.liste-alignement {
+    display: grid;
+    gap: 10px;
+    margin: 12px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ligne-alignement {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--arrondi);
+}
+
+.dessin-alignement svg {
+    width: 64px;
+    height: 64px;
+}
+
+.infos-alignement p {
+    margin: 2px 0;
+}
+
+.point-alignement {
+    font-size: 0.92rem;
+}
+
+.progression-alignement {
+    font-size: 0.78rem;
+}
+
+.progression-alignement.monte {
+    border-color: var(--couleur-ok);
+    background-color: var(--couleur-ok-fond);
+    color: var(--couleur-ok);
+}
+
+.progression-alignement.descend {
+    border-color: var(--couleur-attention);
+    color: var(--couleur-attention);
+}
+
+.barres-alignement {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 32px;
+    margin-top: 6px;
+}
+
+.barres-alignement span {
+    width: 12px;
+    border-radius: 3px 3px 0 0;
+    background-color: var(--couleur-accent);
+}
+
+.reglages-alignement {
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+    padding-top: 12px;
+    border-top: 1px solid var(--couleur-bordure);
+}
+
+.interrupteur-alignement {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.interrupteur-alignement input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--couleur-accent);
+}
+
+.reglages-alignement .compteur {
+    margin: 0;
+}
+
+.message-alignement:empty {
+    display: none;
+}
+
+@media (max-width: 700px) {
+    .ligne-alignement {
+        grid-template-columns: 52px minmax(0, 1fr);
+    }
+
+    .dessin-alignement svg {
+        width: 52px;
+        height: 52px;
+    }
+
+    .ligne-alignement .bouton-secondaire {
+        grid-column: 1 / -1;
+        justify-self: start;
+        min-height: 44px;
+    }
+
+    .raccourcis-progres .puce {
+        min-height: 44px;
+    }
 }
