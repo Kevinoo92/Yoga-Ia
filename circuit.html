@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>YogaVela: Alignment Check-up</title>
+    <meta name="description" content="A few poses in a row, 30 seconds each, then your recap.">
+    <!-- L'aperçu quand on partage le lien (WhatsApp, Instagram…) ; l'adresse suit celle du site (scripts/construire.js) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="YogaVela">
+    <meta property="og:title" content="YogaVela: Alignment Check-up">
+    <meta property="og:description" content="A few poses in a row, 30 seconds each, then your recap.">
+    <meta property="og:image" content="https://yoga-ia-yvkl.netlify.app/partage.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="style.css">
+    <!-- L'appli installable sur l'écran d'accueil (PWA) -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="theme-color" content="#f3f7f8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#10201f" media="(prefers-color-scheme: dark)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="YogaVela">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+
+<body>
+
+    <main class="page">
+        <header class="entete-page">
+            <div class="textes-entete">
+                <h1>Alignment Check-up</h1>
+                <p class="accroche">A few poses in a row, 30 seconds each, then your recap and an AI summary.</p>
+            </div>
+        </header>
+
+        <!-- 1. Le choix des postures (circuit-regles.js) -->
+        <section id="zone-preparation" class="lecteur lecteur-camera">
+            <p id="intro-circuit"></p>
+            <div id="nombre-postures" class="nombre-postures" role="group" aria-label="Number of poses"></div>
+            <ul id="choix-postures" class="liste-circuit"></ul>
+            <button id="bouton-autres" class="bouton-secondaire" type="button">↻ Other poses</button>
+            <p id="vue-circuit" class="compteur"></p>
+            <p class="compteur">The video stays on your device: it is never sent over the internet.</p>
+            <div class="commandes commandes-camera">
+                <p class="note-cout-camera" data-action="circuit" hidden></p>
+                <button id="bouton-demarrer" class="bouton-principal" type="button">▶ Start my check-up</button>
+                <p id="message-depart" class="compteur" aria-live="polite"></p>
+            </div>
+            <a class="lien-circuit" href="camera.html">Check one pose instead</a>
+        </section>
+
+        <!-- 2. Le circuit, devant la caméra -->
+        <section id="zone-circuit" class="lecteur lecteur-camera" hidden>
+            <div id="points-circuit" class="points-circuit" aria-hidden="true"></div>
+            <div class="posture-choisie">
+                <div id="modele" class="modele"></div>
+                <div class="infos-posture-choisie">
+                    <span id="numero-posture" class="compteur"></span>
+                    <strong id="nom-posture"></strong>
+                    <span id="sanskrit-posture" class="traduction"></span>
+                    <span id="suivante-posture" class="compteur"></span>
+                </div>
+            </div>
+            <div class="minuteur-circuit">
+                <strong id="temps-circuit"></strong>
+                <span id="cote-circuit"></span>
+            </div>
+            <div class="rail-circuit" aria-hidden="true"><div id="barre-circuit"></div></div>
+            <div class="cadre-camera">
+                <video id="video" playsinline muted></video>
+                <canvas id="calque"></canvas>
+            </div>
+            <p id="statut" class="compteur"></p>
+            <ul id="conseils" class="conseils"></ul>
+            <div class="commandes commandes-camera">
+                <div class="boutons-circuit">
+                    <button id="bouton-maintenant" class="bouton-principal" type="button">Start now</button>
+                    <button id="bouton-passer" class="bouton-secondaire" type="button">Skip pose</button>
+                    <button id="bouton-arreter" class="bouton-secondaire" type="button">Stop</button>
+                </div>
+                <div class="plateau-options" role="group" aria-label="Coach options">
+                    <button id="bouton-voix" class="option-seance" type="button" aria-pressed="true">🔊 Voice on</button>
+                    <button id="bouton-coaching" class="option-seance" type="button" aria-pressed="true">🎯 Live coaching on</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Le récapitulatif -->
+        <section id="zone-recap" class="lecteur lecteur-camera" hidden>
+            <h2>Your recap</h2>
+            <p id="note-circuit" class="note-circuit"></p>
+            <p id="priorite-circuit" class="note-point-habituel"></p>
+            <ul id="lignes-recap" class="liste-circuit"></ul>
+            <section id="bilan-ia" class="zone-bilan-ia" aria-label="AI summary"></section>
+            <div class="boutons-circuit">
+                <button id="bouton-nouveau" class="bouton-principal" type="button">New check-up</button>
+                <a class="bouton-secondaire" href="dashboard.html#my-alignment">My alignment</a>
+            </div>
+        </section>
+    </main>
+
+    <script src="donnees.js"></script>
+    <script src="avatar.js"></script>
+    <script src="alignement.js"></script>
+    <!-- Supabase (les comptes et la base en ligne), version exacte, avec son empreinte
+         « integrity » : le navigateur refuse le fichier s'il a été modifié -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"
+        integrity="sha384-8ljL080xacUYrqBXUJRcP68fd1dVCh9qK/xi9QMzxUgOVNycXp0s6mBZAjBMp9W0"
+        crossorigin="anonymous"></script>
+    <script src="config.js"></script>
+    <script src="hors-ligne-regles.js"></script>
+    <script src="profils.js"></script>
+    <script src="voix.js"></script>
+    <!-- Les sons (version 32 : le signal « You're in frame » de la caméra) -->
+    <script src="sons.js"></script>
+    <!-- Version 33 : le niveau (profil de pratique) et l'historique d'alignement -->
+    <script src="accueil-regles.js"></script>
+    <script src="historique-alignement.js"></script>
+    <script src="coach.js"></script>
+    <!-- Le logo et les décorations (version 27) -->
+    <script src="decor.js"></script>
+    <script src="entete.js"></script>
+    <!-- Les crédits et Premium (version 22) -->
+    <script src="credits.js"></script>
+    <!-- Les listes déroulantes à nos couleurs (version 22) -->
+    <script src="listes.js"></script>
+    <script src="flows.js"></script>
+    <!-- Le bilan d'alignement par IA (version 17) -->
+    <script src="ia-alignement-regles.js"></script>
+    <script src="ia-alignement.js"></script>
+    <!-- Le circuit (version 35) -->
+    <script src="circuit-regles.js"></script>
+    <!-- Le mode hors-ligne et le numéro de version -->
+    <script src="version.js"></script>
+    <script src="hors-ligne.js"></script>
+    <!-- type="module" permet d'importer du code venant d'autres fichiers -->
+    <script type="module" src="circuit.js"></script>
+</body>
+
+</html>

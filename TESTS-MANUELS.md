@@ -239,7 +239,7 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] V18 · une fiche ouverte pendant la séance n'a pas de bouton qui fait quitter la page.
 
 **Flows**
-- [ ] V18 · la page Flows a 3 groupes : Complete sessions (Morning Wake-Up 10 min, Evening Unwind 12 min, Gentle Back Care 10 min, Strong & Steady 18 min), Short sequences, Your flows.
+- [ ] V18 · la page Flows (groupes changés en V34, voir à la fin) contient les séances complètes (Morning Wake-Up 10 min, Evening Unwind 12 min, Gentle Back Care 10 min, Strong & Steady 18 min).
 - [ ] V18 · chaque carte a le niveau (pêche), la durée, le nombre d'étapes et 2 parties du corps ; sur téléphone, ▶ Play est à droite du titre.
 - [ ] V18 · avec un ancien brouillon, « Create a new flow » → « You have an unsaved draft… » avec « Continue » et « Start fresh ».
 - [ ] V18 · au téléphone, les boutons ‹ ✕ › du créateur sont faciles à toucher (42 px).
@@ -334,7 +334,7 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] Flows : le bandeau « 🌊 Vinyasa / 🪷 Hatha » en haut, et un badge de style sur chaque flow.
 - [ ] Création d'un flow : à partir de 2 postures, le bandeau « This flow is Vinyasa / Hatha » change quand on modifie les respirations.
 - [ ] Création d'un flow Vinyasa de 6 postures ou plus, toutes à 1 respiration : « Flow advice » conseille de tenir quelques postures 3 à 5 respirations ; le conseil disparaît quand Downward Dog et un guerrier passent à 5 respirations, et le flow reste « Vinyasa ».
-- [ ] Practice : sous le titre, le style du flow ; la liste du rythme commence par « Auto: Hatha breath (4 s) » ou « Auto: Vinyasa breath (2.5 s) » ; choisir un autre rythme le garde pour la suite ; Ashtanga reste à 8 s ; Guided Relaxation dure 5 min.
+- [ ] Practice : sous le titre, le style du flow ; la liste du rythme commence par « Auto: Hatha breath (4 s) » ou « Auto: Vinyasa breath (2.5 s) » (un flow créé : « …, holds 4 s ») ; choisir un autre rythme le garde pour la suite ; Ashtanga reste à 8 s ; Guided Relaxation dure 5 min.
 
 ## YogaVela, le nouveau décor (version 27)
 
@@ -442,3 +442,41 @@ Sur un vrai téléphone (le `.apk` d'essai de GitHub Actions, puis TestFlight) :
 - [ ] « Delete my alignment history » → confirmation, la section est vide
 - [ ] « Export my data » contient `alignmentHistory` ; « Delete my account » efface l'historique de l'appareil
 - [ ] Privacy : le paragraphe « Your alignment history » est là
+
+## Page Flows et salutations au soleil (version 34)
+
+- [ ] Flows : dans l'ordre « Your flows », « Recommended flows », « Traditional flows » ; les boutons du haut (All, Your flows…) ne montrent que leur groupe
+- [ ] Avec un profil de pratique : les flows conseillés sont classés, « ★ For you » sur les 3 premiers ; sans profil, l'ordre habituel
+- [ ] Sans flow créé : « Your flows (0) » → « Create my first flow » ouvre la création
+- [ ] Traditional flows : Sun Salutation A, B, Hatha Sun Salutation (23 étapes, fentes basses des deux côtés), puis Ashtanga
+- [ ] Create a new flow : un clic sur une vignette de salutation ajoute toutes ses postures ; « Undo » les retire ; avant Savasana si le flow finit par Savasana
+- [ ] Créer un flow : il apparaît dans « Your flows » et la page défile jusqu'à lui
+- [ ] Practice → « Choose a flow » : les mêmes groupes, dans le même ordre
+
+## Alignment Check-up (version 35)
+
+Avant : migration 012 lancée et `conseil-alignement-ia` redéployée dans Supabase.
+
+- [ ] Align → « Alignment Check-up » : 3 ou 4 postures du niveau, jamais « Expert » ni « High risk » ; « Other poses » en propose d'autres
+- [ ] Avec un point habituel dans « My alignment » : une de ces postures est proposée, avec « Your usual point »
+- [ ] Start, sur un vrai téléphone posé au sol : la voix annonce la posture, la tenue démarre quand le corps est bien vu, « Switch sides » à 15 s, puis la suivante ; l'écran reste allumé
+- [ ] Sortir de l'image : le temps attend
+- [ ] 5 crédits en moins une seule fois ; rien en Premium ; « Stop » avant la fin d'une posture : on recommence sans repayer
+- [ ] Récapitulatif : note par posture, « Work on this first » ; les postures passées ne sont pas notées
+- [ ] « Get my AI summary » : compris (aucun crédit en plus), un seul bilan pour tout le check-up
+- [ ] Progress → My alignment : les postures du circuit y sont, à la date du jour
+
+## Durée des flows (version 36)
+
+- [ ] Créer un flow de 12 postures : la durée affichée est celle du chronomètre « left » de Practice
+- [ ] Ajouter des postures courtes (Cat Pose, Cow Pose…) : la durée ne baisse plus
+- [ ] Practice → Session settings → Holds « 10 breaths » : les durées des cartes de Flows augmentent aussi
+
+## Deux côtés, installation et visuel (version 37)
+
+- [ ] New flow : choisir Tree Pose ajoute deux étapes, « Right side » puis « Left side » ; pareil en la faisant glisser ou depuis la bibliothèque
+- [ ] Practice, un flow créé : « Get into the pose » pendant 5 s, puis le cercle de respiration démarre ; rien de tel dans les flows de YogaVela
+- [ ] Mode sombre : la fiche d'une posture et « New flow » sont bleu-vert, pas noires
+- [ ] « Contact us » (bas de page et menu du compte) ouvre un email vers la bonne adresse
+- [ ] En ligne : une adresse au hasard (/abc) montre « Page not found »
+- [ ] Après l'ouverture du site au public : partager le lien dans WhatsApp montre l'image et le texte

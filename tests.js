@@ -618,7 +618,7 @@ const longIA = validerFlowIA(reponseIA([etapeIA("cat-cow", 5)], { titre: "T".rep
 verifier("AI: titles and tips are kept short (40 characters, 4 tips at most)",
     longIA.flow.titre.length === 40 && longIA.conseils.length === 4);
 verifier("AI: the instructions to the AI include our safety rules and durations",
-    consigneSystemeIA().includes("not a doctor") && consigneSystemeIA().includes("2.5 seconds") && consigneSystemeIA().includes("ONLY the poses"));
+    consigneSystemeIA().includes("not a doctor") && consigneSystemeIA().includes("2.5 seconds") && consigneSystemeIA().includes("4 seconds per breath") && consigneSystemeIA().includes("ONLY the poses"));
 
 // Test 19 : version 18, les tours, le temps restant, le résumé d'un flow et les séances complètes.
 const sunA3 = repeterFlow(FLOWS_DE_BASE[0], 3);
@@ -1347,8 +1347,47 @@ verifier("Key poses: when ticked, deep stretches, hip openers and inversions las
 // Test 36 : le choix du flow dans Practice (version 23).
 const groupesTest = groupesDeFlows(FLOWS_DE_BASE);
 verifier("Flow picker: the base flows are in groups, each flow once",
-    groupesTest.length >= 3 && groupesTest.reduce((total, g) => total + g.flows.length, 0) === FLOWS_DE_BASE.length &&
-    groupesTest[0].titre === "Complete sessions");
+    groupesTest.length === 2 && groupesTest.reduce((total, g) => total + g.flows.length, 0) === FLOWS_DE_BASE.length &&
+    groupesTest.map((g) => g.id).join() === "conseilles,tradition");
+const groupesAvecPerso = groupesDeFlows([...FLOWS_DE_BASE, { id: "a-moi", titre: "Mine", personnel: true, etapes: [] }]);
+verifier("Flows page: the flows you created come first, in their own category",
+    groupesAvecPerso[0].id === "perso" && groupesAvecPerso[0].flows.map((f) => f.id).join() === "a-moi" &&
+    groupesAvecPerso.slice(1).every((g) => g.id && g.flows.every((f) => !f.personnel)) &&
+    !groupesTest.some((g) => g.id === "perso"));
+verifier("Flows page: your flows, then the recommended ones, then the traditional ones (salutations first)",
+    groupesAvecPerso.map((g) => g.id).join() === "perso,conseilles,tradition" &&
+    groupesAvecPerso[2].flows.map((f) => f.id).join() === "sun-a,sun-b,sun-hatha,ashtanga-standing,ashtanga-finishing,ashtanga-primary" &&
+    FLOWS_TRADITIONNELS.every((id) => FLOWS_DE_BASE.some((f) => f.id === id)));
+{
+    const aConseiller = flowsConseillables(FLOWS_DE_BASE);
+    const ids = (liste) => liste.map((f) => f.id).sort().join();
+    const debutantDetente = classerFlowsConseilles(aConseiller, { experience: "debut", temps: 15, buts: ["detente"], style: "hatha" });
+    const sansProfil = classerFlowsConseilles(aConseiller, null);
+    const rangs = debutantDetente.flows.map(niveauDuFlow);
+    verifier("Recommended flows: sorted for the profile, above-level flows last, none lost",
+        debutantDetente.personnalise && ids(debutantDetente.flows) === ids(aConseiller) &&
+        debutantDetente.pourToi.length === 3 && debutantDetente.pourToi.join() === debutantDetente.flows.slice(0, 3).map((f) => f.id).join() &&
+        rangs.lastIndexOf(0) < rangs.findIndex((r) => r > 0) && debutantDetente.flows[0].style === "hatha");
+    verifier("Recommended flows: without a profile (or skipped), the usual order and no “For you”",
+        sansProfil.flows === aConseiller && !sansProfil.personnalise && sansProfil.pourToi.length === 0 &&
+        !classerFlowsConseilles(aConseiller, { passe: true }).personnalise);
+
+    const hatha = FLOWS_DE_BASE.find((f) => f.id === "sun-hatha");
+    verifier("Hatha Sun Salutation: slow (guessed as Hatha), for beginners, both sides, no Chaturanga",
+        styleFlow({ etapes: hatha.etapes }) === "hatha" && niveauDuFlow(hatha) === 0 && hatha.etapes.length === 23 &&
+        hatha.etapes.filter((e) => e.posture === "anjaneyasana").map(coteEtape).join() === "L,R,R,L" &&
+        !hatha.etapes.some((e) => e.posture === "chaturanga"));
+    const salutA = FLOWS_DE_BASE.find((f) => f.id === "sun-a").etapes;
+    const une = ajouterSalutation([], salutA);
+    const deux = ajouterSalutation(une, salutA);
+    const avecRepos = ajouterSalutation([{ posture: "balasana" }, { posture: "savasana" }], salutA);
+    verifier("Create a flow: one tap adds a whole salutation; two in a row don't repeat the starting position",
+        une.length === 11 && deux.length === 21 && deux[10].posture === "samasthiti" && deux[11].posture === "urdhva-hastasana" &&
+        une[0] !== salutA[0] && salutA.length === 11);
+    verifier("Create a flow: a salutation goes before the final Savasana",
+        avecRepos.length === 13 && avecRepos[0].posture === "balasana" && avecRepos[12].posture === "savasana" &&
+        SALUTATIONS_A_AJOUTER.every((s) => trouverPosture(s.dessin) && FLOWS_DE_BASE.some((f) => f.id === s.flow)));
+}
 const apercuSalut = apercuPosturesFlow(FLOWS_DE_BASE.find((f) => f.id === "sun-a"), 4);
 verifier("Flow picker: the preview shows the first poses (no pose twice in a row) and how many more",
     apercuSalut.ids.length === 4 && apercuSalut.ids[0] === "samasthiti" && apercuSalut.reste > 0 &&
@@ -1642,9 +1681,133 @@ if (typeof document !== "undefined") {
     const apresChangement = gardees.length;
     for (let i = 0; i < 3; i++) enregistreur.recevoir(trouverPosture("balasana"), [], null, 7 + i);
     enregistreur.terminer(10);
+    verifier("My alignment: a check is dated today (not 1970)", Date.now() - Date.parse(gardees[0].date) < 60000);
     verifier("My alignment: one trace per pose held, only when well placed, nothing for short holds",
         apresChangement === 1 && gardees.length === 1 && gardees[0].echantillons === 10 && gardees[0].note === 70 &&
         gardees[0].regles.find((r) => r.mesure === "genouLePlusPlie").mediane === 130);
+}
+
+// ----- Version 37 : la raison de la séance conseillée -----
+verifier("Today: every goal has words that fit after 'For'",
+    QUESTIONS_QUIZ[3].reponses.every((r) => r.raison && r.raison[0] === r.raison[0].toLowerCase() && !r.raison.startsWith("relax ")));
+
+// ----- Version 36 : la durée des flows créés -----
+{
+    const gardes = [CLE_RYTHME, CLE_TENUE, CLE_POSTURES_CLES].map((cle) => [cle, localStorage.getItem(cle)]);
+    gardes.forEach(([cle]) => localStorage.removeItem(cle));
+    try {
+        const perso = (ids) => ({ personnel: true, etapes: ids.map((id) => etapeTenue(trouverPosture(id), trouverPosture(id).tenue)) });
+        const tenues = ["utkatasana", "guerrier-1", "virabhadrasana-2", "vrksasana", "malasana", "savasana"];
+        const courtes = ["urdhva-hastasana", "ardha-uttanasana", "chaturanga", "chien-tete-en-haut", "marjaryasana", "bitilasana"];
+        const mixte = perso([...tenues, ...courtes]);
+        const tenuesMixte = mixte.etapes.filter((e) => e.respirations >= 3).length;
+        const attendu = mixte.etapes.reduce((t, e) => t + e.respirations * (e.respirations >= 3 ? 4 : 2.5), 0) + tenuesMixte * 5;
+        verifier("Durations: in your own Vinyasa flow, held poses keep a calm 4 s breath with 5 s to get into them, movements stay quick",
+            styleFlow(mixte) === "vinyasa" && dureeFlow(mixte) === attendu);
+        verifier("Durations: short poses that turn your flow into a Vinyasa don't make it shorter",
+            dureeFlow(mixte) > dureeFlow(perso(tenues)));
+        const fourni = { ...mixte, style: "vinyasa" };
+        verifier("Durations: YogaVela's own flows keep their pace", dureeFlow(fourni) === respirationsFlow(fourni) * 2.5);
+        const restant = tempsRestantFlow(mixte.etapes, 0, dureeEtapeFlow(mixte, mixte.etapes[0]), (e) => dureeEtapeFlow(mixte, e));
+        verifier("Durations: the card and Practice's countdown agree", restant === dureePratique(mixte));
+        localStorage.setItem(CLE_TENUE, "10");
+        verifier("Durations: the card counts the 'Holds' chosen in Practice",
+            dureePratique(mixte) > dureeFlow(mixte) && dureePratique(mixte) === dureeFlow(ajusterTenues(mixte, 10)));
+        localStorage.setItem(CLE_RYTHME, "5");
+        verifier("Durations: a pace you chose applies to every breath", dureeFlow(mixte) === respirationsFlow(mixte) * 5 + tenuesMixte * 5);
+        // Version 37 : les deux côtés, et l'installation.
+        const arbre = trouverPosture("vrksasana");
+        verifier("Creator: a one-sided pose is added for both sides, another pose once",
+            etapesAAjouter(arbre).map(coteEtape).join() === "R,L" && etapesAAjouter(trouverPosture("utkatasana")).length === 1 &&
+            !conseilsPourFlow([...etapesAAjouter(arbre), etapeTenue(trouverPosture("savasana"), 10)]).some((c) => /both sides/.test(c.texte)));
+        verifier("Creator: an older flow with one side gets a tip that completes it",
+            conseilsPourFlow([etapeTenue(arbre, 5)]).some((c) => c.suggestion && c.suggestion.autreCote && c.suggestion.position === 1));
+        verifier("Getting into a pose: 5 s in your own flows only, never for quick movements or YogaVela's flows",
+            installationEtape(mixte, { respirations: 5 }) === 5 && installationEtape(mixte, { respirations: 1 }) === 0 &&
+            FLOWS_DE_BASE.every((f) => f.etapes.every((e) => installationEtape(f, e) === 0)));
+    } finally {
+        gardes.forEach(([cle, valeur]) => (valeur === null ? localStorage.removeItem(cle) : localStorage.setItem(cle, valeur)));
+    }
+}
+
+// ----- Version 35 : « Alignment Check-up » (circuit-regles.js) -----
+{
+    const hasards = (graine) => () => (graine = (graine * 16807) % 2147483647) / 2147483647;
+    let toutBon = true, vues = new Set();
+    for (const niveau of [null, "Beginner", "Intermediate", "Advanced"]) {
+        for (const nombre of REGLAGES_CIRCUIT.NOMBRES) {
+            for (let graine = 1; graine <= 60; graine++) {
+                const { vue, postures } = composerCircuit({ niveau, nombre, hasard: hasards(graine * 7919) });
+                vues.add(vue);
+                const permis = niveau === null || niveau === "Beginner" ? ["Beginner"] : ["Beginner", "Intermediate"];
+                toutBon = toutBon && postures.length === nombre && new Set(postures.map(familleCircuit)).size === nombre &&
+                    postures.every((p) => !estExperte(p) && !estARisque(p) && p.alignement && vueCameraPour(p) === vue && permis.includes(p.niveau));
+            }
+        }
+    }
+    verifier("Check-up: 3 or 4 different poses with rules, at your level, one camera side, never Expert or High risk", toutBon);
+    verifier("Check-up: both camera sides are used over time", vues.has("profil") && vues.has("face"));
+    const intermediaires = composerCircuit({ niveau: "Intermediate", hasard: hasards(5) }).postures.filter((p) => p.niveau === "Intermediate").length;
+    verifier("Check-up: an intermediate person gets intermediate poses", intermediaires >= 2);
+    let habituelleToujoursLa = true;
+    for (let graine = 1; graine <= 40; graine++) {
+        const c = composerCircuit({ niveau: "Beginner", tendances: [{ posture: "utkatasana", defaut: { mesure: "genou" } }, { posture: "ustrasana", defaut: { mesure: "hanche" } }], hasard: hasards(graine * 101) });
+        habituelleToujoursLa = habituelleToujoursLa && c.habituelles.join() === "utkatasana" && c.postures.some((p) => p.id === "utkatasana");
+    }
+    verifier("Check-up: your usual points are included, but not above your level", habituelleToujoursLa);
+    verifier("Check-up: the areas to look after are respected",
+        posturesPourCircuit("Intermediate", ["knees"]).every((p) => zonesAMenagerPour(p, ["knees"]).length === 0));
+
+    // Le déroulé : préparation, 30 secondes, changement de côté à la moitié, puis la suivante.
+    const trio = ["guerrier-1", "phalakasana", "dandasana"].map(trouverPosture);
+    const etat = creerEtatCircuit();
+    const bien = { vu: true, bienPlace: true }, absent = { vu: false, bienPlace: false };
+    const avancerDe = (secondes, vision) => { const tous = []; for (let i = 0; i < secondes * 4; i++) tous.push(...avancerCircuit(etat, trio, 0.25, vision)); return tous; };
+    const aide = avancerDe(40, absent);
+    verifier("Check-up: the timer never starts while you aren't in view, and help is said once", aide.join() === "aide" && etat.phase === "preparation");
+    verifier("Check-up: it starts once you've been well placed for a second", avancerDe(1, bien).join() === "tenue" && etat.cote === "R" && mesureEnCoursCircuit(etat));
+    avancerDe(10, bien);
+    avancerDe(20, absent);
+    verifier("Check-up: the timer waits if you leave the picture", etat.temps === 10);
+    const changement = avancerDe(5, bien);
+    verifier("Check-up: switch sides halfway, and nothing is measured while you switch",
+        changement.join() === "cote" && etat.cote === "L" && !mesureEnCoursCircuit(etat) && avancerDe(5, bien).length === 0 && mesureEnCoursCircuit(etat));
+    verifier("Check-up: 30 seconds, then the next pose", avancerDe(10, bien).join() === "fin-posture,preparation" && etat.index === 1 && etat.cote === null);
+    verifier("Check-up: at least 8 seconds to get ready", avancerDe(7.75, bien).length === 0 && avancerDe(0.25, bien).join() === "tenue");
+    avancerDe(30, bien);
+    avancerDe(8, bien);
+    verifier("Check-up: the last pose ends the circuit", avancerDe(30, bien).join() === "fin-posture,fini" && etat.phase === "fini");
+
+    // Le récapitulatif.
+    const echantillons = (posture, angle, note) => Array.from({ length: 10 }, () => ({ note, regles: posture.alignement.map((r, i) => ({ mesure: r.mesure, angle: i === 0 && angle !== null ? angle : r.min })) }));
+    const [g1, planche, baton] = trio;
+    const bilan = bilanCircuit(trio, { [g1.id]: echantillons(g1, null, 90), [planche.id]: echantillons(planche, Math.max(0, planche.alignement[0].min - 30), 60) }, { [g1.id]: 80 });
+    verifier("Check-up recap: a score per pose, the average, last time, and one point to work on",
+        bilan.lignes[0].note === 90 && bilan.lignes[0].avant === 80 && bilan.lignes[0].point === null && bilan.moyenne === 75 &&
+        bilan.priorite.posture.id === planche.id && bilan.priorite.point.message !== "" && bilan.meilleure.posture.id === g1.id);
+    verifier("Check-up recap: a skipped pose isn't scored", bilan.lignes[2].mesuree === false && bilan.lignes[2].note === null && baton.id === "dandasana");
+    verifier("Check-up recap: nothing measured → no score, no crash", bilanCircuit(trio, {}).moyenne === null && bilanCircuit(trio, {}).priorite === null);
+
+    // Le bilan IA (facultatif) : seulement des nombres, 1 à 4 postures différentes.
+    const etapeIA = (id) => ({ posture: id, resume: { nombre: 20, angles: { genouGauche: { mediane: 100, min: 90, max: 110 } }, regles: [] } });
+    const demande = validerCircuitIA({ circuit: [{ ...etapeIA("utkatasana"), video: "x" }, etapeIA("phalakasana")] }, POSTURES);
+    verifier("Check-up AI: several poses accepted, unknown fields ignored",
+        demande.ok && demande.etapes.length === 2 && !JSON.stringify(demande.etapes[0].resume).includes("video") && !("video" in demande.etapes[0]));
+    verifier("Check-up AI: empty, too many, repeated or unknown poses are refused",
+        !validerCircuitIA({ circuit: [] }, POSTURES).ok && !validerCircuitIA({ circuit: Array(5).fill(etapeIA("utkatasana")) }, POSTURES).ok &&
+        !validerCircuitIA({ circuit: [etapeIA("utkatasana"), etapeIA("utkatasana")] }, POSTURES).ok && !validerCircuitIA({ circuit: [etapeIA("inconnue")] }, POSTURES).ok);
+    const messageIA = messageCircuitIA(demande.etapes);
+    verifier("Check-up AI: the message names each pose and asks for one summary",
+        messageIA.includes("Pose: " + trouverPosture("utkatasana").nom) && messageIA.includes("Pose 2 of 2") && messageIA.includes("ONE summary"));
+    const a = (heure) => "2026-12-19T" + heure + ":00Z", midi = new Date(a("12:00"));
+    const compris = (dernierPaiement, dernierBilan, premium = false) => bilanCircuitCompris({ premium, dernierPaiement, dernierBilan }, midi);
+    verifier("Check-up AI: included once per paid check-up, always in Premium",
+        compris(a("11:00"), null) && compris(a("11:00"), a("10:00")) && !compris(a("11:00"), a("11:05")) && compris(null, null, true));
+    verifier("Check-up AI: not included without a recent paid check-up",
+        !compris(null, null) && !compris("2026-12-17T11:00:00Z", null) && !compris("not a date", null));
+    verifier("Check-up: 5 credits, unlimited in Premium",
+        COUTS_CREDITS.circuit === 5 && !peutPayer({ solde: 4 }, "circuit") && peutPayer({ solde: 5 }, "circuit") &&
+        noteCoutCamera(true, { solde: 12 }, new Date(), "circuit") === "📷 5 credits per check-up, AI summary included · you have 12.");
 }
 
 // ----- Version 27 : le logo et les décorations (decor.js) -----
@@ -2026,8 +2189,17 @@ async function testsAsynchrones() {
     verifier("Credits: the balance is read from the server", (await lireEtatCredits()).solde === 5 && appelsRpc.at(-1)[0] === "etat_credits");
     definirClientPourTests(clientCredits, null);
     verifier("Credits: a guest is invited to create a free account", (await payerCamera()).raison === "compte");
-    // La grille de prix de l'appli est la même que celle du serveur (migration 007).
-    const sql = await (await fetch("supabase/migrations/007_credits.sql")).text();
+    definirClientPourTests(clientCredits, { id: "utilisateur-1", email: "test@example.com", nom: "Test" });
+    reponseRpc = { data: { ok: true, solde: 15, premiumJusquAu: null }, error: null };
+    verifier("Check-up: paying asks the server for the 'circuit' price",
+        (await payerCamera("circuit")).ok && appelsRpc.at(-1)[1].action === "circuit");
+    reponseRpc = { data: null, error: { code: "P0001", message: "This action is paid on the server." } };
+    verifier("Check-up: if the server isn't ready (migration 012 not run), a clear message and nothing spent",
+        (await payerCamera("circuit")).raison === "absent" && (await payerCamera()).raison === "reseau");
+    definirClientPourTests(clientCredits, null);
+    // La grille de prix de l'appli est la même que celle du serveur (migrations 007 et 012).
+    const sql = await (await fetch("supabase/migrations/007_credits.sql")).text() +
+        await (await fetch("supabase/migrations/012_circuit.sql")).text();
     verifier("Credits: the app and the server use the same prices and welcome credits",
         Object.entries(COUTS_CREDITS).every(([action, cout]) => sql.includes("when '" + action + "' then " + cout)) &&
         sql.includes("values (new.id, " + CREDITS_BIENVENUE + ", 'bienvenue')"));

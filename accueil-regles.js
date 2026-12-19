@@ -44,11 +44,11 @@ const QUESTIONS_QUIZ = [
         aide: "Pick one or more.",
         multiple: true,
         reponses: [
-            { valeur: "souplesse", texte: "More flexibility" },
-            { valeur: "detente", texte: "Relax and sleep better" },
-            { valeur: "energie", texte: "More energy" },
-            { valeur: "force", texte: "Strength and balance" },
-            { valeur: "dos", texte: "A happier back" },
+            { valeur: "souplesse", texte: "More flexibility", raison: "more flexibility" },
+            { valeur: "detente", texte: "Relax and sleep better", raison: "relaxation and better sleep" },
+            { valeur: "energie", texte: "More energy", raison: "more energy" },
+            { valeur: "force", texte: "Strength and balance", raison: "strength and balance" },
+            { valeur: "dos", texte: "A happier back", raison: "a happier back" },
         ],
     },
     {
@@ -240,6 +240,23 @@ function flowsPourProfil(flows, choix) {
     return candidats.length > 0 ? candidats : sansExperte;
 }
 
+// Les flows conseillés de la page Flows (version 34), du meilleur au moins bon pour le
+// profil ; ceux qui ne vont pas avec le niveau restent là, mais à la fin.
+// Sans profil de pratique : l'ordre de la liste, et personnalise = false.
+// Le moment de la journée ne compte pas : l'ordre ne change pas entre le matin et le soir.
+function classerFlowsConseilles(flows, reponses) {
+    if (!reponses || reponses.passe) return { flows, personnalise: false, pourToi: [] };
+    const choix = validerReponsesQuiz(reponses);
+    const note = new Map(flows.map((flow) => [flow.id, noterFlowPourProfil(flow, choix, "journee").score]));
+    const possibles = new Set(flows.filter((flow) => !flowAvecExperte(flow) &&
+        niveauDuFlow(flow) <= NIVEAUX.indexOf(choix.niveau)).map((flow) => flow.id));
+    const classes = [...flows].sort((a, b) =>
+        possibles.has(b.id) - possibles.has(a.id) || note.get(b.id) - note.get(a.id));
+    // Les 3 premiers portent l'étiquette « For you ».
+    const pourToi = classes.filter((flow) => possibles.has(flow.id)).slice(0, 3).map((flow) => flow.id);
+    return { flows: classes, personnalise: true, pourToi };
+}
+
 // Renvoie { flow, tours, minutes, raison } : le flow qui va le mieux avec le profil
 // et le moment de la journée, sans dépasser le niveau.
 // Version 21 : le profil n'est qu'un point de départ. « seances » (l'historique) fait
@@ -260,7 +277,7 @@ function seanceConseillee(flows, reponses, maintenant, seances = []) {
 
     const raisons = [];
     const butCommun = choix.buts.find((but) => (meilleur.flow.buts || []).includes(but));
-    if (butCommun) raisons.push(QUESTIONS_QUIZ[3].reponses.find((r) => r.valeur === butCommun).texte.toLowerCase());
+    if (butCommun) raisons.push(QUESTIONS_QUIZ[3].reponses.find((r) => r.valeur === butCommun).raison);
     if (meilleur.flow.moment === "matin" && moment === "matin") raisons.push("a good start to the day");
     if (meilleur.flow.moment === "soir" && moment === "soir") raisons.push("a calm end to the day");
     const blocs = composerSeance(meilleur.flow, meilleur.tours, flowsPourProfil(flows, choix), choix, moment);

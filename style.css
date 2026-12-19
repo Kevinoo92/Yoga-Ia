@@ -3688,6 +3688,114 @@ dialog.fenetre .bouton-fermer {
     margin-top: 4px;
 }
 
+/* Création : les vignettes des salutations au soleil (version 34) */
+.vignettes-salutations {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 8px 0;
+}
+
+.vignettes-salutations[hidden] {
+    display: none;
+}
+
+.vignette-salutation {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 6px 10px;
+    border: 1px solid var(--couleur-accent);
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-accent-clair);
+    color: var(--couleur-texte);
+    font: inherit;
+    font-size: 0.85rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.vignette-salutation:hover {
+    background-color: var(--couleur-carte);
+}
+
+.vignette-salutation .avatar {
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+}
+
+.textes-vignette {
+    display: grid;
+    gap: 2px;
+    line-height: 1.2;
+}
+
+.ajout-salutation {
+    margin: 4px 0;
+}
+
+.ajout-salutation:empty {
+    display: none;
+}
+
+.badge.badge-pour-toi {
+    background-color: var(--couleur-accent);
+    color: var(--couleur-sur-accent);
+}
+
+@media (max-width: 700px) {
+    .vignettes-salutations {
+        gap: 6px;
+    }
+
+    .vignette-salutation {
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 2px;
+        padding: 6px 4px;
+        font-size: 0.78rem;
+        text-align: center;
+    }
+
+    .vignette-salutation .avatar {
+        flex-basis: 40px;
+        height: 40px;
+    }
+
+    .ajout-salutation .lien-bouton {
+        min-height: 44px;
+    }
+}
+
+/* Les catégories de flows (version 34) : All, Your flows, Recommended flows… */
+.filtres-flows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0 4px;
+}
+
+.filtres-flows .puce {
+    min-height: 36px;
+}
+
+.aucun-flow-perso {
+    margin: 12px 0;
+    padding: 24px 20px;
+    border: 1px dashed var(--couleur-bordure);
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-carte);
+    text-align: center;
+}
+
+@media (max-width: 700px) {
+    .filtres-flows .puce {
+        min-height: 44px;
+    }
+}
+
 .texte-groupe-flows {
     margin: 0 4px 10px;
 }
@@ -6514,4 +6622,199 @@ body.seance-active::after {
     .raccourcis-progres .puce {
         min-height: 44px;
     }
+}
+
+/* ----- Version 35 : « Alignment Check-up » (circuit.html) ----- */
+.carte-circuit {
+    display: grid;
+    gap: 2px;
+    margin: 12px 0;
+    padding: 12px 16px;
+    border: 1px solid var(--couleur-accent);
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-carte);
+    color: var(--couleur-texte);
+    text-align: left;
+    text-decoration: none;
+}
+
+.carte-circuit strong {
+    color: var(--couleur-accent);
+}
+
+.nombre-postures,
+.boutons-circuit {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.nombre-postures .puce,
+.lien-circuit {
+    min-height: 44px;
+}
+
+.lien-circuit {
+    display: inline-flex;
+    align-items: center;
+}
+
+.liste-circuit {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.posture-circuit {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 12px;
+    text-align: left;
+}
+
+.infos-circuit {
+    display: grid;
+    gap: 2px;
+    justify-items: start;
+}
+
+.infos-circuit .compteur {
+    margin: 0;
+}
+
+.note-posture-circuit,
+.note-circuit {
+    color: var(--couleur-accent);
+    font-weight: bold;
+    font-size: 1.15rem;
+}
+
+/* Un point par posture : fait, en cours, à venir */
+.points-circuit {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.points-circuit span {
+    width: 28px;
+    height: 6px;
+    border-radius: 3px;
+    background-color: var(--couleur-bordure);
+}
+
+.points-circuit .fait {
+    background-color: var(--couleur-accent);
+}
+
+.points-circuit .actuel {
+    background-color: var(--couleur-touche);
+}
+
+/* Le temps en grand : on le lit de loin, le téléphone posé au sol */
+.minuteur-circuit {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.minuteur-circuit strong {
+    font-size: 2.6rem;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.rail-circuit {
+    height: 8px;
+    margin-top: 6px;
+    border-radius: 4px;
+    background-color: var(--couleur-bordure);
+    overflow: hidden;
+}
+
+.rail-circuit div {
+    width: 0;
+    height: 100%;
+    background-color: var(--couleur-accent);
+}
+
+/* ==========================================================
+   Version 37 : la revue visuelle
+   ========================================================== */
+
+/* Les fenêtres : sans couleur à elles, elles prenaient le noir du navigateur en mode sombre */
+dialog.fenetre {
+    background-color: var(--couleur-carte);
+    color: var(--couleur-texte);
+}
+
+@media (prefers-color-scheme: dark) {
+    dialog.fenetre {
+        background-color: var(--couleur-fond);
+    }
+}
+
+/* L'air entre les cartes qui se suivent (Progress) */
+.page > .carte-dashboard {
+    margin-bottom: 16px;
+}
+
+/* La phrase d'un en-tête ne passe jamais sous le lotus */
+@media (min-width: 701px) {
+    .entete-page:not(.titre-page) .textes-entete {
+        max-width: calc(100% - 190px);
+    }
+}
+
+/* Les vignettes des salutations : le nombre d'étapes, puis la durée */
+.textes-vignette .compteur {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+}
+
+.textes-vignette .compteur span {
+    white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+    .textes-vignette .compteur {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .vignette-salutation {
+        padding: 8px 4px;
+    }
+}
+
+/* La page « introuvable » (404.html) */
+.page-introuvable .carte-dashboard {
+    padding: 32px 20px;
+    text-align: center;
+}
+
+.page-introuvable .avatar {
+    width: 180px;
+    height: 180px;
+    margin: -64px auto 8px; /* la posture est au sol : le haut du dessin est vide */
+}
+
+.page-introuvable .boutons-introuvable {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 18px;
 }

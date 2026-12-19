@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!-- L'image des liens partagés (partage.png, 1200 × 630). Pour la refaire : « npx serve », ouvrir
+     http://localhost:3000/scripts/image-partage.html dans une fenêtre de 1200 × 630 et la capturer. -->
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>YogaVela: share image</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        body { margin: 0; overflow: hidden; }
+        body::before, body::after { display: none; }
+        .partage { position: relative; width: 1200px; height: 630px; overflow: hidden; background: linear-gradient(120deg, var(--couleur-accent-clair), var(--couleur-fond) 45%, var(--couleur-touche-claire)); }
+        .textes { position: absolute; left: 72px; top: 92px; width: 560px; }
+        .marque-partage { display: flex; align-items: center; gap: 22px; font-size: 64px; font-weight: 700; color: var(--couleur-accent); }
+        .marque-partage img { width: 96px; height: 96px; }
+        h1 { margin: 44px 0 20px; font-size: 58px; line-height: 1.12; }
+        p { margin: 0; font-size: 30px; line-height: 1.4; }
+        .rond { position: absolute; right: 90px; top: 70px; width: 440px; height: 440px; border-radius: 50%; background: color-mix(in srgb, var(--couleur-touche) 45%, transparent); }
+        #personnage .avatar { position: absolute; right: 60px; top: 46px; width: 500px; height: 500px; background: none; }
+        #personnage .sol, #personnage line { display: none; }
+        .eau { position: absolute; left: 0; bottom: 0; width: 1200px; height: 120px; }
+    </style>
+</head>
+
+<body>
+    <div class="partage">
+        <div class="rond"></div>
+        <svg class="eau" viewBox="0 0 1200 120" aria-hidden="true">
+            <path d="M0 50Q150 10 300 45T600 45T900 45T1200 35V120H0Z" fill="var(--couleur-accent)" opacity="0.25" />
+            <path d="M0 80Q200 45 400 75T800 75T1200 70V120H0Z" fill="var(--couleur-accent)" opacity="0.55" />
+        </svg>
+        <div id="personnage"></div>
+        <div class="textes">
+            <div class="marque-partage"><img src="../icone-512.png" alt="">YogaVela</div>
+            <h1>Yoga that sees your alignment</h1>
+            <p>Guided flows, 247 poses and a camera coach. Your video never leaves your device.</p>
+        </div>
+    </div>
+    <script src="../donnees.js"></script>
+    <script src="../avatar.js"></script>
+    <script>
+        document.getElementById("personnage").append(dessinerPosture(trouverPosture("guerrier-1")));
+    </script>
+</body>
+
+</html>

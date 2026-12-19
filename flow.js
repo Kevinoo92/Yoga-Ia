@@ -57,7 +57,7 @@ function creerLigneFlow(flow) {
     niveau.textContent = resume.niveau;
     const duree = document.createElement("span");
     duree.className = "badge clair";
-    duree.textContent = "⏱ " + formaterDuree(dureeFlow(flow)) + " · " + flow.etapes.length + (flow.etapes.length === 1 ? " step" : " steps");
+    duree.textContent = "⏱ " + formaterDuree(dureePratique(flow)) + " · " + flow.etapes.length + (flow.etapes.length === 1 ? " step" : " steps");
     // Le style (version 21) : Vinyasa (enchaîné) ou Hatha (tenues longues).
     const style = STYLES_FLOW[styleFlow(flow)];
     const badgeStyle = document.createElement("span");
@@ -70,6 +70,13 @@ function creerLigneFlow(flow) {
         badge.textContent = zone.charAt(0).toUpperCase() + zone.slice(1);
         return badge;
     }));
+    if (flowsPourToi.includes(flow.id)) {
+        const pourToi = document.createElement("span");
+        pourToi.className = "badge badge-pour-toi";
+        pourToi.textContent = "★ For you";
+        pourToi.title = "A good match for your practice profile";
+        etiquettes.prepend(pourToi);
+    }
     textes.append(titre, etiquettes);
 
     // La description, sur toute la largeur sous l'en-tête.
@@ -167,6 +174,8 @@ function creerLigneFlow(flow) {
 
 // Les flows affichés (ceux de base + les tiens), gardés pour les boutons « Collapse all ».
 let flowsAffiches = FLOWS_DE_BASE;
+// Les ids des flows qui vont le mieux avec le profil : ils portent « ★ For you » (version 34).
+let flowsPourToi = [];
 
 // tousLesFlows() est « async » : si tu es connecté, tes flows arrivent d'internet.
 async function afficherVitrine() {
@@ -177,9 +186,13 @@ async function afficherVitrine() {
         flowsAffiches = FLOWS_DE_BASE;
         afficherErreurVitrine(erreur);
     }
-    // Les groupes : les séances complètes, la série traditionnelle, les enchaînements courts, puis tes flows.
-    const groupes = groupesDeFlows(flowsAffiches);
-    vitrine.replaceChildren(creerBandeauStyles(), ...groupes.flatMap((groupe) => {
+    // Les groupes : tes flows, les flows conseillés (classés pour ton profil), puis les traditionnels.
+    const conseilles = classerFlowsConseilles(flowsConseillables(flowsAffiches), lireQuiz());
+    flowsPourToi = conseilles.pourToi;
+    const tousLesGroupes = groupesDeFlows(flowsAffiches, conseilles);
+    const groupes = tousLesGroupes.filter((groupe) => categorieFlows === "tous" || groupe.id === categorieFlows);
+    const vide = categorieFlows === "perso" && groupes.length === 0 ? [creerAucunFlowPerso()] : [];
+    vitrine.replaceChildren(creerBandeauStyles(), creerFiltresFlows(tousLesGroupes), ...vide, ...groupes.flatMap((groupe) => {
         const titre = document.createElement("h2");
         titre.className = "titre-groupe-flows";
         titre.textContent = groupe.titre;
@@ -193,6 +206,55 @@ async function afficherVitrine() {
         return [...elements, ...groupe.flows.map(creerLigneFlow)];
     }));
     afficherBoutonToutReplier();
+}
+
+// --- Les catégories de flows (version 34, demande de Kevin) ---
+// « All », « Your flows », « Recommended flows »… : un clic ne montre que ce groupe.
+// « Your flows » est toujours là, même vide : on sait où retrouver ses flows.
+let categorieFlows = "tous";
+
+function creerFiltresFlows(groupes) {
+    const zone = document.createElement("div");
+    zone.className = "filtres-flows";
+    zone.setAttribute("role", "group");
+    zone.setAttribute("aria-label", "Show flows");
+    const nombre = (id) => groupes.find((groupe) => groupe.id === id)?.flows.length || 0;
+    const choix = [
+        { id: "tous", titre: "All", nombre: flowsAffiches.length },
+        { id: "perso", titre: "Your flows", nombre: nombre("perso") },
+        ...groupes.filter((groupe) => groupe.id !== "perso").map((groupe) => ({ ...groupe, nombre: groupe.flows.length })),
+    ];
+    zone.append(...choix.map((un) => {
+        const bouton = document.createElement("button");
+        bouton.type = "button";
+        bouton.className = "puce" + (un.id === categorieFlows ? " active" : "");
+        bouton.dataset.categorie = un.id;
+        bouton.setAttribute("aria-pressed", un.id === categorieFlows);
+        bouton.textContent = un.titre + " (" + un.nombre + ")";
+        bouton.addEventListener("click", async () => {
+            categorieFlows = un.id;
+            await afficherVitrine();
+            // La vitrine est redessinée : on remet le clavier sur le même bouton.
+            vitrine.querySelector('[data-categorie="' + un.id + '"]')?.focus({ preventScroll: true });
+        });
+        return bouton;
+    }));
+    return zone;
+}
+
+// « Your flows » sans aucun flow : une phrase et le bouton pour en créer un.
+function creerAucunFlowPerso() {
+    const carte = document.createElement("section");
+    carte.className = "aucun-flow-perso";
+    const texte = document.createElement("p");
+    texte.textContent = "You haven't created a flow yet. Pick your own poses, or let the AI help you.";
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "bouton-principal";
+    bouton.textContent = "Create my first flow";
+    bouton.addEventListener("click", () => ouvrirCreation(true));
+    carte.append(texte, bouton);
+    return carte;
 }
 
 // Le bandeau « Vinyasa ou Hatha ? » en haut de la vitrine (version 21) : les deux styles,
@@ -452,8 +514,8 @@ function creerMiniPosture(posture) {
     brancherGlisser(bouton, { type: "liste", posture });
     bouton.addEventListener("click", () => {
         if (Date.now() - finDernierGlisser < 400) return; // c'était un glissement, pas un clic
-        // La posture est ajoutée avec sa tenue conseillée (voir donnees.js).
-        brouillon.push(etapeTenue(posture, posture.tenue));
+        // La posture est ajoutée avec sa tenue conseillée, et ses deux côtés s'il y en a (flows.js).
+        brouillon.push(...etapesAAjouter(posture));
         afficherBrouillon();
         // On fait défiler le flow en cours jusqu'à la nouvelle étape.
         const bande = listeCreation.querySelector(".carrousel");
@@ -462,7 +524,58 @@ function creerMiniPosture(posture) {
     return bouton;
 }
 
+// Version 34 (idée de Kevin) : une vignette par salutation au soleil ; un clic ajoute
+// toutes ses postures au flow. « Undo » revient en arrière, tant qu'on n'a rien changé d'autre.
+const vignettesSalutations = document.getElementById("vignettes-salutations");
+const ajoutSalutation = document.getElementById("ajout-salutation");
+
+function creerVignetteSalutation({ flow: id, dessin }) {
+    const flow = FLOWS_DE_BASE.find((unFlow) => unFlow.id === id);
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "vignette-salutation";
+    bouton.title = flow.description;
+    const textes = document.createElement("span");
+    textes.className = "textes-vignette";
+    const nom = document.createElement("strong");
+    nom.textContent = flow.titre;
+    const infos = document.createElement("span");
+    infos.className = "compteur";
+    // Deux morceaux : côte à côte sur ordinateur, l'un sous l'autre sur téléphone.
+    const nombre = document.createElement("span");
+    nombre.textContent = "+ " + flow.etapes.length + " steps";
+    const duree = document.createElement("span");
+    duree.textContent = formaterDuree(dureeFlow(flow));
+    infos.append(nombre, duree);
+    textes.append(nom, infos);
+    bouton.append(dessinerPosture(trouverPosture(dessin)), textes);
+    bouton.addEventListener("click", () => {
+        const avant = brouillon;
+        brouillon = ajouterSalutation(brouillon, flow.etapes);
+        afficherBrouillon();
+        const annuler = document.createElement("button");
+        annuler.type = "button";
+        annuler.className = "lien-bouton";
+        annuler.textContent = "Undo";
+        annuler.setAttribute("aria-label", "Undo: remove " + flow.titre);
+        annuler.addEventListener("click", () => {
+            brouillon = avant;
+            afficherBrouillon();
+            bouton.focus();
+        });
+        ajoutSalutation.replaceChildren("✓ " + flow.titre + " added. ", annuler);
+        const bande = listeCreation.querySelector(".carrousel");
+        if (bande) bande.scrollTo({ left: bande.scrollWidth, behavior: "smooth" });
+    });
+    return bouton;
+}
+vignettesSalutations.append(...SALUTATIONS_A_AJOUTER.map(creerVignetteSalutation));
+
 function afficherChoixPostures() {
+    // Pendant une recherche, les vignettes laissent la place, sauf si on cherche une salutation.
+    const cherche = rechercheCreation.value.trim();
+    const chercheSalutation = /\b(sun|salut|surya)/i.test(cherche);
+    vignettesSalutations.hidden = cherche !== "" && !chercheSalutation;
     // Version 30 : la même recherche que la page Poses (« hips », « warior »… marchent aussi).
     let postures = rechercherPostures(POSTURES, rechercheCreation.value);
     if (postures.length === 0) {
@@ -472,7 +585,7 @@ function afficherChoixPostures() {
     if (postures.length === 0) {
         const vide = document.createElement("p");
         vide.className = "compteur";
-        vide.textContent = "No pose matches your search.";
+        vide.textContent = chercheSalutation ? "Tap a salutation above to add all its poses." : "No pose matches your search.";
         choixPostures.replaceChildren(vide);
         return;
     }
@@ -684,7 +797,7 @@ function finirGlisser(lacher) {
             nouvellePlace = etat.vers;
         } else if (etat.source.type === "liste") {
             const posture = etat.source.posture;
-            brouillon.splice(etat.vers, 0, etapeTenue(posture, posture.tenue));
+            brouillon.splice(etat.vers, 0, ...etapesAAjouter(posture));
             nouvellePlace = etat.vers;
         }
     }
@@ -772,7 +885,7 @@ function creerBoutonCote(etape, posture) {
 // « 8 poses · 3 min » au-dessus du flow en cours.
 function afficherResumeCreation() {
     resumeCreation.textContent = brouillon.length === 0 ? "" :
-        brouillon.length + (brouillon.length === 1 ? " pose · " : " poses · ") + formaterDuree(dureeFlow({ etapes: brouillon })) +
+        brouillon.length + (brouillon.length === 1 ? " pose · " : " poses · ") + formaterDuree(dureePratique({ etapes: brouillon })) +
         (brouillon.length > 1 ? " · Drag a pose to move it" : "");
     afficherStyleCreation();
 }
@@ -812,7 +925,14 @@ function afficherConseilsFlow() {
             ajouter.className = "bouton-secondaire petit";
             ajouter.textContent = "+ Add " + posture.nom;
             ajouter.addEventListener("click", () => {
-                brouillon.splice(conseil.suggestion.position, 0, etapeTenue(posture, posture.tenue));
+                const { position, autreCote } = conseil.suggestion;
+                if (autreCote) {
+                    // Un seul côté dans le flow : il devient le droit, et on ajoute le gauche (même tenue).
+                    brouillon[position - 1].note = NOMS_COTES.R;
+                    brouillon.splice(position, 0, { ...brouillon[position - 1], note: NOMS_COTES.L });
+                } else {
+                    brouillon.splice(position, 0, ...etapesAAjouter(posture));
+                }
                 afficherBrouillon();
             });
             element.append(ajouter);
@@ -823,6 +943,7 @@ function afficherConseilsFlow() {
 
 // À chaque changement : on enregistre, on met à jour le résumé et les conseils.
 function brouillonModifie() {
+    ajoutSalutation.replaceChildren(); // l'ancien « Undo » ne correspond plus au flow
     sauvegarderBrouillon();
     afficherResumeCreation();
     afficherConseilsFlow();
@@ -858,9 +979,10 @@ document.getElementById("bouton-enregistrer").addEventListener("click", async ()
     const bouton = document.getElementById("bouton-enregistrer");
     bouton.disabled = true;
     message.textContent = "Saving…";
+    let idEnregistre = idModifie;
     try {
         if (idModifie) await modifierFlow(idModifie, nom, brouillon);
-        else await ajouterFlow(nom, brouillon);
+        else idEnregistre = (await ajouterFlow(nom, brouillon)).id;
     } catch (erreur) {
         message.textContent = "Your flow couldn't be saved. " + erreur.message;
         bouton.disabled = false;
@@ -869,11 +991,12 @@ document.getElementById("bouton-enregistrer").addEventListener("click", async ()
     bouton.disabled = false;
     effacerBrouillon();
     fenetre.close();
+    // Si un autre groupe est affiché, on revient sur « Your flows », où est le flow enregistré.
+    if (categorieFlows !== "tous") categorieFlows = "perso";
     await afficherVitrine();
-    // On fait défiler la page jusqu'au flow : celui qu'on a modifié, sinon le nouveau, tout en bas.
-    const lignes = vitrine.querySelectorAll(".ligne-flow");
-    const ligne = (idModifie && [...lignes].find((l) => l.dataset.flow === idModifie)) || lignes[lignes.length - 1];
-    ligne.scrollIntoView({ behavior: "smooth", block: "center" });
+    // On fait défiler la page jusqu'au flow qu'on vient d'enregistrer.
+    const ligne = [...vitrine.querySelectorAll(".ligne-flow")].find((l) => l.dataset.flow === idEnregistre);
+    ligne?.scrollIntoView({ behavior: "smooth", block: "center" });
 });
 
 // Si on se connecte ou se déconnecte, la liste change : on la recharge.

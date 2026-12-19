@@ -44,6 +44,7 @@ const CHAKRA_DES_PAGES = {
     "privacy.html": 5,    // les textes : la parole
     "terms.html": 5,
     "camera.html": 6,     // Alignment : le regard
+    "circuit.html": 6,
 };
 
 function chakraDeLaPage(chemin) {

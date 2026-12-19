@@ -27,6 +27,11 @@ function coacher(resultats) {
         etapeDuCoach = index;
         reinitialiserCoach(coach, secondes());
     }
+    // Version 37 : pendant les 5 secondes d'installation, le coach se tait.
+    if (enInstallation()) {
+        reinitialiserCoach(coach, secondes());
+        return;
+    }
     const tenueLongue = (etape.respirations || 1) >= 3 && !posture.dynamique;
     if (!seanceEnCours() || !voixActive || !coachingActif || !tenueLongue || !posture.alignement) return;
     const phrase = analyserPourCoach(coach, resultats, secondes(), voixOccupee());

@@ -34,6 +34,17 @@ for (const nom of fs.readdirSync(RACINE)) {
     }
 }
 
+// --- L'aperçu des liens partagés ---
+// L'image doit avoir une adresse complète. Netlify donne celle du site dans « URL » : si on
+// change un jour de nom de domaine, les pages suivent toutes seules.
+const ADRESSE_ECRITE = "https://yoga-ia-yvkl.netlify.app/partage.png";
+if (/^https:\/\/[a-z0-9.-]+$/i.test(process.env.URL || "")) {
+    for (const nom of copies.filter((n) => n.endsWith(".html"))) {
+        const page = path.join(DESTINATION, nom);
+        fs.writeFileSync(page, fs.readFileSync(page, "utf8").replaceAll(ADRESSE_ECRITE, process.env.URL + "/partage.png"));
+    }
+}
+
 // --- Le mode hors-ligne : la version et la liste des fichiers ---
 // L'« empreinte » (hash SHA-256) de tous les fichiers change dès qu'un seul
 // fichier change : c'est notre numéro de version automatique. Le service

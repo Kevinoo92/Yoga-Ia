@@ -125,6 +125,50 @@ function validerResumeIA(entree, postures) {
     };
 }
 
+// --- Version 35 : un bilan pour tout un « Alignment Check-up » ---
+// L'appli envoie { circuit: [{ posture, resume, tendances }, …] } : 1 à 4 postures
+// différentes, chacune vérifiée comme une demande normale.
+const POSTURES_CIRCUIT_IA = 4;
+
+function validerCircuitIA(entree, postures) {
+    const liste = entree && entree.circuit;
+    if (!Array.isArray(liste) || liste.length < 1 || liste.length > POSTURES_CIRCUIT_IA) {
+        return { ok: false, erreur: "The measurements look wrong. Please try again." };
+    }
+    const etapes = [];
+    for (const element of liste) {
+        const etape = validerResumeIA(element, postures);
+        if (!etape.ok) return etape;
+        if (etapes.some((e) => e.posture.id === etape.posture.id)) return { ok: false, erreur: "The measurements look wrong. Please try again." };
+        etapes.push({ posture: etape.posture, resume: etape.resume, tendances: etape.tendances });
+    }
+    return { ok: true, etapes };
+}
+
+// Le bilan est compris dans les 5 crédits du check-up (décision de Kevin) : un seul bilan
+// par check-up payé. Premium : toujours compris. Les dates viennent du serveur :
+// dernierPaiement (credits_mouvements, « circuit »), dernierBilan (ia_utilisations, « circuit »).
+const HEURES_BILAN_CIRCUIT = 24;
+
+function bilanCircuitCompris({ premium, dernierPaiement, dernierBilan }, maintenant = new Date()) {
+    if (premium) return true;
+    if (!dernierPaiement) return false;
+    const paiement = new Date(dernierPaiement).getTime();
+    if (!(maintenant.getTime() - paiement <= HEURES_BILAN_CIRCUIT * 3600 * 1000)) return false;
+    return !dernierBilan || new Date(dernierBilan).getTime() < paiement;
+}
+
+// Le message pour Claude : les postures l'une après l'autre, puis ce qu'on attend.
+function messageCircuitIA(etapes) {
+    return [
+        "This is an alignment check-up: the person held " + etapes.length + " poses in a row, about 30 seconds each.",
+        ...etapes.map((e, i) => "\n=== Pose " + (i + 1) + " of " + etapes.length + " ===\n" + messageAlignementIA(e.posture, e.resume, e.tendances)),
+        "",
+        "Give ONE summary for the whole check-up: what the poses have in common (a habit that comes back, a strength),",
+        "then up to 3 corrections in total, the most useful first. Start each correction with the name of the pose it is about.",
+    ].join("\n");
+}
+
 // --- Version 33 : les tendances de la personne (facultatives) ---
 // L'appli peut joindre un tout petit résumé de ses vérifications précédentes pour
 // cette posture, gardé sur son appareil : son niveau, le nombre de vérifications,

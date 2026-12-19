@@ -3,6 +3,8 @@
 // - 20 crédits offerts à l'inscription (migration 007_credits.sql), pour essayer ;
 // - une séance avec la caméra (Practice ou Alignment) : 3 crédits ; un bilan par IA
 //   (« AI feedback ») : 3 crédits ; un flow créé par IA : 2 crédits ;
+// - un « Alignment Check-up » (3 ou 4 postures à la suite, version 35) : 5 crédits,
+//   bilan par IA compris ;
 // - Premium : tout est illimité ;
 // - quand il n'y a plus assez de crédits : l'écran « Unlock YogaVela » propose Premium
 //   (mis en avant) et des packs de crédits, volontairement moins avantageux.
@@ -15,12 +17,13 @@
 // affichent « test mode » et ne débitent rien.
 // La bibliothèque, les séances et Practice sans caméra restent gratuits.
 
-// La même grille que la fonction SQL cout_credits (migration 007).
-const COUTS_CREDITS = { camera: 3, "bilan-ia": 3, "flow-ia": 2 };
+// La même grille que la fonction SQL cout_credits (migrations 007 et 012).
+const COUTS_CREDITS = { camera: 3, circuit: 5, "bilan-ia": 3, "flow-ia": 2 };
 const CREDITS_BIENVENUE = 20;
 
 const NOMS_ACTIONS_CREDITS = {
     camera: "A session with the camera coach",
+    circuit: "An Alignment Check-up",
     "bilan-ia": "AI feedback on your pose",
     "flow-ia": "A flow created by AI",
 };
@@ -65,12 +68,14 @@ function texteCredits(etat, maintenant = new Date()) {
 
 // Version 23 (revue mobile) : ce que coûte la caméra, dit AVANT d'appuyer sur le bouton.
 // connecte : la personne a un compte ; etat : ses crédits (ou null si on ne les connaît pas encore).
-function noteCoutCamera(connecte, etat, maintenant = new Date()) {
+// action : "camera" ou "circuit".
+function noteCoutCamera(connecte, etat, maintenant = new Date(), action = "camera") {
     if (!connecte) return "📷 The camera coach needs a free account: " + CREDITS_BIENVENUE + " credits on us.";
     if (estPremium(etat, maintenant)) return "📷 Camera coach included in Premium.";
-    const cout = COUTS_CREDITS.camera;
-    if (!etat) return "📷 " + cout + " credits per camera session.";
-    return "📷 " + cout + " credits per camera session · you have " + soldeCredits(etat) + ".";
+    const cout = COUTS_CREDITS[action];
+    const quoi = action === "circuit" ? " credits per check-up, AI summary included" : " credits per camera session";
+    if (!etat) return "📷 " + cout + quoi + ".";
+    return "📷 " + cout + quoi + " · you have " + soldeCredits(etat) + ".";
 }
 
 function messageManqueCredits(action, etat) {
@@ -113,22 +118,27 @@ async function lireEtatCredits() {
 }
 
 // Payer une séance avec la caméra. Renvoie { ok: true, … } ou { ok: false, raison, message }.
-// raison : « compte » (invité), « credits » (pas assez), « reseau ».
-async function payerCamera() {
+// raison : « compte » (invité), « credits » (pas assez), « reseau », « absent » (pas encore
+// ouvert sur le serveur). action : "camera", ou "circuit" (version 35, migration 012).
+async function payerCamera(action = "camera") {
     const profil = await utilisateurConnecte();
     if (!profil || !clientSupabase) {
         return { ok: false, raison: "compte", message: "Create a free account to try the camera coach: " + CREDITS_BIENVENUE + " credits are on us." };
     }
     try {
-        const { data, error } = await clientSupabase.rpc("depenser_credits", { action: "camera" });
+        const { data, error } = await clientSupabase.rpc("depenser_credits", { action });
         if (fonctionAbsente(error)) {
             console.warn("Credits aren't set up on the server yet (run 007_credits.sql).");
             return { ok: true, nonConfigure: true };
         }
+        // Migration 012 pas encore lancée : le serveur refuse cette action (rien n'est dépensé).
+        if (error && action !== "camera" && /paid on the server|unknown action/i.test(error.message || "")) {
+            return { ok: false, raison: "absent", message: "The Alignment Check-up isn't open yet. No credits were used." };
+        }
         if (error || !data) return { ok: false, raison: "reseau", message: "Can't reach YogaVela's servers. Check your internet connection." };
         if (!data.ok) {
             annoncerCredits({ solde: data.solde, premiumJusquAu: null });
-            return { ok: false, raison: "credits", message: messageManqueCredits("camera", data) };
+            return { ok: false, raison: "credits", message: messageManqueCredits(action, data) };
         }
         annoncerCredits({ solde: data.solde, premiumJusquAu: data.premiumJusquAu });
         return { ok: true, solde: data.solde, premium: Boolean(data.premiumJusquAu) };
@@ -140,7 +150,8 @@ async function payerCamera() {
 // --- Les paiements par Stripe ---
 // La page actuelle (pour y revenir après Stripe ; le serveur ne garde que des pages connues).
 function pageActuellePaiement() {
-    return location.pathname.split("/").pop() || "accueil.html";
+    const page = location.pathname.split("/").pop() || "accueil.html";
+    return page === "circuit.html" ? "camera.html" : page; // le serveur ne connaît pas (encore) cette page
 }
 
 // action : "payer" (avec offre) ou "gerer" (l'abonnement). Renvoie { ok, url } ou
@@ -380,7 +391,7 @@ function ouvrirOffres(options = {}) {
     }
 
     const grille = creerElement("p", "compteur grille-couts", "Camera session: " + COUTS_CREDITS.camera +
-        " credits · AI feedback: " + COUTS_CREDITS["bilan-ia"] + " credits · AI flow: " + COUTS_CREDITS["flow-ia"] + " credits");
+        " credits · Alignment Check-up: " + COUTS_CREDITS.circuit + " credits · AI feedback: " + COUTS_CREDITS["bilan-ia"] + " credits · AI flow: " + COUTS_CREDITS["flow-ia"] + " credits");
 
     fenetre.append(solde, titrePremium, listePremium, cartesPremium, titrePacks, cartesPacks, note, grille);
     if (dansAppli()) {
@@ -415,9 +426,8 @@ function installerPastilleCredits() {
 function afficherNoteCamera() {
     const notes = document.querySelectorAll(".note-cout-camera");
     if (!notes.length) return;
-    const texte = noteCoutCamera(Boolean(profilActuel()), etatCredits);
     notes.forEach((note) => {
-        note.textContent = texte;
+        note.textContent = noteCoutCamera(Boolean(profilActuel()), etatCredits, new Date(), note.dataset.action || "camera");
         note.hidden = false;
     });
 }

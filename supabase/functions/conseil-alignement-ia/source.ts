@@ -66,7 +66,7 @@ function lireCleSecrete(): string | undefined {
 }
 
 // Demande le bilan à Claude. Renvoie l'objet JSON de la réponse, ou une erreur claire.
-async function demanderAClaude(claude: Anthropic, posture: any, resume: any, tendances: any = null): Promise<{ ok: boolean; reponse?: any; erreur?: string }> {
+async function demanderAClaude(claude: Anthropic, texteDemande: string): Promise<{ ok: boolean; reponse?: any; erreur?: string }> {
     const message = await claude.beta.messages.create({
         model: MODELE,
         max_tokens: 4000,
@@ -79,7 +79,7 @@ async function demanderAClaude(claude: Anthropic, posture: any, resume: any, ten
             format: { type: "json_schema", schema: schemaConseilAlignementIA() },
         },
         system: consigneAlignementIA(),
-        messages: [{ role: "user", content: messageAlignementIA(posture, resume, tendances) }],
+        messages: [{ role: "user", content: texteDemande }],
     });
     if (message.stop_reason === "refusal") {
         return { ok: false, erreur: "The AI can't help with this check. Please try again." };
@@ -124,32 +124,54 @@ async function gererRequete(requete: Request): Promise<Response> {
     } catch (_erreur) {
         // corps vide : la vérification ci-dessous répondra
     }
-    const demande = validerResumeIA(corps, POSTURES_ALIGNEMENT_IA);
+    // Version 35 : une posture, ou tout un « Alignment Check-up » (1 à 4 postures, un seul bilan).
+    const circuit = corps && corps.circuit !== undefined ? validerCircuitIA(corps, POSTURES_ALIGNEMENT_IA) : null;
+    const demande: any = circuit || validerResumeIA(corps, POSTURES_ALIGNEMENT_IA);
     if (!demande.ok) return reponse({ erreur: demande.erreur }, 400, origine);
+    const texteDemande = circuit ? messageCircuitIA(demande.etapes)
+        : messageAlignementIA(demande.posture, demande.resume, demande.tendances);
 
-    const depuis = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-    const { count, error: erreurCompte } = await admin.from("ia_utilisations")
-        .select("id", { count: "exact", head: true }).eq("user_id", idPersonne).eq("type", "alignement").gte("created_at", depuis);
-    if (erreurCompte) return reponse({ erreur: "Something went wrong. Please try again." }, 500, origine);
-    const dejaUtilisees = count || 0;
-    if (dejaUtilisees >= LIMITES_ALIGNEMENT_IA.PAR_JOUR) {
-        return reponse({ erreur: "You've used your " + LIMITES_ALIGNEMENT_IA.PAR_JOUR + " AI checks for today. Come back tomorrow!", restants: 0 }, 429, origine);
-    }
-
-    // Les crédits (version 22, migration 007) : Premium = illimité ; sinon il faut
-    // au moins 3 crédits. Ils ne sont dépensés qu'après une réponse réussie.
+    // Les crédits (version 22, migration 007) : Premium = illimité.
     const { data: etatCredits, error: erreurCredits } = await admin.rpc("etat_credits_pour", { uid: idPersonne });
     if (erreurCredits) return reponse({ erreur: "Something went wrong. Please try again." }, 500, origine);
     const premium = Boolean(etatCredits && etatCredits.premiumJusquAu);
     const soldeAvant = Number((etatCredits && etatCredits.solde) || 0);
-    if (!premium && soldeAvant < 3) {
+
+    // Le bilan d'un Alignment Check-up est compris dans ses 5 crédits : un seul par check-up
+    // payé. C'est le serveur qui le vérifie (migration 012), jamais l'appli.
+    if (circuit && !premium) {
+        const dernier = (table: string, colonne: string) => admin.from(table).select("created_at")
+            .eq("user_id", idPersonne).eq(colonne, "circuit").order("created_at", { ascending: false }).limit(1);
+        const [paiements, bilans] = await Promise.all([dernier("credits_mouvements", "raison"), dernier("ia_utilisations", "type")]);
+        if (paiements.error || bilans.error) return reponse({ erreur: "Something went wrong. Please try again." }, 500, origine);
+        const compris = bilanCircuitCompris({
+            premium, dernierPaiement: paiements.data?.[0]?.created_at, dernierBilan: bilans.data?.[0]?.created_at,
+        });
+        if (!compris) return reponse({ erreur: "The AI summary comes with a check-up, once each. Start a new check-up to get another one." }, 403, origine);
+    }
+
+    // La limite du jour (pas pour un check-up déjà payé).
+    const typesComptes = ["alignement", "circuit"];
+    let dejaUtilisees = 0;
+    if (!circuit || premium) {
+        const depuis = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+        const { count, error: erreurCompte } = await admin.from("ia_utilisations")
+            .select("id", { count: "exact", head: true }).eq("user_id", idPersonne).in("type", premium ? typesComptes : ["alignement"]).gte("created_at", depuis);
+        if (erreurCompte) return reponse({ erreur: "Something went wrong. Please try again." }, 500, origine);
+        dejaUtilisees = count || 0;
+        if (dejaUtilisees >= LIMITES_ALIGNEMENT_IA.PAR_JOUR) {
+            return reponse({ erreur: "You've used your " + LIMITES_ALIGNEMENT_IA.PAR_JOUR + " AI checks for today. Come back tomorrow!", restants: 0 }, 429, origine);
+        }
+    }
+    // Un bilan seul : il faut au moins 3 crédits, dépensés seulement après une réponse réussie.
+    if (!circuit && !premium && soldeAvant < 3) {
         return reponse({ erreur: "AI feedback costs 3 credits, and you have " + soldeAvant + ".", credits: true, solde: soldeAvant }, 402, origine);
     }
     // Premium : un plafond d'utilisation raisonnable sur 30 jours.
     if (premium) {
         const depuis30 = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
         const { count: duMois } = await admin.from("ia_utilisations")
-            .select("id", { count: "exact", head: true }).eq("user_id", idPersonne).eq("type", "alignement").gte("created_at", depuis30);
+            .select("id", { count: "exact", head: true }).eq("user_id", idPersonne).in("type", typesComptes).gte("created_at", depuis30);
         if ((duMois || 0) >= LIMITES_ALIGNEMENT_IA.PREMIUM_PAR_MOIS) {
             return reponse({ erreur: "You've reached the fair-use limit of " + LIMITES_ALIGNEMENT_IA.PREMIUM_PAR_MOIS +
                 " AI checks in 30 days. It resets as the days go by: thank you for practising so much!", restants: 0 }, 429, origine);
@@ -159,19 +181,20 @@ async function gererRequete(requete: Request): Promise<Response> {
     // 3. et 4. Claude, puis la vérification de sa réponse.
     try {
         const claude = new Anthropic({ apiKey: cleIA });
-        const resultat = await demanderAClaude(claude, demande.posture, demande.resume, demande.tendances);
+        const resultat = await demanderAClaude(claude, texteDemande);
         if (!resultat.ok) return reponse({ erreur: resultat.erreur }, 502, origine);
         const verifie = validerConseilAlignementIA(resultat.reponse);
         if (!verifie.ok) return reponse({ erreur: verifie.erreur }, 502, origine);
 
         // 5. On compte ce bilan (rien d'autre n'est gardé).
-        await admin.from("ia_utilisations").insert({ user_id: idPersonne, type: "alignement" });
-        const { data: depense } = await admin.rpc("depenser_credits_pour", { uid: idPersonne, action: "bilan-ia" });
-        console.log("bilan IA", JSON.stringify({ posture: demande.posture.id, points: verifie.conseil.points.length }));
+        await admin.from("ia_utilisations").insert({ user_id: idPersonne, type: circuit ? "circuit" : "alignement" });
+        // Le bilan d'un check-up est déjà payé : on ne dépense que pour un bilan seul.
+        const { data: depense } = circuit ? { data: null } : await admin.rpc("depenser_credits_pour", { uid: idPersonne, action: "bilan-ia" });
+        console.log("bilan IA", JSON.stringify({ posture: circuit ? "circuit" : demande.posture.id, points: verifie.conseil.points.length }));
         return reponse({
             ok: true,
             conseil: verifie.conseil,
-            restants: LIMITES_ALIGNEMENT_IA.PAR_JOUR - dejaUtilisees - 1,
+            restants: circuit && !premium ? null : LIMITES_ALIGNEMENT_IA.PAR_JOUR - dejaUtilisees - 1,
             solde: depense && typeof depense.solde === "number" ? depense.solde : null,
         }, 200, origine);
     } catch (erreur) {

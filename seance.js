@@ -53,7 +53,24 @@ let secondesPratiquees = 0;  // le temps vraiment pratiqué (version 23 : pour u
 
 // Combien de secondes dure une étape.
 function dureeEtape(etape) {
-    return (etape.respirations || 1) * DUREE_RESPIRATION;
+    return dureeEtapeFlow(flowBase, etape);
+}
+
+// Version 37 : dans un flow créé, les 5 premières secondes d'une posture tenue servent à
+// s'installer. Le cercle de respiration et le coach attendent la fin de ce temps.
+function enInstallation() {
+    const etape = flow.etapes[indexEtape];
+    return Boolean(etape) && minuteur !== null && dureeEtape(etape) - tempsRestant < installationEtape(flowBase, etape);
+}
+
+let installationAffichee = false;
+function suivreInstallation() {
+    const oui = enInstallation();
+    if (oui === installationAffichee) return;
+    installationAffichee = oui;
+    const etape = flow.etapes[indexEtape];
+    if (etape) texteRespiration.textContent = oui ? "Get into the pose" : etape.respiration;
+    guideRespiration.classList.toggle("respire", minuteur !== null && !oui);
 }
 
 // Fait glisser le pantin de sa position actuelle vers une nouvelle posture.
@@ -116,6 +133,7 @@ function afficherEtape(index) {
     guideRespiration.classList.toggle("respire", minuteur !== null);
 
     texteRespiration.textContent = etape.respiration;
+    installationAffichee = false;
     nomPosture.textContent = posture.nom + " ⓘ";
     nomPosture.setAttribute("aria-label", posture.nom + ": see details");
     phaseDynamique = -1;
@@ -137,7 +155,9 @@ function afficherEtape(index) {
     zoneRisque.textContent = textesPrudence.join(" ");
     afficherAstuces(posture);
     afficherApercuSuivant(index);
+    utiliserRythme(rythmeEtape(flowBase, etape)); // le cercle de respiration suit (version 36)
     tempsRestant = dureeEtape(etape);
+    suivreInstallation();
     // La vue par défaut de la posture, et le bouton « Side / Front » si elle a une vue de face.
     const vue = vueParDefaut(posture);
     // Côté gauche : le pantin garde le même sens, mais change de jambe et de bras.
@@ -264,7 +284,7 @@ function mettreAJourCompteur() {
     const tour = flow.tours > 1 && etape.tour ? "Round " + etape.tour + " of " + flow.tours + " · " : "";
     compteur.textContent = tour + "Step " + (indexEtape + 1) + " of " + total +
         " · " + Math.ceil(tempsRestant) + " s · " +
-        formaterChrono(tempsRestantFlow(flow.etapes, indexEtape, tempsRestant)) + " left";
+        formaterChrono(tempsRestantFlow(flow.etapes, indexEtape, tempsRestant, dureeEtape)) + " left";
     // La barre avance au fil des étapes et du temps qui passe.
     const avancement = (indexEtape + 1 - tempsRestant / dureeEtape(etape)) / total;
     barreProgression.style.width = (avancement * 100) + "%";
@@ -277,7 +297,8 @@ function mettreAJourDynamique() {
     const etape = flow.etapes[indexEtape];
     const posture = posturePourCote(trouverPosture(etape.posture), coteEtape(etape));
     if (!posture.dynamique) return;
-    const ecoule = dureeEtape(etape) - tempsRestant;
+    const ecoule = dureeEtape(etape) - tempsRestant - installationEtape(flowBase, etape);
+    if (ecoule < 0) return; // on s'installe encore
     const phase = Math.floor(ecoule / (DUREE_RESPIRATION / 2)) % 2;
     if (phase === phaseDynamique) return;
     phaseDynamique = phase;
@@ -301,6 +322,7 @@ function tic() {
     secondesPratiquees += ecoule;
     if (tempsRestant > 0) {
         mettreAJourCompteur();
+        suivreInstallation();
         mettreAJourDynamique();
         direPhraseGuidee();
         suivreEcranSavasana();
@@ -357,6 +379,8 @@ function demarrer() {
     sons.savasana(estSavasana(etape), Boolean(flowBase.savasanaGuidee));
     parler(texteAnnonce(etape, trouverPosture(etape.posture)));
     entrerEnPratique(true);
+    installationAffichee = false;
+    suivreInstallation();
     suivreEcranSavasana();
 }
 
@@ -367,6 +391,7 @@ function mettreEnPause() {
     minuteur = null;
     ecrireBoutonLecture("Resume");
     entrerEnPratique(false);
+    suivreInstallation();
     ecranSavasana.cacher();
 }
 
@@ -626,7 +651,7 @@ function choisirFlow(id, nombreTours = tours) {
     flowBase = flowsDisponibles().find((unFlow) => unFlow.id === id) || FLOWS_DE_BASE[0];
     tours = Math.max(1, Math.min(10, Math.round(Number(nombreTours)) || 1)); // comme repeterFlow
     // Version 23 : les tenues choisies dans « Holds » (ou le flow tel qu'il est écrit).
-    flow = allongerPosturesCles(ajusterTenues(repeterFlow(flowBase, tours), lireReglageTenue()), lirePosturesCles());
+    flow = flowAvecReglages(repeterFlow(flowBase, tours));
     // Le rythme : celui conseillé par le flow (Ashtanga : 8 s), sinon le réglage gardé,
     // ou en « Auto » celui du style du flow (Vinyasa 2,5 s, Hatha 4 s).
     utiliserRythme(rythmeDuFlow(flowBase));
@@ -708,7 +733,7 @@ function creerCarteChoixFlow(unFlow, fenetre) {
     const infos = document.createElement("span");
     infos.className = "infos-carte-choix";
     const style = STYLES_FLOW[styleFlow(unFlow)];
-    const minutes = Math.max(1, Math.round(dureeFlow(unFlow) / 60));
+    const minutes = Math.max(1, Math.round(dureePratique(unFlow) / 60));
     infos.textContent = resumeFlow(unFlow).niveau + " · " + style.icone + " " + style.nom + " · " + minutes + " min";
     haut.append(titre, infos);
 
@@ -748,7 +773,7 @@ function ouvrirChoixFlows() {
     const enTete = flowsDisponibles().filter((unFlow) => !listeFlows.includes(unFlow));
     const groupes = [
         ...(enTete.length ? [{ titre: "This session", texte: "", flows: enTete }] : []),
-        ...groupesDeFlows(listeFlows),
+        ...groupesDeFlows(listeFlows, classerFlowsConseilles(flowsConseillables(listeFlows), lireQuiz())),
     ];
     for (const groupe of groupes) {
         const titreGroupe = document.createElement("h3");
@@ -802,7 +827,9 @@ function afficherChoixRythme(valeur) {
     const auto = rythmeDuFlow(flowBase, RYTHME_AUTO);
     optionAuto.textContent = flowBase.rythmeConseille
         ? "Auto: recommended for this flow (" + auto + " s)"
-        : "Auto: " + STYLES_FLOW[styleFlow(flowBase)].nom + " breath (" + auto + " s)";
+        : "Auto: " + STYLES_FLOW[styleFlow(flowBase)].nom + " breath (" + auto + " s" +
+            // Un flow créé par la personne : les postures tenues respirent plus calmement.
+            (flow.etapes.some((e) => rythmeEtape(flowBase, e, RYTHME_AUTO) !== auto) ? ", holds " + STYLES_FLOW.hatha.rythme + " s" : "") + ")";
     // Un rythme personnel : sa propre ligne, juste avant « Your own pace… ».
     const secondes = valeur === RYTHME_AUTO ? null : Number(valeur);
     if (rythmePersonnel(secondes)) {
@@ -925,7 +952,7 @@ boutonPosturesCles.addEventListener("click", () => {
     changerPosturesCles(!lirePosturesCles());
     afficherPosturesCles();
     mettreEnPause();
-    flow = allongerPosturesCles(ajusterTenues(repeterFlow(flowBase, tours), lireReglageTenue()), lirePosturesCles());
+    flow = flowAvecReglages(repeterFlow(flowBase, tours));
     construireSuite();
     revenirALEtape();
 });
@@ -945,7 +972,7 @@ choixTenue.value = String(lireReglageTenue());
 choixTenue.addEventListener("change", () => {
     choixTenue.value = String(changerReglageTenue(choixTenue.value));
     mettreEnPause();
-    flow = allongerPosturesCles(ajusterTenues(repeterFlow(flowBase, tours), lireReglageTenue()), lirePosturesCles());
+    flow = flowAvecReglages(repeterFlow(flowBase, tours));
     construireSuite();
     revenirALEtape();
 });

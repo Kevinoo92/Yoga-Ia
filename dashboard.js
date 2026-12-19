@@ -247,7 +247,7 @@ async function afficherDashboard() {
             nom.textContent = flow.titre;
             const details = document.createElement("span");
             details.className = "compteur";
-            details.textContent = Math.round(dureeFlow(flow) / 60) + " min · " + resumeFlow(flow).niveau;
+            details.textContent = Math.round(dureePratique(flow) / 60) + " min · " + resumeFlow(flow).niveau;
             carte.append(nom, details);
             choix.append(carte);
         }

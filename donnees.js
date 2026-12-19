@@ -8440,6 +8440,39 @@ function repeterEtapes(etapes, fois) {
     return Array.from({ length: fois }, () => etapes).flat();
 }
 
+// La salutation au soleil du Hatha (version 34, demande de Kevin) : pas de Chaturanga ni
+// de saut, une fente basse de chaque côté, et 3 à 5 respirations lentes dans presque
+// chaque posture. Un tour = les deux côtés : « cote » est la jambe qui recule en premier, puis
+// qui revient devant (dans la fente, la note dit quelle jambe est devant).
+function salutationHatha(cote) {
+    const autre = cote === "right" ? "left" : "right";
+    return [
+        { posture: "urdhva-hastasana", respiration: "Inhale, then 3 breaths", respirations: 3 },
+        { posture: "uttanasana", respiration: "Exhale, then 3 breaths", respirations: 3 },
+        { posture: "anjaneyasana", respiration: "Inhale, then 5 breaths", respirations: 5, note: autre + " leg forward" },
+        { posture: "phalakasana", respiration: "Exhale, then 3 breaths", respirations: 3 },
+        { posture: "ashtangasana", respiration: "Exhale" },
+        { posture: "bhujangasana", respiration: "Inhale, then 3 breaths", respirations: 3 },
+        { posture: "chien-tete-en-bas", respiration: "Exhale, then 5 breaths", respirations: 5 },
+        { posture: "anjaneyasana", respiration: "Inhale, then 5 breaths", respirations: 5, note: cote + " leg forward" },
+        { posture: "uttanasana", respiration: "Exhale, then 3 breaths", respirations: 3 },
+        { posture: "urdhva-hastasana", respiration: "Inhale, then 3 breaths", respirations: 3 },
+        { posture: "samasthiti", respiration: "Exhale, then 3 breaths", respirations: 3 },
+    ];
+}
+
+// Les flows traditionnels (version 34), dans l'ordre de la page Flows : les salutations
+// au soleil, puis les séquences d'Ashtanga.
+const FLOWS_TRADITIONNELS = ["sun-a", "sun-b", "sun-hatha", "ashtanga-standing", "ashtanga-finishing", "ashtanga-primary"];
+
+// Les salutations proposées en vignettes dans la création d'un flow (un clic ajoute tout),
+// avec la posture dessinée sur la vignette.
+const SALUTATIONS_A_AJOUTER = [
+    { flow: "sun-a", dessin: "chien-tete-en-bas" },
+    { flow: "sun-b", dessin: "guerrier-1" },
+    { flow: "sun-hatha", dessin: "anjaneyasana" },
+];
+
 const FLOWS_DE_BASE = [
     {
         id: "sun-a",
@@ -8489,6 +8522,19 @@ const FLOWS_DE_BASE = [
             { posture: "uttanasana", respiration: "Exhale" },
             { posture: "utkatasana", respiration: "Inhale" },
             { posture: "samasthiti", respiration: "Exhale" },
+        ],
+    },
+    {
+        id: "sun-hatha",
+        style: "hatha",
+        buts: ["energie", "souplesse"],
+        moment: "matin",
+        titre: "Hatha Sun Salutation",
+        description: "The slow, classic salutation: low lunges, no jumps, three to five calm breaths in most poses, on both sides.",
+        etapes: [
+            { posture: "samasthiti", respiration: "Starting position" },
+            ...salutationHatha("right"),
+            ...salutationHatha("left"),
         ],
     },
     {

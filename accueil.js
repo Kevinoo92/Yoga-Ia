@@ -50,7 +50,7 @@ function afficherSeanceConseillee(seances = []) {
     const seance = combinerFlows(proposition.blocs);
     const unSeul = proposition.blocs.length === 1;
     // La durée réelle, au rythme de respiration choisi (flows.js).
-    const minutes = Math.max(1, Math.round(dureeFlow(seance) / 60));
+    const minutes = Math.max(1, Math.round(dureePratique(seance) / 60));
     const titre = creerBalise("h2", "", "Today's session");
     const nom = creerBalise("p", "nom-today", seance.titre + (unSeul && proposition.tours > 1 ? " × " + proposition.tours : ""));
     const details = creerBalise("p", "compteur", "⏱ " + minutes + " min · " + resumeFlow(seance).niveau);
@@ -132,7 +132,7 @@ function afficherProgrammes() {
             // Le jour suivant : sa phrase, les flows qui vont vraiment s'ouvrir, et leur durée.
             const jour = programme.jours[etat.prochain];
             const seance = seanceDuJour(jour, FLOWS_DE_BASE);
-            const minutes = seance ? Math.max(1, Math.round(dureeFlow(seance) / 60)) : null;
+            const minutes = seance ? Math.max(1, Math.round(dureePratique(seance) / 60)) : null;
             const suite = creerBalise("p", "", "Day " + (etat.prochain + 1) + ": " + jour.texte);
             const detail = creerBalise("p", "compteur", nomSeanceDuJour(jour, FLOWS_DE_BASE) + (minutes ? " · " + minutes + " min" : ""));
             const bouton = creerLienBouton(suivi ? "▶ Continue" : "▶ Start day 1", adresseJourProgramme(programme, etat.prochain));

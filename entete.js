@@ -62,6 +62,7 @@ function construireEntete() {
     // Quand on choisit une posture pour la page Alignment (ou pour un flow),
     // le menu reste sur « Alignment » (ou « Flows »).
     const pour = new URLSearchParams(window.location.search).get("pour");
+    if (pageActuelle === "circuit.html") pageActuelle = "camera.html"; // le circuit fait partie d'Alignment
     if (pour === "alignement") pageActuelle = "camera.html";
     if (pour === "flow") pageActuelle = "flow.html";
     const menu = creerElement("nav", "menu");
@@ -84,6 +85,16 @@ function construireEntete() {
 
 // --- Le pied de page, commun à toutes les pages ---
 
+// Écrire à YogaVela (version 37) : ouvre l'appli d'emails de la personne, avec la version et
+// la page dans l'objet, pour retrouver vite un problème. Rien n'est envoyé tout seul.
+const EMAIL_CONTACT = "Karmaandco@gmail.com";
+
+function adresseContact() {
+    const version = typeof VERSION_APPLI === "string" ? VERSION_APPLI : "?";
+    const page = window.location.pathname.split("/").pop() || "accueil.html";
+    return "mailto:" + EMAIL_CONTACT + "?subject=" + encodeURIComponent("YogaVela: question or problem (" + version + ", " + page + ")");
+}
+
 function construirePiedDePage() {
     const pied = creerElement("footer", "pied-page");
     const confidentialite = creerElement("a", "", "Privacy");
@@ -91,8 +102,10 @@ function construirePiedDePage() {
     const conditions = creerElement("a", "", "Terms");
     conditions.href = "terms.html";
     // Le numéro est écrit par hors-ligne.js (voir texteVersion).
+    const contact = creerElement("a", "", "Contact us");
+    contact.href = adresseContact();
     // Les sept chakras, en petit, ferment la page (decor.js).
-    pied.append(creerLigneChakras("ligne-chakras"), confidentialite, conditions, creerElement("span", "version-appli"));
+    pied.append(creerLigneChakras("ligne-chakras"), confidentialite, conditions, contact, creerElement("span", "version-appli"));
     return pied;
 }
 
@@ -143,13 +156,15 @@ function creerZoneCompte() {
     const version = creerElement("p", "version-appli", typeof texteVersion === "function" ? texteVersion() : "");
     const lienConfidentialite = creerElement("a", "", "Privacy & terms");
     lienConfidentialite.href = "privacy.html";
+    const lienContact = creerElement("a", "", "Contact us");
+    lienContact.href = adresseContact();
     // « Delete my account » : rangé tout en bas, en rouge, avec une fenêtre de confirmation.
     const boutonSuppression = creerElement("button", "action-danger", "Delete my account");
     boutonSuppression.addEventListener("click", () => {
         menuProfil.hidden = true;
         ouvrirSuppressionCompte();
     });
-    menuProfil.append(email, lienDashboard, boutonExport, lienConfidentialite, boutonDeconnexion, boutonSuppression, version);
+    menuProfil.append(email, lienDashboard, boutonExport, lienConfidentialite, lienContact, boutonDeconnexion, boutonSuppression, version);
     boutonProfil.addEventListener("click", () => {
         menuProfil.hidden = !menuProfil.hidden;
     });

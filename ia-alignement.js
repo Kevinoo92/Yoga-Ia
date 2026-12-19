@@ -20,6 +20,27 @@ async function demanderConseilAlignementIA(posture, resume) {
         ? tendancesPourIA(reglagesCorrection(posture).tendances, niveauDePratique()) : null;
     const demande = validerResumeIA({ posture: posture.id, resume, tendances }, [posture]);
     if (!demande.ok) return demande;
+    const reponse = await appelerConseilAlignement({ posture: posture.id, resume: demande.resume, tendances: demande.tendances });
+    return reponse.ok ? { ...reponse, envoye: demande.resume, tendances: demande.tendances } : reponse;
+}
+
+// Version 35 : un seul bilan pour tout un circuit. etapes : [{ posture, resume, tendances }]
+// (tendances : celles d'avant le circuit, ou null).
+async function demanderBilanCircuitIA(etapes) {
+    const profil = await utilisateurConnecte();
+    if (!profil || !clientSupabase) return { ok: false, erreur: "Log in to get AI feedback." };
+    const demande = validerCircuitIA({
+        circuit: etapes.map((e) => ({ posture: e.posture.id, resume: e.resume, tendances: tendancesPourIA(e.tendances, niveauDePratique()) })),
+    }, etapes.map((e) => e.posture));
+    if (!demande.ok) return demande;
+    const reponse = await appelerConseilAlignement({
+        circuit: demande.etapes.map((e) => ({ posture: e.posture.id, resume: e.resume, tendances: e.tendances })),
+    });
+    return reponse.ok ? { ...reponse, etapes: demande.etapes } : reponse;
+}
+
+// L'appel à la fonction « conseil-alignement-ia », et la lecture de sa réponse.
+async function appelerConseilAlignement(corpsDemande) {
     if (!navigator.onLine) return { ok: false, erreur: "You're offline: the AI needs an internet connection." };
 
     let minuterie;
@@ -27,7 +48,7 @@ async function demanderConseilAlignementIA(posture, resume) {
         minuterie = setTimeout(() => resoudre({ tropLong: true }), ATTENTE_MAX_ALIGNEMENT_IA);
     });
     const appel = clientSupabase.functions.invoke("conseil-alignement-ia", {
-        body: { posture: posture.id, resume: demande.resume, tendances: demande.tendances },
+        body: corpsDemande,
     });
     const resultat = await Promise.race([appel, tropLong]);
     clearTimeout(minuterie);
@@ -39,7 +60,7 @@ async function demanderConseilAlignementIA(posture, resume) {
         const verifie = validerConseilAlignementIA(data && data.conseil);
         if (!verifie.ok) return verifie;
         if (typeof noterSoldeRecu === "function") noterSoldeRecu(data && data.solde);
-        return { ok: true, conseil: verifie.conseil, restants: data.restants, envoye: demande.resume, tendances: demande.tendances };
+        return { ok: true, conseil: verifie.conseil, restants: data.restants };
     }
     let message = traduireErreur(error);
     let manqueCredits = false;
@@ -66,6 +87,87 @@ const NOMS_ZONES_IA = {
     knees: "Knees", hips: "Hips", shoulders: "Shoulders", arms: "Arms",
     back: "Back", legs: "Legs", balance: "Balance", breathing: "Breathing",
 };
+
+// Écrit le bilan reçu dans « resultat » (une posture ou tout un circuit).
+function afficherBilanIA(resultat, reponse, texteEnvoye) {
+    const titreBilan = document.createElement("h3");
+    titreBilan.textContent = "✨ Your AI summary";
+    const texteResume = document.createElement("p");
+    texteResume.textContent = reponse.conseil.resume;
+    const liste = document.createElement("ul");
+    liste.append(...reponse.conseil.points.map((point) => {
+        const element = document.createElement("li");
+        const nom = document.createElement("strong");
+        nom.textContent = NOMS_ZONES_IA[point.zone] + ": ";
+        element.append(nom, point.conseil);
+        return element;
+    }));
+    const encouragement = document.createElement("p");
+    encouragement.className = "encouragement-ia";
+    encouragement.textContent = reponse.conseil.encouragement;
+    // Transparence : on montre exactement ce qui a été envoyé (des nombres).
+    const details = document.createElement("details");
+    const resumeDetails = document.createElement("summary");
+    resumeDetails.textContent = "What was sent to the AI";
+    const envoye = document.createElement("p");
+    envoye.className = "compteur";
+    envoye.textContent = texteEnvoye;
+    details.append(resumeDetails, envoye);
+    resultat.replaceChildren(titreBilan, texteResume, liste, encouragement, details);
+    resultat.hidden = false;
+    // Si la voix est allumée, le bilan est aussi lu à voix haute.
+    if (typeof voixActive !== "undefined" && voixActive) {
+        parler(reponse.conseil.resume + " " + reponse.conseil.points.map((p) => p.conseil).join(" "));
+    }
+}
+
+// La carte du récapitulatif d'un check-up (version 35) : le bilan est compris dans le prix,
+// mais rien ne part vers l'IA sans un clic de la personne.
+function creerBilanCircuitIA(zone, etapes) {
+    zone.hidden = etapes.length === 0;
+    if (zone.hidden) return;
+    const titre = document.createElement("h2");
+    titre.textContent = "✨ Your AI summary is included";
+    const explication = document.createElement("p");
+    explication.className = "compteur";
+    explication.textContent = "One personal summary of your whole check-up, at no extra cost. The AI reads your joint angles and scores: only numbers, never the video.";
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "bouton-principal";
+    bouton.textContent = "✨ Get my AI summary";
+    const message = document.createElement("p");
+    message.className = "message-connexion";
+    message.setAttribute("aria-live", "polite");
+    message.hidden = true;
+    const resultat = document.createElement("section");
+    resultat.className = "boite-conseils conseils-ia bilan-ia";
+    resultat.hidden = true;
+    zone.replaceChildren(titre, explication, bouton, message, resultat);
+    const afficherMessage = (texte, type) => {
+        message.hidden = texte === "";
+        message.className = "message-connexion " + type;
+        message.textContent = texte;
+    };
+
+    bouton.addEventListener("click", async () => {
+        bouton.disabled = true;
+        afficherMessage("The AI is reading your check-up…", "info");
+        let reponse;
+        try {
+            reponse = await demanderBilanCircuitIA(etapes);
+        } catch (erreur) {
+            reponse = { ok: false, erreur: "Something went wrong: " + erreur.message };
+        }
+        if (!reponse.ok) {
+            afficherMessage(reponse.erreur, "erreur");
+            bouton.disabled = false;
+            return;
+        }
+        afficherMessage("", "info");
+        bouton.hidden = explication.hidden = titre.hidden = true; // le bilan a son propre titre
+        afficherBilanIA(resultat, reponse, reponse.etapes.map((e) => e.posture.nom + ": " + texteEnvoyeIA(e.resume, e.tendances)).join(" "));
+    });
+}
 
 function creerBilanIA(zone, posture) {
     let camera = false;
@@ -109,38 +211,6 @@ function creerBilanIA(zone, posture) {
             bouton.disabled = !camera;
             bouton.textContent = camera ? "✨ Check my pose with AI" : "✨ Turn on the camera first";
             if (message.textContent.startsWith("Log in")) afficherMessage("", "info");
-        }
-    }
-
-    function afficherBilan(reponse) {
-        const titreBilan = document.createElement("h3");
-        titreBilan.textContent = "✨ Your AI summary";
-        const texteResume = document.createElement("p");
-        texteResume.textContent = reponse.conseil.resume;
-        const liste = document.createElement("ul");
-        liste.append(...reponse.conseil.points.map((point) => {
-            const element = document.createElement("li");
-            const nom = document.createElement("strong");
-            nom.textContent = NOMS_ZONES_IA[point.zone] + ": ";
-            element.append(nom, point.conseil);
-            return element;
-        }));
-        const encouragement = document.createElement("p");
-        encouragement.className = "encouragement-ia";
-        encouragement.textContent = reponse.conseil.encouragement;
-        // Transparence : on montre exactement ce qui a été envoyé (des nombres).
-        const details = document.createElement("details");
-        const resumeDetails = document.createElement("summary");
-        resumeDetails.textContent = "What was sent to the AI";
-        const envoye = document.createElement("p");
-        envoye.className = "compteur";
-        envoye.textContent = texteEnvoyeIA(reponse.envoye, reponse.tendances);
-        details.append(resumeDetails, envoye);
-        resultat.replaceChildren(titreBilan, texteResume, liste, encouragement, details);
-        resultat.hidden = false;
-        // Si la voix est allumée, le bilan est aussi lu à voix haute.
-        if (typeof voixActive !== "undefined" && voixActive) {
-            parler(reponse.conseil.resume + " " + reponse.conseil.points.map((p) => p.conseil).join(" "));
         }
     }
 
@@ -194,7 +264,7 @@ function creerBilanIA(zone, posture) {
                 if (reponse.credits && typeof ouvrirOffres === "function") ouvrirOffres({ action: "bilan-ia", message: reponse.erreur });
             } else {
                 afficherMessage(typeof reponse.restants === "number" ? reponse.restants + " AI checks left today." : "", "info");
-                afficherBilan(reponse);
+                afficherBilanIA(resultat, reponse, texteEnvoyeIA(reponse.envoye, reponse.tendances));
             }
             mettreAJour();
         }, total * 1000);

@@ -250,13 +250,15 @@ function enregistrerVerification(entree) {
 // L'enregistreur : il reçoit les mesures de la caméra (toutes les 0,5 s) et fait une
 // trace par posture tenue. creerEnregistreurAlignement(enregistrer) renvoie
 // { recevoir(posture, resultats, bilan, temps), terminer() }.
+// Les temps reçus (secondes) servent aux durées ; ce ne sont pas des dates : la date vient de
+// l'horloge (avant la version 35, les vérifications étaient datées de 1970).
 function creerEnregistreurAlignement(enregistrer = enregistrerVerification) {
     let posture = null;
     let echantillons = [];
     let debut = 0;
-    function terminer(temps = Date.now() / 1000) {
+    function terminer() {
         if (posture && echantillons.length >= LIMITES_HISTORIQUE_ALIGNEMENT.ECHANTILLONS_MIN) {
-            enregistrer(resumerVerification(posture, echantillons, temps * 1000));
+            enregistrer(resumerVerification(posture, echantillons, Date.now()));
         }
         posture = null;
         echantillons = [];
@@ -264,11 +266,11 @@ function creerEnregistreurAlignement(enregistrer = enregistrerVerification) {
     return {
         recevoir(nouvelle, resultats, bilan, temps) {
             if (!nouvelle || !nouvelle.alignement) {
-                terminer(temps);
+                terminer();
                 return;
             }
             if (!posture || posture.id !== nouvelle.id || temps - debut > LIMITES_HISTORIQUE_ALIGNEMENT.DUREE_MAX) {
-                terminer(temps);
+                terminer();
                 posture = nouvelle;
                 debut = temps;
             }

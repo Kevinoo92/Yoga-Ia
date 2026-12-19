@@ -100,6 +100,36 @@ function rythmeDuFlow(flow, reglage = lireReglageRythme()) {
     return STYLES_FLOW[styleFlow(flow)].rythme;
 }
 
+// Version 36 (remarque de Kevin : ses flows semblaient trop courts) : dans un flow créé par
+// une personne, le style se devine. S'il devenait « Vinyasa », TOUTES ses respirations
+// passaient de 4 à 2,5 s : 5 respirations ne duraient plus que 12 s, et ajouter des postures
+// raccourcissait le flow. Maintenant, en « Auto », seuls les mouvements (1 ou 2 respirations)
+// vont vite ; une posture tenue garde une respiration calme. Les flows fournis avec l'appli
+// (style écrit dans donnees.js) et un rythme choisi par la personne ne changent pas.
+function flowCree(flow) {
+    return !STYLES_FLOW[flow && flow.style] && !(flow && flow.rythmeConseille);
+}
+
+function rythmeEtape(flow, etape, reglage = lireReglageRythme()) {
+    const rythme = rythmeDuFlow(flow, reglage);
+    if (flowCree(flow) && reglage === RYTHME_AUTO && (etape.respirations || 1) >= 3) return STYLES_FLOW.hatha.rythme;
+    return rythme;
+}
+
+// Version 37 (accord de Kevin) : dans un flow créé, on a 5 secondes pour s'installer dans
+// chaque posture tenue (3 respirations ou plus) ; les mouvements rapides s'enchaînent.
+// Les flows de YogaVela gardent leur durée : leurs transitions sont déjà dans leurs étapes.
+const DUREE_INSTALLATION = 5;
+
+function installationEtape(flow, etape) {
+    return flowCree(flow) && (etape.respirations || 1) >= 3 ? DUREE_INSTALLATION : 0;
+}
+
+// Les secondes d'une étape, installation comprise : la même fonction pour Practice et les cartes.
+function dureeEtapeFlow(flow, etape, reglage = lireReglageRythme()) {
+    return installationEtape(flow, etape) + (etape.respirations || 1) * rythmeEtape(flow, etape, reglage);
+}
+
 let DUREE_RESPIRATION = lireRythme();
 
 // Le cercle de respiration (style.css) suit la même durée, grâce à une variable CSS.
@@ -347,12 +377,27 @@ async function supprimerFlow(id) {
 // (« rythmeConseille » : la Série 1 d'Ashtanga se pratique avec une respiration
 // longue de 8 s) ; sinon, c'est le réglage de Practice, ou en « auto » le rythme
 // de son style (version 21 : Vinyasa 2,5 s, Hatha 4 s).
-function dureeFlow(flow, rythme = rythmeDuFlow(flow)) {
+// rythme : facultatif, on ne compte alors que les respirations, à ce rythme ; sinon la vraie
+// durée de chaque étape (dureeEtapeFlow).
+function dureeFlow(flow, rythme = null) {
+    const reglage = lireReglageRythme();
     let total = 0;
     for (const etape of flow.etapes) {
-        total += (etape.respirations || 1) * rythme;
+        total += rythme === null ? dureeEtapeFlow(flow, etape, reglage) : (etape.respirations || 1) * rythme;
     }
     return total;
+}
+
+// Le flow tel que Practice le joue : avec les réglages « Holds » et « Longer holds on key
+// poses » de la personne (version 36).
+function flowAvecReglages(flow) {
+    return allongerPosturesCles(ajusterTenues(flow, lireReglageTenue()), lirePosturesCles());
+}
+
+// La durée à afficher sur une carte : la vraie durée dans Practice. Avant la version 36, les
+// cartes oubliaient ces deux réglages.
+function dureePratique(flow) {
+    return dureeFlow(flowAvecReglages(flow));
 }
 
 // --- Les tours, le temps restant et le résumé d'un flow (version 18, fonctions pures) ---
@@ -421,10 +466,11 @@ function combinerFlows(blocs) {
 
 // Combien de secondes reste-t-il, de l'étape « index » (déjà entamée) jusqu'à la fin ?
 // « restantEtape » : les secondes qui restent dans l'étape en cours.
-function tempsRestantFlow(etapes, index, restantEtape) {
+// « duree(etape) » : les secondes de chaque étape.
+function tempsRestantFlow(etapes, index, restantEtape, duree = (etape) => (etape.respirations || 1) * DUREE_RESPIRATION) {
     let total = Math.max(0, restantEtape);
     for (let i = index + 1; i < etapes.length; i++) {
-        total += (etapes[i].respirations || 1) * DUREE_RESPIRATION;
+        total += duree(etapes[i]);
     }
     return total;
 }
@@ -438,13 +484,49 @@ function formaterChrono(secondes) {
 // Le résumé d'un flow pour sa carte : le niveau (celui de la posture la plus difficile)
 // et les 2 parties du corps les plus travaillées (en respirations).
 // Les groupes de flows, dans l'ordre de la page Flows (aussi la fenêtre de choix de Practice).
-function groupesDeFlows(flows) {
+// Version 34 (demande de Kevin) : ses propres flows d'abord, puis les flows conseillés,
+// puis les flows traditionnels (salutations au soleil et séquences d'Ashtanga).
+// « conseilles » (facultatif) : { flows, personnalise }, les flows conseillés déjà classés
+// pour le profil (classerFlowsConseilles, accueil-regles.js).
+// « id » sert aux filtres de la page Flows.
+function groupesDeFlows(flows, conseilles = null) {
+    const traditionnels = FLOWS_TRADITIONNELS.map((id) => flows.find((f) => f.id === id)).filter(Boolean);
     return [
-        { titre: "Complete sessions", texte: "From warm-up to rest: 10 to 30 minutes.", flows: flows.filter((f) => f.complete) },
-        { titre: "Traditional series", texte: "The classic Ashtanga sequence with its long, slow breath. For experienced practitioners.", flows: flows.filter((f) => f.traditionnel) },
-        { titre: "Short sequences", texte: "A few minutes each. Tip: in Practice, choose 3 rounds.", flows: flows.filter((f) => !f.complete && !f.traditionnel && !f.personnel) },
-        { titre: "Your flows", texte: "", flows: flows.filter((f) => f.personnel) },
+        { id: "perso", titre: "Your flows", texte: "The flows you created.", flows: flows.filter((f) => f.personnel) },
+        {
+            id: "conseilles", titre: "Recommended flows",
+            texte: conseilles && conseilles.personnalise
+                ? "The best matches for your practice profile come first."
+                : "Guided sessions, from warm-up to rest.",
+            flows: conseilles ? conseilles.flows : flowsConseillables(flows),
+        },
+        {
+            id: "tradition", titre: "Traditional flows",
+            texte: "Sun salutations and the classic Ashtanga sequences. Tip: in Practice, choose 3 rounds of a salutation.",
+            flows: traditionnels,
+        },
     ].filter((groupe) => groupe.flows.length > 0);
+}
+
+// Les flows de YogaVela qui ne sont pas traditionnels : les séances complètes d'abord.
+function flowsConseillables(flows) {
+    const conseillables = flows.filter((f) => !f.personnel && !FLOWS_TRADITIONNELS.includes(f.id));
+    return [...conseillables.filter((f) => f.complete), ...conseillables.filter((f) => !f.complete)];
+}
+
+// Version 34 : ajoute toute une salutation à un flow en création, et renvoie la nouvelle
+// liste (l'ancienne ne change pas). Elle se place à la fin, mais avant Savasana s'il
+// termine le flow ; et si on est déjà debout (Samasthiti), on ne répète pas la position
+// de départ : deux salutations s'enchaînent donc naturellement.
+function ajouterSalutation(etapes, salutation) {
+    const finSavasana = etapes.length > 0 && etapes[etapes.length - 1].posture === "savasana";
+    const place = finSavasana ? etapes.length - 1 : etapes.length;
+    const avant = etapes.slice(0, place);
+    let nouvelles = salutation.map((etape) => ({ ...etape }));
+    if (avant.length > 0 && avant[avant.length - 1].posture === "samasthiti" && nouvelles[0].posture === "samasthiti") {
+        nouvelles = nouvelles.slice(1);
+    }
+    return [...avant, ...nouvelles, ...etapes.slice(place)];
 }
 
 // Les postures à montrer en aperçu d'un flow : sans répéter deux fois de suite la même
@@ -498,6 +580,13 @@ function etapeTenue(posture, respirations) {
         texte = (posture.id === "savasana" ? "Rest" : "Hold") + " for " + respirations + " breaths";
     }
     return { posture: posture.id, respiration: texte, respirations: respirations };
+}
+
+// Les étapes ajoutées quand on choisit une posture (version 37) : avec sa tenue conseillée,
+// et les deux côtés d'un coup pour une posture asymétrique.
+function etapesAAjouter(posture) {
+    const etape = etapeTenue(posture, posture.tenue);
+    return posture.deuxCotes ? [{ ...etape, note: "Right side" }, { ...etape, note: "Left side" }] : [etape];
 }
 
 // Combien de respirations tenir une posture selon le niveau.
@@ -735,7 +824,7 @@ function effacerBrouillon() {
 // Ajoute une posture au brouillon (utilisé par la bibliothèque).
 function ajouterAuBrouillon(posture) {
     const brouillon = lireBrouillon() || { nom: "", etapes: [] };
-    brouillon.etapes.push(etapeTenue(posture, posture.tenue));
+    brouillon.etapes.push(...etapesAAjouter(posture));
     enregistrerBrouillon(brouillon);
     return brouillon;
 }

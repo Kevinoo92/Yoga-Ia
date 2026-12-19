@@ -5,6 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>YogaVela: flows</title>
+    <meta name="description" content="Vinyasa and Hatha flows from 1 to 90 minutes, or create your own.">
+    <!-- L'aperçu quand on partage le lien (WhatsApp, Instagram…) ; l'adresse suit celle du site (scripts/construire.js) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="YogaVela">
+    <meta property="og:title" content="YogaVela: yoga flows">
+    <meta property="og:description" content="Vinyasa and Hatha flows from 1 to 90 minutes, or create your own.">
+    <meta property="og:image" content="https://yoga-ia-yvkl.netlify.app/partage.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="style.css">
     <!-- L'appli installable sur l'écran d'accueil (PWA) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -56,9 +66,13 @@
         <section id="panneau-choisir" class="panneau">
             <input id="recherche-creation" class="recherche" type="search" placeholder="Search a pose…" aria-label="Search a pose">
             <div class="ligne-aide-creation">
-                <p class="compteur aide-creation">Click a pose to add it, or drag it to the right place in your flow.</p>
+                <p class="compteur aide-creation">Click a pose to add it, or drag it to the right place in your flow.
+                    One-sided poses are added for both sides.</p>
                 <a id="lien-bibliotheque" class="bouton-secondaire petit" href="index.html?pour=flow">📚 Browse full library</a>
             </div>
+            <!-- Version 34 : les salutations au soleil, ajoutées en entier d'un clic -->
+            <div id="vignettes-salutations" class="vignettes-salutations" role="group" aria-label="Add a whole sun salutation"></div>
+            <p id="ajout-salutation" class="compteur ajout-salutation" role="status"></p>
             <!-- Le carrousel des postures, fabriqué par flow.js -->
             <div id="choix-postures" class="choix-postures"></div>
         </section>
@@ -103,6 +117,8 @@
     <!-- Les listes déroulantes à nos couleurs (version 22) -->
     <script src="listes.js"></script>
     <script src="flows.js"></script>
+    <!-- Version 34 : le profil de pratique, pour classer les flows conseillés -->
+    <script src="accueil-regles.js"></script>
     <script src="recherche.js"></script>
     <script src="conseils-flow.js"></script>
     <script src="fiche-posture.js"></script>

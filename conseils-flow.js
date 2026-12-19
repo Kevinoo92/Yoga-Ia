@@ -94,7 +94,7 @@ function conseilsPourFlow(etapes, niveau = "Intermediate") {
         const fois = postures.filter((p) => p.id === posture.id).length;
         if (posture.deuxCotes && fois === 1 && !etapes[index].note) {
             conseils.push({ type: "idee", texte: "Do " + posture.nom + " on both sides: add it again for the other side.",
-                suggestion: { posture: posture.id, position: index + 1 } });
+                suggestion: { posture: posture.id, position: index + 1, autreCote: true } });
             break;
         }
     }

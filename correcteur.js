@@ -236,7 +236,9 @@ function creerAffichageCadrage(calque) {
 // - surResultats(resultats, angles, bilan) : reçoit les conseils (ou null si personne n'est
 //   visible), les angles du corps (mesuresCompletes, dans alignement.js) et le bilan
 //   { note, placement } (version 21 : la note de 0 à 100, ou le conseil pour se placer)
-export async function demarrerCorrection({ video, calque, obtenirPosture, surResultats }) {
+// - enregistrer() : facultatif (version 35), faux quand la mesure ne doit pas aller dans
+//   l'historique (par exemple pendant qu'on s'installe dans la posture)
+export async function demarrerCorrection({ video, calque, obtenirPosture, surResultats, enregistrer = () => true }) {
     // Version 30 : la caméra d'abord (la question du navigateur arrive tout de suite), puis
     // le modèle, qui peut être long à télécharger la première fois.
     await allumerCamera(video, calque);
@@ -257,7 +259,7 @@ export async function demarrerCorrection({ video, calque, obtenirPosture, surRes
     // laisse une trace en chiffres, et la correction suit le niveau et le défaut habituel.
     const enregistreur = typeof creerEnregistreurAlignement === "function" ? creerEnregistreurAlignement() : null;
     const reglagesPour = creerCacheReglages();
-    const quandOnQuitte = () => enregistreur && enregistreur.terminer(performance.now() / 1000);
+    const quandOnQuitte = () => enregistreur && enregistreur.terminer();
     window.addEventListener("pagehide", quandOnQuitte);
 
     function analyserImage() {
@@ -281,7 +283,7 @@ export async function demarrerCorrection({ video, calque, obtenirPosture, surRes
                 cadrage.mettreAJour(etatCadrage, maintenant / 1000);
                 if (tempsDesConseils) {
                     derniersConseils = maintenant;
-                    if (enregistreur) enregistreur.recevoir(posture, bilan.resultats, bilan, maintenant / 1000);
+                    if (enregistreur && enregistrer()) enregistreur.recevoir(posture, bilan.resultats, bilan, maintenant / 1000);
                     // Les angles des deux côtés : seulement des nombres (pour le bilan par IA).
                     surResultats(bilan.resultats, mesuresCompletes(points, calque.width, calque.height),
                         { note: bilan.note, placement: bilan.placement });
@@ -313,29 +315,30 @@ export async function demarrerCorrection({ video, calque, obtenirPosture, surRes
 
 // Version 22 : la caméra coûte des crédits (credits.js). Avant d'allumer : un premier
 // contrôle (sans rien dépenser). Renvoie true si on peut continuer.
-export async function verifierCreditsCamera() {
+// action : "camera", ou "circuit" (version 35).
+export async function verifierCreditsCamera(action = "camera") {
     if (typeof payerCamera !== "function") return true;
     const profil = await utilisateurConnecte();
     if (!profil) {
-        ouvrirOffres({ action: "camera", message: "Create a free account to try the camera coach: " + CREDITS_BIENVENUE + " credits are on us." });
+        ouvrirOffres({ action, message: "Create a free account to try the camera coach: " + CREDITS_BIENVENUE + " credits are on us." });
         return false;
     }
     const etat = await lireEtatCredits();
-    if (etat && !peutPayer(etat, "camera")) {
-        ouvrirOffres({ action: "camera", message: messageManqueCredits("camera", etat) });
+    if (etat && !peutPayer(etat, action)) {
+        ouvrirOffres({ action, message: messageManqueCredits(action, etat) });
         return false;
     }
     return true;
 }
 
 // Une fois la caméra allumée : on paie la séance. Si ça échoue, on éteint la caméra.
-export async function payerSeanceCamera(controle, statut) {
+export async function payerSeanceCamera(controle, statut, action = "camera") {
     if (typeof payerCamera !== "function") return true;
-    const paiement = await payerCamera();
+    const paiement = await payerCamera(action);
     if (paiement.ok) return true;
     controle.arreter();
     statut.textContent = paiement.message;
-    if (paiement.raison !== "reseau") ouvrirOffres({ action: "camera", message: paiement.message });
+    if (paiement.raison === "compte" || paiement.raison === "credits") ouvrirOffres({ action, message: paiement.message });
     return false;
 }
 
