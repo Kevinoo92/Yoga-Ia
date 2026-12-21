@@ -383,6 +383,8 @@ function afficherPostures() {
     afficherCartes(visibles);
     compteur.textContent = (corrige ? "Showing results for “" + corrige + "” · " : "") +
         visibles.length + " of " + POSTURES_AFFICHEES.length + " poses";
+    // Version 39 : « Clear filters » seulement s'il y a quelque chose à effacer.
+    boutonEffacer.hidden = champRecherche.value.trim() === "" && GROUPES.every((g) => filtresChoisis[g.champ].size === 0);
     afficherBoutonFiltres();
 }
 

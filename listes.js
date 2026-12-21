@@ -66,7 +66,11 @@ function nomDeListe(select) {
 }
 
 function ameliorerListe(select) {
-    if (select.dataset.liste || select.multiple || select.hasAttribute("data-natif") || !popoverDisponible()) return null;
+    if (select.dataset.liste || select.multiple || select.hasAttribute("data-natif")) return null;
+    if (!popoverDisponible()) {
+        select.classList.add("liste-de-secours"); // iPhone avant iOS 17 (version 39)
+        return null;
+    }
     numeroListe += 1;
     const numero = numeroListe;
     select.dataset.liste = String(numero);

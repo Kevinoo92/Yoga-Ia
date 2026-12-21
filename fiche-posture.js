@@ -385,7 +385,7 @@ function contenuFiche(posture, options, liste, voisine, allerA) {
         const pratiquer = document.createElement("a");
         pratiquer.className = "bouton-principal";
         pratiquer.href = "seance.html?posture=" + encodeURIComponent(posture.id);
-        pratiquer.textContent = "▶ Practice this pose";
+        pratiquer.textContent = "▶\uFE0E Practice this pose";
         // L'ajouter au flow en création (ou en commencer un nouveau).
         const ajouterFlow = document.createElement("button");
         ajouterFlow.type = "button";

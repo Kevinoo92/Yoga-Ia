@@ -212,6 +212,7 @@ a {
     gap: 16px;
     padding: 10px 24px;
     background-color: color-mix(in srgb, var(--couleur-carte) 92%, transparent);
+    -webkit-backdrop-filter: blur(8px); /* iPhone avant iOS 18 */
     backdrop-filter: blur(8px);
     box-shadow: 0 1px 0 var(--couleur-bordure);
 }
@@ -538,6 +539,7 @@ button:disabled {
 
 .fenetre::backdrop {
     background-color: var(--couleur-voile);
+    -webkit-backdrop-filter: blur(2px); /* iPhone avant iOS 18 */
     backdrop-filter: blur(2px);
 }
 
@@ -1961,7 +1963,7 @@ button:disabled {
 }
 
 .titre-flow::after {
-    content: " ▶";
+    content: " ▶\FE0E";
     font-size: 0.75em;
     opacity: 0;
     transition: opacity var(--transition);
@@ -2322,6 +2324,7 @@ html {
         padding: 4px max(6px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px, env(safe-area-inset-left));
         border-top: 1px solid var(--couleur-bordure);
         background-color: color-mix(in srgb, var(--couleur-carte) 94%, transparent);
+        -webkit-backdrop-filter: blur(10px); /* iPhone avant iOS 18 */
         backdrop-filter: blur(10px);
     }
 
@@ -4985,7 +4988,7 @@ body.savasana-ouvert {
 }
 
 .bouton-lecture::before {
-    content: "▶";
+    content: "▶\FE0E";
     font-size: 0.85em;
 }
 
@@ -7070,4 +7073,425 @@ main:focus {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+}
+
+/* =========================================================================
+   Version 39 : le test sur iPhone
+   ========================================================================= */
+
+/* La caméra : le cadre prend la forme de l'image. Un iPhone tenu droit filme en hauteur ;
+   dans un cadre en largeur, la tête et les pieds étaient coupés à l'écran.
+   --ratio-camera (largeur / hauteur) est écrit par correcteur.js. */
+.cadre-camera {
+    width: min(100%, calc(var(--hauteur-camera, 66vh) * var(--ratio-camera, 1.3333)));
+    margin-inline: auto;
+    aspect-ratio: var(--ratio-camera, 1.3333);
+}
+
+@supports (height: 1svh) {
+    .cadre-camera {
+        --hauteur-camera: 66svh;
+    }
+}
+
+/* Un vieux navigateur sans « popover » (iPhone avant iOS 17) garde la liste du téléphone,
+   mais à nos couleurs (listes.js) */
+.liste-de-secours {
+    min-height: 44px;
+    padding: 10px 38px 10px 16px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 999px;
+    -webkit-appearance: none;
+    appearance: none;
+    background:
+        linear-gradient(45deg, transparent 50%, var(--couleur-accent) 50%) calc(100% - 21px) 55% / 6px 6px no-repeat,
+        linear-gradient(-45deg, transparent 50%, var(--couleur-accent) 50%) calc(100% - 15px) 55% / 6px 6px no-repeat,
+        var(--couleur-carte);
+    color: var(--couleur-texte);
+    font: inherit;
+    font-size: 1rem;
+}
+
+/* Petit iPhone : un lotus un peu plus petit, pour que le titre ne le touche pas */
+@media (max-width: 390px) {
+    .entete-page .decor-entete .lotus {
+        scale: 0.8;
+        transform-origin: 100% 100%;
+    }
+}
+
+/* Au doigt, il n'y a pas de survol : après un appui, l'iPhone gardait la couleur du survol,
+   et un filtre qu'on venait d'éteindre semblait encore allumé. */
+@media (hover: none) {
+    .puce:not(.active):hover {
+        background-color: var(--couleur-carte);
+    }
+
+    .option-seance:not([aria-pressed="true"]):hover {
+        color: var(--couleur-texte-doux);
+    }
+}
+
+@media (max-width: 700px) {
+    /* La création de flow : « Cancel » et « Save flow » restent visibles en bas */
+    #fenetre-creation > .commandes {
+        position: sticky;
+        bottom: calc(-18px - env(safe-area-inset-bottom));
+        z-index: 4;
+        margin: 12px -18px calc(-18px - env(safe-area-inset-bottom));
+        padding: 10px 18px calc(10px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--couleur-bordure);
+        background-color: var(--couleur-carte);
+    }
+
+    .bouton-replier {
+        font-size: 1.3rem;
+    }
+}
+
+/* ----- Practice pendant la séance : tout doit tenir sur l'écran, sans défiler ----- */
+/* --taille-scene : le personnage prend la place qui reste une fois les textes, le temps et
+   les boutons posés. Avant, le nom et le temps passaient derrière les boutons. */
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+    .seance-active #flow-introuvable {
+        display: none;
+    }
+
+    .seance-active .lecteur {
+        position: relative;
+        --reste-ecran: calc(100vh - 380px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        --taille-scene: clamp(110px, var(--reste-ecran), 300px);
+    }
+
+    @supports (height: 1svh) {
+        .seance-active .lecteur {
+            --reste-ecran: calc(100svh - 380px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        }
+    }
+
+    /* Une mise en garde (experte ou à risque) prend 4 lignes : le personnage lui laisse la place */
+    .seance-active .lecteur:has(#risque-posture:not([hidden])) {
+        --taille-scene: clamp(76px, calc(var(--reste-ecran) - 96px), 240px);
+    }
+
+    .seance-active #contenu-etape {
+        padding-top: 6px;
+    }
+
+    .seance-active .scene .avatar {
+        height: var(--taille-scene);
+    }
+
+    .seance-active .guide-respiration {
+        width: calc(var(--taille-scene) * 1.05);
+        height: calc(var(--taille-scene) * 1.05);
+    }
+
+    .seance-active .grande-respiration {
+        margin: 8px 0 2px;
+        font-size: 1.45rem;
+    }
+
+    .seance-active .sanskrit-posture {
+        margin-bottom: 4px;
+    }
+
+    .seance-active .risque-posture {
+        margin: 4px 0;
+        padding: 8px 10px;
+        font-size: 0.8rem;
+        line-height: 1.3;
+    }
+
+    /* Le check-up : la vidéo, le temps et les boutons ensemble à l'écran */
+    .seance-active .lecteur-camera .cadre-camera {
+        --hauteur-camera: 46vh;
+    }
+
+    /* « Side / Front » dans le coin gauche, en face de « Next » */
+    .seance-active .ligne-vue {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        z-index: 2;
+    }
+
+    .seance-active .ligne-vue > * {
+        flex-direction: column;
+        border-radius: 14px;
+    }
+
+    .seance-active .ligne-vue button {
+        min-width: 58px;
+        padding-inline: 8px;
+        border-radius: 12px;
+    }
+
+    /* Les options sur une seule ligne */
+    .seance-active .lecteur .commandes {
+        flex-wrap: wrap;
+    }
+
+    .seance-active .plateau-options {
+        display: flex;
+        flex-wrap: nowrap;
+        width: 100%;
+    }
+
+    .seance-active #bouton-coaching {
+        flex-grow: 1.5;
+    }
+
+    .seance-active .option-seance {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 44px;
+        padding: 4px;
+        border-radius: 16px;
+        font-size: 0.75rem;
+        line-height: 1.2;
+    }
+
+    /* La caméra allumée passe au-dessus : on voit son cadre de couleur pendant la séance */
+    .seance-active .panneau-camera:has(.cadre-camera.allumee) {
+        order: -1;
+        padding: 8px 12px;
+    }
+
+    .seance-active .panneau-camera h2,
+    .seance-active .panneau-camera .commandes-camera,
+    .seance-active .panneau-camera .conseil.ok,
+    .seance-active .panneau-camera .conseil:not(.ok) ~ .conseil:not(.ok) {
+        display: none;
+    }
+
+    .seance-active .panneau-camera .cadre-camera {
+        --hauteur-camera: 34vh;
+        margin-block: 0;
+    }
+
+    .seance-active .panneau-camera .compteur,
+    .seance-active .panneau-camera .conseils {
+        margin: 4px 0 0;
+    }
+
+    .seance-active .espace-pratique:has(.cadre-camera.allumee) .lecteur {
+        min-height: 0;
+        --taille-scene: 96px;
+    }
+
+    .seance-active .espace-pratique:has(.cadre-camera.allumee) :is(.ligne-vue, .apercu-suivant) {
+        display: none;
+    }
+}
+
+/* Avec la caméra, téléphone droit : le petit personnage à gauche, les textes à droite */
+@media (max-width: 700px) and (min-height: 501px) {
+    .seance-active .espace-pratique:has(.cadre-camera.allumee) #contenu-etape:not([hidden]) {
+        display: grid;
+        grid-template-columns: 110px minmax(0, 1fr);
+        align-content: center;
+        align-items: center;
+        column-gap: 12px;
+        padding-top: 0;
+    }
+
+    .seance-active .espace-pratique:has(.cadre-camera.allumee) #contenu-etape > * {
+        grid-column: 2;
+        margin-block: 0;
+    }
+
+    .seance-active .espace-pratique:has(.cadre-camera.allumee) #contenu-etape > .zone-scene {
+        grid-row: 1 / span 5;
+        grid-column: 1;
+    }
+
+    .seance-active .espace-pratique:has(.cadre-camera.allumee) #contenu-etape > .risque-posture {
+        grid-column: 1 / -1;
+    }
+
+    .seance-active .espace-pratique:has(.cadre-camera.allumee) .lecteur .compteur {
+        margin-block: 6px;
+    }
+}
+
+/* Petit iPhone avec la caméra : la vidéo et le bouton Pause d'abord */
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 620px) {
+    .seance-active .espace-pratique:has(.cadre-camera.allumee) .plateau-options {
+        display: none;
+    }
+
+    .seance-active .panneau-camera .cadre-camera {
+        --hauteur-camera: 30vh;
+    }
+}
+
+/* ----- Le téléphone couché ----- */
+@media (max-height: 500px) and (pointer: coarse) {
+    /* La bannière prenait un tiers de l'écran */
+    .banniere {
+        position: static;
+    }
+
+    .cadre-camera {
+        --hauteur-camera: 84svh;
+    }
+
+    .seance-active .banniere,
+    .seance-active .entete-page,
+    .seance-active .barre-onglets,
+    .seance-active .suite-flow,
+    .seance-active .pied-page,
+    .seance-active .astuces-posture,
+    .seance-active .reglages-lecteur,
+    .seance-active .ligne-vue,
+    .seance-active .panneau-camera:not(:has(.cadre-camera.allumee)) {
+        display: none;
+    }
+
+    .seance-active .page {
+        padding: 8px max(12px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px, env(safe-area-inset-left));
+    }
+
+    .seance-active .espace-pratique {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    /* Le personnage à gauche, les textes et les boutons à droite */
+    .seance-active .espace-pratique .lecteur {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        align-content: center;
+        column-gap: 16px;
+        min-height: calc(100svh - 20px);
+        padding: 8px 14px;
+        --taille-scene: min(230px, calc(100svh - 90px));
+    }
+
+    .seance-active .espace-pratique #contenu-etape:not([hidden]) {
+        display: contents;
+    }
+
+    .seance-active .espace-pratique .lecteur > *,
+    .seance-active .espace-pratique #contenu-etape > * {
+        grid-column: 2;
+    }
+
+    .seance-active .espace-pratique #contenu-etape > .zone-scene {
+        grid-row: 1 / span 8;
+        grid-column: 1;
+        align-self: center;
+    }
+
+    .seance-active .espace-pratique .lecteur > .apercu-suivant {
+        z-index: 3;
+        grid-column: auto; /* sinon le coin serait celui de la colonne de droite */
+        right: auto;
+        left: 8px;
+    }
+
+    .seance-active .espace-pratique .lecteur .commandes {
+        position: static;
+        display: flex;
+        flex-flow: column nowrap;
+        align-items: stretch;
+        margin: 6px 0 0;
+        padding: 4px;
+        box-shadow: none;
+    }
+
+    .seance-active .grande-respiration,
+    .seance-active .nom-posture,
+    .seance-active .sanskrit-posture,
+    .seance-active .espace-pratique #compteur {
+        margin-block: 2px;
+    }
+
+    .seance-active .risque-posture {
+        margin: 2px 0;
+        font-size: 0.75rem;
+    }
+
+    /* Avec la caméra : la vidéo remplace le personnage */
+    .seance-active .espace-pratique:has(.cadre-camera.allumee) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+
+    .seance-active .espace-pratique:has(.cadre-camera.allumee) .lecteur {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .seance-active .espace-pratique:has(.cadre-camera.allumee) .lecteur > *,
+    .seance-active .espace-pratique:has(.cadre-camera.allumee) #contenu-etape > * {
+        grid-column: 1;
+    }
+
+    .seance-active .espace-pratique:has(.cadre-camera.allumee) #contenu-etape > .zone-scene,
+    .seance-active .espace-pratique:has(.cadre-camera.allumee) .apercu-suivant {
+        display: none;
+    }
+
+    .seance-active .panneau-camera .cadre-camera {
+        --hauteur-camera: 74svh;
+    }
+
+    /* Le check-up : la vidéo à gauche, la posture, le temps et les boutons à droite */
+    .seance-active #zone-circuit:not([hidden]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        align-content: center;
+        column-gap: 16px;
+        width: 100%;
+        max-width: none;
+        min-height: calc(100svh - 20px);
+        padding: 8px 14px;
+    }
+
+    .seance-active #zone-circuit > * {
+        grid-column: 2;
+        margin-block: 3px;
+    }
+
+    .seance-active #zone-circuit > .cadre-camera {
+        --hauteur-camera: 86svh;
+        grid-row: 1 / span 8;
+        grid-column: 1;
+        align-self: start;
+    }
+
+    .seance-active #zone-circuit .minuteur-circuit strong {
+        font-size: 1.8rem;
+        line-height: 1.1;
+    }
+
+    .seance-active #zone-circuit .posture-choisie {
+        padding: 6px 12px;
+    }
+
+    .seance-active #zone-circuit .boutons-circuit {
+        flex-wrap: nowrap;
+        gap: 6px;
+        margin: 0;
+    }
+
+    .seance-active #zone-circuit .boutons-circuit > * {
+        padding-inline: 14px;
+        white-space: nowrap;
+    }
+
+    .seance-active #zone-circuit .modele {
+        display: none;
+    }
+
+    .seance-active #zone-circuit .conseil.ok,
+    .seance-active #zone-circuit .conseil:not(.ok) ~ .conseil:not(.ok) {
+        display: none;
+    }
+
+    .seance-active #zone-circuit .commandes {
+        position: static;
+        padding: 4px;
+        box-shadow: none;
+    }
 }

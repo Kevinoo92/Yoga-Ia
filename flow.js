@@ -57,7 +57,7 @@ function creerLigneFlow(flow) {
     niveau.textContent = resume.niveau;
     const duree = document.createElement("span");
     duree.className = "badge clair";
-    duree.textContent = "⏱ " + formaterDuree(dureePratique(flow)) + " · " + flow.etapes.length + (flow.etapes.length === 1 ? " step" : " steps");
+    duree.textContent = "⏱\uFE0E " + formaterDuree(dureePratique(flow)) + " · " + flow.etapes.length + (flow.etapes.length === 1 ? " step" : " steps");
     // Le style (version 21) : Vinyasa (enchaîné) ou Hatha (tenues longues).
     const style = STYLES_FLOW[styleFlow(flow)];
     const badgeStyle = document.createElement("span");
@@ -94,7 +94,7 @@ function creerLigneFlow(flow) {
     const jouer = document.createElement("a");
     jouer.className = "bouton-principal";
     jouer.href = "seance.html?flow=" + encodeURIComponent(flow.id);
-    jouer.textContent = "▶ Play";
+    jouer.textContent = "▶\uFE0E Play";
     jouer.setAttribute("aria-label", "Play " + flow.titre);
     boutons.append(jouer);
 

@@ -98,9 +98,20 @@ function contexte() {
     const Classe = window.AudioContext || window.webkitAudioContext;
     if (!Classe) return null; // très vieux navigateur : pas de son, pas d'erreur
     if (!contexteAudio) contexteAudio = new Classe();
-    if (contexteAudio.state === "suspended") contexteAudio.resume();
+    // Version 39 : après un appel ou l'écran verrouillé, l'iPhone dit « interrupted »
+    // (et non « suspended ») : la cloche et la musique ne revenaient pas.
+    if (doitReprendreSon(contexteAudio.state)) contexteAudio.resume().catch(() => { /* au prochain clic */ });
     return contexteAudio;
 }
+
+function doitReprendreSon(etat) {
+    return etat !== "running" && etat !== "closed";
+}
+
+// De retour dans l'appli : on relance le son s'il avait été coupé.
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && contexteAudio) contexte();
+});
 
 // Une cloche : deux ondes douces (une note et son harmonique) qui s'éteignent lentement.
 function jouerCloche(volume = 0.12) {

@@ -2444,6 +2444,27 @@ async function testsAppli() {
     }
 }
 
+// --- Version 39 : le test sur iPhone ---
+verifier("Phone held upright: the camera frame takes the shape of the picture (480 × 640)",
+    ratioCamera(480, 640) === 0.75 && ratioCamera(640, 480) === 4 / 3);
+verifier("The camera frame keeps its usual shape when the size is unknown, and never gets extreme",
+    ratioCamera(0, 0) === 4 / 3 && ratioCamera(undefined, 480) === 4 / 3 &&
+    ratioCamera(100, 1000) === 9 / 16 && ratioCamera(1000, 100) === 16 / 9);
+verifier("After a call or a locked screen (“interrupted” on iPhone), the sounds start again",
+    doitReprendreSon("interrupted") && doitReprendreSon("suspended") && !doitReprendreSon("running") && !doitReprendreSon("closed"));
+{
+    // Un iPhone avant iOS 17 n'a pas « popover » : la liste du téléphone, à nos couleurs.
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "popover");
+    if (original && original.configurable) {
+        delete HTMLElement.prototype.popover;
+        const select = document.createElement("select");
+        const resultat = ameliorerListe(select);
+        Object.defineProperty(HTMLElement.prototype, "popover", original);
+        verifier("Older iPhone without popover: the phone's own list, in our colours",
+            resultat === null && select.classList.contains("liste-de-secours"));
+    }
+}
+
 testsAsynchrones().catch((erreur) => {
     verifier("The online tests ran without crashing (" + erreur.message + ")", false);
 }).finally(() => {

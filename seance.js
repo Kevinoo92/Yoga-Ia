@@ -427,8 +427,10 @@ function entrerEnPratique(oui) {
     guideRespiration.classList.toggle("respire", oui);
     const avant = document.body.classList.contains("seance-active");
     document.body.classList.toggle("seance-active", oui);
-    if (oui && !avant && window.matchMedia("(max-width: 700px)").matches) {
-        document.querySelector(".lecteur").scrollIntoView({ block: "start" });
+    // Version 39 : tout en haut de la page (et non du lecteur), sinon « Next » passait sous
+    // l'encoche de l'iPhone. Pareil quand le téléphone est couché.
+    if (oui && !avant && window.matchMedia("(max-width: 700px), (max-height: 500px) and (pointer: coarse)").matches) {
+        window.scrollTo({ top: 0, behavior: "instant" });
     }
 }
 

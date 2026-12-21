@@ -53,11 +53,11 @@ function afficherSeanceConseillee(seances = []) {
     const minutes = Math.max(1, Math.round(dureePratique(seance) / 60));
     const titre = creerBalise("h2", "", "Today's session");
     const nom = creerBalise("p", "nom-today", seance.titre + (unSeul && proposition.tours > 1 ? " × " + proposition.tours : ""));
-    const details = creerBalise("p", "compteur", "⏱ " + minutes + " min · " + resumeFlow(seance).niveau);
+    const details = creerBalise("p", "compteur", "⏱\uFE0E " + minutes + " min · " + resumeFlow(seance).niveau);
     const raison = creerBalise("p", "", proposition.raison);
     const adresse = unSeul ? "seance.html?flow=" + encodeURIComponent(proposition.flow.id) + "&tours=" + proposition.tours
         : "seance.html?flow=" + encodeURIComponent(seance.id) + "&tours=1";
-    const bouton = creerLienBouton("▶ Start", adresse);
+    const bouton = creerLienBouton("▶\uFE0E Start", adresse);
     const autres = creerLienBouton("Other flows", "flow.html", "lien-bouton");
     const actions = creerBalise("div", "actions-today");
     actions.append(bouton, autres);
@@ -86,7 +86,7 @@ function afficherPostureDuJour() {
     const voir = creerBalise("button", "bouton-secondaire", "Learn more");
     voir.type = "button";
     voir.addEventListener("click", () => ouvrirFiche(posture.id));
-    const pratiquer = creerLienBouton("▶ Practise it", "seance.html?posture=" + encodeURIComponent(posture.id));
+    const pratiquer = creerLienBouton("▶\uFE0E Practise it", "seance.html?posture=" + encodeURIComponent(posture.id));
     const actions = creerBalise("div", "actions-today");
     actions.append(pratiquer, voir);
     zone.replaceChildren(titre, dessin, nom, sanskrit, conseil, actions);
@@ -135,7 +135,7 @@ function afficherProgrammes() {
             const minutes = seance ? Math.max(1, Math.round(dureePratique(seance) / 60)) : null;
             const suite = creerBalise("p", "", "Day " + (etat.prochain + 1) + ": " + jour.texte);
             const detail = creerBalise("p", "compteur", nomSeanceDuJour(jour, FLOWS_DE_BASE) + (minutes ? " · " + minutes + " min" : ""));
-            const bouton = creerLienBouton(suivi ? "▶ Continue" : "▶ Start day 1", adresseJourProgramme(programme, etat.prochain));
+            const bouton = creerLienBouton(suivi ? "▶\uFE0E Continue" : "▶\uFE0E Start day 1", adresseJourProgramme(programme, etat.prochain));
             bouton.addEventListener("click", () => {
                 donnees.actif = programme.id;
                 ecrireStockage(cleUtilisateur(CLE_PROGRAMMES), donnees);
@@ -177,7 +177,7 @@ function afficherReprise() {
     lien.href = adresseReprise(sauvegarde);
     const titre = document.createElement("span");
     titre.className = "titre-reprise";
-    titre.textContent = "▶ Continue " + sauvegarde.titre;
+    titre.textContent = "▶\uFE0E Continue " + sauvegarde.titre;
     const detail = document.createElement("span");
     detail.className = "detail-reprise";
     detail.textContent = "Step " + (sauvegarde.index + 1) + " of " + sauvegarde.total + " · pick up where you left off";

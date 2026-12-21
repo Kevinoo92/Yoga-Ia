@@ -254,7 +254,7 @@ async function afficherDashboard() {
         const bouton = document.createElement("a");
         bouton.className = "bouton-principal grand-bouton";
         bouton.href = "seance.html?flow=morning-wake-up";
-        bouton.textContent = "▶ Start your first practice";
+        bouton.textContent = "▶\uFE0E Start your first practice";
         zone.replaceChildren(titre, texte, choix, bouton);
         zone.hidden = false;
     }

@@ -112,7 +112,7 @@ function terminer() {
     }
     const actions = creerBalise("div", "actions-quiz");
     if (premier) {
-        const lancer = creerBalise("a", "bouton-principal", "▶ Start day 1");
+        const lancer = creerBalise("a", "bouton-principal", "▶\uFE0E Start day 1");
         lancer.href = adresseJourProgramme(plan, 0);
         actions.append(lancer);
     }

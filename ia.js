@@ -208,6 +208,12 @@ function construirePanneauIAInvite(panneau) {
     bouton.addEventListener("click", () => ouvrirConnexion("inscription"));
     const note = document.createElement("p");
     note.className = "compteur";
-    note.textContent = "Already have one? Log in at the top right.";
+    // Version 39 : un vrai bouton (« en haut à droite » est caché derrière cette fenêtre).
+    const connexion = document.createElement("button");
+    connexion.type = "button";
+    connexion.className = "lien-bouton";
+    connexion.textContent = "Log in";
+    connexion.addEventListener("click", () => ouvrirConnexion("connexion"));
+    note.append("Already have one? ", connexion);
     panneau.replaceChildren(texte, exemples, bouton, note);
 }

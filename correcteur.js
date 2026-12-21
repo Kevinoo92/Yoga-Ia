@@ -48,6 +48,9 @@ async function chargerDetecteur() {
 function eteindreVideo(video) {
     if (video.srcObject) video.srcObject.getTracks().forEach((piste) => piste.stop());
     video.srcObject = null;
+    // Le cadre éteint reprend sa forme habituelle (version 39).
+    const cadre = video.closest(".cadre-camera");
+    if (cadre) cadre.style.removeProperty("--ratio-camera");
 }
 
 // Une erreur de caméra en phrase simple (version 30) : avant, on lisait « Permission denied ».
@@ -73,8 +76,18 @@ async function allumerCamera(video, calque) {
     });
     video.srcObject = flux;
     await video.play();
-    calque.width = video.videoWidth;
-    calque.height = video.videoHeight;
+    ajusterCadre(video, calque);
+}
+
+// Version 39 : le calque du squelette et le cadre prennent la forme de l'image. Un iPhone
+// tenu droit filme en hauteur (480 × 640), et l'image tourne avec le téléphone.
+function ajusterCadre(video, calque) {
+    const { videoWidth: largeur, videoHeight: hauteur } = video;
+    if (!largeur || !hauteur) return;
+    if (calque.width !== largeur) calque.width = largeur;
+    if (calque.height !== hauteur) calque.height = hauteur;
+    const cadre = calque.closest(".cadre-camera");
+    if (cadre) cadre.style.setProperty("--ratio-camera", ratioCamera(largeur, hauteur));
 }
 
 // Les couleurs du squelette viennent des variables CSS (style.css), comme le reste de l'appli.
@@ -261,6 +274,16 @@ export async function demarrerCorrection({ video, calque, obtenirPosture, surRes
     const reglagesPour = creerCacheReglages();
     const quandOnQuitte = () => enregistreur && enregistreur.terminer();
     window.addEventListener("pagehide", quandOnQuitte);
+    // Version 39 : le téléphone tourné pendant la vérification, et le retour après un appel
+    // ou un passage par une autre appli (l'iPhone met alors la vidéo en pause).
+    const quandLaTailleChange = () => ajusterCadre(video, calque);
+    const quandOnRevient = () => {
+        if (!arrete && document.visibilityState === "visible" && video.srcObject && video.paused) {
+            video.play().catch(() => { /* la personne peut rallumer la caméra elle-même */ });
+        }
+    };
+    video.addEventListener("resize", quandLaTailleChange);
+    document.addEventListener("visibilitychange", quandOnRevient);
 
     function analyserImage() {
         if (arrete) return;
@@ -306,6 +329,8 @@ export async function demarrerCorrection({ video, calque, obtenirPosture, surRes
             arrete = true;
             quandOnQuitte();
             window.removeEventListener("pagehide", quandOnQuitte);
+            video.removeEventListener("resize", quandLaTailleChange);
+            document.removeEventListener("visibilitychange", quandOnRevient);
             cadrage.retirer();
             eteindreVideo(video);
             contexte.clearRect(0, 0, calque.width, calque.height);

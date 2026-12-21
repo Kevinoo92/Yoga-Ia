@@ -492,3 +492,16 @@ Avant : migration 012 lancée et `conseil-alignement-ia` redéployée dans Supab
 - [ ] Au clavier, la première touche Tab montre « Skip to content ».
 - [ ] VoiceOver (iPhone) ou TalkBack (Android) : Today, une séance et Align sont compréhensibles.
 - [ ] Après la migration 013 : la requête en haut de `013_erreurs.sql` montre les erreurs reçues.
+
+## Sur un vrai iPhone (version 39)
+
+- [ ] Align, téléphone droit : tout le corps se voit dans le cadre, de la tête aux pieds, quand il passe au vert.
+- [ ] Tourner le téléphone pendant la vérification : le cadre et le squelette suivent.
+- [ ] Practice : la consigne, le nom et le temps restant se voient au-dessus de Pause ; pareil téléphone couché.
+- [ ] Practice avec la caméra : la vidéo est en haut, avec son cadre de couleur.
+- [ ] ▶ ⏮ ⏭ sont des dessins à nos couleurs, pas des carrés bleus.
+- [ ] La voix parle dès « Start » ; essayer aussi avec le bouton silencieux.
+- [ ] Verrouiller puis rouvrir le téléphone pendant Savasana : la musique revient.
+- [ ] L'écran reste allumé pendant une tenue longue, dans Safari puis depuis l'icône de l'écran d'accueil.
+- [ ] Depuis l'icône : rien ne passe sous l'encoche ; la caméra s'allume ; les rappels s'activent.
+- [ ] New flow : le clavier ouvert ne cache pas le champ ; « Save flow » reste visible en bas.

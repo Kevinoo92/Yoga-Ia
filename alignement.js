@@ -421,3 +421,10 @@ function posturePourAlignement(id) {
     const posture = trouverPosture(id);
     return posture && posture.alignement ? posture : posturesCorrigeables()[0];
 }
+
+// Version 39 : la forme du cadre de la caméra (largeur / hauteur), bornée pour qu'une image
+// très étirée ne casse pas la page. 4 / 3 si la taille est inconnue.
+function ratioCamera(largeur, hauteur) {
+    if (!(largeur > 0) || !(hauteur > 0)) return 4 / 3;
+    return Math.min(16 / 9, Math.max(9 / 16, largeur / hauteur));
+}
