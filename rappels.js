@@ -380,7 +380,7 @@ async function afficherCarteRappels(carte, seances) {
         try {
             resultat = await action();
         } catch (erreur) {
-            resultat = { ok: false, erreur: "Something went wrong: " + erreur.message };
+            resultat = { ok: false, erreur: traduireErreur(erreur) };
         }
         bouton.disabled = false;
         message.className = "message-connexion " + (resultat.ok ? "info" : "erreur");
@@ -461,7 +461,7 @@ async function proposerRappelApresSeance(apres) {
         try {
             resultat = await activerRappels(completerPreferences({ heure: "auto" }));
         } catch (erreur) {
-            resultat = { ok: false, erreur: "Something went wrong: " + erreur.message };
+            resultat = { ok: false, erreur: traduireErreur(erreur) };
         }
         texte.textContent = resultat.ok ? "Done! See you tomorrow on the mat. 🌿" : resultat.erreur;
         detail.textContent = resultat.ok ? "You can change or turn off reminders on your Progress page." : "";

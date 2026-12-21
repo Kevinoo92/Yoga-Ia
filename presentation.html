@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>YogaVela: yoga at home, with alignment tips from your camera</title>
+    <meta name="description" content="Guided yoga flows, over 240 illustrated poses and live alignment tips from your camera. The video never leaves your device.">
+    <!-- L'aperçu quand on partage le lien (WhatsApp, Instagram…) ; l'adresse suit celle du site (scripts/construire.js) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="YogaVela">
+    <meta property="og:title" content="YogaVela: yoga at home, with alignment tips from your camera">
+    <meta property="og:description" content="Guided yoga flows, over 240 illustrated poses and live alignment tips from your camera. The video never leaves your device.">
+    <meta property="og:image" content="https://yoga-ia-yvkl.netlify.app/partage.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <script src="redirection.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <!-- L'appli installable sur l'écran d'accueil (PWA) -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="theme-color" content="#f3f7f8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#10201f" media="(prefers-color-scheme: dark)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="YogaVela">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+
+<body class="corps-bienvenue">
+    <!-- La page publique (version 38) : ce que voit une personne qui ne connaît pas encore
+         YogaVela, à l'adresse du site. redirection.js envoie les autres sur Today. -->
+    <main class="page page-presentation">
+        <section class="heros-presentation">
+            <div>
+                <h1>Yoga at home, with a coach that sees your pose</h1>
+                <p class="accroche">Guided flows, over 240 illustrated poses, and live alignment tips from your phone's camera. The video never leaves your device.</p>
+                <div class="boutons-presentation">
+                    <a class="bouton-principal" href="bienvenue.html">Start for free</a>
+                    <a class="bouton-secondaire" href="index.html">Browse the poses</a>
+                </div>
+                <p class="compteur">No account needed to start. No card.</p>
+            </div>
+            <div id="dessin-presentation" class="dessin-presentation" aria-hidden="true"></div>
+        </section>
+
+        <section aria-labelledby="titre-fonctions">
+            <h2 id="titre-fonctions">What you can do</h2>
+            <div class="grille-presentation">
+                <article class="carte-texte">
+                    <h3>Follow a guided flow</h3>
+                    <p>From a few minutes to a full session, Vinyasa or Hatha. A voice guides you, breath by breath.</p>
+                </article>
+                <article class="carte-texte">
+                    <h3>Learn each pose</h3>
+                    <p>Drawings, tips, benefits, precautions, and easier or harder variations for your level.</p>
+                </article>
+                <article class="carte-texte">
+                    <h3>Create your own flows</h3>
+                    <p>Pick your poses, or describe what you need and let the AI suggest a flow you can edit.</p>
+                </article>
+                <article class="carte-texte">
+                    <h3>See your progress</h3>
+                    <p>Your streak, your practice calendar, and how your alignment improves, pose by pose.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="carte-texte" aria-labelledby="titre-camera">
+            <h2 id="titre-camera">Your phone checks your alignment</h2>
+            <p>Place your phone, get into the pose, and hear a short tip when something needs adjusting: “bend your front knee more”.</p>
+            <div data-guide-camera></div>
+            <p><strong>Private by design:</strong> the pose is detected on your phone. No image or video is ever sent or saved.</p>
+        </section>
+
+        <section aria-labelledby="titre-prix">
+            <h2 id="titre-prix">Free to practise</h2>
+            <div class="grille-presentation">
+                <article class="carte-texte">
+                    <h3>Free</h3>
+                    <p>Every pose, every guided flow, your own flows and your progress.</p>
+                    <p>With a free account: 20 credits to try the camera coach and the AI.</p>
+                </article>
+                <article class="carte-texte">
+                    <h3>Premium</h3>
+                    <p>The camera coach and the AI without counting credits, within fair use.</p>
+                    <p><strong data-prix="premium-annuel"></strong>, or <strong data-prix="premium-mensuel"></strong>. Cancel anytime.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="carte-texte fin-presentation">
+            <h2>Ready for a first breath?</h2>
+            <a class="bouton-principal" href="bienvenue.html">Start for free</a>
+            <p><a href="help.html">Questions? Read the help page</a></p>
+        </section>
+    </main>
+
+    <!-- Le suivi des erreurs (version 38), en premier pour tout voir -->
+    <script src="erreurs.js"></script>
+    <script src="donnees.js"></script>
+    <script src="avatar.js"></script>
+    <!-- Supabase (les comptes et la base en ligne), version exacte, avec son empreinte
+         « integrity » : le navigateur refuse le fichier s'il a été modifié -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"
+        integrity="sha384-8ljL080xacUYrqBXUJRcP68fd1dVCh9qK/xi9QMzxUgOVNycXp0s6mBZAjBMp9W0"
+        crossorigin="anonymous"></script>
+    <script src="config.js"></script>
+    <script src="hors-ligne-regles.js"></script>
+    <script src="profils.js"></script>
+    <!-- Le logo et les décorations (version 27) -->
+    <script src="decor.js"></script>
+    <script src="entete.js"></script>
+    <!-- Les crédits et Premium (version 22) -->
+    <script src="credits.js"></script>
+    <!-- Les listes déroulantes à nos couleurs (version 22) -->
+    <script src="listes.js"></script>
+    <script src="flows.js"></script>
+    <!-- Le mode hors-ligne et le numéro de version -->
+    <script src="version.js"></script>
+    <script src="hors-ligne.js"></script>
+    <script src="guide-camera.js"></script>
+    <script src="presentation.js"></script>
+</body>
+
+</html>

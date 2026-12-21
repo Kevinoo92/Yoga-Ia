@@ -146,7 +146,7 @@ function construirePanneauIA(panneau, remplirBrouillon) {
         try {
             resultat = await demanderFlowIA({ demande: zone.value, niveau: niveau.select.value, minutes: duree.select.value });
         } catch (erreur) {
-            resultat = { ok: false, erreur: "Something went wrong: " + erreur.message };
+            resultat = { ok: false, erreur: traduireErreur(erreur) };
         }
         clearInterval(compteur);
         bouton.disabled = false;

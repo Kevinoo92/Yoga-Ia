@@ -30,7 +30,8 @@
 
 <body class="corps-bienvenue">
     <!-- Le questionnaire du premier lancement (version 21), sur sa propre page :
-         une question à la fois. Today ne l'ouvre qu'une fois, et il ne se refait
+         trois pages
+         de bienvenue (version 38), puis une question à la fois. Today ne l'ouvre qu'une fois, et il ne se refait
          pas ensuite. Tout reste dans ce navigateur. -->
     <main class="page page-bienvenue">
         <header class="entete-page">
@@ -43,6 +44,8 @@
         <section id="questionnaire" class="carte-dashboard questionnaire" aria-live="polite"></section>
     </main>
 
+    <!-- Le suivi des erreurs (version 38), en premier pour tout voir -->
+    <script src="erreurs.js"></script>
     <script src="donnees.js"></script>
     <script src="avatar.js"></script>
     <!-- Supabase (les comptes et la base en ligne), version exacte, avec son empreinte
@@ -58,6 +61,7 @@
     <script src="entete.js"></script>
     <script src="flows.js"></script>
     <script src="accueil-regles.js"></script>
+    <script src="guide-camera.js"></script>
     <script src="bienvenue.js"></script>
     <!-- Le mode hors-ligne et le numéro de version -->
     <script src="version.js"></script>

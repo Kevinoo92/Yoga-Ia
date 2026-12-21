@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>YogaVela: help</title>
+    <meta name="description" content="How to place your phone, fix the camera, install YogaVela, and other common questions.">
+    <!-- L'aperçu quand on partage le lien (WhatsApp, Instagram…) ; l'adresse suit celle du site (scripts/construire.js) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="YogaVela">
+    <meta property="og:title" content="YogaVela: help">
+    <meta property="og:description" content="How to place your phone, fix the camera, install YogaVela, and other common questions.">
+    <meta property="og:image" content="https://yoga-ia-yvkl.netlify.app/partage.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="style.css">
+    <!-- L'appli installable sur l'écran d'accueil (PWA) -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="theme-color" content="#f3f7f8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#10201f" media="(prefers-color-scheme: dark)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="YogaVela">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+
+<body>
+    <!-- L'aide (version 38). Chaque question a un id : help.html#camera l'ouvre directement. -->
+    <main class="page page-texte page-aide">
+        <header class="entete-page">
+            <div class="textes-entete">
+                <h1>Help</h1>
+                <p class="accroche">Short answers to common questions.</p>
+            </div>
+        </header>
+
+        <section class="carte-texte">
+            <h2>Getting started</h2>
+            <details id="compte">
+                <summary>Do I need an account?</summary>
+                <p>No. You can browse the poses, follow the guided flows and create your own without one: everything then stays on this device. A free account keeps your flows and sessions on all your devices, and gives you 20 credits to try the camera coach and the AI.</p>
+            </details>
+            <details id="debuter">
+                <summary>I'm new to yoga. Where do I start?</summary>
+                <p>Open <a href="accueil.html">Today</a>: it suggests a session for your level and a gentle plan for your first two weeks. Poses marked “⚠️ Expert” or “⚠️ High risk” are never suggested to you.</p>
+            </details>
+            <details id="installer">
+                <summary>How do I put YogaVela on my home screen?</summary>
+                <p><strong>iPhone:</strong> open YogaVela in Safari, tap the Share button, then “Add to Home Screen”.</p><p><strong>Android:</strong> open it in Chrome, tap the ⋮ menu, then “Add to Home screen” or “Install app”.</p>
+            </details>
+            <details id="hors-ligne">
+                <summary>Does it work without internet?</summary>
+                <p>Yes, once you have opened it with internet. Poses and guided flows work offline, and your sessions sync when you are back online. Creating a flow with AI and AI feedback need internet.</p>
+            </details>
+        </section>
+
+        <section class="carte-texte">
+            <h2>The camera coach</h2>
+            <details id="camera">
+                <summary>How do I place my phone?</summary>
+                <div data-guide-camera></div><p>The frame around the video turns green when your whole body is in view.</p>
+            </details>
+            <details id="camera-refusee">
+                <summary>The camera doesn't turn on</summary>
+                <ul><li>Allow the camera when your browser asks. If you refused it before, tap the icon next to the address and allow the camera for YogaVela, then reload the page.</li><li>On iPhone, also check Settings → Apps → Safari → Camera.</li><li>Close other apps that use the camera, such as a video call.</li><li>The first time, you need internet to load the pose detector.</li></ul>
+            </details>
+            <details id="camera-precision">
+                <summary>The tips don't match what I'm doing</summary>
+                <ul><li>Check that nothing hides your feet, hands or hips.</li><li>Wear clothes that show the shape of your legs and arms.</li><li>Add light in front of you, and turn the way the app asks (side or front).</li></ul><p>The camera gives a helpful estimate, not a perfect measure. If a tip hurts, trust your body.</p>
+            </details>
+            <details id="video">
+                <summary>Who can see my video?</summary>
+                <p>Nobody. The pose is detected on your device, and no image or video is sent or saved. If you ask for AI feedback, only joint angles (numbers) are sent. See <a href="privacy.html">Privacy</a>.</p>
+            </details>
+        </section>
+
+        <section class="carte-texte">
+            <h2>Practising</h2>
+            <details id="voix">
+                <summary>I can't hear the voice</summary>
+                <ul><li>Turn up the volume, and check the silent switch on iPhone.</li><li>In Practice, check that the voice option is on.</li><li>You can choose another voice in “Session settings”.</li></ul>
+            </details>
+            <details id="rythme">
+                <summary>Can I slow down a flow?</summary>
+                <p>Yes. In <a href="seance.html">Practice</a>, open “Session settings”: you can choose the breathing pace and how long poses are held.</p>
+            </details>
+            <details id="douleur">
+                <summary>Something hurts. What should I do?</summary>
+                <p>Stop, and rest in <a href="index.html?posture=balasana">Child's Pose</a> or lying down. Yoga should never hurt. YogaVela doesn't replace a doctor or a teacher: ask one before you practise if you are injured, pregnant or have a medical condition.</p>
+            </details>
+        </section>
+
+        <section class="carte-texte">
+            <h2>Credits, Premium and account</h2>
+            <details id="credits">
+                <summary>What are credits for?</summary>
+                <p>A camera session costs 3 credits, an Alignment Check-up 5 (AI summary included), AI feedback 3 and an AI flow 2. Everything else is free. Premium covers all of them, within fair use.</p>
+            </details>
+            <details id="remboursement">
+                <summary>How do I cancel or get a refund?</summary>
+                <p>You can cancel Premium at any time, and ask for a refund within 14 days. The steps are in <a href="terms.html#refunds">Terms and refunds</a>.</p>
+            </details>
+            <details id="mot-de-passe">
+                <summary>I didn't receive the email</summary>
+                <p>Wait a few minutes and look in your spam folder. Then try again from “Log in” → “Forgot password?”. If you signed up with Google, use “Continue with Google”: there is no password.</p>
+            </details>
+            <details id="supprimer">
+                <summary>How do I download or delete my data?</summary>
+                <p>Log in, open the account menu (your initial, at the top), then “Export my data” or “Delete my account”.</p>
+            </details>
+        </section>
+
+        <section class="carte-texte">
+            <h2>Still stuck?</h2>
+            <p>Write to us and tell us what you were doing. The email already contains the app version, which helps us find the problem.</p>
+            <a id="lien-contact-aide" class="bouton-principal" href="mailto:Karmaandco@gmail.com">Contact us</a>
+        </section>
+    </main>
+
+    <!-- Le suivi des erreurs (version 38), en premier pour tout voir -->
+    <script src="erreurs.js"></script>
+    <script src="donnees.js"></script>
+    <script src="avatar.js"></script>
+    <!-- Supabase (les comptes et la base en ligne), version exacte, avec son empreinte
+         « integrity » : le navigateur refuse le fichier s'il a été modifié -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"
+        integrity="sha384-8ljL080xacUYrqBXUJRcP68fd1dVCh9qK/xi9QMzxUgOVNycXp0s6mBZAjBMp9W0"
+        crossorigin="anonymous"></script>
+    <script src="config.js"></script>
+    <script src="hors-ligne-regles.js"></script>
+    <script src="profils.js"></script>
+    <!-- Le logo et les décorations (version 27) -->
+    <script src="decor.js"></script>
+    <script src="entete.js"></script>
+    <!-- Les crédits et Premium (version 22) -->
+    <script src="credits.js"></script>
+    <!-- Les listes déroulantes à nos couleurs (version 22) -->
+    <script src="listes.js"></script>
+    <script src="flows.js"></script>
+    <!-- Le mode hors-ligne et le numéro de version -->
+    <script src="version.js"></script>
+    <script src="hors-ligne.js"></script>
+    <script src="guide-camera.js"></script>
+    <script src="aide.js"></script>
+</body>
+
+</html>

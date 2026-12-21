@@ -287,7 +287,7 @@ function couche(parent, formes, details = []) {
 }
 
 function dessinerAvatar(avatar, genre = genreActuel(), coupe) {
-    const svg = creerForme("svg", { viewBox: "0 0 100 100", class: "avatar" });
+    const svg = creerForme("svg", { viewBox: "0 0 100 100", class: "avatar", "aria-hidden": "true" });
     remplirAvatar(svg, avatar, genre, coupe);
     return svg;
 }
@@ -497,6 +497,8 @@ function dessinerTete(P, haut, sens, deFace, genre, R, coupe) {
     const point = (angle, rayon) => plusP(centre, plusP(foisP(haut, Math.cos(angle * degre) * rayon), foisP(cote, Math.sin(angle * degre) * rayon)));
     const formes = [];
     const elastiques = [];
+    // Version 38 : allongé, les cheveux se posent au sol (y = 95) au lieu de passer dessous.
+    const auSol = ([x, y], rayon) => [x, Math.min(y, 94.8 - rayon)];
 
     // 1. Les cheveux derrière la tête (dessinés avant le visage)
     if (coupe === "longs") {
@@ -512,10 +514,10 @@ function dessinerTete(P, haut, sens, deFace, genre, R, coupe) {
             const direction = unitaire(plusP(foisP(haut, -1), foisP(cote, -0.3)));
             const depart = point(-100, R * 0.62);
             const bas = plusP(depart, foisP(direction, 10.5));
-            formes.push([cheminSegment(depart, bas, R * 0.72, 1.5), "cheveux"]);
+            formes.push([cheminSegment(auSol(depart, R * 0.72), auSol(bas, 1.5), R * 0.72, 1.5), "cheveux"]);
             // une mèche un peu plus en arrière, pour le volume
             const depart2 = point(-125, R * 0.75);
-            formes.push([cheminSegment(depart2, plusP(depart2, plusP(foisP(direction, 8.5), foisP(cote, -0.6))), 1.9, 1.1), "cheveux"]);
+            formes.push([cheminSegment(auSol(depart2, 1.9), auSol(plusP(depart2, plusP(foisP(direction, 8.5), foisP(cote, -0.6))), 1.1), 1.9, 1.1), "cheveux"]);
         }
     } else if (coupe === "queue") {
         if (deFace) {
@@ -820,4 +822,27 @@ function dessinerAvatarDynamique(posture) {
 // Dessine n'importe quelle posture : fixe ou dynamique, dans sa vue par défaut.
 function dessinerPosture(posture, vue = vueParDefaut(posture)) {
     return posture.dynamique ? dessinerAvatarDynamique(posture) : dessinerAvatar(avatarSelonVue(posture, vue));
+}
+
+// --- Dessiner seulement ce qui se voit (version 38, pour les téléphones lents) ---
+// Dans les longues listes (la bibliothèque, les flows), on pose d'abord un cadre vide de la
+// bonne taille ; le personnage est dessiné juste avant d'arriver à l'écran. Avant, la page
+// Flows dessinait d'un coup plus de 1 000 personnages, même cachés.
+let guetteurDessins = null;
+
+function dessinerPlusTard(posture, vue = vueParDefaut(posture)) {
+    if (typeof IntersectionObserver !== "function" || posture.dynamique) return dessinerPosture(posture, vue);
+    if (!guetteurDessins) {
+        guetteurDessins = new IntersectionObserver((vus) => {
+            for (const { isIntersecting, target } of vus) {
+                if (!isIntersecting) continue;
+                guetteurDessins.unobserve(target);
+                remplirAvatar(target, target.avatarADessiner);
+            }
+        }, { rootMargin: "400px", scrollMargin: "300px" }); // scrollMargin : les bandes qui défilent de côté
+    }
+    const svg = creerForme("svg", { viewBox: "0 0 100 100", class: "avatar", "aria-hidden": "true" });
+    svg.avatarADessiner = avatarSelonVue(posture, vue);
+    guetteurDessins.observe(svg);
+    return svg;
 }

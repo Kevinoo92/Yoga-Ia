@@ -480,3 +480,15 @@ Avant : migration 012 lancée et `conseil-alignement-ia` redéployée dans Supab
 - [ ] « Contact us » (bas de page et menu du compte) ouvre un email vers la bonne adresse
 - [ ] En ligne : une adresse au hasard (/abc) montre « Page not found »
 - [ ] Après l'ouverture du site au public : partager le lien dans WhatsApp montre l'image et le texte
+
+## Bienvenue, page publique, aide et erreurs (version 38)
+
+- [ ] Dans une fenêtre privée, l'adresse du site montre la page publique ; « Start for free » ouvre la bienvenue.
+- [ ] Les 3 pages de bienvenue défilent avec « Next » et « ‹ Back » ; « Skip intro » va aux questions.
+- [ ] Après le questionnaire, l'adresse du site ouvre directement Today.
+- [ ] Align → « 📱 How to place your phone » ouvre la bonne question de l'aide.
+- [ ] Installer le téléphone comme sur le dessin : le cadre passe au vert (le vrai test du guide).
+- [ ] Sur un vieux téléphone, Poses et Flows défilent sans attendre ; les personnages apparaissent à temps.
+- [ ] Au clavier, la première touche Tab montre « Skip to content ».
+- [ ] VoiceOver (iPhone) ou TalkBack (Android) : Today, une séance et Align sont compréhensibles.
+- [ ] Après la migration 013 : la requête en haut de `013_erreurs.sql` montre les erreurs reçues.

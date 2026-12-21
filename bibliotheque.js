@@ -162,7 +162,7 @@ function creerCarteCompacte(posture) {
     plus.className = "plus-ajout";
     plus.setAttribute("aria-hidden", "true");
     plus.textContent = "+";
-    image.append(dessinerPosture(posture), plus);
+    image.append(dessinerPlusTard(posture), plus);
     image.addEventListener("click", () => ajouterEtRevenir(posture));
 
     const nom = document.createElement("button");
@@ -212,7 +212,7 @@ function creerCarte(posture) {
         etiquettes.append(badge);
     }
 
-    carte.append(dessinerPosture(posture), titre, sanskrit, description, creerConseils(posture), etiquettes);
+    carte.append(dessinerPlusTard(posture), titre, sanskrit, description, creerConseils(posture), etiquettes);
 
     // Version 31 : une posture experte montre ses variantes plus faciles juste à côté.
     if (estExperte(posture)) {
@@ -343,6 +343,28 @@ function creerEtatVide() {
 // Les postures visibles en ce moment (gardées pour les flèches ‹ › de la fiche).
 let posturesVisibles = POSTURES_AFFICHEES;
 
+// Version 38 : les premières cartes tout de suite, les autres par petits paquets quand le
+// téléphone est libre. La page répond aussitôt, même sur un vieux téléphone.
+const PREMIERES_CARTES = 24;
+const CARTES_PAR_PAQUET = 30;
+let affichageEnCours = 0;
+
+function afficherCartes(postures) {
+    const numero = ++affichageEnCours; // un nouveau filtre arrête le remplissage précédent
+    if (postures.length === 0) {
+        grille.replaceChildren(creerEtatVide());
+        return;
+    }
+    grille.replaceChildren(...postures.slice(0, PREMIERES_CARTES).map(creerCarte));
+    const attendre = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 300 }) : (f) => setTimeout(f, 16);
+    function suite(debut) {
+        if (numero !== affichageEnCours || debut >= postures.length) return;
+        grille.append(...postures.slice(debut, debut + CARTES_PAR_PAQUET).map(creerCarte));
+        attendre(() => suite(debut + CARTES_PAR_PAQUET));
+    }
+    attendre(() => suite(PREMIERES_CARTES));
+}
+
 function afficherPostures() {
     const filtrees = POSTURES_AFFICHEES.filter(correspondAuxFiltres);
     let visibles = rechercherPostures(filtrees, champRecherche.value);
@@ -358,7 +380,7 @@ function afficherPostures() {
         }
     }
     posturesVisibles = visibles;
-    grille.replaceChildren(...(visibles.length > 0 ? visibles.map(creerCarte) : [creerEtatVide()]));
+    afficherCartes(visibles);
     compteur.textContent = (corrige ? "Showing results for “" + corrige + "” · " : "") +
         visibles.length + " of " + POSTURES_AFFICHEES.length + " poses";
     afficherBoutonFiltres();

@@ -1856,7 +1856,48 @@ verifier("Decor: the sky follows the hour",
     essai.remove();
 }
 
+// --- Version 38 : erreurs, page publique, dessins à la demande ---
+const noteErreurTest = preparerNoteErreur({
+    message: 'Oops "my secret flow" for kevin@example.com at https://site.app/seance.html?flow=abc id 123456789',
+    fichier: "https://site.app/seance.js?v=2", ligne: 12, chemin: "/seance.html", version: "2026-12-21-abc",
+    agent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile/15E148 Safari/604.1",
+});
+verifier("Error notes keep nothing personal: no email, no quoted text, no address details, no long numbers",
+    !/kevin|example|secret|flow=|12345/.test(noteErreurTest.message));
+verifier("Error notes say where it broke",
+    noteErreurTest.source === "seance.js:12" && noteErreurTest.page === "seance.html" && noteErreurTest.appareil === "iOS Safari");
+verifier("Network problems, refused cameras and browser extensions aren't reported",
+    preparerNoteErreur({ message: "Failed to fetch" }) === null && preparerNoteErreur({ message: "Script error." }) === null &&
+    preparerNoteErreur({ message: "NotAllowedError: no" }) === null && preparerNoteErreur({ message: "x", fichier: "chrome-extension://a/b.js" }) === null);
+verifier("An unexpected error never shows its technical text",
+    !/undefined/.test(traduireErreur(new TypeError("Cannot read properties of undefined"))) &&
+    traduireErreur(erreurClaire("Be back soon.")) === "Be back soon.");
+verifier("The public page sends people who know YogaVela to Today, and only them",
+    connaitDejaYogaVela(["iaYoga.quiz"]) && connaitDejaYogaVela(["sb-abc-auth-token"]) && !connaitDejaYogaVela([]) &&
+    !connaitDejaYogaVela(["iaYoga.sons"]));
+verifier("The phone guide shows a drawing and its tips",
+    creerGuideCamera().querySelectorAll("li").length === CONSEILS_CAMERA.length && creerDessinGuide().querySelector("svg .corps") !== null);
+verifier("A pose drawn later starts empty and knows what to draw",
+    dessinerPlusTard(trouverPosture("balasana")).avatarADessiner === trouverPosture("balasana").avatar);
+
+async function testsVersion38() {
+    const lire = async (nom) => (await fetch(nom)).text();
+    const [aide, publique, bienvenue, sql] = await Promise.all(["help.html", "presentation.html", "bienvenue.js", "supabase/migrations/013_erreurs.sql"].map(lire));
+    verifier("Welcome, public page and help announce the real number of free credits",
+        bienvenue.includes("CREDITS_OFFERTS = " + CREDITS_BIENVENUE + ";") && publique.includes(CREDITS_BIENVENUE + " credits") && aide.includes(CREDITS_BIENVENUE + " credits"));
+    verifier("The help page gives the real prices in credits",
+        aide.includes("costs " + COUTS_CREDITS.camera + " credits, an Alignment Check-up " + COUTS_CREDITS.circuit) &&
+        aide.includes("AI feedback " + COUTS_CREDITS["bilan-ia"] + " and an AI flow " + COUTS_CREDITS["flow-ia"]));
+    verifier("The error table can't be read or written directly by the app",
+        /enable row level security/.test(sql) && /revoke all on public\.erreurs_appli from public, anon, authenticated/.test(sql) && !/create policy/.test(sql));
+    const pages = ["accueil", "index", "flow", "seance", "camera", "circuit", "dashboard", "bienvenue", "presentation", "help", "privacy", "terms", "404"];
+    const textes = await Promise.all(pages.map((nom) => lire(nom + ".html")));
+    verifier("Every page watches for errors, before its other scripts",
+        textes.every((texte) => { const corps = texte.slice(texte.indexOf("<body")); return corps.indexOf("<script") === corps.indexOf('<script src="erreurs.js">'); }));
+}
+
 async function testsAsynchrones() {
+    await testsVersion38();
     const faux = creerFauxClient("utilisateur-1");
     definirClientPourTests(faux, { id: "utilisateur-1", email: "test@example.com", nom: "Test" });
 

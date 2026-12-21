@@ -27,6 +27,7 @@ const dejaRepondu = lireQuiz() !== null;
 if (dejaRepondu) window.location.replace("accueil.html");
 const reponses = {};
 let numero = 0;
+const CREDITS_OFFERTS = 20; // comme CREDITS_BIENVENUE (credits.js, pas chargé ici ; un test le vérifie)
 
 // « Skip for now » : retour à Today, sans rien imposer (et plus jamais redemandé).
 function quitter() {
@@ -93,7 +94,8 @@ function afficherQuestion() {
     zoneQuestionnaire.replaceChildren(...elements);
     // Le lecteur d'écran (et le clavier) passe à la nouvelle question.
     texte.tabIndex = -1;
-    if (numero > 0) texte.focus();
+    texte.focus({ preventScroll: true });
+    if (numero === 0) window.scrollTo(0, 0);
 }
 
 // La fin : on enregistre, on refait le plan, et on montre ce qui est prêt.
@@ -123,4 +125,61 @@ function terminer() {
     titre.focus();
 }
 
-if (!dejaRepondu) afficherQuestion();
+// --- Les trois pages de bienvenue (version 38), avant les questions ---
+
+function creerListeBienvenue(lignes) {
+    const liste = creerBalise("ul", "liste-bienvenue");
+    for (const [titre, texte] of lignes) {
+        const element = creerBalise("li");
+        element.append(creerBalise("strong", "", titre), creerBalise("span", "", texte));
+        liste.append(element);
+    }
+    return liste;
+}
+
+const PAGES_BIENVENUE = [
+    {
+        titre: "Yoga that fits your day",
+        contenu: () => {
+            const dessins = creerBalise("div", "dessins-bienvenue");
+            dessins.setAttribute("aria-hidden", "true");
+            dessins.append(...["vrksasana", "virabhadrasana-2", "padmasana"].map((id) => dessinerPosture(trouverPosture(id))));
+            return [dessins, creerListeBienvenue([
+                ["Follow", "Guided flows, with a voice and a calm pace."],
+                ["Learn", POSTURES.length + " poses, with tips and easier variations."],
+                ["Create", "Your own flows, or one suggested by the AI."],
+            ])];
+        },
+    },
+    {
+        titre: "Your phone can check your pose",
+        contenu: () => [creerGuideCamera()],
+    },
+    {
+        titre: "Private, free to practise",
+        contenu: () => [creerListeBienvenue([
+            ["Your video stays with you", "The camera works on your device. No image is ever sent or saved."],
+            ["Free", "All the poses and guided flows. A free account adds " + CREDITS_OFFERTS + " credits to try the camera coach and the AI."],
+            ["Listen to your body", "Stop if something hurts. If you are injured, pregnant or unwell, ask a doctor first."],
+        ])],
+    },
+];
+
+function afficherBienvenue(page) {
+    const { titre, contenu } = PAGES_BIENVENUE[page];
+    const derniere = page === PAGES_BIENVENUE.length - 1;
+    const haut = creerBalise("div", "haut-questionnaire");
+    haut.append(creerBalise("p", "compteur", "Welcome · " + (page + 1) + " of " + PAGES_BIENVENUE.length),
+        creerBouton("Skip intro", "lien-bouton", afficherQuestion));
+    const texte = creerBalise("h2", "question-quiz", titre);
+    const actions = creerBalise("div", "actions-quiz");
+    if (page > 0) actions.append(creerBouton("‹ Back", "lien-bouton", () => afficherBienvenue(page - 1)));
+    actions.append(creerBouton(derniere ? "Find my practice" : "Next", "bouton-principal",
+        () => (derniere ? afficherQuestion() : afficherBienvenue(page + 1))));
+    zoneQuestionnaire.replaceChildren(haut, texte, ...contenu(), actions);
+    window.scrollTo(0, 0);
+    texte.tabIndex = -1;
+    if (page > 0) texte.focus({ preventScroll: true });
+}
+
+if (!dejaRepondu) afficherBienvenue(0);

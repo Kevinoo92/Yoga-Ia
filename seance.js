@@ -543,7 +543,7 @@ async function terminerSeance() {
         // Le bon moment pour proposer les rappels de pratique (voir rappels.js).
         proposerRappelApresSeance(bilan.dernier).catch(() => { /* pas grave */ });
     } catch (erreur) {
-        bilan.message("Your session couldn't be saved: " + erreur.message);
+        bilan.message("Your session couldn't be saved. " + traduireErreur(erreur));
     }
 }
 

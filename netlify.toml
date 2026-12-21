@@ -49,10 +49,11 @@
   [headers.values]
     Cache-Control = "no-cache"
 
-# La page d'accueil (version 19) : l'adresse du site (« / ») affiche la page Today.
+# L'adresse du site (« / ») affiche la page publique (version 38). Une personne qui connaît
+# déjà YogaVela est envoyée sur Today par redirection.js ; l'appli installée ouvre Today.
 # status = 200 : l'adresse reste « / » (ce n'est pas une redirection visible).
 [[redirects]]
   from = "/"
-  to = "/accueil.html"
+  to = "/presentation.html"
   status = 200
   force = true

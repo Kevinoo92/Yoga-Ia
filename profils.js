@@ -136,6 +136,7 @@ function definirClientPourTests(client, profil) {
 // --- Les messages d'erreur de Supabase, en phrases simples ---
 
 function traduireErreur(erreur) {
+    if (erreur && erreur.claire) return erreur.message; // déjà une phrase simple
     const texte = (erreur && erreur.message) || String(erreur);
     if (/invalid login credentials/i.test(texte)) return "Wrong email or password.";
     if (/email not confirmed/i.test(texte)) return "Confirm your email first: click the link we sent you, then log in.";
@@ -143,7 +144,14 @@ function traduireErreur(erreur) {
     if (/rate limit|too many|security purposes/i.test(texte)) return "Too many attempts. Please wait a few minutes and try again.";
     if (/password/i.test(texte) && /(short|weak|characters)/i.test(texte)) return "Choose a longer password (at least " + LONGUEUR_MINIMUM_MOT_DE_PASSE + " characters).";
     if (/fetch|network|failed to/i.test(texte)) return "Can't reach YogaVela's servers. Check your internet connection.";
-    return "Something went wrong: " + texte;
+    // Un message technique n'aide personne : on le note pour nous (erreurs.js).
+    if (typeof noterErreur === "function") noterErreur(erreur);
+    return "Something went wrong on our side. Please try again in a moment.";
+}
+
+// Une erreur dont le message est déjà écrit pour la personne.
+function erreurClaire(texte) {
+    return Object.assign(new Error(texte), { claire: true });
 }
 
 const SANS_SERVICE = { ok: false, erreur: "Can't reach YogaVela's servers. Check your internet connection." };
@@ -336,7 +344,7 @@ async function lireEnLigneOuCopie(profil, table, type, colonneTri, versApp) {
         ecrireStockage(cleCopie(table, profil), liste);
         return fusionnerAvecLaFile(liste, lireFileAttente(profil), type);
     } catch (erreur) {
-        if (!estErreurReseau(erreur, navigator.onLine)) throw new Error(traduireErreur(erreur));
+        if (!estErreurReseau(erreur, navigator.onLine)) throw erreurClaire(traduireErreur(erreur));
         return fusionnerAvecLaFile(lireStockage(cleCopie(table, profil), []), lireFileAttente(profil), type);
     }
 }
@@ -380,7 +388,7 @@ async function enregistrerSeance(seance) {
             if (error) throw error;
             return { enAttente: false };
         } catch (erreur) {
-            if (!estErreurReseau(erreur, navigator.onLine)) throw new Error(traduireErreur(erreur));
+            if (!estErreurReseau(erreur, navigator.onLine)) throw erreurClaire(traduireErreur(erreur));
             mettreEnAttente(profil, { type: "seance", id: complete.id, donnees: complete });
             return { enAttente: true };
         }

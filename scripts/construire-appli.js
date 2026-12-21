@@ -30,7 +30,8 @@ require("./construire.js");
 
 fs.rmSync(WWW, { recursive: true, force: true });
 fs.cpSync(SITE, WWW, { recursive: true });
-for (const nom of ["sw.js", "manifest.webmanifest"]) fs.rmSync(path.join(WWW, nom), { force: true });
+// La page publique (avec les prix du site) ne sert pas dans l'appli.
+for (const nom of ["sw.js", "manifest.webmanifest", "presentation.html", "presentation.js", "redirection.js"]) fs.rmSync(path.join(WWW, nom), { force: true });
 
 // --- 1. Les bibliothèques ---
 const EXTERNE = path.join(WWW, "externe");

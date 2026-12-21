@@ -313,7 +313,7 @@ async function ajouterFlow(titre, etapes) {
             if (error) throw error;
             return flow;
         } catch (erreur) {
-            if (!estErreurReseau(erreur, navigator.onLine)) throw new Error(traduireErreur(erreur));
+            if (!estErreurReseau(erreur, navigator.onLine)) throw erreurClaire(traduireErreur(erreur));
             // Sans réseau : le flow attend, il sera envoyé au retour d'internet.
             mettreEnAttente(profil, { type: "flow", id: flow.id, donnees: flow });
             return { ...flow, enAttente: true };
@@ -343,8 +343,8 @@ async function modifierFlow(id, titre, etapes) {
         const { titre: titreCourt } = flowVersLigne({ titre, etapes });
         const { error } = await clientSupabase.from("flows").update({ titre: titreCourt, etapes }).eq("id", id);
         if (!error) return;
-        if (estErreurReseau(error, navigator.onLine)) throw new Error("You're offline: save your changes when you're back online.");
-        throw new Error(traduireErreur(error));
+        if (estErreurReseau(error, navigator.onLine)) throw erreurClaire("You're offline: save your changes when you're back online.");
+        throw erreurClaire(traduireErreur(error));
     }
     const cle = cleUtilisateur(CLE_MES_FLOWS);
     ecrireStockage(cle, lireStockage(cle, []).map((flow) => (flow.id === id ? { ...flow, titre, etapes } : flow)));
@@ -363,8 +363,8 @@ async function supprimerFlow(id) {
             const { error } = await clientSupabase.from("flows").delete().eq("id", id);
             if (error) throw error;
         } catch (erreur) {
-            if (estErreurReseau(erreur, navigator.onLine)) throw new Error("You're offline: you can delete this flow when you're back online.");
-            throw new Error(traduireErreur(erreur));
+            if (estErreurReseau(erreur, navigator.onLine)) throw erreurClaire("You're offline: you can delete this flow when you're back online.");
+            throw erreurClaire(traduireErreur(erreur));
         }
         ecrireStockage(cleCopie("flows", profil), lireStockage(cleCopie("flows", profil), []).filter((f) => f.id !== id));
         return;
@@ -710,8 +710,8 @@ function creerCarteEtape(etape, numero) {
 
     // Le nom sanskrit apparaît au survol de la carte (attribut title).
     carte.title = posture.nomSanskrit;
-    carte.append(numeroEtape, dessinerEtape(posture, etape), nom, respiration);
     const cote = coteEtape(etape);
+    carte.append(numeroEtape, dessinerPlusTard(posturePourCote(posture, cote)), nom, respiration);
     if (cote) carte.append(creerBadgeCote(cote));
     return carte;
 }

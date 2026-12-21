@@ -2159,7 +2159,7 @@ const POSTURES = [
         types: [],
         position: "Floor",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [17, 92], epaule: [28, 92], hanche: [52, 92], coude: [40, 93], main: [51, 93], genou: [70, 92], cheville: [88, 92], pied: [89, 85] },
+        avatar: { tete: [17, 89], epaule: [28, 91.5], hanche: [52, 92], coude: [40, 93], main: [51, 93], genou: [70, 92], cheville: [88, 92], pied: [89, 85] },
     },
     // --- Les postures dynamiques : on passe d'une forme à l'autre au rythme de la respiration ---
     // --- Version 19 : 15 postures de la Série 1 d'Ashtanga qui manquaient, puis 14 postures
@@ -2578,7 +2578,7 @@ const POSTURES = [
         types: ["Backbend"],
         position: "Floor",
         series: ["Ashtanga Primary Series"],
-        avatar: { tete: [20, 90], epaule: [28, 82], hanche: [50, 90], coude: [40, 75], main: [52, 67], genou: [64, 78], cheville: [78, 65], pied: [81, 61] },
+        avatar: { tete: [20, 89], epaule: [28, 82], hanche: [50, 90], coude: [40, 75], main: [52, 67], genou: [64, 78], cheville: [78, 65], pied: [81, 61] },
     },
     {
         id: "yoga-mudra",
@@ -2740,7 +2740,7 @@ const POSTURES = [
         types: ["Hip Opening"],
         position: "Floor",
         series: [],
-        avatar: { tete: [17, 90], epaule: [28, 90], hanche: [52, 90], coude: [38, 91], main: [48, 92], genou: [68, 82], cheville: [60, 91], pied: [64, 92] },
+        avatar: { tete: [17, 89], epaule: [28, 90], hanche: [52, 90], coude: [38, 91], main: [48, 92], genou: [68, 82], cheville: [60, 91], pied: [64, 92] },
     },
     {
         id: "ananda-balasana",
@@ -2804,7 +2804,7 @@ const POSTURES = [
         types: ["Inversion"],
         position: "Floor",
         series: [],
-        avatar: { tete: [18, 90], epaule: [29, 90], hanche: [53, 90], coude: [38, 91], main: [46, 92], genou: [54, 70], cheville: [55, 50], pied: [61, 49] },
+        avatar: { tete: [18, 89], epaule: [29, 90], hanche: [53, 90], coude: [38, 91], main: [46, 92], genou: [54, 70], cheville: [55, 50], pied: [61, 49] },
     },
     {
         id: "apanasana",
@@ -2836,7 +2836,7 @@ const POSTURES = [
         types: ["Forward Bend"],
         position: "Floor",
         series: [],
-        avatar: { tete: [20, 90], epaule: [31, 90], hanche: [55, 90], coude: [38, 80], main: [48, 73], genou: [44, 72], cheville: [60, 77], pied: [64, 72], tient: { main: "genou" } },
+        avatar: { tete: [20, 89], epaule: [31, 90], hanche: [55, 90], coude: [38, 80], main: [48, 73], genou: [44, 72], cheville: [60, 77], pied: [64, 72], tient: { main: "genou" } },
     },
     {
         id: "viparita-virabhadrasana",
@@ -3206,7 +3206,7 @@ const POSTURES = [
         types: ["Hip Opening"],
         position: "Standing",
         series: [],
-        avatar: { tete: [50, 22], epaule: [50, 34], hanche: [50, 58], coude: [51, 22], main: [52, 10], genou: [68, 63], cheville: [68, 91], pied: [75, 93], genou2: [36, 73], cheville2: [22, 88], pied2: [18, 93] },
+        avatar: { tete: [50, 30], epaule: [50, 42], hanche: [50, 66], coude: [51, 30], main: [52, 18], genou: [68, 71], cheville: [67, 91], pied: [74, 93], genou2: [34, 78], cheville2: [18, 89], pied2: [14, 93] },
         alignement: [
             { mesure: "genouLePlusPlie", min: 80, max: 120, siTropPetit: "Ease up a little: front knee at about 90\u00b0", siTropGrand: "Bend your front knee more" },
             { mesure: "genouLePlusTendu", min: 155, max: 180, siTropPetit: "Straighten your back leg, lift the back heel", siTropGrand: "Straighten your back leg, lift the back heel" },
@@ -3437,7 +3437,7 @@ const POSTURES = [
         types: ["Hip Opening"],
         position: "Seated",
         series: [],
-        avatar: { tete: [50, 56], epaule: [50, 67], hanche: [50, 91], coude: [56, 78], main: [62, 87], genou: [68, 91], cheville: [38, 89], pied: [34, 86], coude2: [44, 78], main2: [40, 87], genou2: [66, 85], cheville2: [38, 83], pied2: [34, 80] },
+        avatar: { tete: [50, 56], epaule: [50, 67], hanche: [50, 91], coude: [56, 78], main: [60, 86], genou: [63, 91], cheville: [42, 89], pied: [37, 87], coude2: [44, 78], main2: [41, 86], genou2: [61, 85], cheville2: [41, 83], pied2: [36, 80] },
     },
     {
         id: "parighasana",
@@ -3754,7 +3754,7 @@ const POSTURES = [
         types: ["Side Bend"],
         position: "Floor",
         series: [],
-        avatar: { tete: [17, 90], epaule: [28, 90], hanche: [52, 90], coude: [22, 86], main: [12, 86], genou: [70, 90], cheville: [88, 90], pied: [89, 84] },
+        avatar: { tete: [17, 89], epaule: [28, 90], hanche: [52, 90], coude: [22, 86], main: [12, 86], genou: [70, 90], cheville: [88, 90], pied: [89, 84] },
     },
     {
         id: "anantasana",
@@ -3847,7 +3847,7 @@ const POSTURES = [
         types: [],
         position: "Floor",
         series: [],
-        avatar: { tete: [84, 90], epaule: [74, 91], hanche: [50, 92], coude: [62, 92], main: [52, 92], genou: [32, 92], cheville: [14, 92], pied: [8, 92] },
+        avatar: { tete: [84, 89], epaule: [74, 91], hanche: [50, 92], coude: [62, 92], main: [52, 92], genou: [32, 92], cheville: [14, 92], pied: [8, 92] },
     },
     {
         id: "bhekasana",
@@ -3972,7 +3972,7 @@ const POSTURES = [
         types: ["Backbend"],
         position: "Floor",
         series: [],
-        avatar: { tete: [80, 90], epaule: [70, 88], hanche: [48, 76], coude: [62, 80], main: [70, 92], genou: [34, 91], cheville: [18, 91], pied: [12, 92] },
+        avatar: { tete: [80, 89], epaule: [70, 88], hanche: [48, 76], coude: [62, 80], main: [70, 92], genou: [34, 91], cheville: [18, 91], pied: [12, 92] },
     },
     {
         id: "utthan-pristhasana",
@@ -4996,7 +4996,7 @@ const POSTURES = [
         types: ["Twist", "Balance"],
         position: "Standing",
         series: [],
-        avatar: { tete: [74, 36], epaule: [66, 42], hanche: [50, 58], coude: [70, 54], main: [64, 46], coude2: [60, 50], main2: [64, 46], genou: [68, 63], cheville: [68, 91], pied: [75, 93], genou2: [36, 73], cheville2: [22, 88], pied2: [18, 93] },
+        avatar: { tete: [74, 44], epaule: [66, 50], hanche: [50, 66], coude: [70, 62], main: [64, 54], coude2: [60, 58], main2: [64, 54], genou: [68, 71], cheville: [67, 91], pied: [74, 93], genou2: [34, 78], cheville2: [18, 89], pied2: [14, 93] },
     },
     {
         id: "lizard-on-knee",
@@ -5733,7 +5733,7 @@ const POSTURES = [
         types: [],
         position: "Floor",
         series: [],
-        avatar: { tete: [20, 90], epaule: [31, 90], hanche: [55, 90], coude: [38, 80], main: [48, 73], genou: [44, 72], cheville: [60, 77], pied: [64, 72], genou2: [73, 91], cheville2: [91, 91], pied2: [94, 85], tient: { main: "genou" } },
+        avatar: { tete: [20, 89], epaule: [31, 90], hanche: [55, 90], coude: [38, 80], main: [48, 73], genou: [44, 72], cheville: [60, 77], pied: [64, 72], genou2: [73, 91], cheville2: [91, 91], pied2: [94, 85], tient: { main: "genou" } },
     },
     {
         id: "ardha-purvottanasana",

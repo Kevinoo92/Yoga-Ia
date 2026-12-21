@@ -156,7 +156,7 @@ function creerBilanCircuitIA(zone, etapes) {
         try {
             reponse = await demanderBilanCircuitIA(etapes);
         } catch (erreur) {
-            reponse = { ok: false, erreur: "Something went wrong: " + erreur.message };
+            reponse = { ok: false, erreur: traduireErreur(erreur) };
         }
         if (!reponse.ok) {
             afficherMessage(reponse.erreur, "erreur");
@@ -256,7 +256,7 @@ function creerBilanIA(zone, posture) {
             try {
                 reponse = await demanderConseilAlignementIA(posture, resume);
             } catch (erreur) {
-                reponse = { ok: false, erreur: "Something went wrong: " + erreur.message };
+                reponse = { ok: false, erreur: traduireErreur(erreur) };
             }
             clearInterval(compteur);
             if (!reponse.ok) {

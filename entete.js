@@ -49,6 +49,21 @@ function creerElement(type, classe, texte) {
     return element;
 }
 
+// « Skip to content » (version 38) : au clavier ou au lecteur d'écran, on saute le menu.
+// Invisible tant qu'il n'a pas le focus.
+function creerLienEvitement() {
+    const lien = creerElement("a", "lien-evitement", "Skip to content");
+    lien.href = "#contenu";
+    lien.addEventListener("click", (evenement) => {
+        const contenu = document.querySelector("main");
+        if (!contenu) return;
+        evenement.preventDefault();
+        contenu.tabIndex = -1;
+        contenu.focus();
+    });
+    return lien;
+}
+
 function construireEntete() {
     const entete = creerElement("header", "banniere");
 
@@ -62,18 +77,22 @@ function construireEntete() {
     // Quand on choisit une posture pour la page Alignment (ou pour un flow),
     // le menu reste sur « Alignment » (ou « Flows »).
     const pour = new URLSearchParams(window.location.search).get("pour");
+    // À l'adresse du site (« / »), c'est la page publique : aucun onglet n'est choisi.
+    if (document.querySelector(".page-presentation")) pageActuelle = "";
     if (pageActuelle === "circuit.html") pageActuelle = "camera.html"; // le circuit fait partie d'Alignment
     if (pour === "alignement") pageActuelle = "camera.html";
     if (pour === "flow") pageActuelle = "flow.html";
     const menu = creerElement("nav", "menu");
+    menu.setAttribute("aria-label", "Main menu");
     for (const lien of LIENS_MENU) {
         const a = creerElement("a", lien.href === pageActuelle ? "actif" : "", lien.texte);
         a.href = lien.href;
+        if (lien.href === pageActuelle) a.setAttribute("aria-current", "page");
         menu.append(a);
     }
 
     entete.append(marque, menu, creerZoneCompte());
-    document.body.prepend(entete);
+    document.body.prepend(creerLienEvitement(), entete);
     // La barre d'onglets du bas : le CSS ne l'affiche que sur les petits écrans.
     document.body.append(construireOngletsMobile(pageActuelle));
     // Le pied de page : confidentialité, conditions et numéro de version.
@@ -101,11 +120,13 @@ function construirePiedDePage() {
     confidentialite.href = "privacy.html";
     const conditions = creerElement("a", "", "Terms");
     conditions.href = "terms.html";
+    const aide = creerElement("a", "", "Help");
+    aide.href = "help.html";
     // Le numéro est écrit par hors-ligne.js (voir texteVersion).
     const contact = creerElement("a", "", "Contact us");
     contact.href = adresseContact();
     // Les sept chakras, en petit, ferment la page (decor.js).
-    pied.append(creerLigneChakras("ligne-chakras"), confidentialite, conditions, contact, creerElement("span", "version-appli"));
+    pied.append(creerLigneChakras("ligne-chakras"), aide, confidentialite, conditions, contact, creerElement("span", "version-appli"));
     return pied;
 }
 
@@ -141,7 +162,10 @@ function creerZoneCompte() {
         try {
             await telechargerJson("yogavela-my-data.json", await exporterMesDonnees());
         } catch (erreur) {
-            alert(erreur.message);
+            const fenetre = creerFenetre("Your data couldn't be downloaded");
+            fenetre.append(creerElement("p", "", traduireErreur(erreur)));
+            document.body.append(fenetre);
+            fenetre.showModal();
         }
         boutonExport.disabled = false;
     });
@@ -156,6 +180,8 @@ function creerZoneCompte() {
     const version = creerElement("p", "version-appli", typeof texteVersion === "function" ? texteVersion() : "");
     const lienConfidentialite = creerElement("a", "", "Privacy & terms");
     lienConfidentialite.href = "privacy.html";
+    const lienAide = creerElement("a", "", "Help");
+    lienAide.href = "help.html";
     const lienContact = creerElement("a", "", "Contact us");
     lienContact.href = adresseContact();
     // « Delete my account » : rangé tout en bas, en rouge, avec une fenêtre de confirmation.
@@ -164,7 +190,7 @@ function creerZoneCompte() {
         menuProfil.hidden = true;
         ouvrirSuppressionCompte();
     });
-    menuProfil.append(email, lienDashboard, boutonExport, lienConfidentialite, lienContact, boutonDeconnexion, boutonSuppression, version);
+    menuProfil.append(email, lienDashboard, boutonExport, lienAide, lienConfidentialite, lienContact, boutonDeconnexion, boutonSuppression, version);
     boutonProfil.addEventListener("click", () => {
         menuProfil.hidden = !menuProfil.hidden;
     });
@@ -446,7 +472,7 @@ function ouvrirSuppressionCompte() {
             await telechargerJson("yogavela-my-data.json", await exporterMesDonnees());
             afficherMessage(message, "info", dansAppli() ? "Your data file is ready." : "Your data file has been downloaded.");
         } catch (erreur) {
-            afficherMessage(message, "erreur", erreur.message);
+            afficherMessage(message, "erreur", traduireErreur(erreur));
         }
     });
 

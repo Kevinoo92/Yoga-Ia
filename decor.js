@@ -43,6 +43,7 @@ const CHAKRA_DES_PAGES = {
     "seance.html": 4,     // Practice : l'air, le souffle
     "privacy.html": 5,    // les textes : la parole
     "terms.html": 5,
+    "help.html": 5,
     "camera.html": 6,     // Alignment : le regard
     "circuit.html": 6,
 };

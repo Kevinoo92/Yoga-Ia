@@ -9,7 +9,7 @@ async function afficherDashboard() {
     } catch (erreur) {
         const message = document.getElementById("message-invite");
         message.hidden = false;
-        message.textContent = "Your sessions couldn't be loaded. " + erreur.message;
+        message.textContent = "Your sessions couldn't be loaded. " + traduireErreur(erreur);
         return;
     }
     const profil = profilActuel();

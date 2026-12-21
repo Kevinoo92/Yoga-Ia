@@ -290,7 +290,7 @@ function afficherErreurVitrine(erreur, debut = "Your own flows couldn't be loade
         message.setAttribute("role", "alert");
         vitrine.before(message);
     }
-    message.textContent = debut + erreur.message;
+    message.textContent = debut + traduireErreur(erreur);
     message.scrollIntoView({ block: "nearest" });
 }
 
@@ -509,7 +509,7 @@ function creerMiniPosture(posture) {
     const niveau = document.createElement("span");
     niveau.className = "niveau-mini";
     niveau.textContent = posture.niveau + textePrudence(posture);
-    bouton.append(dessinerPosture(posture), nom, niveau);
+    bouton.append(dessinerPlusTard(posture), nom, niveau);
     // On peut aussi la faire glisser jusqu'à l'endroit voulu dans le flow.
     brancherGlisser(bouton, { type: "liste", posture });
     bouton.addEventListener("click", () => {
@@ -984,7 +984,7 @@ document.getElementById("bouton-enregistrer").addEventListener("click", async ()
         if (idModifie) await modifierFlow(idModifie, nom, brouillon);
         else idEnregistre = (await ajouterFlow(nom, brouillon)).id;
     } catch (erreur) {
-        message.textContent = "Your flow couldn't be saved. " + erreur.message;
+        message.textContent = "Your flow couldn't be saved. " + traduireErreur(erreur);
         bouton.disabled = false;
         return;
     }
