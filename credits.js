@@ -177,6 +177,60 @@ async function demanderPaiement(action, offre) {
     return { ok: false, erreur: message, nonConfigure };
 }
 
+// « Cancel my subscription » (version 40). Sur le site : la page de Stripe qui ouvre directement la
+// résiliation. Dans l'appli : la page des abonnements d'Apple ou de Google (seuls eux peuvent arrêter
+// un abonnement acheté dans l'appli). Renvoie { ok } ou { ok: false, erreur }.
+async function ouvrirResiliation() {
+    const profil = await utilisateurConnecte();
+    if (!profil) return { ok: false, erreur: "Log in to cancel your subscription." };
+    if (dansAppli()) {
+        const gestion = await window.pontAppli.achats.adresseGestion(profil.id);
+        const adresse = gestion.ok && gestion.url ? gestion.url : adresseAbonnementsMagasin(window.pontAppli.plateforme);
+        window.pontAppli.ouvrir(adresse);
+        return { ok: true };
+    }
+    const resultat = await demanderPaiement("resilier");
+    if (resultat.ok) {
+        location.assign(resultat.url);
+        return { ok: true };
+    }
+    return { ok: false, erreur: resultat.erreur };
+}
+
+// La page « Abonnements » du magasin du téléphone (quand RevenueCat ne donne pas d'adresse).
+function adresseAbonnementsMagasin(plateforme) {
+    return plateforme === "android" ? "https://play.google.com/store/account/subscriptions" : "https://apps.apple.com/account/subscriptions";
+}
+
+// Dans le menu du compte (entete.js), une ligne « Cancel my subscription » pour qui est Premium.
+function suivreLigneResiliation() {
+    window.addEventListener("yogavela:credits", (evenement) => {
+        const menu = document.querySelector(".menu-profil");
+        if (!menu) return;
+        let ligne = menu.querySelector(".ligne-resiliation");
+        if (!estPremium(evenement.detail)) {
+            if (ligne) ligne.remove();
+            return;
+        }
+        if (ligne) return;
+        ligne = creerElement("button", "ligne-resiliation", "Cancel my subscription");
+        ligne.type = "button";
+        ligne.addEventListener("click", async () => {
+            menu.hidden = true;
+            const resultat = await ouvrirResiliation();
+            if (!resultat.ok) {
+                const fenetre = creerFenetre("Your subscription");
+                fenetre.append(creerElement("p", "", resultat.erreur));
+                document.body.append(fenetre);
+                fenetre.showModal();
+            }
+        });
+        const avant = menu.querySelector(".action-danger");
+        menu.insertBefore(ligne, avant);
+    });
+}
+if (typeof window !== "undefined") suivreLigneResiliation();
+
 // --- Les achats dans l'appli iPhone / Android (Apple, Google, par RevenueCat) ---
 // Apple et Google interdisent d'y vendre avec Stripe : dans l'appli, on n'appelle jamais
 // « paiement-stripe ». Mêmes réponses que demanderPaiement, sans adresse à ouvrir.
@@ -352,8 +406,18 @@ function ouvrirOffres(options = {}) {
             gerer.disabled = false;
             afficherNote(resultat.erreur, "erreur");
         });
+        // Version 40 : la résiliation, visible et en un clic (loi française : « résilier en 3 clics »).
+        const resilier = creerElement("button", "bouton-secondaire bouton-large bouton-resilier", "Cancel my subscription");
+        resilier.type = "button";
+        resilier.addEventListener("click", async () => {
+            resilier.disabled = true;
+            const resultat = await ouvrirResiliation();
+            resilier.disabled = false;
+            if (!resultat.ok) afficherNote(resultat.erreur, "erreur");
+        });
         fenetre.append(solde, creerElement("p", "", "You're Premium until " + fin + ": the camera coach and the AI are unlimited."),
-            gerer, note);
+            gerer, resilier,
+            creerElement("p", "note-resiliation", "Cancelling stops the renewal: Premium stays active until " + fin + "."), note);
         fenetre.showModal();
         return fenetre;
     }

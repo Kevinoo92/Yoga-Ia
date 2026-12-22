@@ -505,3 +505,15 @@ Avant : migration 012 lancée et `conseil-alignement-ia` redéployée dans Supab
 - [ ] L'écran reste allumé pendant une tenue longue, dans Safari puis depuis l'icône de l'écran d'accueil.
 - [ ] Depuis l'icône : rien ne passe sous l'encoche ; la caméra s'allume ; les rappels s'activent.
 - [ ] New flow : le clavier ouvert ne cache pas le champ ; « Save flow » reste visible en bas.
+
+## Préparation du lancement (version 40)
+
+- [ ] Page publique : la section « Follow YogaVela » est cachée ; après avoir rempli `RESEAUX_YOGAVELA` (config.js), elle montre un bouton par compte, qui ouvre le bon profil dans un nouvel onglet
+- [ ] Pied de page : « Legal notice » ouvre les mentions légales ; tous les `[À COMPLÉTER]` sont remplis avant le lancement (mentions légales, Privacy, Terms)
+- [ ] Premium (compte de test) : « ✦ Premium » → « Cancel my subscription » ouvre la page Stripe de résiliation (après le redéploiement de `paiement-stripe`)
+- [ ] Menu du compte d'une personne Premium : la ligne « Cancel my subscription » est là ; elle n'y est pas sans Premium
+- [ ] Appli : « Cancel my subscription » ouvre les abonnements d'Apple ou de Google ; se déconnecter puis acheter avec un autre compte crédite le bon compte
+- [ ] Apple activé dans Supabase : le bouton « Continue with Apple » apparaît (au-dessus de Google), la connexion revient sur YogaVela, sur le site et dans l'appli iPhone
+- [ ] Emails : créer un compte de test et demander « Forgot password? » : les deux emails sont aux couleurs de YogaVela, boutons qui marchent sur téléphone (Gmail, Mail d'Apple)
+- [ ] Today : le programme « Calm evenings » (5 soirs) se lance et coche ses jours
+- [ ] Série 1 d'Ashtanga : Supta Kurmasana arrive juste après Tortoise, avec la note « Only if Tortoise is easy for you »

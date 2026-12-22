@@ -37,7 +37,12 @@ Un peu plus tard, le fichier `yogavela-android-essai` (un `.apk`) se télécharg
 ### 2. Apple (compte Apple Developer, payant)
 - [ ] Créer l'identifiant de l'appli avec la capacité « Push Notifications », puis l'appli dans App Store Connect.
 - [ ] Créer une clé APNs (`.p8`). Dans Supabase → Edge Functions → Secrets : `APNS_CLE` (le contenu du fichier), `APNS_ID_CLE` (Key ID), `APNS_ID_EQUIPE` (Team ID).
-- [ ] Ajouter « Sign in with Apple » : Apple le demande quand une appli propose « Continue with Google ».
+- [ ] « Sign in with Apple » (Apple le demande quand une appli propose « Continue with Google ») : le code est prêt (version 40), le bouton apparaît tout seul dès qu'Apple est activé dans Supabase.
+  1. Apple Developer → Identifiers : sur l'identifiant de l'appli, cocher « Sign in with Apple ».
+  2. Identifiers → « + » → **Services IDs** : par exemple `com.karmaandco.yogavela.web`. Le configurer avec « Sign in with Apple » : domaine `hrtwlgufvdohsswjlmje.supabase.co`, adresse de retour `https://hrtwlgufvdohsswjlmje.supabase.co/auth/v1/callback`.
+  3. Keys → « + » → cocher « Sign in with Apple » → télécharger la clé `.p8` (une seule fois possible : la ranger en lieu sûr, jamais dans le dépôt).
+  4. Supabase → Authentication → Sign In / Providers → **Apple** : activer ; « Client IDs » = le Services ID puis l'identifiant de l'appli, séparés par une virgule ; « Secret Key » = le jeton fabriqué à partir de la clé `.p8` (Supabase explique comment dans cette page).
+  5. ⚠️ Ce jeton expire au bout de **6 mois** : noter dans ton agenda de le refaire, sinon la connexion Apple s'arrête.
 - [ ] Brancher la signature et l'envoi vers TestFlight.
 
 ### 3. Google (compte Google Play, payant une fois ; Firebase, gratuit)
@@ -49,6 +54,7 @@ Un peu plus tard, le fichier `yogavela-android-essai` (un `.apk`) se télécharg
 - [ ] RevenueCat : créer le projet, y relier les deux magasins et les 4 produits.
 - [ ] Coller les deux clés PUBLIQUES (`appl_…`, `goog_…`) dans `CLES_REVENUECAT` (`config.js`).
 - [ ] Déployer `webhook-revenuecat` (décocher « Verify JWT »). Dans RevenueCat → Integrations → Webhooks : son adresse, et activer « HMAC webhook signing ». Ranger le secret dans Supabase : `REVENUECAT_WEBHOOK_SECRET`. D'après leur documentation, les webhooks demandent leur formule « Pro » : vérifier le tarif avant.
+- [ ] Rien à coder de plus : achat, « Restore purchases », « Cancel my subscription » (page des abonnements du magasin), prix du magasin affichés, et depuis la version 40 la déconnexion de RevenueCat quand on se déconnecte de YogaVela.
 - [ ] Pendant les essais (TestFlight) : secret `REVENUECAT_ESSAIS` = `oui`. **Le retirer avant l'ouverture au public**, sinon les faux achats donneraient de vrais crédits.
 
 ### 5. Sur un vrai téléphone

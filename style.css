@@ -7033,6 +7033,41 @@ main:focus {
     text-align: center;
 }
 
+/* Les réseaux (version 40) */
+.liste-reseaux {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lien-reseau {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 140px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 14px;
+    background: var(--couleur-carte);
+    color: var(--couleur-texte);
+    text-decoration: none;
+    transition: border-color var(--transition), background var(--transition);
+}
+
+.lien-reseau span {
+    color: var(--couleur-texte-doux);
+    font-size: 0.9rem;
+}
+
+.lien-reseau:hover {
+    border-color: var(--couleur-accent);
+    background: var(--couleur-accent-clair);
+}
+
 @media (min-width: 700px) {
     .heros-presentation,
     .grille-presentation {
@@ -7494,4 +7529,20 @@ main:focus {
         padding: 4px;
         box-shadow: none;
     }
+}
+
+/* =========================================================================
+   Version 40 : tout préparer avant le lancement
+   ========================================================================= */
+
+/* « Cancel my subscription » : visible, sous « Manage my subscription » */
+.fenetre-offres .bouton-resilier {
+    margin-top: 10px;
+}
+
+.note-resiliation {
+    margin: 6px 0 0;
+    color: var(--couleur-texte-doux);
+    font-size: 0.9rem;
+    text-align: center;
 }

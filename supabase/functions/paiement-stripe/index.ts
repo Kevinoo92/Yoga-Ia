@@ -53,11 +53,12 @@ const VERSION_API_STRIPE = "2026-04-22.dahlia";
 // Les pages où l'on peut revenir après un paiement (pas d'adresse venue de l'extérieur).
 const PAGES_RETOUR_PAIEMENT = ["accueil.html", "camera.html", "seance.html", "flow.html", "dashboard.html", "index.html"];
 
-// La demande de l'appli : { action: "payer", offre, page } ou { action: "gerer", page }.
+// La demande de l'appli : { action: "payer", offre, page }, { action: "gerer", page }
+// ou { action: "resilier", page } (version 40 : « Cancel my subscription »).
 function validerDemandePaiement(corps) {
     const action = corps && corps.action;
     const page = corps && PAGES_RETOUR_PAIEMENT.includes(corps.page) ? corps.page : "accueil.html";
-    if (action === "gerer") return { ok: true, action, page };
+    if (action === "gerer" || action === "resilier") return { ok: true, action, page };
     if (action !== "payer") return { ok: false, erreur: "Unknown request." };
     const offre = corps.offre;
     if (typeof offre !== "string" || !Object.prototype.hasOwnProperty.call(OFFRES_STRIPE, offre)) {
@@ -91,6 +92,25 @@ function origineRetourPaiement(origine, autorisees) {
 // options : { offre, prix, idPersonne, idClient, origine, page, gestionStripe, taxeAuto }
 // gestionStripe : « Managed Payments » (choix de Kevin, décembre 2026). Stripe devient le
 // vendeur officiel : il s'occupe de la TVA, des litiges et des questions sur les paiements.
+// « Cancel my subscription » (version 40) : la page de Stripe (Customer Portal) qui ouvre
+// DIRECTEMENT la résiliation de cet abonnement (la loi française demande une résiliation simple).
+// Sans numéro d'abonnement connu : le portail habituel, où le bouton « Cancel » est aussi.
+function parametresPortailResiliation(options) {
+    const parametres = [
+        ["customer", options.idClient],
+        ["return_url", options.retour],
+    ];
+    if (typeof options.abonnement === "string" && /^sub_[A-Za-z0-9]+$/.test(options.abonnement)) {
+        parametres.push(
+            ["flow_data[type]", "subscription_cancel"],
+            ["flow_data[subscription_cancel][subscription]", options.abonnement],
+            ["flow_data[after_completion][type]", "redirect"],
+            ["flow_data[after_completion][redirect][return_url]", options.retour],
+        );
+    }
+    return parametres;
+}
+
 function parametresSessionPaiement(options) {
     const offre = OFFRES_STRIPE[options.offre];
     const retour = options.origine + "/" + options.page + "?paiement=";
@@ -299,6 +319,29 @@ async function gererRequete(requete: Request): Promise<Response> {
                 ["customer", idClient],
                 ["return_url", retour + "/" + demande.page],
             ]);
+            return reponse({ ok: true, url: portail.url }, 200, origine);
+        }
+
+        // « Cancel my subscription » (version 40) : la résiliation directe dans le portail Stripe.
+        if (demande.action === "resilier") {
+            const { data: abonnement } = await admin.from("abonnements").select("source, reference").eq("user_id", personne.id).maybeSingle();
+            if (abonnement && (abonnement.source === "apple" || abonnement.source === "google")) {
+                const ou = abonnement.source === "apple" ? "your iPhone settings (Apple ID → Subscriptions)" : "the Google Play app (Payments & subscriptions)";
+                return reponse({ erreur: "This subscription was bought in the app: cancel it in " + ou + "." }, 409, origine);
+            }
+            if (!idClient) return reponse({ erreur: "You don't have a subscription to cancel." }, 404, origine);
+            let portail;
+            try {
+                portail = await appelStripe(cleStripe, "billing_portal/sessions", parametresPortailResiliation({
+                    idClient,
+                    abonnement: abonnement && abonnement.source === "stripe" ? abonnement.reference : null,
+                    retour: retour + "/" + demande.page,
+                }));
+            } catch (_erreur) {
+                // L'abonnement n'est plus résiliable (déjà annulé…) : le portail habituel.
+                portail = await appelStripe(cleStripe, "billing_portal/sessions", parametresPortailResiliation({ idClient, retour: retour + "/" + demande.page }));
+            }
+            console.log("Paiement : résiliation ouverte");
             return reponse({ ok: true, url: portail.url }, 200, origine);
         }
 

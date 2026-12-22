@@ -7674,7 +7674,7 @@ const POSTURES = [
         deuxCotes: false,
         types: ["Forward Bend", "Hip Opening"],
         position: "Seated",
-        series: [],
+        series: ["Ashtanga Primary Series"],
         avatar: { taille: [46, 77], tete: [67, 87], epaule: [58, 82], hanche: [35, 89], coude: [47, 89], main: [36, 86], genou: [53, 74], cheville: [71, 77], pied: [77, 81] },
     },
     {
@@ -8961,7 +8961,7 @@ const FLOWS_DE_BASE = [
         rythmeConseille: 8,
         buts: ["force", "souplesse"],
         titre: "Ashtanga Primary Series",
-        description: "The full Primary Series in its traditional order, with the long Ashtanga breath (8 s). For experienced practitioners: skip or simplify any pose you can't do safely (a few rare variations, like Supta Kurmasana, are left out).",
+        description: "The full Primary Series in its traditional order, with the long Ashtanga breath (8 s). For experienced practitioners: skip or simplify any pose you can't do safely.",
         etapes: [
             { posture: "samasthiti", respiration: "Starting position" },
             // 5 salutations A, puis 3 salutations B
@@ -9013,6 +9013,8 @@ const FLOWS_DE_BASE = [
             etapeDeBase("bhujapidasana", 5),
             ...VINYASA,
             etapeDeBase("kurmasana", 5),
+            // Version 40 : Supta Kurmasana, juste après Tortoise, comme dans l'ordre traditionnel.
+            etapeDeBase("supta-kurmasana", 5, "Only if Tortoise is easy for you: otherwise stay in Tortoise"),
             ...VINYASA,
             etapeDeBase("garbha-pindasana", 5, "Roll 9 times, then balance"),
             etapeDeBase("kukkutasana", 5),

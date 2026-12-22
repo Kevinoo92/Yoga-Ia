@@ -192,29 +192,47 @@ async function connecterAvecEmail(email, motDePasse) {
 // YogaVela : supabase-js lit alors la connexion dans l'adresse (detectSessionInUrl).
 // Le « Client Secret » de Google n'est jamais ici : il est rangé dans Supabase.
 
-// Google est-il activé dans Supabase ? (Sinon, Supabase afficherait une page d'erreur brute.)
-async function googleEstActive() {
+// Les connexions par un autre service : « google », et depuis la version 40 « apple »
+// (« Sign in with Apple », demandé par Apple dans une appli qui propose Google).
+const NOMS_SERVICES = { google: "Google", apple: "Apple" };
+
+// Le service est-il activé dans Supabase ? (Sinon, Supabase afficherait une page d'erreur brute.)
+// Renvoie true, false, ou null quand on ne sait pas (pas de réponse).
+async function serviceEstActive(service) {
     try {
         const reponse = await fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: SUPABASE_CLE_PUBLIQUE } });
         const reglages = await reponse.json();
-        return Boolean(reglages.external && reglages.external.google);
+        return Boolean(reglages.external && reglages.external[service]);
     } catch (erreur) {
-        return null; // pas de réponse : on ne sait pas
+        return null;
     }
 }
 
-async function connecterAvecGoogle() {
+function googleEstActive() {
+    return serviceEstActive("google");
+}
+
+async function connecterAvecService(service) {
+    if (!NOMS_SERVICES[service]) return { ok: false, erreur: "Unknown sign-in service." };
     if (!clientSupabase) return SANS_SERVICE;
-    const active = await googleEstActive();
+    const active = await serviceEstActive(service);
     if (active === null) return SANS_SERVICE;
-    if (!active) return { ok: false, erreur: "Google sign-in isn't set up yet. Use your email for now." };
-    if (dansAppli()) return window.pontAppli.connecterAvecGoogle(); // par le navigateur du téléphone
+    if (!active) return { ok: false, erreur: NOMS_SERVICES[service] + " sign-in isn't set up yet. Use your email for now." };
+    if (dansAppli()) return window.pontAppli.connecterAvecService(service); // par le navigateur du téléphone
     const { error } = await clientSupabase.auth.signInWithOAuth({
-        provider: "google",
+        provider: service,
         options: { redirectTo: ADRESSE_RETOUR + "index.html" },
     });
     if (error) return { ok: false, erreur: traduireErreur(error) };
-    return { ok: true, redirection: true }; // le navigateur part vers Google
+    return { ok: true, redirection: true }; // le navigateur part vers Google ou Apple
+}
+
+function connecterAvecGoogle() {
+    return connecterAvecService("google");
+}
+
+function connecterAvecApple() {
+    return connecterAvecService("apple");
 }
 
 async function envoyerLienMotDePasse(email) {
@@ -262,6 +280,9 @@ async function oublierRappelsDeCetAppareil(avecBase) {
 
 async function seDeconnecter() {
     await oublierRappelsDeCetAppareil(true);
+    // Version 40 : dans l'appli, RevenueCat oublie aussi ce compte (sinon un achat fait ensuite
+    // par une autre personne sur ce téléphone irait au compte précédent).
+    if (dansAppli() && window.pontAppli.achats.deconnecter) await window.pontAppli.achats.deconnecter();
     if (clientSupabase) await clientSupabase.auth.signOut();
     memoriserCompte(null);
 }

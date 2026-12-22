@@ -34,3 +34,30 @@ const ADRESSE_RETOUR = dansAppli() ? ADRESSE_SITE : window.location.origin + win
 // notifications viennent bien de YogaVela. Sa jumelle, la clé PRIVÉE, est rangée
 // uniquement dans Supabase (Edge Functions → Secrets), jamais dans le dépôt.
 const CLE_PUBLIQUE_NOTIFICATIONS = "BN2U7-4qZYInbcJ5U1GxKeyQokNUZRNdGyYjBwWMSumsGub9IV0rPlV0ZdexRRGIAaNWR-H9esWn9-8firyX0vQ";
+
+// Les comptes de YogaVela sur les réseaux (version 40). Écrire seulement le nom du compte,
+// sans « @ » ni adresse : par exemple { instagram: "yogavela" }. Un réseau laissé vide n'est
+// pas affiché ; tous vides : la section « Follow YogaVela » de la page publique reste cachée.
+const RESEAUX_YOGAVELA = { instagram: "yogavela.app", tiktok: "yoga.vela", youtube: "", facebook: "", pinterest: "", x: "" };
+
+// Les adresses de chaque réseau, dans l'ordre d'affichage.
+const ADRESSES_RESEAUX = [
+    { id: "instagram", nom: "Instagram", adresse: (n) => "https://www.instagram.com/" + n + "/" },
+    { id: "tiktok", nom: "TikTok", adresse: (n) => "https://www.tiktok.com/@" + n },
+    { id: "youtube", nom: "YouTube", adresse: (n) => "https://www.youtube.com/@" + n },
+    { id: "facebook", nom: "Facebook", adresse: (n) => "https://www.facebook.com/" + n },
+    { id: "pinterest", nom: "Pinterest", adresse: (n) => "https://www.pinterest.com/" + n + "/" },
+    { id: "x", nom: "X", adresse: (n) => "https://x.com/" + n },
+];
+
+// Les liens à afficher : seulement les noms remplis et valides (lettres, chiffres, point, tiret,
+// trait bas). Un « @ » ou une adresse collée par erreur est nettoyé ; le reste est ignoré.
+function liensReseaux(reseaux) {
+    const liens = [];
+    for (const reseau of ADRESSES_RESEAUX) {
+        let nom = String((reseaux && reseaux[reseau.id]) || "").trim();
+        nom = nom.replace(/^https?:\/\/[^/]+\//i, "").replace(/^@/, "").replace(/\/+$/, "").replace(/^@/, "");
+        if (/^[A-Za-z0-9._-]{1,60}$/.test(nom)) liens.push({ id: reseau.id, nom: reseau.nom, adresse: reseau.adresse(nom), compte: "@" + nom });
+    }
+    return liens;
+}

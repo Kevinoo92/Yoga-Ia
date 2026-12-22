@@ -1890,7 +1890,7 @@ async function testsVersion38() {
         aide.includes("AI feedback " + COUTS_CREDITS["bilan-ia"] + " and an AI flow " + COUTS_CREDITS["flow-ia"]));
     verifier("The error table can't be read or written directly by the app",
         /enable row level security/.test(sql) && /revoke all on public\.erreurs_appli from public, anon, authenticated/.test(sql) && !/create policy/.test(sql));
-    const pages = ["accueil", "index", "flow", "seance", "camera", "circuit", "dashboard", "bienvenue", "presentation", "help", "privacy", "terms", "404"];
+    const pages = ["accueil", "index", "flow", "seance", "camera", "circuit", "dashboard", "bienvenue", "presentation", "help", "privacy", "terms", "mentions-legales", "404"];
     const textes = await Promise.all(pages.map((nom) => lire(nom + ".html")));
     verifier("Every page watches for errors, before its other scripts",
         textes.every((texte) => { const corps = texte.slice(texte.indexOf("<body")); return corps.indexOf("<script") === corps.indexOf('<script src="erreurs.js">'); }));
@@ -2029,6 +2029,17 @@ async function testsAsynchrones() {
     const googleActif = await connecterAvecGoogle();
     verifier("Google: asks Supabase for a Google sign-in that comes back to YogaVela",
         googleActif.ok && faux.demandeOAuth.provider === "google" && faux.demandeOAuth.options.redirectTo.endsWith("index.html"));
+    // Version 40 : Sign in with Apple, par le même chemin.
+    faux.demandeOAuth = null;
+    const appleInactif = await connecterAvecApple();
+    verifier("Apple: a clear message while Sign in with Apple isn't set up in Supabase",
+        !appleInactif.ok && appleInactif.erreur === "Apple sign-in isn't set up yet. Use your email for now." && faux.demandeOAuth === null);
+    window.fetch = async () => ({ json: async () => ({ external: { apple: true, google: true } }) });
+    const appleActif = await connecterAvecApple();
+    verifier("Apple: asks Supabase for Sign in with Apple, coming back to YogaVela",
+        appleActif.ok && faux.demandeOAuth.provider === "apple" && faux.demandeOAuth.options.redirectTo.endsWith("index.html") &&
+        await serviceEstActive("apple") === true);
+    verifier("Only Google and Apple can be used to sign in", (await connecterAvecService("facebook")).ok === false);
     window.fetch = vraiFetch;
     verifier("Google: the name comes from the Google account (full_name or name)",
         profilDepuisUtilisateur({ id: "g", email: "a@b.co", user_metadata: { full_name: "Kim Lee" } }).nom === "Kim Lee" &&
@@ -2369,6 +2380,30 @@ async function testsAppli() {
     verifier("App: the Google sign-in code is read only from our own address",
         codeDeRetour("com.karmaandco.yogavela://connexion?code=abc") === "abc" && codeDeRetour("https://evil.example?code=abc") === null &&
         codeDeRetour("com.karmaandco.yogavela://connexion?error=access_denied") === null);
+    {
+        // Version 40 : Sign in with Apple dans l'appli, par le navigateur du téléphone (comme Google).
+        const demandes = [];
+        const fauxNavigateur = { open: async () => {}, addListener: async () => ({ remove() {} }) };
+        const fauxRelais = { addListener: async () => ({ remove() {} }) };
+        const connexion = creerConnexionGoogle(fauxNavigateur, fauxRelais, () => ({
+            auth: { signInWithOAuth: async (options) => { demandes.push(options); return { data: { url: "" }, error: null }; } },
+        }));
+        const apple = await connexion.connecter("apple");
+        verifier("App: Sign in with Apple uses the phone's browser and our return address, with its own messages",
+            demandes[0].provider === "apple" && demandes[0].options.redirectTo === ADRESSE_RETOUR_APPLI &&
+            apple.erreur === "Apple sign-in couldn't open. Please try again.");
+        await connexion.connecter("n'importe quoi");
+        verifier("App: an unknown service falls back to Google", demandes[1].provider === "google");
+    }
+    {
+        const iphone = creerFauxTelephone("ios", { "Purchases.isConfigured": { isConfigured: true } });
+        const pont = creerPontAppli(iphone.capacitor, { notificationsAndroid: false, clesRevenueCat: { ios: "appl_test", android: "" } });
+        await pont.achats.deconnecter();
+        const sansCle = creerFauxTelephone("ios");
+        await creerPontAppli(sansCle.capacitor, { notificationsAndroid: false, clesRevenueCat: { ios: "", android: "" } }).achats.deconnecter();
+        verifier("App: logging out also logs out of RevenueCat (a purchase never goes to the previous account)",
+            iphone.appels.some((a) => a[0] === "Purchases.logOut") && !sansCle.appels.some((a) => a[0] === "Purchases.logOut"));
+    }
 
     // La voix du téléphone.
     const finsDePhrase = [];
@@ -2463,6 +2498,46 @@ verifier("After a call or a locked screen (“interrupted” on iPhone), the sou
         verifier("Older iPhone without popover: the phone's own list, in our colours",
             resultat === null && select.classList.contains("liste-de-secours"));
     }
+}
+
+// --- Version 40 : tout préparer avant le lancement ---
+verifier("Social links: nothing filled in, nothing shown",
+    liensReseaux({}).length === 0 && liensReseaux(RESEAUX_YOGAVELA).length === Object.values(RESEAUX_YOGAVELA).filter(Boolean).length);
+{
+    const liens = liensReseaux({ instagram: "@yogavela", tiktok: "https://www.tiktok.com/@yoga.vela", youtube: "bad name!", x: "" });
+    verifier("Social links: a “@” or a pasted address is cleaned, a wrong name is ignored",
+        liens.length === 2 && liens[0].adresse === "https://www.instagram.com/yogavela/" && liens[0].compte === "@yogavela" &&
+        liens[1].adresse === "https://www.tiktok.com/@yoga.vela");
+}
+
+verifier("“Cancel my subscription” is a request the payment function accepts",
+    validerDemandePaiement({ action: "resilier", page: "dashboard.html" }).ok &&
+    validerDemandePaiement({ action: "resilier" }).page === "accueil.html");
+{
+    const direct = new Map(parametresPortailResiliation({ idClient: "cus_1", abonnement: "sub_123", retour: "https://x/accueil.html" }));
+    const simple = new Map(parametresPortailResiliation({ idClient: "cus_1", abonnement: "sub_1; drop", retour: "https://x/accueil.html" }));
+    verifier("“Cancel my subscription” opens Stripe straight on the cancellation of this subscription",
+        direct.get("flow_data[type]") === "subscription_cancel" && direct.get("flow_data[subscription_cancel][subscription]") === "sub_123" &&
+        direct.get("customer") === "cus_1");
+    verifier("Without a valid subscription number, the usual Stripe page opens (with its Cancel button)",
+        !simple.has("flow_data[type]") && simple.get("return_url") === "https://x/accueil.html");
+}
+verifier("In the app, the store's subscriptions page opens when RevenueCat gives no address",
+    adresseAbonnementsMagasin("ios").startsWith("https://apps.apple.com/") && adresseAbonnementsMagasin("android").startsWith("https://play.google.com/"));
+
+{
+    const serie = FLOWS_DE_BASE.find((f) => f.id === "ashtanga-primary").etapes.map((e) => e.posture);
+    verifier("Primary Series: Supta Kurmasana comes right after Tortoise, as in the traditional order",
+        serie[serie.indexOf("kurmasana") + 1] === "supta-kurmasana" && trouverPosture("supta-kurmasana").series.includes("Ashtanga Primary Series") &&
+        jamaisProposee(trouverPosture("supta-kurmasana")));
+}
+
+{
+    const soir = PROGRAMMES.find((p) => p.id === "sleep-5");
+    verifier("New program “Calm evenings”: 5 calm Hatha evenings, made of our own flows",
+        Boolean(soir) && soir.jours.length === 5 &&
+        soir.jours.every((jour) => blocsDuJour(jour).every((bloc) => FLOWS_DE_BASE.find((f) => f.id === bloc.flow).style === "hatha")) &&
+        adresseJourProgramme(soir, 0) === "seance.html?flow=sleep-deep-rest&tours=1&programme=sleep-5&jour=0");
 }
 
 testsAsynchrones().catch((erreur) => {

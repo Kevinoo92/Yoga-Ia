@@ -416,6 +416,19 @@ const PROGRAMMES = [
             { flow: "sun-b", tours: 3, texte: "A stronger salutation" },
         ],
     },
+    // Version 40 : un programme du soir, pour se poser avant de dormir (sans promesse médicale).
+    {
+        id: "sleep-5",
+        titre: "Calm evenings",
+        description: "Five slow evening sessions to put the day down before bed. Dim the lights and take your time.",
+        jours: [
+            { flow: "sleep-deep-rest", texte: "Slow down before bed" },
+            { flow: "shoulders-neck", texte: "Let go of the day's tension" },
+            { flow: "evening-unwind", texte: "Long, quiet holds" },
+            { flow: "hip-opening", tours: 2, texte: "Soft hips, slow breath" },
+            { flow: "sleep-deep-rest", texte: "Your evening ritual" },
+        ],
+    },
 ];
 
 // planPerso : le plan « Your first 2 weeks » gardé dans le navigateur (ou null).

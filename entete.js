@@ -106,7 +106,7 @@ function construireEntete() {
 
 // Écrire à YogaVela (version 37) : ouvre l'appli d'emails de la personne, avec la version et
 // la page dans l'objet, pour retrouver vite un problème. Rien n'est envoyé tout seul.
-const EMAIL_CONTACT = "Karmaandco@gmail.com";
+const EMAIL_CONTACT = "karmaandco@gmail.com";
 
 function adresseContact() {
     const version = typeof VERSION_APPLI === "string" ? VERSION_APPLI : "?";
@@ -120,13 +120,16 @@ function construirePiedDePage() {
     confidentialite.href = "privacy.html";
     const conditions = creerElement("a", "", "Terms");
     conditions.href = "terms.html";
+    // Les mentions légales (version 40), obligatoires pour un site professionnel en France.
+    const mentions = creerElement("a", "", "Legal notice");
+    mentions.href = "mentions-legales.html";
     const aide = creerElement("a", "", "Help");
     aide.href = "help.html";
     // Le numéro est écrit par hors-ligne.js (voir texteVersion).
     const contact = creerElement("a", "", "Contact us");
     contact.href = adresseContact();
     // Les sept chakras, en petit, ferment la page (decor.js).
-    pied.append(creerLigneChakras("ligne-chakras"), aide, confidentialite, conditions, contact, creerElement("span", "version-appli"));
+    pied.append(creerLigneChakras("ligne-chakras"), aide, confidentialite, conditions, mentions, contact, creerElement("span", "version-appli"));
     return pied;
 }
 
@@ -283,11 +286,11 @@ function afficherMessage(message, type, texte) {
     message.textContent = texte;
 }
 
-// Les boutons de connexion externes. Seul Google est branché sur Supabase.
-// « Apple » viendra avec l'appli iPhone (« Sign in with Apple » demande le compte
-// Apple Developer) : on l'ajoutera à SERVICES_EXTERNES ce jour-là. Un bouton
-// qui répond « bientôt » inquiète plus qu'il n'aide, donc on ne le montre pas.
-const SERVICES_EXTERNES = ["Google"];
+// Les boutons de connexion externes. Version 40 : « Sign in with Apple » est prêt dans le code,
+// mais son bouton reste caché tant qu'Apple n'est pas activé dans Supabase (il demande le compte
+// Apple Developer). Un bouton qui répond « bientôt » inquiète plus qu'il n'aide.
+// Apple d'abord : Apple demande que son bouton soit au moins aussi visible que les autres.
+const SERVICES_EXTERNES = ["Apple", "Google"];
 
 function creerBoutonsExternes(message) {
     const zone = creerElement("div", "connexions-externes");
@@ -296,21 +299,21 @@ function creerBoutonsExternes(message) {
         bouton.type = "button";
         bouton.append(creerElement("span", "icone-externe " + service.toLowerCase(), service === "Google" ? "G" : ""),
             document.createTextNode("Continue with " + service));
+        if (service === "Apple") {
+            bouton.hidden = true;
+            serviceEstActive("apple").then((active) => { bouton.hidden = active !== true; });
+        }
         bouton.addEventListener("click", async () => {
-            if (service === "Apple") {
-                afficherMessage(message, "info", "Coming soon: Sign in with Apple will arrive with the iPhone app. Use Google or your email for now.");
-                return;
-            }
             bouton.disabled = true;
-            afficherMessage(message, "info", "Opening Google…");
-            const resultat = await connecterAvecGoogle();
+            afficherMessage(message, "info", "Opening " + service + "…");
+            const resultat = await connecterAvecService(service.toLowerCase());
             if (!resultat.ok) {
                 bouton.disabled = false;
                 afficherMessage(message, "erreur", resultat.erreur);
             } else if (dansAppli()) {
                 window.location.reload(); // on est déjà revenu dans l'appli, connecté
             }
-            // Sinon, le navigateur part vers Google, puis revient connecté.
+            // Sinon, le navigateur part vers Google ou Apple, puis revient connecté.
         });
         zone.append(bouton);
     }

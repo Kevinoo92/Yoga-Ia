@@ -144,16 +144,18 @@ function codeDeRetour(url) {
 }
 
 function creerConnexionGoogle(navigateur, application, creerClient) {
+    let service = "google"; // version 40 : ou « apple » (Sign in with Apple), par le même chemin
+    const nom = () => (service === "apple" ? "Apple" : "Google");
     let client = null;
     let retourRecu = false;
     // Le retour : on échange le code contre une session, qu'on donne au client habituel.
     async function terminer(url) {
         retourRecu = true;
         const code = codeDeRetour(url);
-        if (!code) return { ok: false, erreur: "Google sign-in was cancelled." };
+        if (!code) return { ok: false, erreur: nom() + " sign-in was cancelled." };
         client = client || creerClient();
         const { data, error } = await client.auth.exchangeCodeForSession(code);
-        if (error || !data.session) return { ok: false, erreur: "Google sign-in didn't work. Please try again." };
+        if (error || !data.session) return { ok: false, erreur: nom() + " sign-in didn't work. Please try again." };
         const { access_token, refresh_token } = data.session;
         const resultat = await clientSupabase.auth.setSession({ access_token, refresh_token });
         effacerStockage("yogavela-google"); // la session vit dans le client habituel, pas en double
@@ -161,14 +163,15 @@ function creerConnexionGoogle(navigateur, application, creerClient) {
     }
     return {
         terminer,
-        async connecter() {
+        async connecter(choix = "google") {
+            service = choix === "apple" ? "apple" : "google";
             client = client || creerClient();
             retourRecu = false;
             const { data, error } = await client.auth.signInWithOAuth({
-                provider: "google",
+                provider: service,
                 options: { redirectTo: ADRESSE_RETOUR_APPLI, skipBrowserRedirect: true },
             });
-            if (error || !data.url) return { ok: false, erreur: "Google sign-in couldn't open. Please try again." };
+            if (error || !data.url) return { ok: false, erreur: nom() + " sign-in couldn't open. Please try again." };
             return new Promise((finir) => {
                 const ecoutes = [];
                 const conclure = (resultat) => {
@@ -180,11 +183,11 @@ function creerConnexionGoogle(navigateur, application, creerClient) {
                     ecoutes.push(await navigateur.addListener("browserFinished", () => {
                         // Le navigateur s'est fermé : on laisse au retour le temps d'arriver.
                         setTimeout(() => {
-                            if (!retourRecu) conclure({ ok: false, erreur: "Google sign-in was cancelled." });
+                            if (!retourRecu) conclure({ ok: false, erreur: nom() + " sign-in was cancelled." });
                         }, 3000);
                     }));
                     await navigateur.open({ url: data.url });
-                })().catch(() => conclure({ ok: false, erreur: "Google sign-in couldn't open. Please try again." }));
+                })().catch(() => conclure({ ok: false, erreur: nom() + " sign-in couldn't open. Please try again." }));
             });
         },
     };
@@ -249,6 +252,15 @@ function creerAchats(plugin, cle) {
             await plugin.restorePurchases();
             return { ok: true };
         }),
+        // Version 40 : à la déconnexion, RevenueCat passe en « anonyme ». Jamais d'erreur.
+        async deconnecter() {
+            if (!cle) return;
+            try {
+                if ((await plugin.isConfigured()).isConfigured) await plugin.logOut();
+            } catch (_erreur) {
+                // déjà anonyme : RevenueCat répond par une erreur, sans conséquence
+            }
+        },
         // La page « Abonnements » d'Apple ou de Google (null si l'achat n'a pas été fait ici).
         adresseGestion: (idPersonne) => essayer(idPersonne, async () => {
             const { customerInfo } = await plugin.getCustomerInfo();
@@ -287,7 +299,9 @@ function creerPontAppli(capacitor, reglages) {
         verrouEcran: verrou,
         notifications: creerNotificationsTelephone(push, plateforme, plateforme === "ios" || reglages.notificationsAndroid === true),
         achats: creerAchats(plugin("Purchases"), reglages.clesRevenueCat[plateforme]),
-        connecterAvecGoogle: google.connecter,
+        connecterAvecGoogle: () => google.connecter("google"),
+        // Version 40 : « google » ou « apple » (Sign in with Apple, par le navigateur du téléphone).
+        connecterAvecService: (service) => google.connecter(service),
         ouvrir: (url) => navigateur.open({ url }),
         // « Export my data » : un téléphone ne « télécharge » pas, il propose de partager le fichier.
         async partagerFichier(nom, texte) {

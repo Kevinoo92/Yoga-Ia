@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<!-- Les images des réseaux sociaux de YogaVela (photos de profil, bannières, publications).
+     Une seule page, un modèle par adresse : modeles.html?modele=post-camera
+     Pour les refaire : « npx serve » à la racine, puis capturer chaque modèle à sa taille
+     (la liste est dans MODELES, plus bas). Les captures de l'appli sont dans captures/.
+     Ce dossier ne fait pas partie de l'appli : scripts/construire.js ne le copie pas. -->
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>YogaVela: social images</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        body { margin: 0; overflow: hidden; }
+        body::before, body::after { display: none; }
+        .toile {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(160deg, var(--couleur-accent-clair), var(--couleur-fond) 45%, var(--couleur-touche-claire));
+            color: var(--couleur-texte);
+            font-family: inherit;
+        }
+        .toile.foncee { background: linear-gradient(135deg, var(--couleur-accent-profond), var(--couleur-accent)); }
+        .eau { position: absolute; left: 0; bottom: 0; width: 100%; }
+        .logo-plein { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .marque { display: flex; align-items: center; gap: 0.35em; font-weight: 700; color: var(--couleur-accent); }
+        .marque img { width: 1.4em; height: 1.4em; }
+        .centre { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; }
+        h1 { margin: 0; line-height: 1.1; letter-spacing: -0.01em; }
+        .sous-titre { margin: 0; color: var(--couleur-texte-doux); line-height: 1.35; }
+        .figure .avatar { width: 100%; height: 100%; background: none; }
+        .figure .sol, .figure line { display: none; }
+        .rond { position: absolute; border-radius: 50%; background: color-mix(in srgb, var(--couleur-touche) 45%, transparent); }
+
+        /* Un téléphone, avec une vraie capture de l'appli */
+        .telephone {
+            position: absolute;
+            padding: 14px;
+            border-radius: 64px;
+            background: var(--couleur-texte);
+            box-shadow: 0 40px 80px -30px color-mix(in srgb, var(--couleur-texte) 60%, transparent);
+        }
+        .telephone img { display: block; width: 100%; border-radius: 50px; }
+
+        /* Une publication (1080 × 1350) : le titre en haut, le téléphone en bas */
+        .post .textes { position: absolute; left: 80px; right: 80px; top: 70px; }
+        .post .textes .marque { margin-bottom: 34px; font-size: 40px; }
+        .post h1 { font-size: 76px; }
+        .post .sous-titre { margin-top: 22px; font-size: 36px; }
+        .post .telephone { left: 50%; top: 520px; width: 480px; translate: -50% 0; }
+
+        /* La caméra dessinée (illustration du cadre vert) */
+        .camera-dessin {
+            position: absolute; left: 50%; top: 540px; width: 600px; height: 720px; translate: -50% 0;
+            border: 16px solid var(--cadrage-visible); border-radius: 48px;
+            background: linear-gradient(var(--scene-mer-ciel-haut), var(--scene-mer-ciel-bas) 74%, var(--scene-eau-nuit) 74%);
+            box-shadow: 0 40px 80px -30px color-mix(in srgb, var(--couleur-texte) 60%, transparent);
+        }
+        .camera-dessin .figure { position: absolute; inset: 70px 20px 40px; }
+        .camera-dessin .pastille-reseau {
+            position: absolute; top: 34px; left: 50%; translate: -50% 0; white-space: nowrap;
+            padding: 12px 26px; border-radius: 999px; font-size: 28px; font-weight: 700;
+            background: var(--cadrage-pastille-visible); color: var(--cadrage-pastille-texte);
+        }
+        .mention { margin: 14px 0 0; font-size: 24px; color: var(--couleur-texte-doux); }
+    </style>
+</head>
+
+<body>
+    <div id="toile" class="toile"></div>
+
+    <script src="../donnees.js"></script>
+    <script src="../avatar.js"></script>
+    <script>
+        // Chaque modèle : sa taille et ce qu'il contient.
+        const MODELES = {
+            "profil": { l: 1080, h: 1080, faire: profil },
+            "banniere-youtube": { l: 2560, h: 1440, faire: (t) => banniere(t, 1) },
+            "banniere-x": { l: 1500, h: 500, faire: (t) => banniere(t, 0.62) },
+            "post-camera": {
+                l: 1080, h: 1350, faire: (t) => post(t, "Yoga that sees your alignment",
+                    "Place your phone, step back: the frame turns green, then live tips guide you.", cameraDessinee),
+            },
+            "post-practice": { l: 1080, h: 1350, faire: (t) => post(t, "Guided flows, one breath at a time", "A calm voice, a breathing circle and the next pose ahead.", "practice") },
+            "post-poses": { l: 1080, h: 1350, faire: (t) => post(t, "247 poses, explained simply", "Tips, benefits and easier or harder variations for each one.", "fiche") },
+            "post-today": { l: 1080, h: 1350, faire: (t) => post(t, "A session that fits your day", "Answer 8 quick questions. YogaVela suggests what to practise today.", "today") },
+            "post-savasana": { l: 1080, h: 1350, faire: (t) => post(t, "And then, rest", "Soft music and a calm screen for the final relaxation.", "savasana") },
+            "story": { l: 1080, h: 1920, faire: story },
+            // Les magasins (version 40) : « Feature graphic » de Google Play, puis les captures.
+            "play-banniere": { l: 1024, h: 500, faire: (t) => banniere(t, 0.42) },
+        };
+        // Les captures des fiches App Store (iPhone 6,9 pouces : 1320 × 2868) et Google Play (1080 × 1920).
+        const ECRANS_MAGASIN = [
+            ["practice", "Guided yoga, one breath at a time", "A calm voice, a breathing circle and the next pose ahead."],
+            ["align", "A coach that checks your alignment", "Live tips from your camera. Your video never leaves your phone."],
+            ["fiche", "247 poses, explained simply", "Tips, benefits, and easier or harder variations."],
+            ["today", "A session that fits your day", "8 quick questions, then YogaVela suggests what to practise."],
+            ["progress", "Watch your practice grow", "Streaks, a practice calendar and badges."],
+            ["creation", "Build your own flows", "Pick poses, or ask the AI. Both sides added for you."],
+            ["savasana", "And then, rest", "Soft music and a calm screen for the final relaxation."],
+        ];
+        ECRANS_MAGASIN.forEach(([capture, titre, sous], i) => {
+            MODELES["ios-" + (i + 1)] = { l: 1320, h: 2868, faire: (t) => magasin(t, titre, sous, capture) };
+            MODELES["android-" + (i + 1)] = { l: 1080, h: 1920, faire: (t) => magasin(t, titre, sous, capture) };
+        });
+
+        function element(balise, classe, texte) {
+            const e = document.createElement(balise);
+            if (classe) e.className = classe;
+            if (texte) e.textContent = texte;
+            return e;
+        }
+        function figure(id, style) {
+            const boite = element("div", "figure");
+            Object.assign(boite.style, style || {});
+            boite.append(dessinerPosture(trouverPosture(id)));
+            return boite;
+        }
+        function marque(taille) {
+            const m = element("div", "marque");
+            m.style.fontSize = taille + "px";
+            const logo = element("img");
+            logo.src = "../icone.svg";
+            logo.alt = "";
+            m.append(logo, "YogaVela");
+            return m;
+        }
+        function eau(t, hauteur) {
+            const ns = "http://www.w3.org/2000/svg";
+            const svg = document.createElementNS(ns, "svg");
+            svg.setAttribute("class", "eau");
+            svg.setAttribute("viewBox", "0 0 1200 120");
+            svg.setAttribute("preserveAspectRatio", "none");
+            svg.style.height = hauteur + "px";
+            for (const [d, o] of [["M0 50Q150 10 300 45T600 45T900 45T1200 35V120H0Z", 0.25], ["M0 80Q200 45 400 75T800 75T1200 70V120H0Z", 0.55]]) {
+                const p = document.createElementNS(ns, "path");
+                p.setAttribute("d", d);
+                p.setAttribute("fill", "var(--couleur-accent)");
+                p.setAttribute("opacity", o);
+                svg.append(p);
+            }
+            t.append(svg);
+        }
+        function telephone(capture) {
+            const tel = element("div", "telephone");
+            const img = element("img");
+            img.src = "captures/" + capture + ".png";
+            img.alt = "";
+            tel.append(img);
+            return tel;
+        }
+
+        // La photo de profil : le logo seul (les réseaux le coupent en rond).
+        function profil(t) {
+            t.classList.add("foncee");
+            const logo = element("img", "logo-plein");
+            logo.src = "../icone.svg";
+            logo.alt = "";
+            t.append(logo);
+        }
+
+        // Les bannières : le texte au milieu (la zone toujours visible), les personnages sur les côtés.
+        function banniere(t, echelle) {
+            const c = element("div", "centre");
+            const titre = element("h1", "", "Yoga that sees your alignment");
+            titre.style.fontSize = (echelle === 1 ? 96 : 80 * echelle) + "px";
+            titre.style.marginTop = 26 * echelle + "px";
+            const sous = element("p", "sous-titre", "Guided flows · 247 poses · a camera coach");
+            sous.style.fontSize = 44 * echelle + "px";
+            sous.style.marginTop = 18 * echelle + "px";
+            c.append(marque(110 * echelle), titre, sous);
+            t.append(c);
+            const cote = 0.025;
+            for (const [id, gauche] of [["guerrier-1", true], ["vrksasana", false]]) {
+                const taille = t.offsetHeight * (echelle === 1 ? 0.42 : echelle < 0.5 ? 0.5 : 0.66);
+                const rond = element("div", "rond");
+                Object.assign(rond.style, { width: taille + "px", height: taille + "px", top: (t.offsetHeight - taille) / 2 + "px", [gauche ? "left" : "right"]: t.offsetWidth * cote + "px" });
+                t.append(rond, figure(id, { position: "absolute", width: taille * 1.1 + "px", height: taille * 1.1 + "px", top: (t.offsetHeight - taille * 1.1) / 2 + "px", [gauche ? "left" : "right"]: t.offsetWidth * cote - taille * 0.05 + "px" }));
+            }
+            eau(t, t.offsetHeight * 0.16);
+        }
+
+        function post(t, titre, sousTitre, contenu) {
+            t.classList.add("post");
+            const textes = element("div", "textes");
+            textes.append(marque(40), element("h1", "", titre), element("p", "sous-titre", sousTitre));
+            if (contenu === cameraDessinee) textes.append(element("p", "mention", "Illustration · your video never leaves your phone"));
+            eau(t, 200);
+            t.append(textes, typeof contenu === "function" ? contenu() : telephone(contenu));
+        }
+
+        // Une illustration (et non une vraie vidéo) : le cadre vert de la caméra.
+        function cameraDessinee() {
+            const cam = element("div", "camera-dessin");
+            cam.append(figure("virabhadrasana-2"), element("div", "pastille-reseau", "✓ Whole body in view"));
+            return cam;
+        }
+
+        // Une capture de magasin : le titre en haut, le téléphone en entier dessous.
+        function magasin(t, titre, sousTitre, capture) {
+            const l = t.offsetWidth, h = t.offsetHeight;
+            const k = l / 1080;
+            const textes = element("div", "textes");
+            Object.assign(textes.style, { position: "absolute", left: 70 * k + "px", right: 70 * k + "px", top: (h > 2000 ? 150 : 70) * k + "px", textAlign: "center" });
+            const grand = element("h1", "", titre);
+            grand.style.fontSize = 84 * k + "px";
+            const petit = element("p", "sous-titre", sousTitre);
+            petit.style.cssText = "font-size:" + 40 * k + "px;margin-top:" + 20 * k + "px";
+            textes.append(grand, petit);
+            eau(t, h * 0.14);
+            t.append(textes);
+            const haut = (h > 2000 ? 640 : 420) * k;
+            const hauteurTel = h - haut - 60 * k;
+            const tel = telephone(capture);
+            const largeur = Math.min(l * 0.78, hauteurTel * 393 / 852);
+            Object.assign(tel.style, { left: "50%", top: haut + "px", width: largeur + "px", translate: "-50% 0", padding: 14 * k + "px", borderRadius: 64 * k + "px" });
+            tel.querySelector("img").style.borderRadius = 50 * k + "px";
+            t.append(tel);
+        }
+
+        function story(t) {
+            const textes = element("div", "centre");
+            textes.style.inset = "150px 80px auto";
+            const titre = element("h1", "", "Yoga that sees your alignment");
+            titre.style.cssText = "font-size:88px;margin-top:40px";
+            const sous = element("p", "sous-titre", "Free to start. Your video never leaves your phone.");
+            sous.style.cssText = "font-size:40px;margin-top:24px";
+            textes.append(marque(64), titre, sous);
+            const tel = telephone("practice");
+            Object.assign(tel.style, { left: "50%", top: "720px", width: "560px", translate: "-50% 0" });
+            eau(t, 260);
+            t.append(textes, tel);
+        }
+
+        const nom = new URLSearchParams(location.search).get("modele") || "profil";
+        const modele = MODELES[nom];
+        const toile = document.getElementById("toile");
+        toile.style.width = modele.l + "px";
+        toile.style.height = modele.h + "px";
+        modele.faire(toile);
+    </script>
+</body>
+
+</html>

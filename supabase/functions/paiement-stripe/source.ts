@@ -124,6 +124,29 @@ async function gererRequete(requete: Request): Promise<Response> {
             return reponse({ ok: true, url: portail.url }, 200, origine);
         }
 
+        // « Cancel my subscription » (version 40) : la résiliation directe dans le portail Stripe.
+        if (demande.action === "resilier") {
+            const { data: abonnement } = await admin.from("abonnements").select("source, reference").eq("user_id", personne.id).maybeSingle();
+            if (abonnement && (abonnement.source === "apple" || abonnement.source === "google")) {
+                const ou = abonnement.source === "apple" ? "your iPhone settings (Apple ID → Subscriptions)" : "the Google Play app (Payments & subscriptions)";
+                return reponse({ erreur: "This subscription was bought in the app: cancel it in " + ou + "." }, 409, origine);
+            }
+            if (!idClient) return reponse({ erreur: "You don't have a subscription to cancel." }, 404, origine);
+            let portail;
+            try {
+                portail = await appelStripe(cleStripe, "billing_portal/sessions", parametresPortailResiliation({
+                    idClient,
+                    abonnement: abonnement && abonnement.source === "stripe" ? abonnement.reference : null,
+                    retour: retour + "/" + demande.page,
+                }));
+            } catch (_erreur) {
+                // L'abonnement n'est plus résiliable (déjà annulé…) : le portail habituel.
+                portail = await appelStripe(cleStripe, "billing_portal/sessions", parametresPortailResiliation({ idClient, retour: retour + "/" + demande.page }));
+            }
+            console.log("Paiement : résiliation ouverte");
+            return reponse({ ok: true, url: portail.url }, 200, origine);
+        }
+
         // Déjà Premium : pas de deuxième abonnement par erreur.
         if (OFFRES_STRIPE[demande.offre].type === "abonnement") {
             const { data: etat } = await admin.rpc("etat_credits_pour", { uid: personne.id });
