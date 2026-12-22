@@ -85,10 +85,6 @@ function origineRetourPaiement(origine, autorisees) {
     return autorisees.includes(origine) ? origine : autorisees[0];
 }
 
-// Les réglages de la page de paiement Stripe (Checkout), sous forme de liste [nom, valeur].
-// options : { offre, prix, idPersonne, idClient, origine, page, gestionStripe, taxeAuto }
-// gestionStripe : « Managed Payments » (choix de Kevin, décembre 2026). Stripe devient le
-// vendeur officiel : il s'occupe de la TVA, des litiges et des questions sur les paiements.
 // « Cancel my subscription » (version 40) : la page de Stripe (Customer Portal) qui ouvre
 // DIRECTEMENT la résiliation de cet abonnement (la loi française demande une résiliation simple).
 // Sans numéro d'abonnement connu : le portail habituel, où le bouton « Cancel » est aussi.
@@ -108,6 +104,10 @@ function parametresPortailResiliation(options) {
     return parametres;
 }
 
+// Les réglages de la page de paiement Stripe (Checkout), sous forme de liste [nom, valeur].
+// options : { offre, prix, idPersonne, idClient, origine, page, gestionStripe, taxeAuto }
+// gestionStripe : « Managed Payments » (choix de Kevin, décembre 2026). Stripe devient le
+// vendeur officiel : il s'occupe de la TVA, des litiges et des questions sur les paiements.
 function parametresSessionPaiement(options) {
     const offre = OFFRES_STRIPE[options.offre];
     const retour = options.origine + "/" + options.page + "?paiement=";

@@ -5,6 +5,8 @@ Rien n'est en ligne tant que tu ne les as pas collés dans Supabase.
 
 ## Les coller dans Supabase (5 minutes)
 
+⚠️ **D'abord un service d'emails (SMTP).** Supabase n'autorise à modifier les emails que si tu utilises ton propre service d'envoi (page Emails → « Set up custom SMTP to edit templates »). Il faut donc d'abord brancher Resend (ou un autre), avec ton domaine : c'est aussi ce qui lèvera la limite de quelques emails par heure. Ensuite :
+
 Supabase → ton projet → **Authentication** → **Emails** → onglet **Templates**. Pour chaque modèle du tableau :
 
 1. Clique sur le modèle (par exemple « Confirm sign up »).
