@@ -5,6 +5,8 @@ Les images sont dans ce dossier ; elles se refont avec `reseaux/modeles.html` (m
 
 ⚠️ Les textes disent « 247 poses », « 20 credits », « 3 credits per camera session ». Si l'appli change, les mettre à jour ici aussi.
 
+⚠️ Version 41 : l'essai gratuit de 7 jours est donné par notre serveur, sans achat (migration 014). C'est permis tant qu'aucun paiement n'est demandé pendant l'essai et qu'il s'arrête tout seul. Si Apple le conteste à la revue, la solution est de le remplacer dans l'appli iPhone par une « offre de lancement » (introductory offer) de 7 jours sur les abonnements, réglée dans App Store Connect (et « free trial » dans Google Play) : aucun code à changer.
+
 ---
 
 ## App Store (App Store Connect)
@@ -59,7 +61,7 @@ ALIGNMENT CHECK-UP
 3 or 4 poses chosen for your level, 30 seconds each, then a recap and an AI summary of your alignment (only numbers such as joint angles are sent, never an image).
 
 FREE TO PRACTISE
-The library and all the sessions are free. Create a free account and get 20 credits to try the camera coach (3 credits per session) and the AI. Premium makes them unlimited.
+The library and all the sessions are free. Create a free account and get 7 days of Premium, no card needed, then 20 credits for the camera coach (3 credits per session) and the AI. Premium makes them unlimited.
 
 PREMIUM SUBSCRIPTION
 • Premium monthly and Premium yearly, auto-renewable

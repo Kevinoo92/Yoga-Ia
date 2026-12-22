@@ -28,6 +28,7 @@ if (dejaRepondu) window.location.replace("accueil.html");
 const reponses = {};
 let numero = 0;
 const CREDITS_OFFERTS = 20; // comme CREDITS_BIENVENUE (credits.js, pas chargé ici ; un test le vérifie)
+const JOURS_ESSAI_OFFERTS = 7; // comme JOURS_ESSAI (credits.js, version 41)
 
 // « Skip for now » : retour à Today, sans rien imposer (et plus jamais redemandé).
 function quitter() {
@@ -159,7 +160,7 @@ const PAGES_BIENVENUE = [
         titre: "Private, free to practise",
         contenu: () => [creerListeBienvenue([
             ["Your video stays with you", "The camera works on your device. No image is ever sent or saved."],
-            ["Free", "All the poses and guided flows. A free account adds " + CREDITS_OFFERTS + " credits to try the camera coach and the AI."],
+            ["Free", "All the poses and guided flows. A free account adds " + JOURS_ESSAI_OFFERTS + " days of Premium, then " + CREDITS_OFFERTS + " credits for the camera coach and the AI."],
             ["Listen to your body", "Stop if something hurts. If you are injured, pregnant or unwell, ask a doctor first."],
         ])],
     },

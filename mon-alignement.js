@@ -75,6 +75,166 @@ function creerLigneAlignement(tendances) {
     return ligne;
 }
 
+// --- Version 41 : le score d'alignement global et l'image à partager ---
+
+// Les couleurs de l'image partagée : des variables du :root (toujours claires, même en mode sombre).
+function couleurImagePartage(nom) {
+    return getComputedStyle(document.documentElement).getPropertyValue("--image-partage-" + nom).trim();
+}
+
+// Une image carrée de 1080 × 1080 : « My alignment score », les deux scores, les semaines.
+function dessinerImageProgression(progression) {
+    const toile = document.createElement("canvas");
+    toile.width = 1080;
+    toile.height = 1080;
+    const ctx = toile.getContext("2d");
+    const police = getComputedStyle(document.body).fontFamily || "sans-serif";
+    ctx.fillStyle = couleurImagePartage("fond");
+    ctx.fillRect(0, 0, 1080, 1080);
+    // Une vague douce en bas, comme sur la page.
+    ctx.fillStyle = couleurImagePartage("vague");
+    ctx.beginPath();
+    ctx.moveTo(0, 900);
+    ctx.bezierCurveTo(300, 820, 700, 980, 1080, 880);
+    ctx.lineTo(1080, 1080);
+    ctx.lineTo(0, 1080);
+    ctx.fill();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = couleurImagePartage("accent");
+    ctx.font = "700 64px " + police;
+    ctx.fillText("YogaVela", 540, 140);
+    ctx.fillStyle = couleurImagePartage("texte");
+    ctx.font = "500 48px " + police;
+    ctx.fillText("My alignment score", 540, 230);
+
+    if (progression.avant !== null) {
+        ctx.fillStyle = couleurImagePartage("doux");
+        ctx.font = "600 150px " + police;
+        ctx.fillText(String(progression.avant), 300, 460);
+        ctx.fillStyle = couleurImagePartage("accent");
+        ctx.font = "700 220px " + police;
+        ctx.fillText(String(progression.actuel), 760, 480);
+        ctx.fillStyle = couleurImagePartage("texte");
+        ctx.font = "500 64px " + police;
+        ctx.fillText("→", 530, 440);
+        ctx.font = "500 40px " + police;
+        ctx.fillStyle = couleurImagePartage("doux");
+        ctx.fillText(progression.depuis === "month" ? "a month ago" : "first checks", 300, 540);
+        ctx.fillText("today", 760, 540);
+    } else {
+        ctx.fillStyle = couleurImagePartage("accent");
+        ctx.font = "700 240px " + police;
+        ctx.fillText(String(progression.actuel), 540, 500);
+    }
+
+    // Les semaines, en petites barres.
+    const notes = progression.semaines;
+    const largeur = 44;
+    const ecart = 16;
+    const total = notes.length * largeur + (notes.length - 1) * ecart;
+    let x = 540 - total / 2;
+    for (const note of notes) {
+        const hauteur = note === null ? 8 : Math.max(12, (note / 100) * 200);
+        ctx.fillStyle = note === null ? couleurImagePartage("vague") : couleurImagePartage("accent");
+        ctx.fillRect(x, 820 - hauteur, largeur, hauteur);
+        x += largeur + ecart;
+    }
+    ctx.fillStyle = couleurImagePartage("doux");
+    ctx.font = "500 32px " + police;
+    ctx.fillText("Last 12 weeks · checked with my phone camera", 540, 870);
+
+    const compte = typeof liensReseaux === "function" ? liensReseaux(RESEAUX_YOGAVELA).find((l) => l.id === "instagram") : null;
+    if (compte) {
+        ctx.fillStyle = couleurImagePartage("texte");
+        ctx.font = "600 40px " + police;
+        ctx.fillText(compte.compte, 540, 1010);
+    }
+    return toile;
+}
+
+// Partage l'image : la feuille de partage du téléphone, sinon un téléchargement.
+async function partagerProgression(progression) {
+    const toile = dessinerImageProgression(progression);
+    const nom = "yogavela-alignment.png";
+    if (typeof dansAppli === "function" && dansAppli() && window.pontAppli && window.pontAppli.partagerImage) {
+        return window.pontAppli.partagerImage(nom, toile.toDataURL("image/png").split(",")[1]);
+    }
+    const blob = await new Promise((resoudre) => toile.toBlob(resoudre, "image/png"));
+    const fichier = new File([blob], nom, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
+        try {
+            await navigator.share({ files: [fichier], title: "My YogaVela alignment score" });
+        } catch (erreur) {
+            if (!erreur || erreur.name !== "AbortError") throw erreur;
+        }
+        return;
+    }
+    const lien = document.createElement("a");
+    lien.href = URL.createObjectURL(blob);
+    lien.download = nom;
+    document.body.append(lien);
+    lien.click();
+    lien.remove();
+    setTimeout(() => URL.revokeObjectURL(lien.href), 10000);
+}
+
+function creerCarteScore(progression) {
+    const carte = document.createElement("div");
+    carte.className = "score-alignement";
+    const chiffre = document.createElement("p");
+    chiffre.className = "chiffre-score-alignement";
+    const nombre = document.createElement("strong");
+    nombre.textContent = progression.actuel;
+    const etiquette = document.createElement("span");
+    etiquette.textContent = "Alignment score";
+    chiffre.append(nombre, etiquette);
+
+    const texte = document.createElement("p");
+    texte.className = "texte-score-alignement";
+    texte.textContent = texteProgressionAlignement(progression);
+    if (progression.ecart !== null) {
+        const sens = progression.ecart >= 3 ? "monte" : progression.ecart <= -3 ? "descend" : "stable";
+        texte.classList.add(sens);
+    }
+    const aide = document.createElement("p");
+    aide.className = "compteur";
+    aide.textContent = "The average of your scores over the last 14 days, pose by pose (" +
+        progression.postures + (progression.postures === 1 ? " pose" : " poses") + ").";
+
+    const barres = document.createElement("div");
+    barres.className = "barres-alignement semaines-alignement";
+    barres.setAttribute("role", "img");
+    barres.setAttribute("aria-label", "Your score week by week, the last 12 weeks: " +
+        progression.semaines.map((n) => (n === null ? "no check" : n)).join(", "));
+    for (const note of progression.semaines) {
+        const barre = document.createElement("span");
+        barre.style.height = (note === null ? 6 : Math.max(10, note)) + "%";
+        if (note === null) barre.className = "vide";
+        barres.append(barre);
+    }
+
+    const partager = document.createElement("button");
+    partager.type = "button";
+    partager.className = "bouton-secondaire";
+    partager.textContent = "📤 Share my progress";
+    const message = document.createElement("p");
+    message.className = "compteur";
+    message.setAttribute("role", "status");
+    partager.addEventListener("click", async () => {
+        partager.disabled = true;
+        try {
+            await partagerProgression(progression);
+        } catch (erreur) {
+            message.textContent = traduireErreur(erreur);
+        }
+        partager.disabled = false;
+    });
+
+    carte.append(chiffre, texte, aide, barres, partager, message);
+    return carte;
+}
+
 async function afficherMonAlignement(zone) {
     const titre = document.createElement("h2");
     titre.textContent = "🎯 My alignment";
@@ -88,8 +248,13 @@ async function afficherMonAlignement(zone) {
     message.className = "compteur message-alignement";
     message.setAttribute("role", "status");
 
+    const zoneScore = document.createElement("div");
+
     function remplir() {
-        const tendances = toutesLesTendances(lireHistoriqueAlignement());
+        const historique = lireHistoriqueAlignement();
+        const progression = progressionAlignement(historique, Date.now());
+        zoneScore.replaceChildren(...(progression ? [creerCarteScore(progression)] : []));
+        const tendances = toutesLesTendances(historique);
         if (tendances.length === 0) {
             const vide = document.createElement("li");
             vide.className = "compteur vide";
@@ -163,7 +328,7 @@ async function afficherMonAlignement(zone) {
     });
 
     reglages.append(etiquette, aide, effacer);
-    zone.replaceChildren(titre, intro, liste, reglages, message);
+    zone.replaceChildren(titre, intro, zoneScore, liste, reglages, message);
     remplir();
 
     // Avec la synchronisation : on récupère ce qui vient des autres appareils.

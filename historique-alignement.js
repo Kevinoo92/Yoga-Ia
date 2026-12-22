@@ -181,6 +181,77 @@ function toutesLesTendances(entrees) {
         .sort((a, b) => (a.dernierJour < b.dernierJour ? 1 : -1));
 }
 
+// --- Le score d'alignement global (version 41, idée du comparatif) ---
+// « 62 il y a un mois, 78 aujourd'hui » : la moyenne des notes de chaque posture vérifiée
+// pendant 14 jours, puis la moyenne de ces postures (une posture très pratiquée ne pèse pas plus).
+
+const SCORE_ALIGNEMENT = {
+    FENETRE: 14,     // jours pris en compte pour un score
+    ECART: 30,       // « il y a un mois »
+    SEMAINES: 12,    // les petites barres, une par semaine
+    PREMIERES: 7,    // sans score d'il y a un mois : les 7 premiers jours de l'historique
+    RECUL_MIN: 21,   // … si elles sont avant les 14 derniers jours (sinon elles compteraient deux fois)
+};
+const JOUR_MS = 24 * 60 * 60 * 1000;
+
+// Le score des « jours » jours qui finissent à « fin » (compris) : { score, postures, verifications } ou null.
+function scoreAlignementAu(entrees, fin, jours = SCORE_ALIGNEMENT.FENETRE) {
+    const finMs = new Date(fin).getTime();
+    const debutMs = finMs - jours * JOUR_MS;
+    const parPosture = {};
+    let verifications = 0;
+    for (const entree of entrees) {
+        const moment = Date.parse(entree.date);
+        if (!(moment > debutMs && moment <= finMs) || typeof entree.note !== "number") continue;
+        (parPosture[entree.posture] = parPosture[entree.posture] || []).push(entree.note);
+        verifications++;
+    }
+    const moyennes = Object.values(parPosture).map(moyenneNombres);
+    if (moyennes.length === 0) return null;
+    return { score: Math.round(moyenneNombres(moyennes)), postures: moyennes.length, verifications };
+}
+
+// Renvoie { actuel, avant, depuis ("month" ou "start"), ecart, semaines: [score ou null, …] } ou null.
+// « avant » : le score d'il y a 30 jours ; sinon celui des 7 premiers jours, s'ils sont avant les 14 derniers jours.
+function progressionAlignement(entrees, maintenant) {
+    const finMs = new Date(maintenant).getTime();
+    const actuel = scoreAlignementAu(entrees, finMs);
+    if (!actuel) return null;
+    let avant = scoreAlignementAu(entrees, finMs - SCORE_ALIGNEMENT.ECART * JOUR_MS);
+    let depuis = "month";
+    if (!avant) {
+        const dates = entrees.map((e) => Date.parse(e.date)).filter((t) => !Number.isNaN(t) && t <= finMs);
+        const premiere = Math.min(...dates);
+        if (finMs - premiere >= SCORE_ALIGNEMENT.RECUL_MIN * JOUR_MS) {
+            // Les 7 premiers jours, premier jour compris (la fenêtre commence juste avant lui).
+            avant = scoreAlignementAu(entrees, premiere - 1 + SCORE_ALIGNEMENT.PREMIERES * JOUR_MS, SCORE_ALIGNEMENT.PREMIERES);
+            depuis = "start";
+        }
+    }
+    const semaines = [];
+    for (let k = SCORE_ALIGNEMENT.SEMAINES - 1; k >= 0; k--) {
+        const semaine = scoreAlignementAu(entrees, finMs - k * 7 * JOUR_MS, 7);
+        semaines.push(semaine ? semaine.score : null);
+    }
+    return {
+        actuel: actuel.score,
+        postures: actuel.postures,
+        avant: avant ? avant.score : null,
+        depuis: avant ? depuis : null,
+        ecart: avant ? actuel.score - avant.score : null,
+        semaines,
+    };
+}
+
+// La phrase de la carte et de l'image partagée.
+function texteProgressionAlignement(progression) {
+    if (!progression) return "";
+    if (progression.avant === null) return "Your alignment score today: " + progression.actuel + ".";
+    const quand = progression.depuis === "month" ? "a month ago" : "at your first checks";
+    const signe = progression.ecart > 0 ? " (+" + progression.ecart + ")" : progression.ecart < 0 ? " (" + progression.ecart + ")" : " (steady)";
+    return progression.avant + " " + quand + ", " + progression.actuel + " today" + signe + ".";
+}
+
 // Ce qui part vers l'IA : des nombres et des mots connus, rien d'autre.
 function tendancesPourIA(tendances, niveau) {
     if (!tendances && !niveau) return null;

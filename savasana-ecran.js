@@ -188,7 +188,11 @@ function creerEcranSavasana({ surPause }) {
             for (const [id, dessin] of paysages) dessin.classList.toggle("visible", id === scene.id);
         }
         const texte = phraseEcranSavasana(ecoule);
-        if (phrase.textContent !== texte) phrase.textContent = texte;
+        // dataset : le texte affiché peut être traduit (traduction.js), on compare avec l'original.
+        if (phrase.dataset.texte !== texte) {
+            phrase.dataset.texte = texte;
+            phrase.textContent = texte;
+        }
         temps.textContent = formaterChrono(restant);
     }
 

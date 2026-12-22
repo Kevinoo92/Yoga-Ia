@@ -323,7 +323,7 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] Alignment (V21) : Tree Pose, Warrior 2, Triangle, Goddess… se vérifient **de face** ; les autres **de profil**. De face pour une posture de profil → « Turn sideways to the camera for this pose. » (et l'inverse).
 - [ ] Alignment : pieds cachés → « Step back a little: I need to see your feet. » ; trop loin → « Come a little closer » ; au bord → « Move back to the middle ».
 - [ ] Alignment : la note « Alignment 86% · best 92% » s'affiche ; un petit écart est en orange (« Almost: … ») et le coach vocal ne le dit pas ; les points du squelette sont verts, orange ou rouges ; les mesures ne sautent plus d'une image à l'autre.
-- [ ] Alignment : la page « Change pose » propose 42 postures.
+- [ ] Alignment : la page « Change pose » propose 67 postures (42 avant la version 41).
 - [ ] Practice, Savasana (par exemple le flow « Guided Relaxation ») : l'écran devient un paysage calme en fondu, avec la musique douce, une phrase, un rond qui respire et le temps qui reste ; le paysage change toutes les 45 s. « Pause » met la séance en pause et ferme l'écran ; « Hide » (ou Échap) le ferme, la séance continue. Sur téléphone, il couvre tout l'écran. Avec « réduire les animations », rien ne bouge.
 - [ ] Practice : la liste « 🧍 Figure » change le pantin (neutral, woman, man), et le choix reste après un rechargement.
 - [ ] Flows → Complete sessions : les 7 nouvelles séances à thème (Hips & Lower Back, Shoulders & Neck Release, Deep Rest for Sleep, Gentle Flow, Heart-Opening Backbends, Core & Balance, Full Body Flow), de 24 à 40 min, avec des étapes « Counter pose » après les flexions arrière et les efforts.
@@ -517,3 +517,16 @@ Avant : migration 012 lancée et `conseil-alignement-ia` redéployée dans Supab
 - [ ] Emails : créer un compte de test et demander « Forgot password? » : les deux emails sont aux couleurs de YogaVela, boutons qui marchent sur téléphone (Gmail, Mail d'Apple)
 - [ ] Today : le programme « Calm evenings » (5 soirs) se lance et coche ses jours
 - [ ] Série 1 d'Ashtanga : Supta Kurmasana arrive juste après Tortoise, avec la note « Only if Tortoise is easy for you »
+
+## Version 41 (idées du comparatif)
+
+- [ ] Progress, après quelques vérifications à la caméra sur plusieurs semaines : la carte « My alignment score » montre le score, « … a month ago, … today (+…) » et 12 barres ; « 📤 Share my progress » partage une image carrée (téléphone) ou la télécharge (ordinateur)
+- [ ] Today et Flows : « 🎲 Surprise me » ouvre la fenêtre ; 10 / 20 / 30 min, une zone, un style : la séance s'ouvre dans Practice avec la bonne durée environ ; la même adresse redonne la même séance
+- [ ] Surprise me avec des zones à ménager dans le profil : aucune posture sur ces zones
+- [ ] Align : les nouvelles postures avec règles (Sphinx, Bow, Half Splits, Tabletop…) donnent des conseils ; Legs Up the Wall n'est jamais dans un Check-up
+- [ ] Après la migration 014 : un nouveau compte voit « ✦ Free trial · 7 days left » ; la caméra et l'IA ne coûtent rien ; « Cancel my subscription » n'apparaît pas ; s'abonner pendant l'essai est possible (après le redéploiement de `paiement-stripe`) ; à la fin de l'essai, retour aux 20 crédits
+- [ ] Practice : « 📺 TV view » met la séance en grand (personnage à gauche, texte à droite) ; la première fois, l'aide dit comment partager l'écran ; « ✕ Exit TV view » et Échap en sortent ; essayer avec AirPlay (iPhone) et « Caster » (Chrome)
+- [ ] Appli (après l'installation du plugin santé) : Progress → « ❤️ Apple Health » ; l'allumer demande la permission ; une séance terminée apparaît dans Santé → Pleine conscience
+- [ ] Voix enregistrée (après `node scripts/creer-voix.js --fournisseur …`) : la liste Voice propose « 🎙️ YogaVela voice (recorded) » ; une annonce entière est dite par la voix enregistrée, jamais un mélange ; sans réseau, une phrase déjà entendue est redite
+- [ ] Pied de page : « 🌐 Français (beta) » passe l'interface en français, « 🌐 English » revient ; les onglets, Today, Practice, Flows et Progress sont en français ; les noms et textes des postures restent en anglais (deuxième étape)
+- [ ] En français, la voix est française pour « Inspire », les tenues, Savasana guidée et le coach habituel ; les noms des postures sont dits en sanskrit

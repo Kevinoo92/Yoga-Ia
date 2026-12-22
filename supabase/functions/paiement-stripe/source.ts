@@ -147,10 +147,11 @@ async function gererRequete(requete: Request): Promise<Response> {
             return reponse({ ok: true, url: portail.url }, 200, origine);
         }
 
-        // Déjà Premium : pas de deuxième abonnement par erreur.
+        // Déjà Premium : pas de deuxième abonnement par erreur. Pendant l'essai gratuit (version 41,
+        // migration 014), on peut s'abonner : l'abonnement remplace l'essai.
         if (OFFRES_STRIPE[demande.offre].type === "abonnement") {
             const { data: etat } = await admin.rpc("etat_credits_pour", { uid: personne.id });
-            if (etat && etat.premiumJusquAu) {
+            if (etat && etat.premiumJusquAu && !etat.essai) {
                 return reponse({ erreur: "You're already Premium. You can manage your subscription instead.", dejaPremium: true }, 409, origine);
             }
         }

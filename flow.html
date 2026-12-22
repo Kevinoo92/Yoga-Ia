@@ -38,6 +38,8 @@
             </div>
             <div class="boutons-flow">
                 <button id="bouton-tout-replier" class="bouton-secondaire">Collapse all</button>
+                <!-- Version 41 : une séance nouvelle en un clic (surprise.js) -->
+                <button type="button" class="bouton-secondaire" data-surprise>🎲 Surprise me</button>
                 <!-- Le bouton + pour créer un flow -->
                 <button id="bouton-nouveau" class="bouton-principal bouton-creer">
                     <span class="plus" aria-hidden="true">+</span> Create a new flow
@@ -101,6 +103,8 @@
 
     <!-- Le suivi des erreurs (version 38), en premier pour tout voir -->
     <script src="erreurs.js"></script>
+    <!-- Version 41 : YogaVela en français (bêta) -->
+    <script src="traduction.js"></script>
     <script src="donnees.js"></script>
     <script src="avatar.js"></script>
     <!-- Supabase (les comptes et la base en ligne), version exacte, avec son empreinte
@@ -121,6 +125,8 @@
     <script src="flows.js"></script>
     <!-- Version 34 : le profil de pratique, pour classer les flows conseillés -->
     <script src="accueil-regles.js"></script>
+    <script src="surprise-regles.js"></script>
+    <script src="surprise.js"></script>
     <script src="recherche.js"></script>
     <script src="conseils-flow.js"></script>
     <script src="fiche-posture.js"></script>

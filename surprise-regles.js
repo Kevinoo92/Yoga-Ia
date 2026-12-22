@@ -1,0 +1,238 @@
+// « 🎲 Surprise me » (version 41, idée du comparatif) : une séance complète, créée en un clic,
+// selon le temps, la zone et le style choisis (et le niveau du profil de pratique).
+//
+// La séance est fabriquée à partir d'une « graine » (un nombre) : la même adresse
+// (« seance.html?flow=surprise:20-hips-hatha-b-12345 ») donne toujours la même séance.
+// Practice peut donc la retrouver, la reprendre (« ▶ Continue ») ou la noter dans l'historique,
+// sans rien enregistrer en ligne.
+//
+// Une séance bien construite, comme celles de YogaVela : arrivée, échauffement en mouvement,
+// salutations, postures debout (les deux côtés), équilibre, postures au sol pour la zone choisie,
+// une torsion douce, puis Savasana, la tenue la plus longue. Jamais de posture « High risk »
+// ni « Expert », jamais au-dessus du niveau, et les zones à ménager sont respectées.
+// Fonctions pures (le hasard vient de la graine), testées.
+
+const OPTIONS_SURPRISE = {
+    minutes: [10, 20, 30],
+    zones: ["any", "hips", "hamstrings", "spine", "shoulders", "core"],
+    styles: ["vinyasa", "hatha"],
+    niveaux: { b: "Beginner", i: "Intermediate", a: "Advanced" },
+};
+
+const NOMS_ZONES_SURPRISE = {
+    any: "Whole body", hips: "Hips", hamstrings: "Hamstrings", spine: "Back", shoulders: "Shoulders", core: "Core",
+};
+
+// Ce que la séance construit elle-même (salutations, échauffement, fin) : jamais tiré au sort.
+const POSTURES_HORS_SURPRISE = ["samasthiti", "savasana", "balasana", "urdhva-hastasana", "uttanasana",
+    "ardha-uttanasana", "phalakasana", "chaturanga", "chien-tete-en-haut", "chien-tete-en-bas", "bhujangasana",
+    "ashtangasana", "supta-matsyendrasana", "tadasana"];
+
+const ECHAUFFEMENTS_SURPRISE = ["cat-cow", "arm-sweeps", "chair-rises", "bird-dog"];
+
+// Combien de postures de chaque partie, selon le temps.
+const PLAN_SURPRISE = {
+    10: { echauffement: 1, salutations: 2, debout: 2, equilibre: 0, sol: 2, savasana: 10 },
+    20: { echauffement: 2, salutations: 3, debout: 3, equilibre: 1, sol: 3, savasana: 15 },
+    30: { echauffement: 2, salutations: 4, debout: 4, equilibre: 1, sol: 5, savasana: 20 },
+};
+
+// Un générateur de hasard qui dépend seulement de la graine (« mulberry32 »).
+function hasardSurprise(graine) {
+    let etat = graine >>> 0;
+    return function () {
+        etat = (etat + 0x6D2B79F5) >>> 0;
+        let t = etat;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+function lettreNiveau(niveau) {
+    return Object.keys(OPTIONS_SURPRISE.niveaux).find((lettre) => OPTIONS_SURPRISE.niveaux[lettre] === niveau) || "b";
+}
+
+// { minutes, zone, style, niveau, graine } → « surprise:20-hips-hatha-b-12345 ».
+function idSurprise(options) {
+    return "surprise:" + [options.minutes, options.zone, options.style, lettreNiveau(options.niveau), options.graine >>> 0].join("-");
+}
+
+// L'inverse, en vérifiant chaque morceau. Renvoie les options ou null.
+function optionsSurprise(id) {
+    const trouve = String(id || "").match(/^surprise:(\d+)-([a-z]+)-([a-z]+)-([bia])-(\d{1,10})$/);
+    if (!trouve) return null;
+    const minutes = Number(trouve[1]);
+    if (!OPTIONS_SURPRISE.minutes.includes(minutes) || !OPTIONS_SURPRISE.zones.includes(trouve[2]) ||
+        !OPTIONS_SURPRISE.styles.includes(trouve[3])) return null;
+    return { minutes, zone: trouve[2], style: trouve[3], niveau: OPTIONS_SURPRISE.niveaux[trouve[4]], graine: Number(trouve[5]) >>> 0 };
+}
+
+// Une nouvelle graine (pour le bouton).
+function nouvelleGraine(hasard = Math.random) {
+    return Math.floor(hasard() * 1e9);
+}
+
+// Les postures qu'on peut tirer au sort pour une partie de la séance.
+function candidatesSurprise(options, zonesAMenager, filtre) {
+    return POSTURES.filter((posture) =>
+        !POSTURES_HORS_SURPRISE.includes(posture.id) &&
+        !jamaisProposee(posture) &&
+        !posture.dynamique &&
+        !(posture.types || []).includes("Inversion") &&
+        convientAuNiveau(posture, options.niveau) &&
+        zonesAMenagerPour(posture, zonesAMenager).length === 0 &&
+        filtre(posture));
+}
+
+// Tire « nombre » postures, celles de la zone choisie d'abord (si possible), sans deux de la même famille.
+function tirerPostures(candidates, nombre, zone, hasard, dejaPrises) {
+    const melange = [...candidates];
+    for (let i = melange.length - 1; i > 0; i--) {
+        const j = Math.floor(hasard() * (i + 1));
+        [melange[i], melange[j]] = [melange[j], melange[i]];
+    }
+    const dansLaZone = (p) => zone === "any" || (p.zones || []).includes(zone);
+    melange.sort((a, b) => Number(dansLaZone(b)) - Number(dansLaZone(a)));
+    const familles = new Set();
+    const choisies = [];
+    for (const posture of melange) {
+        if (choisies.length >= nombre) break;
+        if (dejaPrises.has(posture.id)) continue;
+        const famille = typeof FAMILLES_POSTURES !== "undefined"
+            ? FAMILLES_POSTURES.find((f) => f.postures.includes(posture.id)) : null;
+        const cleFamille = famille ? famille.id || famille.nom : posture.id;
+        if (familles.has(cleFamille)) continue;
+        familles.add(cleFamille);
+        dejaPrises.add(posture.id);
+        choisies.push(posture);
+    }
+    return choisies;
+}
+
+// La tenue d'une posture dans la séance : 5 à 10 respirations en Hatha, 5 en Vinyasa (3 pour un débutant).
+// « plus » : des respirations en plus, quand il n'y a plus assez de postures pour remplir le temps.
+// Un étirement profond (tenue habituelle de 8 respirations ou plus) n'est jamais tenu moins de 5 respirations.
+function tenueSurprise(posture, options, plus = 0) {
+    if (options.style === "vinyasa") return Math.max(posture.tenue >= 8 ? 5 : 3, options.niveau === "Beginner" ? 3 : 5) + plus;
+    return Math.max(5, Math.min(10, tenuePourNiveau(posture, options.niveau))) + plus;
+}
+
+function etapesDeuxCotes(posture, respirations) {
+    return posture.deuxCotes ? deuxCotesDeBase(posture.id, respirations) : [etapeDeBase(posture.id, respirations)];
+}
+
+// Le nombre de secondes d'une liste d'étapes, au rythme du style.
+function secondesSurprise(etapes, style) {
+    return etapes.reduce((total, etape) => total + (etape.respirations || 1), 0) * STYLES_FLOW[style].rythme;
+}
+
+// Une séance avec « plan » postures dans chaque partie.
+function construireSurprise(options, zonesAMenager, plan) {
+    const hasard = hasardSurprise(options.graine);
+    const vinyasa = options.style === "vinyasa";
+    const debutant = options.niveau === "Beginner";
+    const prises = new Set();
+
+    // 1. Arriver, puis s'échauffer en mouvement.
+    const debut = [{ posture: "samasthiti", respiration: "Arrive and breathe", respirations: 4 }];
+    const echauffements = ECHAUFFEMENTS_SURPRISE.filter((id) => {
+        const posture = trouverPosture(id);
+        return posture && zonesAMenagerPour(posture, zonesAMenager).length === 0;
+    });
+    const melangeEchauffement = [...echauffements].sort(() => hasard() - 0.5);
+    for (const id of melangeEchauffement.slice(0, plan.echauffement)) debut.push(etapeDeBase(id, 8));
+
+    // 2. Les salutations (douces pour un débutant ou en Hatha).
+    // Une zone à ménager touchée (les poignets dans la planche…) : pas de salutation ni de vinyasa
+    // entre les côtés ; d'autres postures prennent le temps.
+    const sure = (etapes) => etapes.every((e) => zonesAMenagerPour(trouverPosture(e.posture), zonesAMenager).length === 0);
+    const salutation = vinyasa && !debutant ? SALUTATION_VINYASA : SALUTATION_DOUCE;
+    const salutations = sure(salutation) ? repeter(salutation, vinyasa ? plan.salutations : Math.max(1, plan.salutations - 1)) : [];
+
+    // Savasana reste la tenue la plus longue de la séance (2 respirations de plus au moins).
+    const savasana = vinyasa ? plan.savasana * 2 : plan.savasana; // à 2,5 s la respiration, il en faut plus
+    const plafond = (respirations) => Math.min(savasana - 2, respirations);
+
+    // 3. Les postures debout, les deux côtés ; en Vinyasa, enchaînées avec un petit vinyasa entre les côtés.
+    const debout = tirerPostures(candidatesSurprise(options, zonesAMenager,
+        (p) => p.position === "Standing" && !(p.types || []).includes("Balance")), plan.debout, options.zone, hasard, prises);
+    let etapesDebout;
+    if (vinyasa) {
+        etapesDebout = enchainementDeuxCotes(debout.map((p) => [p.id, plafond(tenueSurprise(p, options, plan.tenuePlus))]),
+            sure(debutant ? VINYASA_DOUX : VINYASA_COURT) ? (debutant ? VINYASA_DOUX : VINYASA_COURT) : []);
+    } else {
+        etapesDebout = debout.flatMap((p) => etapesDeuxCotes(p, plafond(tenueSurprise(p, options, plan.tenuePlus))));
+    }
+
+    // 4. Un équilibre.
+    const equilibres = tirerPostures(candidatesSurprise(options, zonesAMenager,
+        (p) => p.position === "Standing" && (p.types || []).includes("Balance")), plan.equilibre, "any", hasard, prises);
+    const etapesEquilibre = equilibres.flatMap((p) => etapesDeuxCotes(p, plafond(Math.max(5, tenueSurprise(p, options)))));
+
+    // 5. Au sol : assis puis allongé, pour la zone choisie. Tenues plus longues (étirements profonds).
+    const sol = tirerPostures(candidatesSurprise(options, zonesAMenager,
+        (p) => p.position === "Seated" || p.position === "Floor"), plan.sol, options.zone, hasard, prises);
+    sol.sort((a, b) => (a.position === b.position ? 0 : a.position === "Seated" ? -1 : 1));
+    const tenueSol = (p) => Math.max(5, Math.min(savasana - 2, (vinyasa ? 6 : tenueSurprise(p, options) + 2) + plan.tenuePlus));
+    const etapesSol = sol.flatMap((p) => etapesDeuxCotes(p, tenueSol(p)));
+
+    // 6. Une torsion douce sur le dos (sauf si le dos est à ménager), puis Savasana.
+    const torsion = trouverPosture("supta-matsyendrasana");
+    const fin = torsion && zonesAMenagerPour(torsion, zonesAMenager).length === 0
+        ? deuxCotesDeBase("supta-matsyendrasana", 5) : [];
+    fin.push(etapeDeBase("savasana", savasana));
+
+    return {
+        etapes: [...debut, ...salutations, ...etapesDebout, ...etapesEquilibre, ...etapesSol, ...fin],
+        complet: debout.length === plan.debout && sol.length === plan.sol,
+    };
+}
+
+// La séance. options = { minutes, zone, style, niveau, graine } ; zonesAMenager : celles du profil.
+// On part du plan de base, puis on ajoute des postures (au sol, debout, une salutation en Vinyasa)
+// jusqu'à remplir le temps choisi (à 8 % près, sans le dépasser de beaucoup).
+function composerSurprise(options, zonesAMenager = []) {
+    const cible = options.minutes * 60;
+    const plan = { ...PLAN_SURPRISE[options.minutes], tenuePlus: 0 };
+    // En Vinyasa, une respiration ne dure que 2,5 s : on allonge aussi les tenues (« tenue »).
+    const ajouts = options.style === "vinyasa" ? ["salutations", "debout", "sol", "tenue"] : ["sol", "debout", "sol"];
+    let seance = construireSurprise(options, zonesAMenager, plan);
+    const epuisees = new Set();
+    const maxSalutations = plan.salutations + 3; // pas plus de 3 salutations en plus : ce serait répétitif
+    for (let essai = 0; essai < 120 && secondesSurprise(seance.etapes, options.style) < cible * 0.92; essai++) {
+        // Plus de postures possibles : on tient un peu plus longtemps (jusqu'à 4 respirations de plus en Hatha).
+        if ([...new Set(ajouts)].every((p) => epuisees.has(p))) {
+            if (options.style === "vinyasa" || plan.tenuePlus >= 4) break;
+            plan.tenuePlus++;
+            seance = construireSurprise(options, zonesAMenager, plan);
+            continue;
+        }
+        const partie = ajouts[essai % ajouts.length];
+        if (epuisees.has(partie)) continue;
+        if (partie === "tenue") {
+            if (plan.tenuePlus >= 6) epuisees.add("tenue");
+            else plan.tenuePlus++;
+            seance = construireSurprise(options, zonesAMenager, plan);
+            continue;
+        }
+        plan[partie]++;
+        const suivante = construireSurprise(options, zonesAMenager, plan);
+        if ((partie === "salutations" && (plan.salutations > maxSalutations || suivante.etapes.length === seance.etapes.length)) || (partie !== "salutations" && !suivante.complet)) {
+            plan[partie]--; // plus assez de postures pour cette partie : on n'y touche plus
+            epuisees.add(partie);
+            continue;
+        }
+        seance = suivante;
+    }
+    const style = STYLES_FLOW[options.style];
+    return {
+        id: idSurprise(options),
+        titre: "🎲 Surprise: " + options.minutes + "-min " + style.nom + (options.zone === "any" ? "" : " · " + NOMS_ZONES_SURPRISE[options.zone]),
+        description: "A new session made just for you" + (options.zone === "any" ? "" : ", with a focus on your " + NOMS_ZONES_SURPRISE[options.zone].toLowerCase()) + ".",
+        style: options.style,
+        complete: true,
+        surprise: true,
+        etapes: seance.etapes,
+    };
+}

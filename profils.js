@@ -487,7 +487,9 @@ const PREFIXES_DONNEES_DU_COMPTE = ["iaYoga.copie.flows.", "iaYoga.copie.seances
     // les ressentis, l'objectif et la séance en cours restaient sur l'appareil.
     "iaYoga.quiz.", "iaYoga.programmes.", "iaYoga.humeurs.", "iaYoga.objectifMois.", "iaYoga.seanceEnCours.",
     // Version 33 : l'historique d'alignement (des chiffres sur le corps) et son réglage.
-    "iaYoga.alignement.", "iaYoga.alignementSync."];
+    "iaYoga.alignement.", "iaYoga.alignementSync.",
+    // Version 41 : le réglage Apple Santé / Health Connect.
+    "iaYoga.sante."];
 
 function effacerDonneesLocalesDuCompte(profil) {
     for (const prefixe of PREFIXES_DONNEES_DU_COMPTE) effacerStockage(prefixe + profil.id);

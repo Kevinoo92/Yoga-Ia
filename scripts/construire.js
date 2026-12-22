@@ -34,6 +34,16 @@ for (const nom of fs.readdirSync(RACINE)) {
     }
 }
 
+// Version 41 : la voix enregistrée (dossier voix/). Les catalogues sont gardés hors-ligne avec
+// l'appli ; les fichiers audio, seulement quand ils sont joués (le service worker les garde alors).
+const VOIX = path.join(RACINE, "voix");
+if (fs.existsSync(VOIX)) {
+    fs.cpSync(VOIX, path.join(DESTINATION, "voix"), { recursive: true, filter: (source) => !/\.(md|json)$/.test(source) });
+    for (const langue of fs.readdirSync(VOIX)) {
+        if (fs.existsSync(path.join(VOIX, langue, "catalogue.js"))) copies.push("voix/" + langue + "/catalogue.js");
+    }
+}
+
 // --- L'aperçu des liens partagés ---
 // L'image doit avoir une adresse complète. Netlify donne celle du site dans « URL » : si on
 // change un jour de nom de domaine, les pages suivent toutes seules.

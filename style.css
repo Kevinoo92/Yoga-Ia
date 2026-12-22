@@ -44,6 +44,12 @@
     /* Les parties du corps travaillées, sur le personnage (version 23) : un corail,
        de la famille du pêche, assez soutenu pour se voir sur la peau et les vêtements */
     --couleur-zone-travaillee: #e0653f;
+    /* Version 41 : l'image « Share my progress » (toujours claire, même en mode sombre) */
+    --image-partage-fond: #f3f7f8;
+    --image-partage-texte: #1f3437;
+    --image-partage-doux: #5b6b6d;
+    --image-partage-accent: #2f6f73;
+    --image-partage-vague: #d6e6e8;
     /* Le personnage (version 23) : peau, trait, vêtements et cheveux */
     --peau-humain: #e2ad8b;
     --trait-humain: #2b3b3e;
@@ -7545,4 +7551,335 @@ main:focus {
     color: var(--couleur-texte-doux);
     font-size: 0.9rem;
     text-align: center;
+}
+
+/* ==========================================================================
+   Version 41 : les idées du comparatif
+   ========================================================================== */
+
+/* Progress : le score d'alignement global */
+.score-alignement {
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+    margin: 12px 0;
+    padding: 14px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-accent-clair);
+}
+
+.score-alignement p {
+    margin: 0;
+}
+
+.chiffre-score-alignement {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.chiffre-score-alignement strong {
+    font-size: 2.6rem;
+    line-height: 1;
+    color: var(--couleur-accent);
+}
+
+.texte-score-alignement {
+    font-weight: 600;
+}
+
+.texte-score-alignement.monte {
+    color: var(--couleur-ok);
+}
+
+.semaines-alignement {
+    width: 100%;
+    max-width: 360px;
+    height: 40px;
+}
+
+.semaines-alignement span {
+    flex: 1;
+}
+
+.semaines-alignement span.vide {
+    background-color: var(--couleur-bordure);
+}
+
+.score-alignement .bouton-secondaire {
+    min-height: 44px;
+}
+
+
+/* « 🎲 Surprise me » : la carte de Today et la fenêtre */
+.carte-surprise {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.carte-surprise h2,
+.carte-surprise p {
+    margin: 0 0 4px;
+}
+
+.carte-surprise .bouton-principal {
+    min-height: 44px;
+}
+
+.groupe-surprise {
+    margin: 0 0 14px;
+    padding: 0;
+    border: 0;
+}
+
+.groupe-surprise legend {
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.pastilles-surprise {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pastille-surprise {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+/* Le bouton radio reste lisible au clavier et au lecteur d'écran, mais invisible */
+.pastille-surprise input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.pastille-surprise:has(input:focus-visible) {
+    outline: 2px solid var(--couleur-accent);
+    outline-offset: 2px;
+}
+
+/* Sur téléphone, trois boutons en haut de Flows : « Create a new flow » sur toute la largeur,
+   puis « Expand all » et « 🎲 Surprise me » côte à côte */
+@media (max-width: 700px) {
+    .titre-page.entete-page .boutons-flow {
+        flex-wrap: wrap;
+    }
+
+    .titre-page.entete-page .boutons-flow .bouton-creer {
+        flex: 1 1 100%;
+        order: -1;
+    }
+
+    .titre-page.entete-page .boutons-flow .bouton-secondaire {
+        flex: 1;
+        min-height: 44px;
+        white-space: nowrap;
+    }
+}
+
+/* L'essai gratuit de Premium, dans « Unlock YogaVela » */
+.note-essai {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-accent-clair);
+}
+
+/* ----- Practice : « 📺 TV view » (tele.js) ----- */
+/* Pour la télé (partage d'écran) : le personnage en très grand à gauche, le nom, la respiration
+   et les conseils en gros à droite. Des tailles en vw / vh : elles suivent l'écran. */
+.sortir-tele {
+    display: none;
+}
+
+body.mode-tele .banniere,
+body.mode-tele .entete-page,
+body.mode-tele .barre-onglets,
+body.mode-tele .suite-flow,
+body.mode-tele .pied-page,
+body.mode-tele .reglages-lecteur,
+body.mode-tele .plateau-options,
+body.mode-tele #apercu-suivant,
+body.mode-tele #zone-vue,
+body.mode-tele #flow-introuvable,
+body.mode-tele .lien-evitement {
+    display: none !important;
+}
+
+/* La caméra reste visible seulement si elle est allumée, en petit dans un coin */
+body.mode-tele .panneau-camera:not(:has(.cadre-camera.allumee)) {
+    display: none;
+}
+
+body.mode-tele .panneau-camera:has(.cadre-camera.allumee) {
+    position: fixed;
+    right: 2vw;
+    bottom: 12vh;
+    z-index: 3;
+    width: 22vw;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+}
+
+body.mode-tele .panneau-camera h2,
+body.mode-tele .panneau-camera .commandes-camera,
+body.mode-tele .panneau-camera #statut {
+    display: none;
+}
+
+body.mode-tele .lecteur {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    margin: 0;
+    padding: max(3vh, env(safe-area-inset-top)) max(4vw, env(safe-area-inset-right)) max(2vh, env(safe-area-inset-bottom)) max(4vw, env(safe-area-inset-left));
+    border: 0;
+    border-radius: 0;
+    background-color: var(--couleur-fond);
+    overflow: hidden;
+}
+
+body.mode-tele #contenu-etape {
+    display: grid;
+    grid-template-columns: 55% 1fr;
+    grid-auto-rows: min-content;
+    align-content: center;
+    column-gap: 4vw;
+    min-height: 0;
+}
+
+body.mode-tele .zone-scene {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    align-self: center;
+}
+
+body.mode-tele #contenu-etape > :not(.zone-scene) {
+    grid-column: 2;
+    text-align: left;
+}
+
+body.mode-tele .scene .avatar {
+    height: min(72vh, 48vw);
+}
+
+body.mode-tele .guide-respiration {
+    width: min(76vh, 50vw);
+    height: min(76vh, 50vw);
+}
+
+body.mode-tele .grande-respiration {
+    margin: 0 0 1vh;
+    font-size: clamp(1.4rem, 3.6vw, 4.5rem);
+}
+
+body.mode-tele .nom-posture {
+    margin: 0;
+    font-size: clamp(1.6rem, 4.2vw, 5.5rem);
+    line-height: 1.1;
+}
+
+body.mode-tele .nom-posture .lien-fiche {
+    font-size: inherit;
+}
+
+body.mode-tele .sanskrit-posture {
+    font-size: clamp(1rem, 2vw, 2.4rem);
+}
+
+body.mode-tele .risque-posture {
+    font-size: clamp(0.9rem, 1.5vw, 1.8rem);
+}
+
+body.mode-tele .astuces-posture {
+    display: block;
+    font-size: clamp(0.95rem, 1.7vw, 2rem);
+    line-height: 1.4;
+}
+
+body.mode-tele #compteur {
+    margin: 1vh 0 0;
+    font-size: clamp(0.9rem, 1.5vw, 1.8rem);
+    text-align: center;
+}
+
+body.mode-tele .commandes {
+    position: static;
+    margin: 1vh 0 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+}
+
+body.mode-tele .sortir-tele {
+    position: fixed;
+    top: max(2vh, env(safe-area-inset-top));
+    right: max(2vw, env(safe-area-inset-right));
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 14px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 999px;
+    background-color: var(--couleur-carte);
+    color: var(--couleur-texte);
+    font: inherit;
+    cursor: pointer;
+}
+
+.conseil-tele {
+    padding: 10px 12px;
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-accent-clair);
+    font-weight: 600;
+}
+
+body.mode-tele .nom-posture,
+body.mode-tele .nom-posture .lien-fiche {
+    justify-content: flex-start;
+    text-align: left;
+}
+
+body.mode-tele .astuces-posture {
+    margin: 2vh 0 0;
+    padding-left: 1.2em;
+    max-width: none;
+}
+
+/* Le bouton « ✕ Exit TV view » ne cache jamais le nom de la posture */
+body.mode-tele .lecteur {
+    padding-top: max(3vh, 56px, env(safe-area-inset-top));
+}
+
+/* Le choix de la langue, dans le pied de page (traduction.js) : un bouton qui ressemble aux liens */
+.pied-page .choix-langue {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+@media (max-width: 700px) {
+    .pied-page .choix-langue {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: 8px;
+    }
 }

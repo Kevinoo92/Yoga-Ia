@@ -2255,6 +2255,13 @@ async function testsAsynchrones() {
     verifier("Credits: the app and the server use the same prices and welcome credits",
         Object.entries(COUTS_CREDITS).every(([action, cout]) => sql.includes("when '" + action + "' then " + cout)) &&
         sql.includes("values (new.id, " + CREDITS_BIENVENUE + ", 'bienvenue')"));
+    // Version 41 : l'essai gratuit de Premium (migration 014), la même durée que l'appli.
+    const sqlEssai = await (await fetch("supabase/migrations/014_essai.sql")).text();
+    const sourceStripe = await (await fetch("supabase/functions/paiement-stripe/source.ts")).text();
+    verifier("Free trial: the server gives " + JOURS_ESSAI + " days of Premium to each new account, once, never over a real subscription",
+        (sqlEssai.match(new RegExp("now\\(\\) \\+ interval '" + JOURS_ESSAI + " days', 'essai'", "g")) || []).length === 2 &&
+        sqlEssai.includes("on conflict (user_id) do nothing") && sqlEssai.includes("'essai', coalesce(") &&
+        sourceStripe.includes("etat.premiumJusquAu && !etat.essai"));
 
     // Version 22 : la signature des messages de Stripe (avec un faux secret de test).
     const secretTest = "whsec_test_yogavela";
@@ -2477,6 +2484,34 @@ async function testsAppli() {
         delete window.pontAppli;
         CLES_TEST.forEach((cle, i) => { if (gardees[i] === null) localStorage.removeItem(cle); else localStorage.setItem(cle, gardees[i]); });
     }
+    // Version 41 : Apple Santé / Health Connect (pont de l'appli, avec un faux téléphone).
+    {
+        verifier("Health: only finished minutes are saved, never under a minute",
+            minutesPourSante(59) === 0 && minutesPourSante(60) === 1 && minutesPourSante(1290) === 22 && minutesPourSante("x") === 0 &&
+            nomServiceSante("ios") === "Apple Health" && nomServiceSante("android") === "Health Connect");
+        const iphone = creerFauxTelephone("ios", {
+            "Health.isAvailable": { available: true, platform: "ios", reason: "" },
+            "Health.requestAuthorization": { readAuthorized: [], readDenied: [], writeAuthorized: ["mindfulness"], writeDenied: [] },
+        });
+        const pont = creerPontAppli(iphone.capacitor, { notificationsAndroid: false, sante: true, clesRevenueCat: { ios: "", android: "" } });
+        const autorise = await pont.sante.autoriser();
+        const fin = new Date("2027-03-01T08:30:00Z");
+        await pont.sante.enregistrer({ secondes: 1200 }, fin);
+        const demande = iphone.appels.find(([nom]) => nom === "Health.requestAuthorization")[1];
+        const ecrit = iphone.appels.find(([nom]) => nom === "Health.saveSample")[1];
+        verifier("Health: asks to write Mindful Minutes only (reads nothing), then saves the session's real time",
+            autorise.ok && demande.read.length === 0 && demande.write.join() === "mindfulness" &&
+            ecrit.dataType === "mindfulness" && ecrit.value === 20 && ecrit.endDate === fin.toISOString() &&
+            ecrit.startDate === "2027-03-01T08:10:00.000Z");
+        const sansPlugin = creerFauxTelephone("android");
+        const pont2 = creerPontAppli(sansPlugin.capacitor, { notificationsAndroid: false, clesRevenueCat: { ios: "", android: "" } });
+        const refus = await pont2.sante.autoriser();
+        verifier("Health: without the plugin in the app, nothing is asked and nothing is written",
+            !pont2.sante.disponible && !refus.ok && !(await pont2.sante.enregistrer({ secondes: 600 })).ok &&
+            !sansPlugin.appels.some(([nom]) => nom.startsWith("Health.")));
+        verifier("Health: on the website, the switch never appears and nothing is saved",
+            !santeDisponible() && !santeAllumee());
+    }
 }
 
 // --- Version 39 : le test sur iPhone ---
@@ -2539,6 +2574,160 @@ verifier("In the app, the store's subscriptions page opens when RevenueCat gives
         soir.jours.every((jour) => blocsDuJour(jour).every((bloc) => FLOWS_DE_BASE.find((f) => f.id === bloc.flow).style === "hatha")) &&
         adresseJourProgramme(soir, 0) === "seance.html?flow=sleep-deep-rest&tours=1&programme=sleep-5&jour=0");
 }
+
+    // Version 41 : le score d'alignement global (« 62 il y a un mois, 78 aujourd'hui »).
+    {
+        const jour = 24 * 60 * 60 * 1000;
+        const maintenant = Date.parse("2027-03-01T12:00:00Z");
+        const trace41 = (id, posture, joursAvant, note) => ({ id: "s" + id, posture, date: new Date(maintenant - joursAvant * jour).toISOString(), note, regles: [] });
+        const histoire = [
+            trace41(1, "virabhadrasana-2", 40, 60), trace41(2, "virabhadrasana-2", 35, 64), trace41(3, "utkatasana", 33, 60),
+            trace41(4, "virabhadrasana-2", 5, 80), trace41(5, "virabhadrasana-2", 3, 84), trace41(6, "utkatasana", 1, 70),
+        ];
+        const score = scoreAlignementAu(histoire, maintenant);
+        verifier("Alignment score: the average of each pose's average over 14 days",
+            score.score === Math.round((82 + 70) / 2) && score.postures === 2 && score.verifications === 3);
+        const progression = progressionAlignement(histoire, maintenant);
+        verifier("Alignment score: today vs a month ago, and 12 weeks of bars",
+            progression.actuel === 76 && progression.avant === Math.round((62 + 60) / 2) && progression.depuis === "month" &&
+            progression.ecart === 15 && progression.semaines.length === 12 && progression.semaines[11] !== null &&
+            texteProgressionAlignement(progression) === "61 a month ago, 76 today (+15).");
+        const debut = [trace41(7, "utkatasana", 25, 50), trace41(8, "utkatasana", 2, 72)];
+        const depuisDebut = progressionAlignement(debut, maintenant);
+        verifier("Alignment score: without a month of history, compared with the first checks (older than the 14 days)",
+            depuisDebut.avant === 50 && depuisDebut.depuis === "start" &&
+            texteProgressionAlignement(depuisDebut) === "50 at your first checks, 72 today (+22).");
+        const recent = progressionAlignement([trace41(9, "utkatasana", 3, 50), trace41(10, "utkatasana", 1, 60)], maintenant);
+        verifier("Alignment score: too recent to compare, or nothing in the last 14 days",
+            recent.avant === null && texteProgressionAlignement(recent) === "Your alignment score today: 55." &&
+            progressionAlignement([trace41(11, "utkatasana", 20, 50)], maintenant) === null);
+    }
+
+    // Version 41 : « 🎲 Surprise me ».
+    {
+        const options = { minutes: 20, zone: "hips", style: "hatha", niveau: "Beginner", graine: 12345 };
+        const id = idSurprise(options);
+        verifier("Surprise me: the address says everything, and is read back safely",
+            id === "surprise:20-hips-hatha-b-12345" && JSON.stringify(optionsSurprise(id)) === JSON.stringify(options) &&
+            optionsSurprise("surprise:25-hips-hatha-b-1") === null && optionsSurprise("surprise:20-toes-hatha-b-1") === null &&
+            optionsSurprise("surprise:20-hips-yin-b-1") === null && optionsSurprise("morning-wake-up") === null);
+        verifier("Surprise me: the same address always gives the same session",
+            JSON.stringify(composerSurprise(options)) === JSON.stringify(composerSurprise({ ...options })) &&
+            JSON.stringify(composerSurprise(options).etapes) !== JSON.stringify(composerSurprise({ ...options, graine: 999 }).etapes));
+        const toutes = [];
+        for (const minutes of OPTIONS_SURPRISE.minutes) {
+            for (const style of OPTIONS_SURPRISE.styles) {
+                for (const niveau of NIVEAUX) {
+                    for (const zone of OPTIONS_SURPRISE.zones) {
+                        for (const graine of [1, 77, 4242]) toutes.push({ options: { minutes, zone, style, niveau, graine }, flow: composerSurprise({ minutes, zone, style, niveau, graine }) });
+                    }
+                }
+            }
+        }
+        verifier("Surprise me: every session lasts about the time chosen (−12 % to +5 %)",
+            toutes.every(({ options: o, flow }) => {
+                const secondes = secondesSurprise(flow.etapes, o.style);
+                return secondes >= o.minutes * 60 * 0.88 && secondes <= o.minutes * 60 * 1.05;
+            }));
+        verifier("Surprise me: never a High risk or Expert pose, never above the level, never an inversion",
+            toutes.every(({ options: o, flow }) => flow.etapes.every((e) => {
+                const p = trouverPosture(e.posture);
+                return p && !jamaisProposee(p) && convientAuNiveau(p, o.niveau) && (!(p.types || []).includes("Inversion") || p.id === "chien-tete-en-bas");
+            })));
+        verifier("Surprise me: starts standing, ends with Savasana, the longest hold; both sides for two-sided poses",
+            toutes.every(({ flow }) => {
+                const etapes = flow.etapes;
+                const savasana = etapes[etapes.length - 1];
+                const droite = etapes.filter((e) => e.note === "Right side").length;
+                const gauche = etapes.filter((e) => e.note === "Left side").length;
+                return etapes[0].posture === "samasthiti" && savasana.posture === "savasana" &&
+                    etapes.slice(0, -1).every((e) => (e.respirations || 1) < savasana.respirations) && droite === gauche;
+            }));
+        verifier("Surprise me: the chosen focus shows up in the floor poses",
+            toutes.filter(({ options: o }) => o.zone !== "any").every(({ options: o, flow }) =>
+                flow.etapes.some((e) => (trouverPosture(e.posture).zones || []).includes(o.zone))));
+        const dos = composerSurprise({ ...options, zone: "any" }, ["dos"]);
+        const poignets = composerSurprise({ ...options, style: "vinyasa", niveau: "Intermediate" }, ["poignets"]);
+        verifier("Surprise me: the areas to protect (practice profile) are respected, salutations included",
+            [[dos, "dos"], [poignets, "poignets"]].every(([flow, zone]) => flow.etapes.every((e) => e.posture === "samasthiti" ||
+                e.posture === "savasana" || zonesAMenagerPour(trouverPosture(e.posture), [zone]).length === 0)) &&
+            secondesSurprise(poignets.etapes, "vinyasa") >= 20 * 60 * 0.88);
+        verifier("Surprise me: a style and a title",
+            dos.style === "hatha" && composerSurprise(options).titre === "🎲 Surprise: 20-min Hatha · Hips" && styleFlow(dos) === "hatha");
+    }
+
+    // Version 41 : l'essai gratuit de Premium (credits.js).
+    {
+        const maintenant = new Date("2027-03-01T10:00:00Z");
+        const essai = { solde: 20, premiumJusquAu: "2027-03-06T09:00:00Z", essai: true };
+        const dernierJour = { solde: 20, premiumJusquAu: "2027-03-01T18:00:00Z", essai: true };
+        const paye = { solde: 20, premiumJusquAu: "2027-04-01T09:00:00Z", essai: false };
+        verifier("Free trial: it's Premium, with the days left (the current day counts)",
+            estPremium(essai, maintenant) && estEssai(essai, maintenant) && !estEssai(paye, maintenant) &&
+            joursEssaiRestants(essai, maintenant) === 5 && joursEssaiRestants(dernierJour, maintenant) === 1 &&
+            !estEssai({ ...essai, premiumJusquAu: "2027-02-28T10:00:00Z" }, maintenant));
+        verifier("Free trial: the badge and the camera note say so",
+            texteCredits(essai, maintenant) === "✦ Free trial · 5 days left" && texteCredits(dernierJour, maintenant) === "✦ Free trial · last day" &&
+            texteCredits(paye, maintenant) === "✦ Premium" &&
+            noteCoutCamera(true, essai, maintenant) === "📷 Camera coach included in your free trial (5 days left)." &&
+            noteCoutCamera(false, null, maintenant).includes(JOURS_ESSAI + " days of Premium"));
+        verifier("Free trial: unlimited like Premium, and back to credits when it ends",
+            peutPayer({ solde: 0, premiumJusquAu: "2027-03-06T09:00:00Z", essai: true }, "circuit", maintenant) &&
+            utilisationsRestantes({ solde: 7, premiumJusquAu: "2027-02-28T09:00:00Z", essai: true }, "camera", maintenant) === 2);
+    }
+
+    // Version 41 : « 📺 TV view » : comment partager l'écran selon l'appareil.
+    verifier("TV view: the right screen-sharing tip for iPhone, Android, Mac and Chrome",
+        conseilPartageEcran("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)").includes("Screen Mirroring") &&
+        conseilPartageEcran("Mozilla/5.0 (Linux; Android 14)").includes("Cast") &&
+        conseilPartageEcran("Mozilla/5.0 (Macintosh; Intel Mac OS X 13_7) Safari/605").includes("AirPlay") &&
+        conseilPartageEcran("Mozilla/5.0 (Windows NT 10.0) Chrome/130").includes("Chromecast"));
+
+    // Version 41 : la voix enregistrée (voix-humaine.js).
+    {
+        verifier("Recorded voice: a text is cut into clean sentences, without the final dot",
+            decouperPhrasesVoix("Mountain Pose. Hold for 5 breaths. Stand tall, arms by your sides.").join("|") ===
+            "Mountain Pose|Hold for 5 breaths|Stand tall, arms by your sides" &&
+            decouperPhrasesVoix("Hold 1.5 times longer.").length === 1 && normaliserPhraseVoix("  Inhale.  ") === "Inhale");
+        verifier("Recorded voice: each sentence has a stable 8-character file name",
+            /^[0-9a-f]{8}$/.test(cleFichierVoix("Inhale")) && cleFichierVoix("Inhale.") === cleFichierVoix("Inhale") &&
+            cleFichierVoix("Inhale") !== cleFichierVoix("Exhale"));
+        const catalogue = { langue: "en", format: "mp3", voix: { femme: { [cleFichierVoix("Mountain Pose")]: 1, [cleFichierVoix("Inhale")]: 1 }, homme: {} } };
+        verifier("Recorded voice: played only if EVERY sentence has its file (never two voices in one announcement)",
+            fichiersPourTexte("Mountain Pose. Inhale.", catalogue, "femme").join() ===
+            "voix/en/femme/" + cleFichierVoix("Mountain Pose") + ".mp3,voix/en/femme/" + cleFichierVoix("Inhale") + ".mp3" &&
+            fichiersPourTexte("Mountain Pose. Exhale.", catalogue, "femme") === null && fichiersPourTexte("", catalogue) === null);
+        verifier("Recorded voice: it follows the figure (woman: Sage, man: Ballad), each with its own files",
+            catalogueVoixPret(catalogue, "femme") && !catalogueVoixPret(catalogue, "homme") &&
+            fichiersPourTexte("Inhale.", catalogue, "homme") === null);
+        verifier("Recorded voice: with the empty catalogue, the phone's voice is used as before",
+            !catalogueVoixPret(CATALOGUE_VOIX, "femme") && !catalogueVoixPret(CATALOGUE_VOIX, "homme") && !voixEnregistreeChoisie());
+    }
+
+    // Version 41 : YogaVela en français (traduction.js).
+    verifier("French: exact texts and texts with numbers are translated, the rest stays as is",
+        traduireFr("Today") === "Aujourd'hui" && traduireFr("  Pose Library ") === "Bibliothèque de postures" &&
+        traduireFr("⏱︎ 16 min · 35 steps") === "⏱︎ 16 min · 35 étapes" && traduireFr("⏱︎ 5 min · 1 step") === "⏱︎ 5 min · 1 étape" &&
+        traduireFr("Step 1 of 35 · 15 s · 10:15 left") === "Étape 1 sur 35 · 15 s · reste 10:15" &&
+        traduireFr("Mon, Oct 5: no practice") === "lun. 5 oct. : pas de pratique" &&
+        traduireFr("Tree Pose: see details") === "Tree Pose : voir la fiche" &&
+        traduireFr("Breathing pace: Calm breath (4 s)") === "Rythme de respiration : Respiration calme (4 s)" &&
+        traduireFr("Utkatasana") === "Utkatasana" && !aUneTraductionFr("Stand tall, arms by your sides."));
+    verifier("French: every breathing text of the flows (sides, counter poses, key poses)",
+        traduireFr("Hold for 8 breaths, Right side") === "Tiens 8 respirations, Côté droit" &&
+        traduireFr("Exhale, then 5 breaths") === "Expire, puis 5 respirations" &&
+        traduireFr("Rest for 48 breaths") === "Repos, 48 respirations" && traduireFr("Repeat 12 times, Left side") === "Répète 12 fois, Côté gauche" &&
+        traduireFr("Hold for 12 breaths · key pose") === "Tiens 12 respirations · posture clé" &&
+        traduireFr("Hold for 14 breaths, Counter pose") === "Tiens 14 respirations, Contre-posture" &&
+        traduireFr("Inhale, right leg forward") === "Inspire, jambe droite devant" &&
+        traduireFr("Hold for 5 breaths, A: hold the big toes") === "Hold for 5 breaths, A: hold the big toes");
+    verifier("French voice: said in French only if every sentence is translated (Sanskrit names stay as they are)",
+        texteVoixFr("Utkatasana. Hold for 5 breaths.", new Set(["Utkatasana"])) === "Utkatasana. Tiens 5 respirations." &&
+        texteVoixFr("Well done. Your practice is complete.") === "Bravo. Ta pratique est terminée." &&
+        texteVoixFr("Chair Pose. Hold for 5 breaths.", new Set(["Utkatasana"])) === null);
+    verifier("French voice: the most natural French voice is chosen, never a joke voice",
+        meilleureVoixFr([{ name: "Thomas", lang: "fr-FR" }, { name: "Amélie (Enhanced)", lang: "fr-CA" }, { name: "Samantha", lang: "en-US" }, { name: "Bulles", lang: "fr-FR" }]).name === "Amélie (Enhanced)" &&
+        meilleureVoixFr([{ name: "Samantha", lang: "en-US" }]) === null && langueActuelle() === "en");
 
 testsAsynchrones().catch((erreur) => {
     verifier("The online tests ran without crashing (" + erreur.message + ")", false);

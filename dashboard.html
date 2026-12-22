@@ -101,10 +101,14 @@
 
         <!-- Les rappels de pratique (notifications), rempli par rappels.js -->
         <section id="carte-rappels" class="carte-dashboard carte-rappels"></section>
+        <!-- Version 41 : Apple Santé / Health Connect, seulement dans l'appli (sante.js) -->
+        <section id="carte-sante" class="carte-dashboard carte-sante" hidden></section>
     </main>
 
     <!-- Le suivi des erreurs (version 38), en premier pour tout voir -->
     <script src="erreurs.js"></script>
+    <!-- Version 41 : YogaVela en français (bêta) -->
+    <script src="traduction.js"></script>
     <script src="donnees.js"></script>
     <script src="avatar.js"></script>
     <!-- Supabase (les comptes et la base en ligne), version exacte, avec son empreinte
@@ -126,6 +130,7 @@
     <script src="rappels-regles.js"></script>
     <script src="rappels.js"></script>
     <script src="progres-regles.js"></script>
+    <script src="sante.js"></script>
     <script src="dashboard.js"></script>
     <!-- Version 33 : l'historique d'alignement et la section « My alignment » -->
     <script src="historique-alignement.js"></script>

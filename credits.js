@@ -20,6 +20,8 @@
 // La même grille que la fonction SQL cout_credits (migrations 007 et 012).
 const COUTS_CREDITS = { camera: 3, circuit: 5, "bilan-ia": 3, "flow-ia": 2 };
 const CREDITS_BIENVENUE = 20;
+// Version 41 : 7 jours de Premium offerts à l'inscription, sans carte (migration 014, un test le vérifie).
+const JOURS_ESSAI = 7;
 
 const NOMS_ACTIONS_CREDITS = {
     camera: "A session with the camera coach",
@@ -46,6 +48,21 @@ function estPremium(etat, maintenant = new Date()) {
     return Boolean(etat && etat.premiumJusquAu && new Date(etat.premiumJusquAu) > maintenant);
 }
 
+// L'essai gratuit (version 41) : Premium, mais ni payé ni à résilier.
+function estEssai(etat, maintenant = new Date()) {
+    return estPremium(etat, maintenant) && etat.essai === true;
+}
+
+// Les jours qui restent, le jour en cours compris (1 = dernier jour).
+function joursEssaiRestants(etat, maintenant = new Date()) {
+    if (!estEssai(etat, maintenant)) return 0;
+    return Math.max(1, Math.ceil((new Date(etat.premiumJusquAu) - maintenant) / (24 * 60 * 60 * 1000)));
+}
+
+function texteJoursEssai(jours) {
+    return jours <= 1 ? "last day" : jours + " days left";
+}
+
 function soldeCredits(etat) {
     return etat && Number.isFinite(Number(etat.solde)) ? Number(etat.solde) : 0;
 }
@@ -61,6 +78,7 @@ function utilisationsRestantes(etat, action, maintenant = new Date()) {
 }
 
 function texteCredits(etat, maintenant = new Date()) {
+    if (estEssai(etat, maintenant)) return "✦ Free trial · " + texteJoursEssai(joursEssaiRestants(etat, maintenant));
     if (estPremium(etat, maintenant)) return "✦ Premium";
     const solde = soldeCredits(etat);
     return "✦ " + solde + (solde === 1 ? " credit" : " credits");
@@ -70,7 +88,8 @@ function texteCredits(etat, maintenant = new Date()) {
 // connecte : la personne a un compte ; etat : ses crédits (ou null si on ne les connaît pas encore).
 // action : "camera" ou "circuit".
 function noteCoutCamera(connecte, etat, maintenant = new Date(), action = "camera") {
-    if (!connecte) return "📷 The camera coach needs a free account: " + CREDITS_BIENVENUE + " credits on us.";
+    if (!connecte) return "📷 The camera coach needs a free account: " + JOURS_ESSAI + " days of Premium on us.";
+    if (estEssai(etat, maintenant)) return "📷 Camera coach included in your free trial (" + texteJoursEssai(joursEssaiRestants(etat, maintenant)) + ").";
     if (estPremium(etat, maintenant)) return "📷 Camera coach included in Premium.";
     const cout = COUTS_CREDITS[action];
     const quoi = action === "circuit" ? " credits per check-up, AI summary included" : " credits per camera session";
@@ -100,7 +119,9 @@ function fonctionAbsente(erreur) {
 
 // Les fonctions d'IA renvoient le nouveau solde après une réponse réussie.
 function noterSoldeRecu(solde) {
-    if (typeof solde === "number") annoncerCredits({ solde, premiumJusquAu: (etatCredits && etatCredits.premiumJusquAu) || null });
+    if (typeof solde === "number") {
+        annoncerCredits({ solde, premiumJusquAu: (etatCredits && etatCredits.premiumJusquAu) || null, essai: Boolean(etatCredits && etatCredits.essai) });
+    }
 }
 
 // L'état de la personne connectée, ou null (invité, ou serveur injoignable).
@@ -123,7 +144,7 @@ async function lireEtatCredits() {
 async function payerCamera(action = "camera") {
     const profil = await utilisateurConnecte();
     if (!profil || !clientSupabase) {
-        return { ok: false, raison: "compte", message: "Create a free account to try the camera coach: " + CREDITS_BIENVENUE + " credits are on us." };
+        return { ok: false, raison: "compte", message: "Create a free account to try the camera coach: " + JOURS_ESSAI + " days of Premium are on us." };
     }
     try {
         const { data, error } = await clientSupabase.rpc("depenser_credits", { action });
@@ -140,7 +161,8 @@ async function payerCamera(action = "camera") {
             annoncerCredits({ solde: data.solde, premiumJusquAu: null });
             return { ok: false, raison: "credits", message: messageManqueCredits(action, data) };
         }
-        annoncerCredits({ solde: data.solde, premiumJusquAu: data.premiumJusquAu });
+        annoncerCredits({ solde: data.solde, premiumJusquAu: data.premiumJusquAu,
+            essai: Boolean(data.premiumJusquAu && etatCredits && etatCredits.essai) });
         return { ok: true, solde: data.solde, premium: Boolean(data.premiumJusquAu) };
     } catch (erreur) {
         return { ok: false, raison: "reseau", message: "Can't reach YogaVela's servers. Check your internet connection." };
@@ -208,7 +230,7 @@ function suivreLigneResiliation() {
         const menu = document.querySelector(".menu-profil");
         if (!menu) return;
         let ligne = menu.querySelector(".ligne-resiliation");
-        if (!estPremium(evenement.detail)) {
+        if (!estPremium(evenement.detail) || estEssai(evenement.detail)) { // l'essai gratuit : rien à résilier
             if (ligne) ligne.remove();
             return;
         }
@@ -338,9 +360,9 @@ function ouvrirOffres(options = {}) {
             fenetre.close();
             ouvrirConnexion("inscription");
         });
-        intro.textContent = "Create a free account: " + CREDITS_BIENVENUE + " credits are on us, to try the camera coach and the AI.";
-        fenetre.append(creerElement("p", "compteur", "That's about " + Math.floor(CREDITS_BIENVENUE / COUTS_CREDITS.camera) +
-            " sessions with the camera coach. The library and the sessions stay free."), bouton);
+        intro.textContent = "Create a free account: " + JOURS_ESSAI + " days of Premium are on us, no card needed: the camera coach and the AI, unlimited.";
+        fenetre.append(creerElement("p", "compteur", "Then " + CREDITS_BIENVENUE + " credits to keep going (about " +
+            Math.floor(CREDITS_BIENVENUE / COUTS_CREDITS.camera) + " camera sessions). The library and the sessions stay free."), bouton);
         fenetre.showModal();
         return fenetre;
     }
@@ -383,8 +405,16 @@ function ouvrirOffres(options = {}) {
         }
     };
 
+    // Version 41 : pendant l'essai gratuit, on dit ce qu'il reste, puis les offres (rien à résilier).
+    if (estEssai(etatCredits)) {
+        const fin = new Date(etatCredits.premiumJusquAu).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+        if (!options.message) intro.textContent = "You're on your free Premium trial: " + texteJoursEssai(joursEssaiRestants(etatCredits)) + ".";
+        intro.after(creerElement("p", "note-essai", "Everything is unlimited until " + fin + ". Nothing is charged when it ends: " +
+            "you simply go back to credits. To keep everything unlimited:"));
+    }
+
     // Déjà Premium : on montre jusqu'à quand, et où gérer l'abonnement.
-    if (estPremium(etatCredits)) {
+    if (estPremium(etatCredits) && !estEssai(etatCredits)) {
         if (!options.message) intro.textContent = "Thank you for being Premium!";
         const fin = new Date(etatCredits.premiumJusquAu).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
         const gerer = creerElement("button", "bouton-secondaire bouton-large", "Manage my subscription");

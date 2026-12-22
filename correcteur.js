@@ -345,7 +345,7 @@ export async function verifierCreditsCamera(action = "camera") {
     if (typeof payerCamera !== "function") return true;
     const profil = await utilisateurConnecte();
     if (!profil) {
-        ouvrirOffres({ action, message: "Create a free account to try the camera coach: " + CREDITS_BIENVENUE + " credits are on us." });
+        ouvrirOffres({ action, message: "Create a free account to try the camera coach: " + JOURS_ESSAI + " days of Premium are on us." });
         return false;
     }
     const etat = await lireEtatCredits();

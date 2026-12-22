@@ -61,11 +61,13 @@ for (const nom of ["revenuecat-regles.js", "pont-appli.js"]) fs.copyFileSync(pat
 // Les notifications Android ont besoin du fichier de Firebase : sans lui, les demander
 // ferait planter l'appli. On ne les propose que s'il est là.
 const notificationsAndroid = fs.existsSync(path.join(APPLI, "android", "app", "google-services.json"));
+// Version 41 : Apple Santé / Health Connect, seulement si le plugin est installé.
+const sante = fs.existsSync(path.join(APPLI, "node_modules", "@capgo", "capacitor-health"));
 const clesRevenueCat = fs.readFileSync(path.join(RACINE, "config.js"), "utf8").match(/const CLES_REVENUECAT = (\{.*\});/);
 if (!clesRevenueCat) arreter("CLES_REVENUECAT est introuvable dans config.js.");
 if (/["']sk_/.test(clesRevenueCat[1])) arreter("une clé SECRÈTE de RevenueCat est dans config.js : la retirer et la changer.");
 fs.writeFileSync(path.join(WWW, "reglages-appli.js"), "// Fichier créé par scripts/construire-appli.js\n" +
-    "const REGLAGES_APPLI = { notificationsAndroid: " + notificationsAndroid + ", clesRevenueCat: " + clesRevenueCat[1] + " };\n");
+    "const REGLAGES_APPLI = { notificationsAndroid: " + notificationsAndroid + ", sante: " + sante + ", clesRevenueCat: " + clesRevenueCat[1] + " };\n");
 
 const balise = (fichier) => '<script src="' + fichier + '"></script>\n    ';
 const PONT = ["externe/capacitor.js", "reglages-appli.js", "revenuecat-regles.js", "pont-appli.js"].map(balise).join("");
@@ -86,4 +88,5 @@ for (const page of fs.readdirSync(WWW).filter((nom) => nom.endsWith(".html"))) {
 }
 
 console.log("appli/www/ est prêt. Notifications Android : " + (notificationsAndroid ? "oui" : "non (google-services.json absent)") +
-    ". Achats : " + (/"(appl|goog)_/.test(clesRevenueCat[1]) ? "oui" : "non (CLES_REVENUECAT vide)") + ".");
+    ". Achats : " + (/"(appl|goog)_/.test(clesRevenueCat[1]) ? "oui" : "non (CLES_REVENUECAT vide)") +
+    ". Santé : " + (sante ? "oui" : "non (@capgo/capacitor-health pas installé)") + ".");

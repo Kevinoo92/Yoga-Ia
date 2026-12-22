@@ -204,13 +204,17 @@ function creerBilanIA(zone, posture) {
         if (!profil) {
             bouton.hidden = true;
             afficherMessage("Log in (top right) to get AI feedback on your pose.", "info");
+            message.dataset.connexion = "oui";
             return;
         }
         bouton.hidden = false;
         if (!collecte) {
             bouton.disabled = !camera;
             bouton.textContent = camera ? "✨ Check my pose with AI" : "✨ Turn on the camera first";
-            if (message.textContent.startsWith("Log in")) afficherMessage("", "info");
+            if (message.dataset.connexion === "oui") {
+                message.dataset.connexion = "";
+                afficherMessage("", "info");
+            }
         }
     }
 

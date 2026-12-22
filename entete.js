@@ -129,7 +129,9 @@ function construirePiedDePage() {
     const contact = creerElement("a", "", "Contact us");
     contact.href = adresseContact();
     // Les sept chakras, en petit, ferment la page (decor.js).
-    pied.append(creerLigneChakras("ligne-chakras"), aide, confidentialite, conditions, mentions, contact, creerElement("span", "version-appli"));
+    // Version 41 : la langue (traduction.js).
+    const langue = typeof creerChoixLangue === "function" ? [creerChoixLangue()] : [];
+    pied.append(creerLigneChakras("ligne-chakras"), aide, confidentialite, conditions, mentions, contact, ...langue, creerElement("span", "version-appli"));
     return pied;
 }
 

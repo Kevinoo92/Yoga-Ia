@@ -542,6 +542,8 @@ async function terminerSeance() {
             bilan.message("You're offline: your session is saved on this device and will sync later.");
         }
         if (avant) bilan.recompenses(avant, [...avant, { ...seance, date: new Date().toISOString() }]);
+        // Version 41 : dans l'appli, si la personne l'a allumé (sante.js).
+        if (typeof enregistrerDansSante === "function") enregistrerDansSante(seance).catch(() => { /* pas grave */ });
         // Le bon moment pour proposer les rappels de pratique (voir rappels.js).
         proposerRappelApresSeance(bilan.dernier).catch(() => { /* pas grave */ });
     } catch (erreur) {
@@ -698,8 +700,15 @@ const flowCompose = blocsDemandes
     ? combinerFlows(blocsDemandes.map((bloc) => ({ flow: FLOWS_DE_BASE.find((f) => f.id === bloc.flow), tours: bloc.tours })))
     : null;
 
+// « seance.html?flow=surprise:20-hips-hatha-b-12345 » (version 41, « 🎲 Surprise me ») : la même
+// adresse donne toujours la même séance (surprise-regles.js), avec les zones à ménager du profil.
+const optionsDemandees = typeof optionsSurprise === "function" ? optionsSurprise(parametresPage.get("flow")) : null;
+const flowSurprise = optionsDemandees
+    ? composerSurprise(optionsDemandees, validerReponsesQuiz(lireQuiz()).zones)
+    : null;
+
 function flowsDisponibles() {
-    const enTete = [flowPosture, flowCompose].filter(Boolean);
+    const enTete = [flowPosture, flowCompose, flowSurprise].filter(Boolean);
     return [...enTete, ...listeFlows];
 }
 

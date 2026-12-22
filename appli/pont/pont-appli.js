@@ -193,6 +193,62 @@ function creerConnexionGoogle(navigateur, application, creerClient) {
     };
 }
 
+// --- Version 41 : Apple Santé et Health Connect (Android) ---
+// Plugin « @capgo/capacitor-health » (à installer : appli/LISEZ-MOI.md). Il ne sait pas écrire
+// une « séance de yoga », seulement des minutes de pleine conscience (« Mindful Minutes ») :
+// c'est ce qu'on enregistre, la durée vraiment pratiquée. Rien n'est jamais lu.
+// disponible : le plugin est dans l'appli (scripts/construire-appli.js le vérifie).
+function nomServiceSante(plateforme) {
+    return plateforme === "ios" ? "Apple Health" : "Health Connect";
+}
+
+function creerSante(plugin, plateforme, disponible) {
+    const PAS_PRET = { ok: false, erreur: nomServiceSante(plateforme) + " isn't available in this version of the app." };
+    return {
+        disponible,
+        nom: nomServiceSante(plateforme),
+        // Après un clic seulement : le téléphone demande la permission d'écrire.
+        async autoriser() {
+            if (!disponible) return PAS_PRET;
+            try {
+                const etat = await plugin.isAvailable();
+                if (!etat || !etat.available) {
+                    return { ok: false, erreur: plateforme === "ios" ? "Apple Health isn't available on this device."
+                        : "Health Connect isn't installed on this phone. You can get it from Google Play." };
+                }
+                const reponse = await plugin.requestAuthorization({ read: [], write: ["mindfulness"] });
+                if (reponse && (reponse.writeAuthorized || []).includes("mindfulness")) return { ok: true };
+                return { ok: false, erreur: "YogaVela wasn't allowed to save your sessions. You can change this in " + nomServiceSante(plateforme) + "." };
+            } catch (_erreur) {
+                return { ok: false, erreur: nomServiceSante(plateforme) + " didn't answer. Please try again." };
+            }
+        },
+        // Une séance terminée : ses minutes, avec l'heure de début et de fin.
+        async enregistrer(seance, fin = new Date()) {
+            const minutes = minutesPourSante(seance.secondes);
+            if (!disponible || !minutes) return { ok: false };
+            try {
+                await plugin.saveSample({
+                    dataType: "mindfulness",
+                    value: minutes,
+                    unit: "minute",
+                    startDate: new Date(fin.getTime() - seance.secondes * 1000).toISOString(),
+                    endDate: fin.toISOString(),
+                });
+                return { ok: true };
+            } catch (_erreur) {
+                return { ok: false };
+            }
+        },
+    };
+}
+
+// Les minutes enregistrées : arrondies, et rien sous une minute (comme Progress).
+function minutesPourSante(secondes) {
+    const n = Number(secondes);
+    return Number.isFinite(n) && n >= 60 ? Math.round(n / 60) : 0;
+}
+
 // --- 5. Les achats (RevenueCat) ---
 function creerAchats(plugin, cle) {
     const PAS_PRET = { ok: false, nonConfigure: true, erreur: "Purchases aren't open yet in this version of the app." };
@@ -270,7 +326,7 @@ function creerAchats(plugin, cle) {
 }
 
 // --- 6. On réunit tout ---
-// capacitor : l'objet de Capacitor ; reglages : { clesRevenueCat, notificationsAndroid }.
+// capacitor : l'objet de Capacitor ; reglages : { clesRevenueCat, notificationsAndroid, sante }.
 function creerPontAppli(capacitor, reglages) {
     const plateforme = capacitor.Capacitor.getPlatform(); // « ios » ou « android »
     const plugin = (nom) => capacitor.registerPlugin(nom);
@@ -299,6 +355,7 @@ function creerPontAppli(capacitor, reglages) {
         verrouEcran: verrou,
         notifications: creerNotificationsTelephone(push, plateforme, plateforme === "ios" || reglages.notificationsAndroid === true),
         achats: creerAchats(plugin("Purchases"), reglages.clesRevenueCat[plateforme]),
+        sante: creerSante(plugin("Health"), plateforme, reglages.sante === true),
         connecterAvecGoogle: () => google.connecter("google"),
         // Version 40 : « google » ou « apple » (Sign in with Apple, par le navigateur du téléphone).
         connecterAvecService: (service) => google.connecter(service),
@@ -306,6 +363,15 @@ function creerPontAppli(capacitor, reglages) {
         // « Export my data » : un téléphone ne « télécharge » pas, il propose de partager le fichier.
         async partagerFichier(nom, texte) {
             const { uri } = await fichiers.writeFile({ path: nom, data: texte, directory: "CACHE", encoding: "utf8" });
+            try {
+                await partage.share({ title: nom, files: [uri] });
+            } catch (erreur) {
+                if (!/cancel/i.test((erreur && erreur.message) || "")) throw erreur;
+            }
+        },
+        // Version 41 : « Share my progress » (une image PNG, en base64).
+        async partagerImage(nom, base64) {
+            const { uri } = await fichiers.writeFile({ path: nom, data: base64, directory: "CACHE" });
             try {
                 await partage.share({ title: nom, files: [uri] });
             } catch (erreur) {

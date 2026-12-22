@@ -16,7 +16,7 @@ const REGLAGES_CIRCUIT = {
 };
 
 // Des postures de repos ou trop simples : rien d'utile à corriger pendant 30 secondes.
-const HORS_CIRCUIT = ["samasthiti", "balasana", "sukhasana"];
+const HORS_CIRCUIT = ["samasthiti", "balasana", "sukhasana", "viparita-karani"]; // viparita-karani : il faut un mur
 
 const ORDRE_NIVEAUX_CIRCUIT = ["Beginner", "Intermediate", "Advanced"];
 const ORDRE_POSITIONS_CIRCUIT = ["Standing", "Floor", "Seated"]; // debout d'abord, puis au sol

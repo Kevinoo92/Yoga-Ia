@@ -53,6 +53,15 @@
             <section id="posture-du-jour" class="carte-dashboard carte-today"></section>
         </div>
 
+        <!-- « 🎲 Surprise me » (version 41) : une séance nouvelle en un clic (surprise.js) -->
+        <section class="carte-dashboard carte-surprise">
+            <div>
+                <h2>🎲 Surprise me</h2>
+                <p class="compteur">A brand-new session in one tap: pick the time, the focus and the style.</p>
+            </div>
+            <button type="button" class="bouton-principal" data-surprise>Create a session</button>
+        </section>
+
         <!-- Les programmes sur plusieurs jours -->
         <section class="carte-dashboard">
             <h2>Programs</h2>
@@ -65,6 +74,8 @@
 
     <!-- Le suivi des erreurs (version 38), en premier pour tout voir -->
     <script src="erreurs.js"></script>
+    <!-- Version 41 : YogaVela en français (bêta) -->
+    <script src="traduction.js"></script>
     <script src="donnees.js"></script>
     <script src="avatar.js"></script>
     <!-- Supabase (les comptes et la base en ligne), version exacte, avec son empreinte
@@ -86,6 +97,8 @@
     <script src="fiche-posture.js"></script>
     <script src="progres-regles.js"></script>
     <script src="accueil-regles.js"></script>
+    <script src="surprise-regles.js"></script>
+    <script src="surprise.js"></script>
     <script src="infos-yoga.js"></script>
     <script src="accueil.js"></script>
     <!-- Le mode hors-ligne et le numéro de version -->

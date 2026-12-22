@@ -59,3 +59,17 @@ Un peu plus tard, le fichier `yogavela-android-essai` (un `.apk`) se télécharg
 
 ### 5. Sur un vrai téléphone
 Voir « L'appli iPhone et Android » dans `TESTS-MANUELS.md`.
+
+## Version 41 : Apple Santé et Health Connect (pas encore installé)
+
+Le code est prêt (`creerSante` dans `pont/pont-appli.js`, `sante.js`, carte « ❤️ Apple Health » de Progress), mais le plugin n'est **pas** installé : tant qu'il manque, l'interrupteur ne s'affiche pas et rien ne change. Le plugin `@capgo/capacitor-health` ne sait pas écrire une « séance de yoga » : il écrit des **minutes de pleine conscience** (Mindful Minutes), la durée vraiment pratiquée. On ne lit jamais rien.
+
+Pour l'allumer (avec Kevin, c'est un nouveau paquet à télécharger) :
+
+1. Dans `appli/` : `npm install @capgo/capacitor-health@9.0.1 --save-exact` (version pour Capacitor 9), puis `npm run preparer` : le message final doit dire « Santé : oui ».
+2. iPhone : ajouter la capacité **HealthKit** à l'identifiant de l'appli (developer.apple.com → Identifiers) et dans `ios/App/App/App.entitlements` (`com.apple.developer.healthkit` = true) ; dans `ios/App/App/Info.plist`, les deux phrases :
+   - `NSHealthUpdateUsageDescription` : « YogaVela saves the length of each session you finish as Mindful Minutes. »
+   - `NSHealthShareUsageDescription` : « YogaVela doesn't read your health data. » (Apple l'exige quand même)
+3. Android : Health Connect demande une page de confidentialité (`health_connect_privacy_policy_url` → l'adresse de privacy.html) et la permission d'écrire les minutes de pleine conscience (`android.permission.health.WRITE_MINDFULNESS` dans `AndroidManifest.xml`, à vérifier dans la doc du plugin au moment de l'installer). Google Play pose ensuite des questions sur les données de santé (formulaire « Health apps »).
+4. Les fiches des magasins (`magasins/`) : App Privacy et Data safety doivent alors dire « Health and fitness : written, not collected ».
+5. La page privacy.html : ajouter une ligne sur Apple Santé / Health Connect.

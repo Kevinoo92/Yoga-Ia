@@ -39,7 +39,28 @@ function brancherBoutonsVoix(boutonVoix, boutonCoaching) {
 
 // La voix est-elle en train de parler ?
 function voixOccupee() {
+    if (typeof voixHumaineOccupee === "function" && voixHumaineOccupee()) return true;
     return Boolean(window.speechSynthesis && speechSynthesis.speaking);
+}
+
+// --- Version 41 : la voix enregistrée (voix-humaine.js, voix/<langue>/catalogue.js) ---
+// « yogavela » dans la liste Voice ; « automatique » la prend aussi dès que les fichiers existent.
+const VOIX_ENREGISTREE = "yogavela";
+
+function catalogueVoixActuel() {
+    return typeof CATALOGUE_VOIX !== "undefined" ? CATALOGUE_VOIX : null;
+}
+
+// La voix enregistrée suit le personnage de Practice : Sage pour la femme, Ballad pour l'homme.
+function personnageVoix() {
+    return typeof lirePantin === "function" ? lirePantin() : "femme";
+}
+
+function voixEnregistreeChoisie() {
+    if (typeof catalogueVoixPret !== "function" || !catalogueVoixPret(catalogueVoixActuel(), personnageVoix())) return false;
+    if (typeof langueActuelle === "function" && langueActuelle() !== catalogueVoixActuel().langue) return false;
+    const choisie = lireStockage(CLE_VOIX_CHOISIE, "");
+    return choisie === "" || choisie === VOIX_ENREGISTREE;
 }
 
 // --- Choisir la voix la plus naturelle (version 19) ---
@@ -119,17 +140,25 @@ function brancherChoixVoix(liste) {
     }
     function remplir() {
         const voix = voixAnglaisesTriees(speechSynthesis.getVoices());
+        const enregistree = typeof catalogueVoixPret === "function" && catalogueVoixPret(catalogueVoixActuel(), personnageVoix());
         const auto = document.createElement("option");
         auto.value = "";
-        auto.textContent = "🗣️ Voice: automatic" + (voix[0] ? " (" + voix[0].name + ")" : "");
-        liste.replaceChildren(auto, ...voix.map((v) => {
+        auto.textContent = "🗣️ Voice: automatic" + (enregistree ? " (YogaVela voice)" : voix[0] ? " (" + voix[0].name + ")" : "");
+        const options = [auto];
+        if (enregistree) {
+            const option = document.createElement("option");
+            option.value = VOIX_ENREGISTREE;
+            option.textContent = "🎙️ YogaVela voice (recorded)";
+            options.push(option);
+        }
+        liste.replaceChildren(...options, ...voix.map((v) => {
             const option = document.createElement("option");
             option.value = v.voiceURI;
             option.textContent = v.name + " · " + v.lang;
             return option;
         }));
         const choisie = lireStockage(CLE_VOIX_CHOISIE, "");
-        liste.value = voix.some((v) => v.voiceURI === choisie) ? choisie : "";
+        liste.value = voix.some((v) => v.voiceURI === choisie) || (enregistree && choisie === VOIX_ENREGISTREE) ? choisie : "";
     }
     remplir();
     // Les voix arrivent parfois un peu après le chargement de la page.
@@ -140,14 +169,64 @@ function brancherChoixVoix(liste) {
     });
 }
 
+// Version 41 : la voix française (traduction.js). Les noms sanskrits se disent tels quels.
+const VOIX_FR_DOUCES = ["amélie", "amelie", "audrey", "aurélie", "aurelie", "marie", "thomas", "denise", "julie", "henri", "eloise", "vivienne"];
+
+function noteVoixFr(voix) {
+    if (!voix || !String(voix.lang || "").toLowerCase().startsWith("fr")) return -Infinity;
+    if (voixPourRire(voix)) return -100;
+    const nom = String(voix.name || "").toLowerCase();
+    let note = 0;
+    if (MOTS_VOIX_NATURELLES.some((mot) => nom.includes(mot))) note += 10;
+    if (VOIX_FR_DOUCES.some((mot) => nom.split(/[^a-zéè]+/).includes(mot))) note += 4;
+    if (nom.startsWith("google")) note += 2;
+    if (String(voix.lang).replace("_", "-") === "fr-FR") note += 1.5;
+    return note;
+}
+
+function meilleureVoixFr(liste) {
+    const triees = (liste || []).filter((v) => noteVoixFr(v) > -100).sort((a, b) => noteVoixFr(b) - noteVoixFr(a));
+    return triees[0] || null;
+}
+
+let nomsSanskrits = null;
+function nomsNeutresVoix() {
+    if (!nomsSanskrits) nomsSanskrits = new Set(typeof POSTURES !== "undefined" ? POSTURES.map((p) => p.nomSanskrit).filter(Boolean) : []);
+    return nomsSanskrits;
+}
+
 function parler(texte) {
+    if (!voixActive) return;
+    // En français, si toutes les phrases sont traduites et qu'une voix française existe.
+    if (typeof langueActuelle === "function" && langueActuelle() === "fr" && window.speechSynthesis) {
+        const fr = texteVoixFr(texte, nomsNeutresVoix());
+        const voixFr = fr && meilleureVoixFr(speechSynthesis.getVoices());
+        if (voixFr) {
+            if (typeof arreterVoixHumaine === "function") arreterVoixHumaine();
+            parlerTelephone(fr, voixFr);
+            return;
+        }
+    }
+    // Version 41 : la voix enregistrée, si toutes les phrases du texte ont leur fichier.
+    const fichiers = voixEnregistreeChoisie() ? fichiersPourTexte(texte, catalogueVoixActuel(), personnageVoix()) : null;
+    if (fichiers) {
+        if (window.speechSynthesis) speechSynthesis.cancel();
+        jouerVoixHumaine(fichiers, texte, parlerTelephone);
+        return;
+    }
+    if (typeof arreterVoixHumaine === "function") arreterVoixHumaine();
+    parlerTelephone(texte);
+}
+
+// La voix du téléphone (synthèse vocale du navigateur). voixImposee : une voix française.
+function parlerTelephone(texte, voixImposee = null) {
     if (!voixActive || !window.speechSynthesis) return;
     speechSynthesis.cancel(); // on coupe la phrase précédente
     const phrase = new SpeechSynthesisUtterance(texte);
-    phrase.lang = "en-US";
+    phrase.lang = voixImposee ? voixImposee.lang : "en-US";
     phrase.rate = 0.9;  // un peu plus lent, plus apaisant
     phrase.pitch = 0.95; // un tout petit peu plus grave, plus doux
-    const voix = choisirVoixAnglaise();
+    const voix = voixImposee || choisirVoixAnglaise();
     if (voix) phrase.voice = voix;
     speechSynthesis.speak(phrase);
 }
@@ -155,11 +234,12 @@ function parler(texte) {
 // Parle seulement si la voix ne dit rien d'autre (pour les postures dynamiques :
 // on n'interrompt pas l'annonce de la posture pour dire « Inhale »).
 function parlerSiLibre(texte) {
-    if (window.speechSynthesis && speechSynthesis.speaking) return;
+    if (voixOccupee()) return;
     parler(texte);
 }
 
 function arreterVoix() {
+    if (typeof arreterVoixHumaine === "function") arreterVoixHumaine();
     if (window.speechSynthesis) speechSynthesis.cancel();
 }
 
@@ -173,6 +253,11 @@ function changerVoix(active) {
 // postures tenues plusieurs respirations, le conseil de la description
 // (et les deux phases pour une posture dynamique).
 function texteAnnonce(etape, posture) {
+    // Version 41 : en français, le nom sanskrit et la respiration (les descriptions ne sont pas
+    // encore traduites : la voix française ne lit pas de texte anglais).
+    if (typeof langueActuelle === "function" && langueActuelle() === "fr" && posture.nomSanskrit) {
+        return posture.nomSanskrit + ". " + etape.respiration + ".";
+    }
     let texte = posture.nom + ". " + etape.respiration + ".";
     if (posture.dynamique) {
         // Pour une posture en mouvement : on annonce les deux phases.
