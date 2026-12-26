@@ -15,7 +15,7 @@
 const OPTIONS_SURPRISE = {
     minutes: [10, 20, 30],
     zones: ["any", "hips", "hamstrings", "spine", "shoulders", "core"],
-    styles: ["vinyasa", "hatha"],
+    styles: ["vinyasa", "hatha", "yin"],
     niveaux: { b: "Beginner", i: "Intermediate", a: "Advanced" },
 };
 
@@ -189,10 +189,51 @@ function construireSurprise(options, zonesAMenager, plan) {
     };
 }
 
+// --- Version 42 : une séance Yin (demande de Kevin) ---
+// Assis, puis allongé ; de longues tenues passives (en minutes), une torsion, puis Savasana.
+// Pas d'échauffement debout ni de salutation. Respiration de 5 s (STYLES_FLOW.yin).
+const PLAN_SURPRISE_YIN = {
+    10: { tenue: 1.5, savasana: 2 },
+    20: { tenue: 2, savasana: 3 },
+    30: { tenue: 3, savasana: 5 },
+};
+
+function composerSurpriseYin(options, zonesAMenager) {
+    const hasard = hasardSurprise(options.graine);
+    const plan = PLAN_SURPRISE_YIN[options.minutes];
+    const cible = options.minutes * 60;
+    const secondes = (etapes) => secondesSurprise(etapes, "yin");
+    const debut = [etapeYin("sukhasana", 1, "Arrive and settle")];
+    const torsion = trouverPosture("supta-matsyendrasana");
+    const fin = torsion && zonesAMenagerPour(torsion, zonesAMenager).length === 0
+        ? deuxCotesYin("supta-matsyendrasana", Math.min(2, plan.tenue)) : [];
+    fin.push(etapeYin("savasana", plan.savasana));
+    // Les postures Yin : au sol ou assises, des étirements profonds (tenue habituelle de 8 respirations ou plus).
+    const candidates = candidatesSurprise(options, zonesAMenager,
+        (p) => (p.position === "Seated" || p.position === "Floor") && p.tenue >= 8 && p.id !== "sukhasana");
+    // « Core » n'existe pas en Yin (grisé dans la fenêtre) ; par une adresse, il devient le dos.
+    const zone = options.zone === "core" ? "spine" : options.zone;
+    const choisies = tirerPostures(candidates, candidates.length, zone, hasard, new Set());
+    const milieu = [];
+    for (const posture of choisies) {
+        const etapes = posture.deuxCotes ? deuxCotesYin(posture.id, plan.tenue) : [etapeYin(posture.id, plan.tenue)];
+        if (secondes([...debut, ...milieu, ...etapes, ...fin]) > cible * 1.04) continue;
+        milieu.push(...etapes);
+        if (secondes([...debut, ...milieu, ...fin]) >= cible * 0.95) break;
+    }
+    // Assis d'abord, puis allongé (sur le ventre ou sur le dos).
+    const position = (etape) => (trouverPosture(etape.posture).position === "Seated" ? 0 : 1);
+    const ordonnees = milieu.map((etape, index) => ({ etape, index }))
+        .sort((a, b) => position(a.etape) - position(b.etape) || a.index - b.index)
+        .map(({ etape }) => etape);
+    return [...debut, ...ordonnees, ...fin];
+}
+
 // La séance. options = { minutes, zone, style, niveau, graine } ; zonesAMenager : celles du profil.
 // On part du plan de base, puis on ajoute des postures (au sol, debout, une salutation en Vinyasa)
 // jusqu'à remplir le temps choisi (à 8 % près, sans le dépasser de beaucoup).
 function composerSurprise(options, zonesAMenager = []) {
+    if (options.style === "yin") return emballerSurprise(options, composerSurpriseYin(options, zonesAMenager));
     const cible = options.minutes * 60;
     const plan = { ...PLAN_SURPRISE[options.minutes], tenuePlus: 0 };
     // En Vinyasa, une respiration ne dure que 2,5 s : on allonge aussi les tenues (« tenue »).
@@ -225,14 +266,20 @@ function composerSurprise(options, zonesAMenager = []) {
         }
         seance = suivante;
     }
+    return emballerSurprise(options, seance.etapes);
+}
+
+// Le flow « Surprise » : son adresse, son titre et ses étapes.
+function emballerSurprise(options, etapes) {
     const style = STYLES_FLOW[options.style];
     return {
         id: idSurprise(options),
         titre: "🎲 Surprise: " + options.minutes + "-min " + style.nom + (options.zone === "any" ? "" : " · " + NOMS_ZONES_SURPRISE[options.zone]),
         description: "A new session made just for you" + (options.zone === "any" ? "" : ", with a focus on your " + NOMS_ZONES_SURPRISE[options.zone].toLowerCase()) + ".",
         style: options.style,
+        ...(options.style === "yin" ? { rythmeConseille: STYLES_FLOW.yin.rythme } : {}),
         complete: true,
         surprise: true,
-        etapes: seance.etapes,
+        etapes,
     };
 }

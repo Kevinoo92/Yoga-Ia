@@ -56,6 +56,13 @@ function personnageVoix() {
     return typeof lirePantin === "function" ? lirePantin() : "femme";
 }
 
+// Version 42 : le ton de la voix enregistrée suit le style du flow (seance.js appelle
+// definirTonVoix) ; ailleurs (Align, Check-up), le ton doux.
+let tonVoixActuel = "doux";
+function definirTonVoix(ton) {
+    tonVoixActuel = ton === "dynamique" ? "dynamique" : "doux";
+}
+
 function voixEnregistreeChoisie() {
     if (typeof catalogueVoixPret !== "function" || !catalogueVoixPret(catalogueVoixActuel(), personnageVoix())) return false;
     if (typeof langueActuelle === "function" && langueActuelle() !== catalogueVoixActuel().langue) return false;
@@ -208,7 +215,7 @@ function parler(texte) {
         }
     }
     // Version 41 : la voix enregistrée, si toutes les phrases du texte ont leur fichier.
-    const fichiers = voixEnregistreeChoisie() ? fichiersPourTexte(texte, catalogueVoixActuel(), personnageVoix()) : null;
+    const fichiers = voixEnregistreeChoisie() ? fichiersPourTexte(texte, catalogueVoixActuel(), personnageVoix(), tonVoixActuel) : null;
     if (fichiers) {
         if (window.speechSynthesis) speechSynthesis.cancel();
         jouerVoixHumaine(fichiers, texte, parlerTelephone);

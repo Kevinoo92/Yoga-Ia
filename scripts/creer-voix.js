@@ -20,7 +20,13 @@
 //    Une phrase changée dans l'appli = un nouveau fichier (son nom vient de son texte) ; l'ancienne
 //    phrase reste dite par la voix du téléphone tant qu'on n'a pas relancé ce script.
 //    Une consigne changée ci-dessous ne refait PAS les fichiers existants : effacer le dossier
-//    de la voix (voix/en/femme ou voix/en/homme) pour tout réenregistrer.
+//    de la voix (par exemple voix/en/femme-doux) pour tout réenregistrer.
+//
+// Version 42 (demande de Kevin) : deux tons par voix, selon le style du flow : « doux » (Hatha,
+// Yin, relaxation) et « dynamique » (Vinyasa, Ashtanga) → 4 dossiers : femme-doux, femme-dynamique,
+// homme-doux, homme-dynamique. La relaxation (Savasana) n'est enregistrée qu'en ton doux.
+// « --ton doux » ou « --ton dynamique » : un seul ton. Les fichiers sont convertis en AAC (.m4a,
+// 48 kb/s, mono) par afconvert (fourni avec macOS) : deux fois plus légers que le mp3 d'OpenAI.
 
 const fs = require("fs");
 const path = require("path");
@@ -38,21 +44,30 @@ const VOIX = {
 };
 
 // --- Les consignes de ton (la « vibe ») ---
-// La même base pour tout, puis une précision selon le type de phrase.
+// V42 : moins robotique (remarque de Kevin) : une vraie personne qui parle, pas une lecture ;
+// la fin des phrases s'adoucit, un peu plus longue, sans traîner. Puis le ton du style, puis le
+// type de phrase.
 const CONSIGNE_BASE = [
-    "Voice: a calm, warm yoga teacher. Soft, gentle and soothing, with a quiet smile in the voice.",
-    "Pace: slow and unhurried. Leave a short, peaceful pause between sentences.",
-    "Delivery: gently lengthen the end of each sentence and let the last word fade out softly, like a long exhale. Never rushed, never loud, never sharp.",
-    "Tone: kind and reassuring, never commanding. Breathe naturally between phrases.",
+    "Voice: a real yoga teacher talking to one student in a quiet room. Natural, human and warm, with a gentle smile in the voice.",
+    "Delivery: speak as if you were talking, not reading. Use natural, slightly varied intonation; never flat, never monotone, never sing-song or theatrical.",
+    "Endings: let the end of each sentence soften and lengthen a little, like a relaxed exhale, without dragging and without fading into a whisper.",
+    "Pronunciation: say Sanskrit names calmly and correctly, like a teacher who knows them well.",
 ].join("\n");
 
-const CONSIGNES_PAR_TYPE = {
-    annonce: "This is the name of a yoga pose or a breathing cue. Say it clearly and calmly, pronouncing Sanskrit words carefully, syllable by syllable, then let it settle.",
-    conseil: "This is guidance for a yoga pose. Speak warmly and slowly, as if guiding one person on the mat.",
-    coach: "This is a gentle correction during a pose. Sound kind and encouraging, never strict: a soft invitation to adjust.",
-    savasana: "This is a guided relaxation at the end of class. Speak even slower and softer, almost a whisper, with long pauses and a very soft, drawn-out ending.",
-    message: "This is a short, friendly message. Calm, warm and simple.",
+const CONSIGNES_PAR_TON = {
+    doux: "Tone: soft, slow and soothing, as in a gentle Hatha or Yin class. Unhurried pace, relaxed pauses between sentences, low and calm energy.",
+    dynamique: "Tone: bright, grounded and motivating, as in a flowing Vinyasa or Ashtanga class. A steady, slightly quicker rhythm that follows the breath; clear and confident, still warm and kind; never rushed, never shouting.",
 };
+
+const CONSIGNES_PAR_TYPE = {
+    annonce: "This is the name of a yoga pose or a breathing cue: say it simply and clearly, then let it land.",
+    conseil: "This is guidance for a pose: explain it simply, as if guiding the student on the mat.",
+    coach: "This is a correction during a pose: kind and encouraging, an invitation to adjust, never strict.",
+    savasana: "This is the guided relaxation at the end of class: slower and quieter than usual, with long pauses, but still a natural speaking voice, not a whisper.",
+    message: "This is a short, friendly message: simple and warm.",
+};
+
+const TONS = Object.keys(CONSIGNES_PAR_TON);
 
 // Les règles (les mêmes que dans l'appli).
 const regles = vm.createContext({});
@@ -116,18 +131,30 @@ function listerPhrases() {
         .map(([texte, type]) => ({ cle: cleFichierVoix(texte), type, texte }));
 }
 
-function consignePour(type) {
-    return CONSIGNE_BASE + "\n" + CONSIGNES_PAR_TYPE[type];
+function consignePour(type, ton = "doux") {
+    return CONSIGNE_BASE + "\n" + CONSIGNES_PAR_TON[ton] + "\n" + CONSIGNES_PAR_TYPE[type];
+}
+
+// Le mp3 reçu → un .m4a (AAC 48 kb/s, mono) avec afconvert, fourni avec macOS.
+function convertirEnM4a(mp3, fichier) {
+    const { execFileSync } = require("child_process");
+    const provisoire = fichier.replace(/\.m4a$/, ".provisoire.mp3");
+    fs.writeFileSync(provisoire, mp3);
+    try {
+        execFileSync("afconvert", ["-f", "m4af", "-d", "aac", "-b", "48000", "-c", "1", provisoire, fichier]);
+    } finally {
+        fs.rmSync(provisoire, { force: true });
+    }
 }
 
 // --- 2. L'enregistrement ---
-async function enregistrer(fournisseur, personnage, phrase) {
+async function enregistrer(fournisseur, personnage, phrase, ton) {
     if (fournisseur === "openai") {
         const reponse = await fetch("https://api.openai.com/v1/audio/speech", {
             method: "POST",
             headers: { Authorization: "Bearer " + process.env.OPENAI_API_KEY, "Content-Type": "application/json" },
             body: JSON.stringify({ model: "gpt-4o-mini-tts", voice: VOIX[personnage].openai, input: phrase.texte,
-                instructions: consignePour(phrase.type), response_format: "mp3" }),
+                instructions: consignePour(phrase.type, ton), response_format: "mp3" }),
         });
         if (!reponse.ok) throw new Error("OpenAI " + reponse.status + " " + (await reponse.text()).slice(0, 200));
         return Buffer.from(await reponse.arrayBuffer());
@@ -139,7 +166,8 @@ async function enregistrer(fournisseur, personnage, phrase) {
             method: "POST",
             headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY, "Content-Type": "application/json" },
             body: JSON.stringify({ text: phrase.texte, model_id: process.env.ELEVENLABS_MODEL || "eleven_multilingual_v2",
-                voice_settings: { stability: 0.7, similarity_boost: 0.75, style: 0.1, speed: phrase.type === "savasana" ? 0.85 : 0.92 } }),
+                voice_settings: { stability: 0.7, similarity_boost: 0.75, style: ton === "dynamique" ? 0.3 : 0.1,
+                    speed: phrase.type === "savasana" ? 0.85 : ton === "dynamique" ? 1 : 0.9 } }),
         });
         if (!reponse.ok) throw new Error("ElevenLabs " + reponse.status + " " + (await reponse.text()).slice(0, 200));
         return Buffer.from(await reponse.arrayBuffer());
@@ -150,17 +178,21 @@ async function enregistrer(fournisseur, personnage, phrase) {
 function ecrireCatalogue() {
     const voix = {};
     for (const personnage of Object.keys(VOIX)) {
-        const dossier = path.join(DOSSIER, personnage);
-        voix[personnage] = {};
-        if (!fs.existsSync(dossier)) continue;
-        for (const nom of fs.readdirSync(dossier).filter((n) => /^[0-9a-f]{8}\.mp3$/.test(n)).sort()) voix[personnage][nom.slice(0, 8)] = 1;
+        for (const ton of TONS) {
+            const nom = personnage + "-" + ton;
+            const dossier = path.join(DOSSIER, nom);
+            voix[nom] = {};
+            if (!fs.existsSync(dossier)) continue;
+            for (const fichier of fs.readdirSync(dossier).filter((n) => /^[0-9a-f]{8}\.m4a$/.test(n)).sort()) voix[nom][fichier.slice(0, 8)] = 1;
+        }
     }
     fs.writeFileSync(path.join(DOSSIER, "catalogue.js"),
         "// Les phrases enregistrées en anglais (version 41) : fabriqué par scripts/creer-voix.js, ne pas\n" +
-        "// modifier à la main. Une liste par voix : « femme » (Sage) et « homme » (Ballad), qui suivent le\n" +
-        "// personnage de Practice. Vide tant que les fichiers audio n'ont pas été créés : la voix du\n" +
-        "// téléphone est alors utilisée partout, comme avant.\n" +
-        "const CATALOGUE_VOIX = { langue: \"" + LANGUE + "\", format: \"mp3\", voix: " + JSON.stringify(voix) + " };\n");
+        "// modifier à la main. Une liste par voix et par ton : « femme » (Sage) et « homme » (Ballad), qui\n" +
+        "// suivent le personnage de Practice ; « doux » (Hatha, Yin, relaxation) et « dynamique » (Vinyasa,\n" +
+        "// Ashtanga), qui suivent le style du flow (V42). Vide tant que les fichiers audio n'ont pas été\n" +
+        "// créés : la voix du téléphone est alors utilisée partout, comme avant.\n" +
+        "const CATALOGUE_VOIX = { langue: \"" + LANGUE + "\", format: \"m4a\", voix: " + JSON.stringify(voix) + " };\n");
     return Object.fromEntries(Object.entries(voix).map(([personnage, liste]) => [personnage, Object.keys(liste).length]));
 }
 
@@ -175,7 +207,10 @@ async function principal() {
 
     const argument = (nom) => { const i = process.argv.indexOf(nom); return i > 0 ? process.argv[i + 1] : null; };
     const fournisseur = argument("--fournisseur");
-    if (!fournisseur) return;
+    if (!fournisseur) {
+        ecrireCatalogue(); // la liste des fichiers déjà prêts (vide au départ)
+        return;
+    }
     const cle = fournisseur === "openai" ? process.env.OPENAI_API_KEY : process.env.ELEVENLABS_API_KEY;
     if (!cle) {
         console.error("Il manque la clé du fournisseur (variable d'environnement, voir en haut du fichier).");
@@ -197,23 +232,33 @@ async function principal() {
         }
         return [...choisies, ...liste.filter((p) => !choisies.includes(p))].slice(0, essai);
     };
+    const tons = argument("--ton") ? [argument("--ton")] : TONS;
+    if (tons.some((t) => !CONSIGNES_PAR_TON[t])) {
+        console.error("Ton inconnu (--ton doux ou dynamique).");
+        process.exit(1);
+    }
     for (const personnage of personnages) {
-        const dossier = path.join(DOSSIER, personnage);
-        fs.mkdirSync(dossier, { recursive: true });
-        const restantes = ordreEssai(phrases.filter((p) => !fs.existsSync(path.join(dossier, p.cle + ".mp3"))));
-        let faites = 0;
-        for (const phrase of restantes) {
-            try {
-                fs.writeFileSync(path.join(dossier, phrase.cle + ".mp3"), await enregistrer(fournisseur, personnage, phrase));
-                faites++;
-                if (essai) console.log("  " + personnage + " · " + phrase.type + " : voix/" + LANGUE + "/" + personnage + "/" + phrase.cle + ".mp3 « " + phrase.texte + " »");
-                else if (faites % 25 === 0) console.log(personnage + " : " + faites + " / " + restantes.length);
-            } catch (erreur) {
-                console.error("Arrêt : " + erreur.message + " (relancer : les phrases déjà faites sont gardées).");
-                break;
+        for (const ton of tons) {
+            const nom = personnage + "-" + ton;
+            const dossier = path.join(DOSSIER, nom);
+            fs.mkdirSync(dossier, { recursive: true });
+            // La relaxation n'est dite qu'en ton doux (l'appli prend le ton doux quand l'autre manque).
+            const aFaire = phrases.filter((p) => !(ton === "dynamique" && p.type === "savasana"));
+            const restantes = ordreEssai(aFaire.filter((p) => !fs.existsSync(path.join(dossier, p.cle + ".m4a"))));
+            let faites = 0;
+            for (const phrase of restantes) {
+                try {
+                    convertirEnM4a(await enregistrer(fournisseur, personnage, phrase, ton), path.join(dossier, phrase.cle + ".m4a"));
+                    faites++;
+                    if (essai) console.log("  " + nom + " · " + phrase.type + " : voix/" + LANGUE + "/" + nom + "/" + phrase.cle + ".m4a « " + phrase.texte + " »");
+                    else if (faites % 25 === 0) console.log(nom + " : " + faites + " / " + restantes.length);
+                } catch (erreur) {
+                    console.error("Arrêt : " + erreur.message + " (relancer : les phrases déjà faites sont gardées).");
+                    break;
+                }
             }
+            console.log(nom + " : " + faites + " fichiers créés.");
         }
-        console.log(personnage + " : " + faites + " fichiers créés.");
     }
     console.log("Catalogue : " + JSON.stringify(ecrireCatalogue()) + " phrases prêtes.");
 }

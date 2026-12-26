@@ -8261,8 +8261,233 @@ const POSTURES = [
         position: "Floor",
         series: [],
         avatar: { tete: [50, 89], epaule: [50, 78], hanche: [50, 54], coude: [62, 86], main: [74, 91], coude2: [61, 87], main2: [73, 92], genou: [50, 36], cheville: [50, 18], pied: [50, 11] },
+    },    // --- Version 42 : sept postures Yin (demande de Kevin), tenues longtemps, muscles relâchés ---
+    {
+        id: "seal",
+        nomSanskrit: "Bhujangasana (Yin variation)",
+        nom: "Seal Pose",
+        description: "Lying on the belly, straighten the arms with the hands wide and a little forward, and let the lower back sink softly.",
+        niveau: "Intermediate",
+        tenue: 8,
+        conseils: [
+            "Start in Sphinx; come up to Seal only if the lower back feels good.",
+            "Place the hands wider than the shoulders and turn the fingers out.",
+            "Let the buttocks and legs relax: the back stays passive.",
+        ],
+        bienfaits: [
+            "A deeper, passive bend for the lower back.",
+            "Opens the chest and the front of the body.",
+        ],
+        alignementCles: [
+            "Hands wide and in front of the shoulders.",
+            "Shoulders away from the ears.",
+            "Legs and buttocks soft.",
+        ],
+        precautions: [
+            "Go back to Sphinx at the first discomfort in the lower back.",
+            "Skip in pregnancy or with a recent back injury.",
+        ],
+        zones: ["spine", "shoulders"],
+        deuxCotes: false,
+        types: ["Backbend"],
+        position: "Floor",
+        series: [],
+        avatar: { taille: [61, 86], tete: [79, 62], epaule: [72, 73], hanche: [52, 90], coude: [77, 83], main: [81, 93], genou: [32, 91], cheville: [14, 92], pied: [8, 93] },
+    },
+    {
+        id: "ankle-stretch",
+        nomSanskrit: "Vajrasana (Yin variation)",
+        nom: "Ankle Stretch",
+        description: "Kneel and sit back on the heels with the tops of the feet flat, then lean back on the hands to stretch the fronts of the ankles.",
+        niveau: "Beginner",
+        tenue: 8,
+        conseils: [
+            "Pad the knees and the tops of the feet with a blanket.",
+            "Lean back on the hands only as far as feels kind to the ankles.",
+            "A good partner for the Kneeling Toe Stretch: do one after the other.",
+        ],
+        bienfaits: [
+            "Stretches the fronts of the ankles and the feet.",
+            "Balances a toe stretch or a long day in shoes.",
+        ],
+        alignementCles: [
+            "Tops of the feet flat on the floor.",
+            "Hands behind you, fingers pointing back.",
+            "Chest open, neck long.",
+        ],
+        precautions: [
+            "Put a rolled towel under the ankles if the stretch is too strong.",
+            "Avoid with knee injuries.",
+        ],
+        zones: ["knees"],
+        deuxCotes: false,
+        types: [],
+        position: "Seated",
+        series: [],
+        avatar: { tete: [28, 56], epaule: [34, 65], hanche: [47, 85], coude: [31, 78], main: [29, 92], genou: [66, 91], cheville: [44, 91], pied: [37, 93] },
+    },
+    {
+        id: "cat-pulling-tail",
+        nomSanskrit: "Supta Matsyendrasana (quad stretch)",
+        nom: "Cat Pulling Its Tail",
+        description: "In a reclined twist, bend the bottom leg back and hold that foot with the top hand to stretch the front of the thigh as well.",
+        niveau: "Intermediate",
+        tenue: 8,
+        conseils: [
+            "Start from the Supine Twist, knees to one side.",
+            "Hold the foot or the ankle, or use a strap.",
+            "Let the shoulders relax towards the floor; no need to force the twist.",
+        ],
+        bienfaits: [
+            "Twists the spine gently.",
+            "Stretches the front of the thigh and the hip.",
+        ],
+        alignementCles: [
+            "Top knee resting on the floor or on a cushion.",
+            "Both shoulders heavy.",
+            "Neck relaxed.",
+        ],
+        precautions: [
+            "Let go of the foot if the knee complains.",
+            "Go gently with a back injury.",
+        ],
+        zones: ["spine", "hips", "knees"],
+        deuxCotes: true,
+        types: ["Twist"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [18, 89], epaule: [29, 90], hanche: [52, 90], coude: [39, 92], main: [49, 93], genou: [70, 85], cheville: [84, 89], pied: [89, 93], genou2: [71, 92], cheville2: [55, 80], pied2: [51, 77], tient: { main2: "cheville2" } },
+    },
+    {
+        id: "supported-fish",
+        nomSanskrit: "Salamba Matsyasana",
+        nom: "Supported Fish",
+        description: "Lie back over a cushion or a bolster placed under the shoulder blades, head supported, arms open, and let the chest open by itself.",
+        niveau: "Beginner",
+        tenue: 15,
+        conseils: [
+            "Put the cushion under the shoulder blades, with a folded blanket under the head.",
+            "Let the arms rest open, palms up.",
+            "Stay as long as it feels restful: this is a pose for letting go.",
+        ],
+        bienfaits: [
+            "Opens the chest and the front of the shoulders without effort.",
+            "A soothing pose to breathe and rest.",
+        ],
+        alignementCles: [
+            "Head supported, chin slightly down.",
+            "Lower back comfortable.",
+            "Legs long or knees bent.",
+        ],
+        precautions: [
+            "Use a lower cushion if the lower back or the neck feels pinched.",
+            "Come out slowly by rolling to one side.",
+        ],
+        zones: ["spine", "shoulders"],
+        deuxCotes: false,
+        types: ["Backbend"],
+        position: "Floor",
+        series: [],
+        avatar: { coussin: [12, 44, 87], taille: [41, 86], tete: [16, 80], epaule: [27, 83], hanche: [52, 90], coude: [36, 90], main: [45, 93], genou: [70, 91], cheville: [87, 91], pied: [89, 85] },
+    },
+    {
+        id: "winged-dragon",
+        nomSanskrit: "Anjaneyasana (Yin variation)",
+        nom: "Winged Dragon",
+        description: "From a low lunge with the back knee down, come onto the forearms inside the front foot and let the front knee open out to the side.",
+        niveau: "Intermediate",
+        tenue: 8,
+        conseils: [
+            "Roll onto the outer edge of the front foot and let the knee fall out.",
+            "Rest the forearms on the floor or on a cushion.",
+            "Pad the back knee.",
+        ],
+        bienfaits: [
+            "A deep opening for the hips and the inner thighs.",
+            "Stretches the front of the back hip.",
+        ],
+        alignementCles: [
+            "Front foot outside the hands.",
+            "Back knee padded and comfortable.",
+            "Hips heavy, shoulders soft.",
+        ],
+        precautions: [
+            "Stay on the hands if the forearms are too low.",
+            "Come out with any pain in the front knee.",
+        ],
+        zones: ["hips", "knees"],
+        deuxCotes: true,
+        types: ["Hip Opening"],
+        position: "Floor",
+        series: [],
+        avatar: { taille: [65, 78], tete: [86, 76], epaule: [76, 80], hanche: [54, 75], coude: [76, 91], main: [87, 92], genou: [74, 77], cheville: [73, 92], pied: [80, 93], genou2: [38, 89], cheville2: [20, 90], pied2: [14, 92] },
+    },
+    {
+        id: "twisted-dragon",
+        nomSanskrit: "Parivrtta Anjaneyasana (Yin variation)",
+        nom: "Twisted Dragon",
+        description: "From a low lunge with the back knee down, keep one hand on the floor and turn the chest towards the front knee, the other arm reaching up.",
+        niveau: "Intermediate",
+        tenue: 8,
+        conseils: [
+            "The hand on the floor stays inside the front foot, on a block if needed.",
+            "Turn from the belly, then the chest; the head follows last.",
+            "Pad the back knee.",
+        ],
+        bienfaits: [
+            "Opens the hips and twists the spine gently.",
+            "Stretches the front of the back hip and the chest.",
+        ],
+        alignementCles: [
+            "Front knee over the ankle.",
+            "Lower hand under the shoulder.",
+            "Top arm long, shoulder soft.",
+        ],
+        precautions: [
+            "Keep the top hand on the hip if the shoulder complains.",
+            "Go gently with a back injury.",
+        ],
+        zones: ["hips", "spine", "knees"],
+        deuxCotes: true,
+        types: ["Hip Opening", "Twist"],
+        position: "Floor",
+        series: [],
+        avatar: { tete: [81, 58], epaule: [74, 67], hanche: [54, 73], coude: [76, 80], main: [77, 92], coude2: [73, 55], main2: [72, 43], genou: [72, 75], cheville: [72, 92], pied: [79, 93], genou2: [38, 88], cheville2: [20, 90], pied2: [14, 92] },
+    },
+    {
+        id: "shoelace-fold",
+        nomSanskrit: "Gomukhasana (forward fold)",
+        nom: "Shoelace Forward Fold",
+        description: "Sit with the knees stacked one above the other, as in Cow Face, then fold forward over the legs and let the back round softly.",
+        niveau: "Beginner",
+        tenue: 8,
+        conseils: [
+            "Sit on a cushion so the hips are higher than the knees.",
+            "If the knees can't stack, stretch the bottom leg forward.",
+            "Rest the hands on the floor or the forehead on a cushion.",
+        ],
+        bienfaits: [
+            "Opens the outer hips.",
+            "Releases the lower back as you fold.",
+        ],
+        alignementCles: [
+            "Both sitting bones on the cushion.",
+            "Knees stacked, feet beside the hips.",
+            "Back rounded softly, neck relaxed.",
+        ],
+        precautions: [
+            "Come out with any pain in the knees.",
+            "Fold less with a lower back injury.",
+        ],
+        zones: ["hips", "spine"],
+        deuxCotes: true,
+        types: ["Hip Opening", "Forward Bend"],
+        position: "Seated",
+        series: [],
+        avatar: { taille: [61, 75], tete: [80, 74], epaule: [71, 73], hanche: [50, 84], coude: [75, 83], main: [81, 92], genou: [67, 88], cheville: [50, 93], pied: [43, 93], genou2: [33, 88], cheville2: [50, 93], pied2: [57, 93] },
     },
 ];
+
 
 // --- Les postures à risque (version 29, demande de Kevin) ---
 // Une posture est « à risque » si une erreur peut blesser sérieusement. Quatre raisons :
@@ -8567,6 +8792,33 @@ function salutationHatha(cote) {
 
 // Les flows traditionnels (version 34), dans l'ordre de la page Flows : les salutations
 // au soleil, puis les séquences d'Ashtanga.
+// --- Version 42 : le Yin (demande de Kevin) ---
+// De longues tenues passives au sol (2 à 5 minutes), muscles relâchés. Une respiration de 5 s
+// (rythmeConseille des flows Yin) : 12 respirations par minute. L'étape dit le temps en minutes,
+// et garde le nom Yin de la posture dans sa note (« Dragon · Right side ») : aucun nouveau dessin.
+const RESPIRATIONS_PAR_MINUTE_YIN = 12;
+
+function texteTempsYin(minutes) {
+    if (minutes < 1) return Math.round(minutes * 60) + " seconds";
+    return minutes === 1 ? "1 minute" : minutes + " minutes";
+}
+
+function etapeYin(id, minutes, note) {
+    const respirations = Math.round(minutes * RESPIRATIONS_PAR_MINUTE_YIN);
+    const texte = (id === "savasana" || minutes < 1 ? "Rest" : "Hold") + " for " + texteTempsYin(minutes);
+    return note ? { posture: id, respiration: texte, respirations, note } : { posture: id, respiration: texte, respirations };
+}
+
+function deuxCotesYin(id, minutes, nomYin) {
+    const debut = nomYin ? nomYin + " · " : "";
+    return [etapeYin(id, minutes, debut + "Right side"), etapeYin(id, minutes, debut + "Left side")];
+}
+
+// Le « rebond » entre deux postures Yin : 30 secondes immobile, pour sentir l'effet.
+function reboundYin(id = "apanasana") {
+    return etapeYin(id, 0.5, "Rebound");
+}
+
 const FLOWS_TRADITIONNELS = ["sun-a", "sun-b", "sun-hatha", "ashtanga-standing", "ashtanga-finishing", "ashtanga-primary"];
 
 // Les salutations proposées en vignettes dans la création d'un flow (un clic ajoute tout),
@@ -9040,6 +9292,94 @@ const FLOWS_DE_BASE = [
             etapeDeBase("savasana", 130),
         ],
     },
+    // --- Version 42 : les séances Yin (demande de Kevin), tenues de 2 à 4 minutes, respiration de 5 s ---
+    {
+        id: "yin-short",
+        style: "yin",
+        rythmeConseille: 5,
+        buts: ["detente", "souplesse"],
+        complete: true,
+        titre: "Short Yin Reset",
+        description: "Twenty quiet minutes on the floor: a few long, passive holds to release the hips and back. Use cushions as you like.",
+        etapes: [
+            etapeYin("sukhasana", 1, "Arrive and settle"),
+            etapeYin("baddha-konasana-fold", 3, "Butterfly"),
+            ...deuxCotesYin("shoelace-fold", 2),
+            etapeYin("ankle-stretch", 2),
+            etapeYin("salamba-bhujangasana", 2, "Sphinx"),
+            reboundYin("balasana"),
+            ...deuxCotesYin("supta-matsyendrasana", 2),
+            etapeYin("savasana", 5),
+        ],
+    },
+    {
+        id: "yin-spine",
+        style: "yin",
+        rythmeConseille: 5,
+        buts: ["dos", "detente"],
+        complete: true,
+        titre: "Yin for the Spine",
+        description: "Long, soft holds that bend, fold and twist the spine in every direction, then legs up the wall and a long rest.",
+        etapes: [
+            etapeYin("balasana", 2, "Arrive and settle"),
+            etapeYin("salamba-bhujangasana", 2, "Sphinx"),
+            etapeYin("seal", 2),
+            reboundYin("balasana"),
+            etapeYin("paschimottanasana", 4, "Caterpillar"),
+            reboundYin(),
+            ...deuxCotesYin("bananasana", 3, "Banana"),
+            ...deuxCotesYin("supta-matsyendrasana", 3),
+            etapeYin("viparita-karani", 4, "Legs Up the Wall"),
+            etapeYin("savasana", 5),
+        ],
+    },
+    {
+        id: "yin-sleep",
+        style: "yin",
+        rythmeConseille: 5,
+        buts: ["detente"],
+        moment: "soir",
+        complete: true,
+        titre: "Yin Before Sleep",
+        description: "A slow evening sequence lying low, to calm the mind before bed. Stay still, breathe softly, and let gravity do the work.",
+        etapes: [
+            etapeYin("supta-baddha-konasana", 3, "Reclining Butterfly"),
+            etapeYin("uttana-shishosana", 2, "Melting Heart"),
+            etapeYin("balasana", 2),
+            ...deuxCotesYin("supta-kapotasana", 2, "Eye of the Needle"),
+            etapeYin("apanasana", 1),
+            etapeYin("supported-fish", 3),
+            etapeYin("viparita-karani", 4, "Legs Up the Wall"),
+            etapeYin("savasana", 6),
+        ],
+    },
+    {
+        id: "yin-hips",
+        style: "yin",
+        rythmeConseille: 5,
+        buts: ["souplesse", "detente"],
+        moment: "soir",
+        complete: true,
+        titre: "Yin for Deep Hips",
+        description: "A deep Yin class for the hips: Butterfly, the three Dragons, Sleeping Swan and Frog, held for several minutes with quiet rebounds in between.",
+        etapes: [
+            etapeYin("sukhasana", 2, "Arrive and settle"),
+            etapeYin("baddha-konasana-fold", 4, "Butterfly"),
+            reboundYin(),
+            etapeYin("ashva-sanchalanasana", 2, "Dragon · Right side"),
+            etapeYin("winged-dragon", 2, "Right side"),
+            etapeYin("twisted-dragon", 2, "Right side"),
+            etapeYin("ashva-sanchalanasana", 2, "Dragon · Left side"),
+            etapeYin("winged-dragon", 2, "Left side"),
+            etapeYin("twisted-dragon", 2, "Left side"),
+            reboundYin("balasana"),
+            ...deuxCotesYin("sleeping-pigeon", 3, "Sleeping Swan"),
+            etapeYin("mandukasana", 3, "Frog"),
+            reboundYin("balasana"),
+            ...deuxCotesYin("cat-pulling-tail", 2),
+            etapeYin("savasana", 6),
+        ],
+    },
     // --- Une relaxation guidée (version 19) : 5 minutes de Savasana, toujours guidée par la voix ---
     {
         id: "guided-relaxation",
@@ -9170,12 +9510,12 @@ const FAMILLES_POSTURES = [
     { nom: "Downward Dog", postures: ["down-dog-bent-knees", "chien-tete-en-bas", "parivrtta-adho-mukha-svanasana", "open-hip-dog"] },
     { nom: "Plank", postures: ["plank-on-knees", "phalakasana", "forearm-plank", "ashtangasana", "eka-pada-phalakasana", "chaturanga"] },
     { nom: "Side Plank", postures: ["side-plank-on-knee", "side-forearm-plank", "vasisthasana", "camatkarasana", "star-side-plank", "visvamitrasana"] },
-    { nom: "Cobra", postures: ["salamba-bhujangasana", "ardha-bhujangasana", "bhujangasana", "chien-tete-en-haut"] },
+    { nom: "Cobra", postures: ["salamba-bhujangasana", "ardha-bhujangasana", "seal", "bhujangasana", "chien-tete-en-haut"] },
     { nom: "Locust", postures: ["ardha-salabhasana", "viparita-shalabhasana", "salabhasana", "sarpasana"] },
     { nom: "Bow", postures: ["ardha-dhanurasana", "dhanurasana"] },
     { nom: "Camel", postures: ["supported-camel", "ardha-ustrasana", "ustrasana", "laghu-vajrasana", "kapotasana", "rajakapotasana"] },
     { nom: "Bridge and Wheel", postures: ["setu-bandha-sarvangasana", "eka-pada-setu-bandha-sarvangasana", "urdhva-dhanurasana", "eka-pada-urdhva-dhanurasana", "dvi-pada-viparita-dandasana", "tiryang-mukhottanasana", "ganda-bherundasana"] },
-    { nom: "Lunge", postures: ["ashva-sanchalanasana", "anjaneyasana", "parivrtta-anjaneyasana", "lizard-on-knee", "ashta-chandrasana", "low-lunge-quad-stretch", "parivrtta-ashta-chandrasana", "utthan-pristhasana"] },
+    { nom: "Lunge", postures: ["ashva-sanchalanasana", "anjaneyasana", "winged-dragon", "twisted-dragon", "parivrtta-anjaneyasana", "lizard-on-knee", "ashta-chandrasana", "low-lunge-quad-stretch", "parivrtta-ashta-chandrasana", "utthan-pristhasana"] },
     { nom: "Warrior I", postures: ["guerrier-1", "baddha-virabhadrasana"] },
     { nom: "Warrior II", postures: ["virabhadrasana-2", "viparita-virabhadrasana"] },
     { nom: "Side Angle", postures: ["supported-side-angle", "utthita-parsvakonasana", "baddha-parsvakonasana", "parivrtta-parsvakonasana"] },
@@ -9189,7 +9529,7 @@ const FAMILLES_POSTURES = [
     { nom: "Wide-legged fold", postures: ["prasarita-padottanasana", "parivrtta-prasarita-padottanasana"] },
     { nom: "Seated forward fold", postures: ["dandasana", "paschimottanasana", "janu-sirsasana", "parivrtta-janu-sirsasana", "triang-mukhaikapada-paschimottanasana", "ardha-baddha-padma-paschimottanasana"] },
     { nom: "Boat", postures: ["ardha-navasana", "low-boat", "navasana", "ubhaya-padangusthasana", "urdhva-mukha-paschimottanasana"] },
-    { nom: "Kneeling seat", postures: ["vajrasana", "simhasana", "toe-stretch", "virasana", "supta-virasana"] },
+    { nom: "Kneeling seat", postures: ["vajrasana", "simhasana", "toe-stretch", "ankle-stretch", "virasana", "supta-virasana"] },
     { nom: "Cross-legged seat", postures: ["sukhasana", "parivrtta-sukhasana", "parsva-sukhasana", "adho-mukha-sukhasana", "ardha-padmasana", "padmasana", "yoga-mudra", "utpluthih", "garbha-pindasana", "kukkutasana"] },
     { nom: "Seated twist", postures: ["bharadvajasana", "ardha-matsyendrasana"] },
     { nom: "Marichyasana", postures: ["marichyasana-a", "marichyasana-c", "marichyasana-b", "marichyasana-d"] },
@@ -9206,11 +9546,12 @@ const FAMILLES_POSTURES = [
     { nom: "Splits", postures: ["ardha-hanumanasana", "hanumanasana"] },
     { nom: "Wide-angle seat", postures: ["upavistha-konasana", "parsva-upavistha-konasana", "samakonasana"] },
     { nom: "Bound Angle", postures: ["baddha-konasana", "baddha-konasana-fold", "supta-baddha-konasana"] },
-    { nom: "Fish", postures: ["matsyasana", "uttana-padasana"] },
+    { nom: "Fish", postures: ["supported-fish", "matsyasana", "uttana-padasana"] },
     { nom: "Squat", postures: ["malasana", "prapadasana", "pasasana"] },
     { nom: "Arm pressure balances", postures: ["bhujapidasana", "tittibhasana"] },
     { nom: "Elephant's Trunk and Eight-Angle", postures: ["eka-hasta-bhujasana", "astavakrasana"] },
-    { nom: "Cow Face", postures: ["supta-gomukhasana", "gomukhasana"] },
+    { nom: "Cow Face", postures: ["supta-gomukhasana", "shoelace-fold", "gomukhasana"] },
+    { nom: "Reclined twist", postures: ["supta-matsyendrasana", "cat-pulling-tail"] },
     { nom: "Resting", postures: ["makarasana", "advasana"] },
     { nom: "Tortoise", postures: ["kurmasana", "supta-kurmasana"] },
     { nom: "Handstand", postures: ["eka-pada-adho-mukha-svanasana", "adho-mukha-vrksasana", "taraksvasana", "eka-hasta-vrksasana"] },

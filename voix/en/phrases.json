@@ -60,6 +60,11 @@
   "texte": "And breathe out"
  },
  {
+  "cle": "44530b21",
+  "type": "annonce",
+  "texte": "Ankle Stretch"
+ },
+ {
   "cle": "597681eb",
   "type": "annonce",
   "texte": "Archer Pose"
@@ -363,6 +368,11 @@
   "cle": "2c885764",
   "type": "annonce",
   "texte": "Cat Pose"
+ },
+ {
+  "cle": "a555d45a",
+  "type": "annonce",
+  "texte": "Cat Pulling Its Tail"
  },
  {
   "cle": "2a0dc99d",
@@ -1165,6 +1175,16 @@
   "texte": "From a kneeling position, arch back until the forearms reach the floor and the hands come to the feet"
  },
  {
+  "cle": "9ac08f24",
+  "type": "conseil",
+  "texte": "From a low lunge with the back knee down, come onto the forearms inside the front foot and let the front knee open out to the side"
+ },
+ {
+  "cle": "50eeb9c4",
+  "type": "conseil",
+  "texte": "From a low lunge with the back knee down, keep one hand on the floor and turn the chest towards the front knee, the other arm reaching up"
+ },
+ {
   "cle": "9ea311ea",
   "type": "conseil",
   "texte": "From a low lunge, shift the hips back over the back knee, straighten the front leg and fold over it"
@@ -1640,6 +1660,11 @@
   "texte": "Hips supported by the hands, the legs angled over the face: a gentler shoulder stand"
  },
  {
+  "cle": "64942954",
+  "type": "annonce",
+  "texte": "Hold for 1 minute"
+ },
+ {
   "cle": "a2b86987",
   "type": "annonce",
   "texte": "Hold for 10 breaths"
@@ -1748,6 +1773,11 @@
   "cle": "e8031cd1",
   "type": "annonce",
   "texte": "Hold for 2 breaths · key pose"
+ },
+ {
+  "cle": "ac4c5274",
+  "type": "annonce",
+  "texte": "Hold for 2 minutes"
  },
  {
   "cle": "5a145334",
@@ -1860,6 +1890,11 @@
   "texte": "Hold for 3 breaths · key pose"
  },
  {
+  "cle": "3e00af43",
+  "type": "annonce",
+  "texte": "Hold for 3 minutes"
+ },
+ {
   "cle": "85fda765",
   "type": "annonce",
   "texte": "Hold for 30 breaths"
@@ -1878,6 +1913,11 @@
   "cle": "388180cf",
   "type": "annonce",
   "texte": "Hold for 4 breaths · key pose"
+ },
+ {
+  "cle": "3ed8ee82",
+  "type": "annonce",
+  "texte": "Hold for 4 minutes"
  },
  {
   "cle": "6c2d7573",
@@ -1983,6 +2023,11 @@
   "cle": "522cbcf3",
   "type": "conseil",
   "texte": "In a low lunge, bring both hands inside the front foot and lower the forearms if you can"
+ },
+ {
+  "cle": "0fd5f624",
+  "type": "conseil",
+  "texte": "In a reclined twist, bend the bottom leg back and hold that foot with the top hand to stretch the front of the thigh as well"
  },
  {
   "cle": "68bd3ce0",
@@ -2530,6 +2575,11 @@
   "texte": "Knee-to-Nose Flow"
  },
  {
+  "cle": "c5c90726",
+  "type": "conseil",
+  "texte": "Kneel and sit back on the heels with the tops of the feet flat, then lean back on the hands to stretch the fronts of the ankles"
+ },
+ {
   "cle": "a57f7492",
   "type": "conseil",
   "texte": "Kneel and sit back on the heels, hands resting on the thighs"
@@ -2703,6 +2753,11 @@
   "cle": "8f371e15",
   "type": "coach",
   "texte": "Let your legs rest up the wall (a soft bend is fine)"
+ },
+ {
+  "cle": "4ff54647",
+  "type": "conseil",
+  "texte": "Lie back over a cushion or a bolster placed under the shoulder blades, head supported, arms open, and let the chest open by itself"
  },
  {
   "cle": "548c7577",
@@ -3088,6 +3143,11 @@
   "cle": "e526b8db",
   "type": "conseil",
   "texte": "Lying on the belly, rest the forehead on the folded arms and breathe into the belly"
+ },
+ {
+  "cle": "c4ab4b57",
+  "type": "conseil",
+  "texte": "Lying on the belly, straighten the arms with the hands wide and a little forward, and let the lower back sink softly"
  },
  {
   "cle": "daf53e87",
@@ -4555,6 +4615,11 @@
   "texte": "Rest for 30 breaths · key pose"
  },
  {
+  "cle": "5343546e",
+  "type": "annonce",
+  "texte": "Rest for 30 seconds"
+ },
+ {
   "cle": "5c39801f",
   "type": "annonce",
   "texte": "Rest for 4 breaths"
@@ -4575,6 +4640,11 @@
   "texte": "Rest for 5 breaths · key pose"
  },
  {
+  "cle": "9ec5c446",
+  "type": "annonce",
+  "texte": "Rest for 5 minutes"
+ },
+ {
   "cle": "fceaa861",
   "type": "annonce",
   "texte": "Rest for 6 breaths"
@@ -4583,6 +4653,11 @@
   "cle": "ab7df238",
   "type": "annonce",
   "texte": "Rest for 6 breaths · key pose"
+ },
+ {
+  "cle": "5aef7693",
+  "type": "annonce",
+  "texte": "Rest for 6 minutes"
  },
  {
   "cle": "309ff15e",
@@ -4720,6 +4795,11 @@
   "texte": "Scorpion Pose"
  },
  {
+  "cle": "c436dccd",
+  "type": "annonce",
+  "texte": "Seal Pose"
+ },
+ {
   "cle": "a48d575f",
   "type": "annonce",
   "texte": "Seated Cat-Cow"
@@ -4758,6 +4838,11 @@
   "cle": "3d8d46c1",
   "type": "conseil",
   "texte": "Shift forward into a low lunge on the inhale, shift back and straighten the front leg on the exhale"
+ },
+ {
+  "cle": "4e0611ef",
+  "type": "annonce",
+  "texte": "Shoelace Forward Fold"
  },
  {
   "cle": "a27a8bb1",
@@ -4868,6 +4953,11 @@
   "cle": "a70d01ad",
   "type": "coach",
   "texte": "Sit tall: shoulders over hips"
+ },
+ {
+  "cle": "1be56bd2",
+  "type": "conseil",
+  "texte": "Sit with the knees stacked one above the other, as in Cow Face, then fold forward over the legs and let the back round softly"
  },
  {
   "cle": "c8888d67",
@@ -5300,6 +5390,11 @@
   "texte": "Supported Camel"
  },
  {
+  "cle": "576c1679",
+  "type": "annonce",
+  "texte": "Supported Fish"
+ },
+ {
   "cle": "8b7e2b23",
   "type": "annonce",
   "texte": "Supported Side Angle"
@@ -5398,6 +5493,11 @@
   "cle": "4182594f",
   "type": "annonce",
   "texte": "Twisted Downward Dog"
+ },
+ {
+  "cle": "37bbf69c",
+  "type": "annonce",
+  "texte": "Twisted Dragon"
  },
  {
   "cle": "1e384151",
@@ -5538,6 +5638,11 @@
   "cle": "ec5d256d",
   "type": "annonce",
   "texte": "Wild Thing"
+ },
+ {
+  "cle": "602dce0a",
+  "type": "annonce",
+  "texte": "Winged Dragon"
  },
  {
   "cle": "b69eec71",

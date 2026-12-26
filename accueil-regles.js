@@ -67,6 +67,7 @@ const QUESTIONS_QUIZ = [
         reponses: [
             { valeur: "hatha", texte: "🪷 Gentle and steady (Hatha)" },
             { valeur: "vinyasa", texte: "🌊 Dynamic and flowing (Vinyasa)" },
+            { valeur: "yin", texte: "🌙 Slow and deep, long holds (Yin)" },
             { valeur: "les-deux", texte: "A bit of both" },
         ],
     },
@@ -254,7 +255,7 @@ function classerFlowsConseilles(flows, reponses) {
         possibles.has(b.id) - possibles.has(a.id) || note.get(b.id) - note.get(a.id));
     // Les 3 premiers portent l'étiquette « For you ».
     const pourToi = classes.filter((flow) => possibles.has(flow.id)).slice(0, 3).map((flow) => flow.id);
-    return { flows: classes, personnalise: true, pourToi };
+    return { flows: classes, personnalise: true, pourToi, style: choix.style };
 }
 
 // Renvoie { flow, tours, minutes, raison } : le flow qui va le mieux avec le profil
@@ -427,6 +428,19 @@ const PROGRAMMES = [
             { flow: "evening-unwind", texte: "Long, quiet holds" },
             { flow: "hip-opening", tours: 2, texte: "Soft hips, slow breath" },
             { flow: "sleep-deep-rest", texte: "Your evening ritual" },
+        ],
+    },
+    // Version 42 : une semaine de Yin (avec la nouvelle pratique Yin, demande de Kevin).
+    {
+        id: "yin-5",
+        titre: "Yin week",
+        description: "Five quiet Yin sessions: long, passive holds on the floor. Bring a cushion, stay still and let time do the work.",
+        jours: [
+            { flow: "yin-short", texte: "Discover stillness" },
+            { flow: "yin-spine", texte: "A softer spine" },
+            { flow: "yin-sleep", texte: "A slow evening" },
+            { flow: "yin-hips", texte: "Deep hips" },
+            { flow: "yin-short", texte: "Notice what changed" },
         ],
     },
 ];

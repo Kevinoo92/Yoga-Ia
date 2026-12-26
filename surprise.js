@@ -62,6 +62,7 @@ function ouvrirSurprise() {
     const fenetre = creerFenetre("🎲 Surprise me", "fenetre-surprise");
     const intro = creerElement("p", "compteur",
         "A brand-new session made for you in one tap: warm-up, salutations, standing and floor poses, then Savasana. " +
+        "In Yin: a few long, quiet holds on the floor. " +
         "Level: " + choix.niveau.toLowerCase() + ".");
     const formulaire = document.createElement("form");
     formulaire.method = "dialog";
@@ -71,6 +72,21 @@ function ouvrirSurprise() {
         creerGroupeSurprise("Style", "style", OPTIONS_SURPRISE.styles, choix.style,
             (s) => STYLES_FLOW[s].icone + " " + STYLES_FLOW[s].nom),
     );
+    // V42 : le Yin (tenues passives) ne travaille pas la sangle abdominale : « Core » se grise.
+    const suivreYin = () => {
+        const yin = formulaire.querySelector('input[name="style"][value="yin"]')?.checked;
+        const core = formulaire.querySelector('input[name="zone"][value="core"]');
+        if (!core) return;
+        core.disabled = Boolean(yin);
+        core.closest("label").classList.toggle("desactivee", Boolean(yin));
+        if (yin && core.checked) {
+            const tout = formulaire.querySelector('input[name="zone"][value="any"]');
+            tout.checked = true;
+            tout.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+    };
+    formulaire.addEventListener("change", suivreYin);
+    suivreYin();
     const bouton = creerElement("button", "bouton-principal", "🎲 Create my session");
     bouton.type = "submit";
     const boutons = creerElement("div", "boutons-fenetre");

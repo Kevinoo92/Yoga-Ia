@@ -1347,16 +1347,16 @@ verifier("Key poses: when ticked, deep stretches, hip openers and inversions las
 // Test 36 : le choix du flow dans Practice (version 23).
 const groupesTest = groupesDeFlows(FLOWS_DE_BASE);
 verifier("Flow picker: the base flows are in groups, each flow once",
-    groupesTest.length === 2 && groupesTest.reduce((total, g) => total + g.flows.length, 0) === FLOWS_DE_BASE.length &&
-    groupesTest.map((g) => g.id).join() === "conseilles,tradition");
+    groupesTest.length === 3 && groupesTest.reduce((total, g) => total + g.flows.length, 0) === FLOWS_DE_BASE.length &&
+    groupesTest.map((g) => g.id).join() === "conseilles,yin,tradition");
 const groupesAvecPerso = groupesDeFlows([...FLOWS_DE_BASE, { id: "a-moi", titre: "Mine", personnel: true, etapes: [] }]);
 verifier("Flows page: the flows you created come first, in their own category",
     groupesAvecPerso[0].id === "perso" && groupesAvecPerso[0].flows.map((f) => f.id).join() === "a-moi" &&
     groupesAvecPerso.slice(1).every((g) => g.id && g.flows.every((f) => !f.personnel)) &&
     !groupesTest.some((g) => g.id === "perso"));
-verifier("Flows page: your flows, then the recommended ones, then the traditional ones (salutations first)",
-    groupesAvecPerso.map((g) => g.id).join() === "perso,conseilles,tradition" &&
-    groupesAvecPerso[2].flows.map((f) => f.id).join() === "sun-a,sun-b,sun-hatha,ashtanga-standing,ashtanga-finishing,ashtanga-primary" &&
+verifier("Flows page: your flows, then the recommended ones, then Yin (V42), then the traditional ones (salutations first)",
+    groupesAvecPerso.map((g) => g.id).join() === "perso,conseilles,yin,tradition" &&
+    groupesAvecPerso[3].flows.map((f) => f.id).join() === "sun-a,sun-b,sun-hatha,ashtanga-standing,ashtanga-finishing,ashtanga-primary" &&
     FLOWS_TRADITIONNELS.every((id) => FLOWS_DE_BASE.some((f) => f.id === id)));
 {
     const aConseiller = flowsConseillables(FLOWS_DE_BASE);
@@ -2647,7 +2647,8 @@ verifier("In the app, the store's subscriptions page opens when RevenueCat gives
         verifier("Surprise me: the address says everything, and is read back safely",
             id === "surprise:20-hips-hatha-b-12345" && JSON.stringify(optionsSurprise(id)) === JSON.stringify(options) &&
             optionsSurprise("surprise:25-hips-hatha-b-1") === null && optionsSurprise("surprise:20-toes-hatha-b-1") === null &&
-            optionsSurprise("surprise:20-hips-yin-b-1") === null && optionsSurprise("morning-wake-up") === null);
+            optionsSurprise("surprise:20-hips-power-b-1") === null && optionsSurprise("morning-wake-up") === null &&
+            optionsSurprise("surprise:20-hips-yin-b-1").style === "yin");
         verifier("Surprise me: the same address always gives the same session",
             JSON.stringify(composerSurprise(options)) === JSON.stringify(composerSurprise({ ...options })) &&
             JSON.stringify(composerSurprise(options).etapes) !== JSON.stringify(composerSurprise({ ...options, graine: 999 }).etapes));
@@ -2671,18 +2672,19 @@ verifier("In the app, the store's subscriptions page opens when RevenueCat gives
                 const p = trouverPosture(e.posture);
                 return p && !jamaisProposee(p) && convientAuNiveau(p, o.niveau) && (!(p.types || []).includes("Inversion") || p.id === "chien-tete-en-bas");
             })));
-        verifier("Surprise me: starts standing, ends with Savasana, the longest hold; both sides for two-sided poses",
+        verifier("Surprise me: starts standing (seated in Yin), ends with Savasana, the longest hold; both sides for two-sided poses",
             toutes.every(({ flow }) => {
                 const etapes = flow.etapes;
+                if (flow.style === "yin" && etapes[0].posture !== "sukhasana") return false;
                 const savasana = etapes[etapes.length - 1];
                 const droite = etapes.filter((e) => e.note === "Right side").length;
                 const gauche = etapes.filter((e) => e.note === "Left side").length;
-                return etapes[0].posture === "samasthiti" && savasana.posture === "savasana" &&
+                return (flow.style === "yin" || etapes[0].posture === "samasthiti") && savasana.posture === "savasana" &&
                     etapes.slice(0, -1).every((e) => (e.respirations || 1) < savasana.respirations) && droite === gauche;
             }));
         verifier("Surprise me: the chosen focus shows up in the floor poses",
             toutes.filter(({ options: o }) => o.zone !== "any").every(({ options: o, flow }) =>
-                flow.etapes.some((e) => (trouverPosture(e.posture).zones || []).includes(o.zone))));
+                flow.etapes.some((e) => (trouverPosture(e.posture).zones || []).includes(o.style === "yin" && o.zone === "core" ? "spine" : o.zone))));
         const dos = composerSurprise({ ...options, zone: "any" }, ["dos"]);
         const poignets = composerSurprise({ ...options, style: "vinyasa", niveau: "Intermediate" }, ["poignets"]);
         verifier("Surprise me: the areas to protect (practice profile) are respected, salutations included",
@@ -2691,6 +2693,85 @@ verifier("In the app, the store's subscriptions page opens when RevenueCat gives
             secondesSurprise(poignets.etapes, "vinyasa") >= 20 * 60 * 0.88);
         verifier("Surprise me: a style and a title",
             dos.style === "hatha" && composerSurprise(options).titre === "🎲 Surprise: 20-min Hatha · Hips" && styleFlow(dos) === "hatha");
+    }
+
+    // Version 42 : le Yin (demande de Kevin).
+    {
+        const yin = FLOWS_DE_BASE.filter((f) => f.style === "yin");
+        verifier("V42 Yin: a third style, 5-second breath, with its own Yin flows",
+            STYLES_FLOW.yin.rythme === 5 && yin.length >= 4 && yin.every((f) => f.rythmeConseille === 5 && f.complete && styleFlow(f) === "yin"));
+        verifier("V42 Yin: long passive holds on the floor (2 minutes or more, rebounds and the start apart), never standing",
+            yin.every((f) => f.etapes.every((e) => {
+                const p = trouverPosture(e.posture);
+                return p && p.position !== "Standing" && !jamaisProposee(p) &&
+                    (e.note === "Rebound" || e.note === "Arrive and settle" || e.posture === "apanasana" || e.respirations >= 24);
+            })));
+        verifier("V42 Yin: the time is said in minutes and matches the breaths (12 per minute)",
+            etapeYin("baddha-konasana-fold", 3, "Butterfly").respiration === "Hold for 3 minutes" &&
+            etapeYin("baddha-konasana-fold", 3).respirations === 36 && reboundYin().respiration === "Rest for 30 seconds" &&
+            reboundYin().respirations === 6 && etapeYin("savasana", 1).respiration === "Rest for 1 minute" &&
+            deuxCotesYin("ashva-sanchalanasana", 3, "Dragon").map((e) => e.note).join() === "Dragon · Right side,Dragon · Left side" &&
+            coteEtape(deuxCotesYin("ashva-sanchalanasana", 3, "Dragon")[1]) === "L");
+        verifier("V42 Yin: each Yin flow lasts 18 to 40 minutes, Savasana the longest hold",
+            yin.every((f) => {
+                const minutes = dureeFlow(f) / 60;
+                const savasana = f.etapes[f.etapes.length - 1];
+                return minutes >= 18 && minutes <= 40 && savasana.posture === "savasana" &&
+                    f.etapes.slice(0, -1).every((e) => e.respirations < savasana.respirations);
+            }));
+        verifier("V42 Yin: the Holds setting and longer key poses never shorten a Yin flow",
+            JSON.stringify(flowAvecReglages(yin[0])) === JSON.stringify(yin[0]));
+        const cree = { etapes: [etapeDeBase("balasana", 24), etapeDeBase("paschimottanasana", 30), etapeDeBase("baddha-konasana", 30), etapeDeBase("savasana", 40)] };
+        verifier("V42 Yin: a flow someone creates with long floor holds (20 breaths or more) is recognised as Yin",
+            styleFlow(cree) === "yin" && styleFlow({ etapes: [etapeDeBase("balasana", 24), etapeDeBase("paschimottanasana", 8), etapeDeBase("savasana", 40)] }) === "hatha");
+        const groupes = groupesDeFlows(FLOWS_DE_BASE);
+        const enYin = groupes.find((g) => g.id === "yin");
+        const conseilles = groupes.find((g) => g.id === "conseilles");
+        verifier("V42 Yin: the Yin flows have their own group on Flows (and only there)",
+            enYin && enYin.flows.length === yin.length && !conseilles.flows.some((f) => f.style === "yin") &&
+            groupes.map((g) => g.id).join() === "conseilles,yin,tradition" &&
+            groupesDeFlows(FLOWS_DE_BASE, classerFlowsConseilles(flowsConseillables(FLOWS_DE_BASE), { style: "yin" })).map((g) => g.id).join() === "yin,conseilles,tradition");
+        verifier("V42 Yin: Yin can be chosen in the practice profile, and the session advised then prefers Yin",
+            QUESTIONS_QUIZ.find((q) => q.id === "style").reponses.some((r) => r.valeur === "yin") &&
+            validerReponsesQuiz({ style: "yin" }).style === "yin" &&
+            noterFlowPourProfil(yin[0], validerReponsesQuiz({ style: "yin" }), "journee").score >
+                noterFlowPourProfil(yin[0], validerReponsesQuiz({ style: "hatha" }), "journee").score);
+        const semaineYin = PROGRAMMES.find((p) => p.id === "yin-5");
+        verifier("V42 Yin: a 5-day “Yin week” program, made only of Yin flows",
+            Boolean(semaineYin) && semaineYin.jours.length === 5 &&
+            semaineYin.jours.every((jour) => blocsDuJour(jour).every((bloc) => FLOWS_DE_BASE.find((f) => f.id === bloc.flow).style === "yin")) &&
+            adresseJourProgramme(semaineYin, 0) === "seance.html?flow=yin-short&tours=1&programme=yin-5&jour=0");
+        const posturesYin = ["seal", "ankle-stretch", "cat-pulling-tail", "supported-fish", "winged-dragon", "twisted-dragon", "shoelace-fold"];
+        verifier("V42 Yin: the 7 new Yin poses exist, each in a family of variations, none high risk or expert",
+            posturesYin.every((id) => trouverPosture(id) && FAMILLES_POSTURES.some((f) => f.postures.includes(id)) && !jamaisProposee(trouverPosture(id))));
+        verifier("V42 Yin: every new Yin pose is used in a Yin session",
+            posturesYin.every((id) => yin.some((f) => f.etapes.some((e) => e.posture === id))));
+        const fish = trouverPosture("supported-fish");
+        const svgFish = dessinerAvatar(fish.avatar, "femme");
+        verifier("V42 Yin: Supported Fish lies on a cushion, drawn under the body and kept during the animation",
+            svgFish.querySelector("rect.coussin") !== null && svgFish.querySelector("rect.coussin").nextElementSibling.classList.contains("corps") &&
+            melangerPostures(trouverPosture("savasana").avatar, fish.avatar, 0.8).coussin.join() === fish.avatar.coussin.join() &&
+            !("coussin" in melangerPostures(fish.avatar, trouverPosture("savasana").avatar, 0.8)) &&
+            !("coussin" in completerPoints(fish.avatar)));
+        verifier("V42 Yin: the voice uses the soft tone for Yin",
+            tonPourStyle(styleFlow(yin[0])) === "doux");
+        verifier("V42 Yin: searching a Yin name finds the pose (butterfly, dragon, swan, caterpillar)",
+            rechercherPostures(POSTURES, "butterfly").some((p) => p.id === "baddha-konasana") &&
+            rechercherPostures(POSTURES, "swan").some((p) => p.id === "sleeping-pigeon") &&
+            rechercherPostures(POSTURES, "caterpillar").some((p) => p.id === "paschimottanasana") &&
+            rechercherPostures(POSTURES, "dragon").some((p) => p.id === "ashva-sanchalanasana"));
+        verifier("V42 Yin: Yin texts are translated into French (minutes, Yin names, surprise title)",
+            traduireFr("Hold for 3 minutes") === "Tiens 3 minutes" && traduireFr("Rest for 30 seconds") === "Repos, 30 secondes" &&
+            traduireFr("Rest for 1 minute") === "Repos, 1 minute" && traduireFr("Dragon · Right side") === "Dragon · Côté droit" &&
+            traduireFr("🎲 Surprise: 20-min Yin · Hips") === "🎲 Surprise : Yin de 20 min · Hanches" && traduireFr("Yin flows (4)") === "Flows Yin (4)" &&
+            traduireFr("Sukhasana · Arrive and settle") === "Sukhasana · Arrive et installe-toi" &&
+            traduireFr("Eka Pada Rajakapotasana · Sleeping Swan · Left side") === "Eka Pada Rajakapotasana · Cygne endormi · Côté gauche" &&
+            traduireFr("🌙 This flow is Yin. " + STYLES_FLOW.yin.texte + " For Hatha, hold the poses for 5 to 10 breaths.").startsWith("🌙 Ce flow est du Yin."));
+        const surpriseYin = composerSurprise({ minutes: 30, zone: "hips", style: "yin", niveau: "Beginner", graine: 5 });
+        verifier("V42 Yin: Surprise me makes a Yin session: seated then lying, long holds, no standing pose",
+            surpriseYin.style === "yin" && surpriseYin.rythmeConseille === 5 && surpriseYin.titre === "🎲 Surprise: 30-min Yin · Hips" &&
+            surpriseYin.etapes.every((e) => trouverPosture(e.posture).position !== "Standing") &&
+            surpriseYin.etapes.filter((e) => !["sukhasana", "savasana", "supta-matsyendrasana"].includes(e.posture)).every((e) => e.respirations === 36));
     }
 
     // Version 41 : l'essai gratuit de Premium (credits.js).
@@ -2729,16 +2810,27 @@ verifier("In the app, the store's subscriptions page opens when RevenueCat gives
         verifier("Recorded voice: each sentence has a stable 8-character file name",
             /^[0-9a-f]{8}$/.test(cleFichierVoix("Inhale")) && cleFichierVoix("Inhale.") === cleFichierVoix("Inhale") &&
             cleFichierVoix("Inhale") !== cleFichierVoix("Exhale"));
-        const catalogue = { langue: "en", format: "mp3", voix: { femme: { [cleFichierVoix("Mountain Pose")]: 1, [cleFichierVoix("Inhale")]: 1 }, homme: {} } };
+        const catalogue = { langue: "en", format: "m4a", voix: {
+            "femme-doux": { [cleFichierVoix("Mountain Pose")]: 1, [cleFichierVoix("Inhale")]: 1, [cleFichierVoix("Close your eyes")]: 1 },
+            "femme-dynamique": { [cleFichierVoix("Mountain Pose")]: 1, [cleFichierVoix("Inhale")]: 1 },
+            "homme-doux": {}, "homme-dynamique": {} } };
         verifier("Recorded voice: played only if EVERY sentence has its file (never two voices in one announcement)",
             fichiersPourTexte("Mountain Pose. Inhale.", catalogue, "femme").join() ===
-            "voix/en/femme/" + cleFichierVoix("Mountain Pose") + ".mp3,voix/en/femme/" + cleFichierVoix("Inhale") + ".mp3" &&
+            "voix/en/femme-doux/" + cleFichierVoix("Mountain Pose") + ".m4a,voix/en/femme-doux/" + cleFichierVoix("Inhale") + ".m4a" &&
             fichiersPourTexte("Mountain Pose. Exhale.", catalogue, "femme") === null && fichiersPourTexte("", catalogue) === null);
         verifier("Recorded voice: it follows the figure (woman: Sage, man: Ballad), each with its own files",
             catalogueVoixPret(catalogue, "femme") && !catalogueVoixPret(catalogue, "homme") &&
             fichiersPourTexte("Inhale.", catalogue, "homme") === null);
+        verifier("V42 recorded voice: the tone follows the style (soft for Hatha, Yin and relaxation; dynamic for Vinyasa and Ashtanga)",
+            tonPourStyle("hatha") === "doux" && tonPourStyle("yin") === "doux" && tonPourStyle("vinyasa") === "dynamique" &&
+            tonPourStyle("ashtanga") === "dynamique" &&
+            fichiersPourTexte("Inhale.", catalogue, "femme", "dynamique")[0] === "voix/en/femme-dynamique/" + cleFichierVoix("Inhale") + ".m4a");
+        verifier("V42 recorded voice: a text missing in the dynamic tone is said entirely in the soft tone (relaxation), never mixed",
+            fichiersPourTexte("Inhale. Close your eyes.", catalogue, "femme", "dynamique").every((f) => f.startsWith("voix/en/femme-doux/")));
         verifier("Recorded voice: with the empty catalogue, the phone's voice is used as before",
-            !catalogueVoixPret(CATALOGUE_VOIX, "femme") && !catalogueVoixPret(CATALOGUE_VOIX, "homme") && !voixEnregistreeChoisie());
+            // (un catalogue vide : le vrai se remplit avec les essais de Kevin)
+            !catalogueVoixPret({ langue: "en", format: "m4a", voix: {} }, "femme") &&
+            fichiersPourTexte("Inhale.", { langue: "en", format: "m4a", voix: {} }, "homme") === null);
     }
 
     // Version 41 : YogaVela en français (traduction.js).

@@ -5,7 +5,8 @@
 // fournisseur de voix choisi par Kevin. Chaque phrase a son fichier, nommé d'après son texte
 // (cleFichierVoix). La liste des fichiers prêts est dans voix/<langue>/catalogue.js.
 // Deux voix (choix de Kevin, 22 décembre 2026) : la voix suit le personnage choisi dans Practice,
-// « femme » (Sage chez OpenAI) ou « homme » (Ballad) ; chacune a son dossier voix/<langue>/<personnage>/.
+// « femme » (Sage chez OpenAI) ou « homme » (Ballad) ; chacune a deux tons (V42), donc ses
+// dossiers voix/<langue>/<personnage>-doux/ et voix/<langue>/<personnage>-dynamique/.
 //
 // Quand la voix doit dire un texte : on le coupe en phrases ; si TOUTES ont leur fichier, on les
 // joue à la suite ; sinon on garde la voix du téléphone pour tout le texte (jamais deux voix
@@ -42,24 +43,36 @@ function fichiersDeLaVoix(catalogue, personnage) {
     return (catalogue && catalogue.voix && catalogue.voix[personnage]) || {};
 }
 
+// Version 42 (demande de Kevin) : deux tons par voix, selon le style du flow.
+// « doux » : Hatha, Yin, relaxation ; « dynamique » : Vinyasa, Ashtanga.
+const TONS_VOIX = ["doux", "dynamique"];
+
+function tonPourStyle(style) {
+    return style === "vinyasa" || style === "ashtanga" ? "dynamique" : "doux";
+}
+
 // Les fichiers à jouer pour ce texte, ou null s'il en manque un seul.
-// personnage : « femme » ou « homme » (le personnage choisi dans Practice).
-function fichiersPourTexte(texte, catalogue, personnage = "femme") {
-    const prets = fichiersDeLaVoix(catalogue, personnage);
-    if (!catalogue || !Object.keys(prets).length) return null;
+// personnage : « femme » ou « homme » (le personnage choisi dans Practice) ; ton : « doux » ou
+// « dynamique ». Si une phrase manque dans ce ton, on essaie tout le texte dans l'autre ton
+// (la relaxation n'existe qu'en ton doux) : jamais deux tons ni deux voix dans une annonce.
+function fichiersPourTexte(texte, catalogue, personnage = "femme", ton = "doux") {
+    if (!catalogue) return null;
     const phrases = decouperPhrasesVoix(texte);
     if (!phrases.length) return null;
-    const fichiers = [];
-    for (const phrase of phrases) {
-        const cle = cleFichierVoix(phrase);
-        if (!prets[cle]) return null;
-        fichiers.push("voix/" + catalogue.langue + "/" + personnage + "/" + cle + "." + (catalogue.format || "mp3"));
+    const ordre = [ton, ...TONS_VOIX.filter((autre) => autre !== ton)];
+    for (const essai of ordre) {
+        const dossier = personnage + "-" + essai;
+        const prets = fichiersDeLaVoix(catalogue, dossier);
+        const cles = phrases.map(cleFichierVoix);
+        if (cles.length && cles.every((cle) => prets[cle])) {
+            return cles.map((cle) => "voix/" + catalogue.langue + "/" + dossier + "/" + cle + "." + (catalogue.format || "m4a"));
+        }
     }
-    return fichiers;
+    return null;
 }
 
 function catalogueVoixPret(catalogue, personnage = "femme") {
-    return Object.keys(fichiersDeLaVoix(catalogue, personnage)).length > 0;
+    return TONS_VOIX.some((ton) => Object.keys(fichiersDeLaVoix(catalogue, personnage + "-" + ton)).length > 0);
 }
 
 // --- La lecture (dans la page) ---

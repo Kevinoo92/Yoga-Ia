@@ -20,7 +20,8 @@ function creerForme(type, attributs) {
 function completerPoints(avatar) {
     // « tient » (version 21) n'est pas une articulation : on le met de côté.
     // « miroir » (version 23) dit seulement de quel côté regarde le personnage.
-    const { tient, miroir, ...articulations } = avatar;
+    // « coussin » (version 42) : un accessoire posé au sol, pas une articulation.
+    const { tient, miroir, coussin, ...articulations } = avatar;
     const points = {
         ...articulations,
         // La taille (version 21) : le milieu du dos. Sans précision, elle est à mi-chemin
@@ -162,6 +163,8 @@ function melangerPostures(avatarDepart, avatarArrivee, t) {
     }
     const sens = (t < 0.5 ? avatarDepart : avatarArrivee).miroir;
     if (sens) resultat.miroir = true;
+    const coussin = (t < 0.5 ? avatarDepart : avatarArrivee).coussin;
+    if (coussin) resultat.coussin = coussin;
     return resultat;
 }
 
@@ -310,6 +313,13 @@ function remplirAvatar(svg, avatar, genre = genreActuel(), coupe) {
     const avant = deFace ? [0, 0] : avantDuCorps(P, sens);
     const corps = creerForme("g", { class: "corps corps-" + genre });
     svg.append(creerForme("line", { x1: 5, y1: 95, x2: 95, y2: 95, class: "sol" }));
+    // Version 42 : un coussin (bolster) sous le corps, pour les postures Yin soutenues.
+    // coussin: [x de début, x de fin, y du dessus] ; il repose sur le sol (y = 95).
+    if (avatar.coussin) {
+        const [debut, fin, dessus] = avatar.coussin;
+        const hauteur = 95 - dessus;
+        svg.append(creerForme("rect", { x: debut, y: dessus, width: fin - debut, height: hauteur, rx: hauteur / 2, class: "coussin" }));
+    }
     svg.append(corps);
 
     // Un reflet clair le long d'un membre, pour lui donner du volume.
@@ -718,6 +728,7 @@ function avatarPourCote(avatar, cote) {
     if (avatarEstDeFace(avatar)) {
         const miroir = {};
         for (const nom in points) miroir[nom] = [100 - points[nom][0], points[nom][1]];
+        if (avatar.coussin) miroir.coussin = [100 - avatar.coussin[1], 100 - avatar.coussin[0], avatar.coussin[2]];
         return miroir;
     }
     const echange = { ...points };
@@ -726,6 +737,7 @@ function avatarPourCote(avatar, cote) {
         echange[deux] = points[un];
     }
     if (avatar.miroir) echange.miroir = true;
+    if (avatar.coussin) echange.coussin = avatar.coussin;
     return echange;
 }
 

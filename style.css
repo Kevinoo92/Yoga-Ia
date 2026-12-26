@@ -32,6 +32,9 @@
     /* Version 31 : les postures expertes (violet profond) */
     --couleur-expert: #5e2b86;
     --couleur-expert-fond: #f3ebfa;
+    /* V42 : le Yin, en lavande claire (le texte reste --couleur-texte) */
+    --couleur-yin: #8a7fb8;
+    --couleur-yin-claire: color-mix(in srgb, var(--couleur-yin) 18%, var(--couleur-carte));
     --couleur-neutre: #8a9799;
     --couleur-neutre-fond: #eef2f3;
     --couleur-voile: rgba(31, 52, 55, 0.45);   /* le fond grisé derrière les fenêtres */
@@ -53,6 +56,7 @@
     /* Le personnage (version 23) : peau, trait, vêtements et cheveux */
     --peau-humain: #e2ad8b;
     --trait-humain: #2b3b3e;
+    --couleur-coussin: #c9b8e0; /* V42 : le coussin (bolster) des postures Yin */
     --joue-humain: #e58d78;
     --haut-femme: #2f6f73;
     --bas-femme: #3d4a68;
@@ -133,6 +137,7 @@
         --haut-homme: #78a3ae;
         --bas-homme: #5a6a6d;
         --trait-humain: #0b1617;
+        --couleur-coussin: #6a5a86;
         --ombre: 0 2px 8px rgba(0, 0, 0, 0.3);
         --ombre-survol: 0 8px 20px rgba(0, 0, 0, 0.45);
         color-scheme: dark;
@@ -531,6 +536,13 @@ button:disabled {
     stroke: var(--couleur-texte);
     stroke-width: 1;
     opacity: 0.2;
+}
+
+/* V42 : le coussin des postures Yin soutenues */
+.avatar .coussin {
+    fill: var(--couleur-coussin);
+    stroke: var(--trait-humain);
+    stroke-width: 0.6;
 }
 
 /* Les fenêtres qui s'ouvrent par-dessus la page */
@@ -4321,7 +4333,7 @@ li.vide {
    ========================================================== */
 .bandeau-styles {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr); /* V42 : Vinyasa, Hatha et Yin */
     gap: 10px;
     margin: 0 0 16px;
 }
@@ -4353,6 +4365,16 @@ li.vide {
 
 .badge-hatha {
     background-color: var(--couleur-touche-claire);
+    color: var(--couleur-texte);
+}
+
+.pastille-surprise.desactivee {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.badge-yin {
+    background-color: var(--couleur-yin-claire);
     color: var(--couleur-texte);
 }
 
@@ -6145,6 +6167,12 @@ body::after {
     background-color: color-mix(in srgb, var(--couleur-touche) 60%, transparent);
     -webkit-mask-size: 260px 100%;
     mask-size: 260px 100%;
+}
+
+.carte-style.badge-yin::after {
+    background-color: color-mix(in srgb, var(--couleur-yin) 45%, transparent);
+    -webkit-mask-size: 400px 100%;
+    mask-size: 400px 100%;
 }
 
 /* ----- La caméra éteinte : une mer calme et un viseur, au lieu d'un rectangle vide ----- */

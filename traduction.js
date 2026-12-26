@@ -227,6 +227,27 @@ const TRADUCTIONS_FR = {
     "Recommended flows": "Flows conseillés",
     "Guided sessions, from warm-up to rest.": "Des séances guidées, de l'échauffement au repos.",
     "Traditional flows": "Flows traditionnels",
+    // V42 : le Yin.
+    "Yin flows": "Flows Yin",
+    "Long, quiet holds on the floor, 2 to 5 minutes each, muscles soft. Cushions and blankets welcome.":
+        "De longues tenues calmes au sol, de 2 à 5 minutes chacune, muscles relâchés. Coussins et couvertures bienvenus.",
+    "Still: long, passive holds on the floor, 2 to 5 minutes, muscles soft.":
+        "Immobile : de longues tenues passives au sol, de 2 à 5 minutes, muscles relâchés.",
+    "🌙 Slow and deep, long holds (Yin)": "🌙 Lent et profond, de longues tenues (Yin)",
+    "In Yin: a few long, quiet holds on the floor.": "En Yin : quelques longues tenues calmes au sol.",
+    "Arrive and settle": "Arrive et installe-toi",
+    "Rebound": "Rebond",
+    "Butterfly": "Papillon",
+    "Reclining Butterfly": "Papillon allongé",
+    "Sphinx": "Sphinx",
+    "Caterpillar": "Chenille",
+    "Banana": "Banane",
+    "Legs Up the Wall": "Jambes contre le mur",
+    "Melting Heart": "Cœur qui fond",
+    "Eye of the Needle": "Chas de l'aiguille",
+    "Dragon": "Dragon",
+    "Sleeping Swan": "Cygne endormi",
+    "Frog": "Grenouille",
     "Sun salutations and the classic Ashtanga sequences. Tip: in Practice, choose 3 rounds of a salutation.":
         "Les salutations au soleil et les séquences classiques d'Ashtanga. Astuce : dans Pratique, choisis 3 tours d'une salutation.",
     "Your flows": "Tes flows",
@@ -995,6 +1016,11 @@ function traduireRespirationFr(texte) {
         let m;
         if ((m = morceau.match(/^(Hold|Rest) for (\d+) breaths$/))) return (m[1] === "Hold" ? "Tiens " : "Repos, ") + pluriel(m[2], "respiration", "respirations");
         if ((m = morceau.match(/^then (\d+) breaths$/))) return "puis " + pluriel(m[1], "respiration", "respirations");
+        // V42 : les tenues Yin, en minutes (« Hold for 3 minutes », « Rest for 30 seconds »).
+        if ((m = morceau.match(/^(Hold|Rest) for (\d+(?:\.\d+)?) (minutes?|seconds)$/))) {
+            const nombre = m[2].replace(".", ",");
+            return (m[1] === "Hold" ? "Tiens " : "Repos, ") + nombre + (m[3] === "seconds" ? " secondes" : nombre === "1" ? " minute" : " minutes");
+        }
         if ((m = morceau.match(/^Repeat (\d+) times$/))) return "Répète " + m[1] + " fois";
         if ((m = morceau.match(/^Round (\d+) of (\d+)$/))) return "Tour " + m[1] + " sur " + m[2];
         if (morceau === "right leg forward") return "jambe droite devant";
@@ -1035,7 +1061,7 @@ const MODELES_FR = [
         const zones = m[1].split(", ");
         return zones.every((z) => noms[z]) ? (zones.length > 1 ? "Zones travaillées : " : "Zone travaillée : ") + zones.map((z) => noms[z]).join(", ") : null;
     }],
-    [/^(🎲 )?Surprise: (\d+)-min (Vinyasa|Hatha)( · (.+))?$/, (m) => {
+    [/^(🎲 )?Surprise: (\d+)-min (Vinyasa|Hatha|Yin)( · (.+))?$/, (m) => {
         const zones = { "Whole body": "Tout le corps", Hips: "Hanches", Hamstrings: "Ischio-jambiers", Back: "Dos", Shoulders: "Épaules", Core: "Sangle abdominale" };
         return (m[1] || "") + "Surprise : " + m[3] + " de " + m[2] + " min" + (m[5] ? " · " + (zones[m[5]] || traduireFr(m[5])) : "");
     }],
@@ -1119,10 +1145,21 @@ const MODELES_FR = [
     [/^Your flows \((\d+)\)$/, (m) => "Tes flows (" + m[1] + ")"],
     [/^Recommended flows \((\d+)\)$/, (m) => "Flows conseillés (" + m[1] + ")"],
     [/^Traditional flows \((\d+)\)$/, (m) => "Flows traditionnels (" + m[1] + ")"],
+    [/^Yin flows \((\d+)\)$/, (m) => "Flows Yin (" + m[1] + ")"],
+    // V42 : le bandeau du style dans la fenêtre de création (flow.js).
+    [/^(🌊|🪷|🌙) This flow is (Vinyasa|Hatha|Yin)\. (.+?\.) (For .+)$/, (m) => {
+        const suites = {
+            "For Hatha, hold more poses for 5 breaths or more.": "Pour du Hatha, tiens plus de postures 5 respirations ou plus.",
+            "For Hatha, hold the poses for 5 to 10 breaths.": "Pour du Hatha, tiens les postures de 5 à 10 respirations.",
+            "For Vinyasa, link more poses with 1 or 2 breaths. For Yin, hold floor poses for 20 breaths or more.":
+                "Pour du Vinyasa, enchaîne plus de postures en 1 ou 2 respirations. Pour du Yin, tiens les postures au sol 20 respirations ou plus.",
+        };
+        return TRADUCTIONS_FR[m[3]] && suites[m[4]] ? m[1] + " Ce flow est du " + m[2] + ". " + TRADUCTIONS_FR[m[3]] + " " + suites[m[4]] : null;
+    }],
     [/^(\d+) rounds$/, (m) => m[1] + " tours"],
     [/^Holds: (\d+) breaths$/, (m) => "Tenues : " + m[1] + " respirations"],
     [/^Custom: (.+)$/, (m) => "Personnalisé : " + m[1].replace(".", ",")],
-    [/^Auto: (Vinyasa|Hatha) breath \((.+)\)$/, (m) => "Auto : respiration " + m[1] + " (" + m[2].replace(".", ",") + ")"],
+    [/^Auto: (Vinyasa|Hatha|Yin) breath \((.+)\)$/, (m) => "Auto : respiration " + m[1] + " (" + m[2].replace(".", ",") + ")"],
     [/^Breath: (.+)$/, (m) => "Respiration : " + m[1].replace(".", ",")],
     [/^(Day|Jour) (\d+): (.+)$/, (m) => "Jour " + m[2] + " : " + traduireFr(m[3])],
     [/^(\d+) sessions$/, (m) => m[1] + " séances"],
@@ -1143,6 +1180,13 @@ const MODELES_FR = [
     [/^([^:]{2,40}): (.+)$/, (m) => {
         const avant = TRADUCTIONS_FR[m[1]];
         return avant ? avant + " : " + traduireFr(m[2]) : null;
+    }],
+    // V42 : « Sukhasana · Arrive and settle », « Ashva Sanchalanasana · Sleeping Swan · Left side »
+    // (le nom sanskrit et la note d'une étape, Practice) : chaque morceau se traduit seul.
+    [/^(.+?) · (.+)$/, (m) => {
+        const morceaux = [m[1], ...m[2].split(" · ")];
+        const traduits = morceaux.map((morceau) => traduireFr(morceau));
+        return traduits.some((t, i) => t !== morceaux[i]) ? traduits.join(" · ") : null;
     }],
 ];
 

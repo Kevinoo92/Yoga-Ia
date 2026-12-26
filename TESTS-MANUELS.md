@@ -542,3 +542,18 @@ Avant : migration 012 lancée et `conseil-alignement-ia` redéployée dans Supab
 - [ ] En français : le bilan d'alignement (Check-up), « Comment poser le téléphone », le questionnaire, la fin de séance, les rappels, l'écran « Unlock YogaVela » (dates en français), la page publique et la page introuvable
 - [ ] Revenir en anglais (« 🌐 English ») : tout revient en anglais, y compris les pages de texte
 - [ ] Relecture du français par une personne francophone (tutoiement, termes de yoga) avant le lancement
+
+### Version 42 (suite, 26 décembre 2026) : le Yin et la voix en deux tons
+
+- [ ] Les 7 postures Yin (Seal, Ankle Stretch, Cat Pulling Its Tail, Supported Fish avec son coussin lilas, Winged Dragon, Twisted Dragon, Shoelace Forward Fold) : fiche, côté gauche, dans les séances Yin, en français
+- [ ] « ✨ Ask AI » peut proposer ces nouvelles postures (creer-flow-ia redéployée le 26 décembre 2026)
+
+- [ ] Flows : trois styles en haut (Vinyasa 2,5 s, Hatha 4 s, Yin 5 s) ; puce « Yin flows (4) » ; le groupe « Yin flows » montre 4 séances (Short Yin Reset, Yin for the Spine, Yin Before Sleep, Yin for Deep Hips)
+- [ ] Profil de pratique avec « 🌙 Slow and deep, long holds (Yin) » : sur Flows, le groupe Yin passe juste après « Your flows » ; Today propose plus souvent une séance Yin
+- [ ] Practice d'un flow Yin : « 🌙 Yin » sous le titre, « Hold for 3 minutes », le nom Yin dans la ligne du nom sanskrit (« Butterfly », « Dragon · Right side »), le rebond de 30 s, le réglage « Holds » ne raccourcit pas les tenues ; rythme « Auto : recommended (5 s) »
+- [ ] Surprise me : style « 🌙 Yin » ; « Core » se grise en Yin ; la séance commence assise, ne contient aucune posture debout, finit par une torsion et Savasana
+- [ ] Créer un flow avec 3 postures au sol tenues 20 respirations ou plus : le bandeau dit « This flow is Yin »
+- [ ] Recherche : « butterfly », « dragon », « swan », « caterpillar » trouvent la bonne posture
+- [ ] Programme « Yin week » (Today et Flows) : 5 jours, uniquement des séances Yin ; un jour fait se coche
+- [ ] Français : « Tiens 3 minutes », « Repos, 30 secondes », « Papillon », « Cygne endormi · Côté gauche », « Flows Yin »
+- [ ] Voix enregistrée (après l'enregistrement complet) : ton doux en Hatha, Yin et relaxation ; ton dynamique en Vinyasa et Ashtanga ; la relaxation reste douce dans tous les styles

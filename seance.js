@@ -943,6 +943,10 @@ function afficherStyleSeance() {
     longue.className = "accroche-longue";
     longue.textContent = " · " + style.texte;
     accroche.replaceChildren(style.icone + " " + style.nom, longue);
+    // Version 42 : la voix enregistrée prend le ton du style (doux ou dynamique) ; la relaxation guidée reste douce.
+    if (typeof definirTonVoix === "function") {
+        definirTonVoix(flowBase && flowBase.savasanaGuidee ? "doux" : tonPourStyle(styleFlow(flowBase)));
+    }
 }
 
 choixRythme.addEventListener("change", () => {

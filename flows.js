@@ -31,7 +31,16 @@ const STYLES_FLOW = {
         nom: "Hatha", icone: "🪷", rythme: 4,
         texte: "Steady: poses held for several slow, deep breaths.",
     },
+    // Version 42 (demande de Kevin) : le Yin, de longues tenues passives au sol.
+    yin: {
+        nom: "Yin", icone: "🌙", rythme: 5,
+        texte: "Still: long, passive holds on the floor, 2 to 5 minutes, muscles soft.",
+    },
 };
+
+// Un flow Yin créé par une personne : au moins 3 postures tenues, et la plupart (60 %)
+// tenues 20 respirations ou plus (Savasana et position de départ mises à part).
+const TENUE_MIN_YIN = 20;
 
 // Le style d'un flow : celui qu'il indique (« style »), sinon on le devine.
 // Un Vinyasa garde aussi quelques postures plusieurs respirations : on regarde
@@ -46,7 +55,10 @@ function styleFlow(flow) {
     const ids = etapes.map((etape) => etape.posture);
     const avecVinyasa = ids.some((id, index) => ENCHAINEMENT_VINYASA.every((attendu, decalage) => ids[index + decalage] === attendu));
     const courtes = etapes.filter((etape) => (etape.respirations || 1) <= 2).length;
-    return avecVinyasa || (courtes >= 3 && courtes / etapes.length >= 0.3) ? "vinyasa" : "hatha";
+    if (avecVinyasa || (courtes >= 3 && courtes / etapes.length >= 0.3)) return "vinyasa";
+    const postures = etapes.filter((etape) => etape.posture !== "savasana" && etape.respiration !== "Starting position");
+    const longues = postures.filter((etape) => (etape.respirations || 1) >= TENUE_MIN_YIN).length;
+    return longues >= 3 && longues / postures.length >= 0.6 ? "yin" : "hatha";
 }
 
 // Le réglage gardé dans ce navigateur : « auto » (selon le style du flow, par défaut)
@@ -391,6 +403,8 @@ function dureeFlow(flow, rythme = null) {
 // Le flow tel que Practice le joue : avec les réglages « Holds » et « Longer holds on key
 // poses » de la personne (version 36).
 function flowAvecReglages(flow) {
+    // Version 42 : un flow Yin garde ses longues tenues (le réglage « Holds » va de 3 à 15 respirations).
+    if (styleFlow(flow) === "yin") return flow;
     return allongerPosturesCles(ajusterTenues(flow, lireReglageTenue()), lirePosturesCles());
 }
 
@@ -491,7 +505,7 @@ function formaterChrono(secondes) {
 // « id » sert aux filtres de la page Flows.
 function groupesDeFlows(flows, conseilles = null) {
     const traditionnels = FLOWS_TRADITIONNELS.map((id) => flows.find((f) => f.id === id)).filter(Boolean);
-    return [
+    const groupes = [
         { id: "perso", titre: "Your flows", texte: "The flows you created.", flows: flows.filter((f) => f.personnel) },
         {
             id: "conseilles", titre: "Recommended flows",
@@ -501,16 +515,31 @@ function groupesDeFlows(flows, conseilles = null) {
             flows: conseilles ? conseilles.flows : flowsConseillables(flows),
         },
         {
+            id: "yin", titre: "Yin flows",
+            texte: "Long, quiet holds on the floor, 2 to 5 minutes each, muscles soft. Cushions and blankets welcome.",
+            flows: flows.filter((f) => !f.personnel && f.style === "yin"),
+        },
+        {
             id: "tradition", titre: "Traditional flows",
             texte: "Sun salutations and the classic Ashtanga sequences. Tip: in Practice, choose 3 rounds of a salutation.",
             flows: traditionnels,
         },
     ].filter((groupe) => groupe.flows.length > 0);
+    // V42 : quelqu'un qui préfère le Yin (profil de pratique) voit les flows Yin juste après les siens.
+    if (conseilles && conseilles.style === "yin") {
+        const yin = groupes.find((groupe) => groupe.id === "yin");
+        if (yin) {
+            groupes.splice(groupes.indexOf(yin), 1); // on le retire de sa place…
+            groupes.splice(groupes[0].id === "perso" ? 1 : 0, 0, yin); // …et on le remet après « Your flows »
+        }
+    }
+    return groupes;
 }
 
-// Les flows de YogaVela qui ne sont pas traditionnels : les séances complètes d'abord.
+// Les flows de YogaVela qui ne sont pas traditionnels (ni Yin, V42 : ils ont leur groupe) :
+// les séances complètes d'abord.
 function flowsConseillables(flows) {
-    const conseillables = flows.filter((f) => !f.personnel && !FLOWS_TRADITIONNELS.includes(f.id));
+    const conseillables = flows.filter((f) => !f.personnel && !FLOWS_TRADITIONNELS.includes(f.id) && f.style !== "yin");
     return [...conseillables.filter((f) => f.complete), ...conseillables.filter((f) => !f.complete)];
 }
 

@@ -30,6 +30,18 @@ const SYNONYMES_RECHERCHE = {
     strength: ["strength", "strong", "core"],
     strong: ["strength", "strong"],
     upside: ["inversion"],
+    // V42 : les noms Yin des postures (Butterfly, Dragon, Swan…).
+    butterfly: ["bound angle"],
+    dragon: ["equestrian lunge", "low lunge"],
+    swan: ["pigeon"],
+    caterpillar: ["seated forward bend"],
+    shoelace: ["cow face"],
+    saddle: ["reclining hero"],
+    square: ["fire log"],
+    dragonfly: ["wide-angle seated"],
+    melting: ["puppy"],
+    seal: ["sphinx", "cobra"],
+    snail: ["plow"],
 };
 
 // Ces mots ne disent rien sur la posture : on les ignore (« a pose for my back » → « back »).

@@ -257,7 +257,7 @@ function creerAucunFlowPerso() {
     return carte;
 }
 
-// Le bandeau « Vinyasa ou Hatha ? » en haut de la vitrine (version 21) : les deux styles,
+// Le bandeau « Vinyasa, Hatha ou Yin ? » en haut de la vitrine (version 21, Yin en V42) : les styles,
 // expliqués en une phrase, avec leur rythme de respiration en « Auto ».
 function creerBandeauStyles() {
     const bandeau = document.createElement("section");
@@ -901,7 +901,9 @@ function afficherStyleCreation() {
     const style = STYLES_FLOW[cle];
     zone.className = "style-creation badge-" + cle;
     zone.textContent = style.icone + " This flow is " + style.nom + ". " + style.texte +
-        (cle === "vinyasa" ? " For Hatha, hold more poses for 5 breaths or more." : " For Vinyasa, link more poses with 1 or 2 breaths.");
+        (cle === "vinyasa" ? " For Hatha, hold more poses for 5 breaths or more." :
+            cle === "yin" ? " For Hatha, hold the poses for 5 to 10 breaths." :
+                " For Vinyasa, link more poses with 1 or 2 breaths. For Yin, hold floor poses for 20 breaths or more.");
 }
 
 // Les conseils de la boîte « Flow advice » (calculés par conseils-flow.js).
