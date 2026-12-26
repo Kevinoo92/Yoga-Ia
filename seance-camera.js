@@ -16,6 +16,39 @@ if (typeof reglagesSelonNiveau === "function" && typeof niveauDePratique === "fu
 }
 let etapeDuCoach = null;
 
+// Version 42 : le point habituel (historique-alignement.js) est rappelé dans Practice,
+// comme dans Align : une ligne sous « Camera », et une fois à voix haute au début de la tenue.
+const zonePointHabituel = document.getElementById("point-habituel-seance");
+const reglagesPour = creerCacheReglagesSeance();
+let etapeRappelee = null;
+
+function creerCacheReglagesSeance() {
+    let cle = null;
+    let reglages = null;
+    return function (posture) {
+        if (typeof reglagesCorrection !== "function" || !posture) return null;
+        const nouvelleCle = posture.id + "|" + (typeof versionHistoriqueAlignement === "number" ? versionHistoriqueAlignement : 0);
+        if (nouvelleCle !== cle) {
+            cle = nouvelleCle;
+            reglages = reglagesCorrection(posture);
+        }
+        return reglages;
+    };
+}
+
+function rappelerPointHabituel() {
+    const { index, etape } = etapeEnCours();
+    const posture = trouverPosture(etape.posture);
+    const rappel = controleCamera ? rappelPointHabituel(posture, etape, reglagesPour(posture)) : null;
+    zonePointHabituel.textContent = rappel ? rappel.texte : "";
+    zonePointHabituel.hidden = !rappel;
+    // À voix haute : une fois par étape, après l'installation, si la voix et le coaching sont allumés.
+    if (!rappel || etapeRappelee === index || !seanceEnCours() || enInstallation()) return;
+    if (!voixActive || !coachingActif || voixOccupee()) return;
+    etapeRappelee = index;
+    parler(rappel.voix);
+}
+
 function secondes() {
     return performance.now() / 1000;
 }
@@ -39,6 +72,7 @@ function coacher(resultats) {
 }
 
 function recevoirResultats(resultats, angles, bilan) {
+    rappelerPointHabituel();
     coacher(resultats);
     if (resultats === null) {
         statut.textContent = "Step back so your whole body is in the picture.";
@@ -70,6 +104,7 @@ function eteindreCamera() {
     controleCamera = null;
     boutonCamera.textContent = texteAllumer;
     listeConseils.replaceChildren();
+    zonePointHabituel.hidden = true;
     statut.textContent = "The camera is off. You can turn it on again on this page without using more credits.";
     document.querySelector(".cadre-camera").classList.remove("allumee");
 }

@@ -7200,19 +7200,24 @@ main:focus {
 
     .seance-active .lecteur {
         position: relative;
-        --reste-ecran: calc(100vh - 380px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        --reste-ecran: calc(100vh - 412px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
         --taille-scene: clamp(110px, var(--reste-ecran), 300px);
     }
 
     @supports (height: 1svh) {
         .seance-active .lecteur {
-            --reste-ecran: calc(100svh - 380px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+            --reste-ecran: calc(100svh - 412px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
         }
     }
 
     /* Une mise en garde (experte ou à risque) prend 4 lignes : le personnage lui laisse la place */
     .seance-active .lecteur:has(#risque-posture:not([hidden])) {
-        --taille-scene: clamp(76px, calc(var(--reste-ecran) - 96px), 240px);
+        --taille-scene: clamp(56px, calc(var(--reste-ecran) - 96px), 240px);
+    }
+
+    /* V42 : le bas de la page ne laisse pas de marge sous le lecteur (on défilait de 16 px) */
+    .seance-active main.page {
+        padding-bottom: 0;
     }
 
     .seance-active #contenu-etape {
@@ -7881,5 +7886,26 @@ body.mode-tele .lecteur {
         align-items: center;
         min-height: 44px;
         padding-inline: 8px;
+    }
+}
+
+/* =========================================================================
+   Version 42 : programmes sur Flows, point habituel dans Practice
+   ========================================================================= */
+
+/* Flows : les programmes sous la vitrine */
+.section-programmes {
+    margin-top: 28px;
+}
+
+/* Practice : le point habituel au-dessus de la vidéo. Sur téléphone pendant la séance,
+   la place manque (tout doit tenir sans défiler) : la voix le rappelle à la place. */
+#point-habituel-seance {
+    margin-bottom: 10px;
+}
+
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+    .seance-active #point-habituel-seance {
+        display: none;
     }
 }

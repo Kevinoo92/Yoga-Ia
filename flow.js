@@ -999,8 +999,14 @@ document.getElementById("bouton-enregistrer").addEventListener("click", async ()
     ligne?.scrollIntoView({ behavior: "smooth", block: "center" });
 });
 
-// Si on se connecte ou se déconnecte, la liste change : on la recharge.
+// Version 42 : les programmes sur plusieurs jours, sous la vitrine (programmes.js).
+const zoneProgrammes = document.getElementById("programmes");
+afficherCartesProgrammes(zoneProgrammes);
+
+// Si on se connecte ou se déconnecte, la liste change : on la recharge (les programmes aussi :
+// ils sont gardés par personne).
 window.addEventListener("yogavela:compte", afficherVitrine);
+window.addEventListener("yogavela:compte", () => afficherCartesProgrammes(zoneProgrammes));
 // Retour d'internet : les flows en attente sont partis, on rafraîchit la liste.
 window.addEventListener("yogavela:synchronise", afficherVitrine);
 

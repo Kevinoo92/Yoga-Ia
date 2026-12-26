@@ -311,6 +311,24 @@ function reglagesCorrection(posture) {
     return { niveau, marge, intervalle, defaut: tendances ? tendances.defaut : null, tendances };
 }
 
+// Version 42 : le point habituel rappelé dans Practice (idée de la V33, demande de Kevin).
+// Pour une étape tenue (3 respirations ou plus) d'une posture qui a un défaut habituel :
+// { texte } pour l'écran et { voix } pour un rappel dit UNE fois au début de la tenue,
+// ou null s'il n'y a rien à rappeler. Fonction pure (testée) : les réglages sont donnés.
+function rappelPointHabituel(posture, etape, reglages) {
+    if (!posture || !posture.alignement || posture.dynamique) return null;
+    if (!etape || (etape.respirations || 1) < 3) return null;
+    const defaut = reglages && reglages.defaut;
+    if (!defaut || typeof defaut.message !== "string" || !defaut.message) return null;
+    const message = defaut.message.charAt(0).toLowerCase() + defaut.message.slice(1);
+    return {
+        texte: "🎯 Your usual point in " + posture.nom + ": " + message +
+            " (" + defaut.fois + " of your last " + defaut.sur + " checks).",
+        // La même phrase que le coach (« Remember: … ») : elle a déjà sa voix enregistrée.
+        voix: "Remember: " + message,
+    };
+}
+
 // Ajoute une trace, puis l'envoie au compte si la synchronisation est allumée.
 function enregistrerVerification(entree) {
     if (!entree) return;

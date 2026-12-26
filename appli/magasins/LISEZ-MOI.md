@@ -1,7 +1,7 @@
 # Les fiches App Store et Google Play (version 40)
 
 Tout est prêt à copier-coller, rien n'est envoyé. Les longueurs sont vérifiées (entre parenthèses : le nombre de caractères et le maximum autorisé).
-Les images sont dans ce dossier ; elles se refont avec `reseaux/modeles.html` (modèles `ios-1` à `ios-7`, `android-1` à `android-7`, `play-banniere`).
+Les images sont dans ce dossier ; elles se refont avec `reseaux/modeles.html` (modèles `ios-1` à `ios-8`, `android-1` à `android-8`, `play-banniere`).
 
 ⚠️ Les textes disent « 247 poses », « 20 credits », « 3 credits per camera session ». Si l'appli change, les mettre à jour ici aussi.
 
@@ -81,7 +81,7 @@ Privacy Policy: https://[TON-DOMAINE]/privacy.html
 - Privacy Policy URL : `https://[TON-DOMAINE]/privacy.html`
 - Contrat de licence (EULA) : celui d'Apple par défaut, et nos Terms dans la description (demandé pour les abonnements).
 
-**Captures** : `captures-iphone/1.png` à `7.png` (1320 × 2868, iPhone 6,9 pouces : Apple les réduit pour les autres tailles). L'ordre compte : les 3 premières se voient dans les résultats de recherche.
+**Captures** : `captures-iphone/1.png` à `8.png` (la 8e, « Surprise me », ajoutée en V42) (1320 × 2868, iPhone 6,9 pouces : Apple les réduit pour les autres tailles). L'ordre compte : les 3 premières se voient dans les résultats de recherche.
 
 **Classification par âge** : 4+ (aucun contenu sensible). À la question « Medical or treatment information » : None.
 
@@ -98,6 +98,8 @@ Réponses qui correspondent à notre page Privacy :
 | Crash data | Oui | **Non** | Non | App functionality (le suivi des erreurs, sans compte) |
 | Photos or videos | **Non** : la vidéo ne quitte jamais le téléphone |
 | Health (zones à ménager, grossesse) | **Non** : reste sur le téléphone |
+
+Apple Santé (version 42) : YogaVela **écrit** les minutes des séances terminées dans Santé, si la personne l'allume, et ne lit rien. Écrire dans Santé n'est pas une collecte par nous (rien ne nous est envoyé) : rien à ajouter au tableau. Dans « App Review Information », ajouter : « HealthKit: optional, Progress → Apple Health. We only write Mindful Minutes for finished sessions; we never read health data. »
 
 Pistage (« Tracking ») : **Non**. Aucune publicité.
 
@@ -136,7 +138,7 @@ PREMIUM SUBSCRIPTION
 **Images** :
 - Icône : `../../icone-512.png` (512 × 512, déjà dans le projet)
 - Image de présentation (« Feature graphic ») : `play-banniere.png` (1024 × 500)
-- Captures du téléphone : `captures-android/1.png` à `7.png` (1080 × 1920, de 2 à 8 demandées)
+- Captures du téléphone : `captures-android/1.png` à `8.png` (1080 × 1920, de 2 à 8 demandées)
 
 **Catégorie** : Health & Fitness. **Tags** : Yoga, Fitness, Meditation.
 
@@ -145,6 +147,8 @@ PREMIUM SUBSCRIPTION
 **Public cible** : 16 ans et plus (notre page Privacy dit « not intended for children under 16 »).
 
 **Déclaration des applis de santé** (Health apps declaration) : cocher « Fitness » / « Activity and fitness ». Ne PAS cocher « Medical » : YogaVela ne fait aucun diagnostic.
+
+**Health Connect** (version 42) : déclarer une seule permission, `WRITE_MINDFULNESS` (écrire les minutes de pleine conscience d'une séance terminée, si la personne l'allume ; jamais de lecture). Les données écrites dans Health Connect restent sur le téléphone : pas de nouvelle ligne dans Data safety.
 
 ### Sécurité des données (Data safety)
 - Données chiffrées pendant le transfert : **Oui** (HTTPS).

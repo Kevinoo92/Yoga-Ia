@@ -1896,8 +1896,45 @@ async function testsVersion38() {
         textes.every((texte) => { const corps = texte.slice(texte.indexOf("<body")); return corps.indexOf("<script") === corps.indexOf('<script src="erreurs.js">'); }));
 }
 
+// Version 42 : les pages de texte ont leur version française complète (<template id="texte-fr">).
+async function testsVersion42() {
+    const lire = async (nom) => (await fetch(nom)).text();
+    const pages = ["help", "privacy", "terms", "mentions-legales"];
+    const textes = await Promise.all(pages.map((nom) => lire(nom + ".html")));
+    const lecteur = new DOMParser();
+    const resultats = textes.map((texte) => {
+        const page = lecteur.parseFromString(texte, "text/html");
+        const modele = page.getElementById("texte-fr");
+        if (!modele) return false;
+        const fr = modele.content;
+        const ids = (racine) => [...racine.querySelectorAll("[id]")].map((e) => e.id).sort().join(",");
+        const enIds = ids(page.querySelector("main"));
+        return fr.querySelector("h1") && ids(fr) === enIds &&
+            (page.querySelector("main").textContent.match(/\[À COMPLÉTER/g) || []).length === (fr.textContent.match(/\[À COMPLÉTER/g) || []).length;
+    });
+    verifier("V42 French: help, privacy, terms and legal notice have a full French version (same ids, same [À COMPLÉTER])",
+        resultats.every(Boolean));
+    verifier("V42 French help: the same prices in credits as the English page",
+        textes[0].includes("coûte " + COUTS_CREDITS.camera + " crédits, un bilan d'alignement " + COUTS_CREDITS.circuit) &&
+        textes[0].includes("un bilan IA " + COUTS_CREDITS["bilan-ia"] + " et un flow IA " + COUTS_CREDITS["flow-ia"]) &&
+        textes[0].includes(CREDITS_BIENVENUE + " crédits"));
+    verifier("V42 French: the sentences with a number or a name are translated (check-up, trial, usual point, high risk)",
+        traduireFr("Pose 2 of 4") === "Posture 2 sur 4" &&
+        traduireFr("Average alignment: 78%") === "Alignement moyen : 78 %" &&
+        traduireFr("You're Premium until 30 December: the camera coach and the AI are unlimited.") === "Tu es Premium jusqu'au 30 décembre : le coach caméra et l'IA sont illimités." &&
+        traduireFr("🎯 Your usual point in Warrior II: straighten your legs a little more (3 of your last 5 checks).") ===
+            "🎯 Ton point habituel dans Guerrier II : tends un peu plus les jambes (3 de tes 5 dernières vérifications)." &&
+        traduireFr("⚠️ High risk: Losing your balance here can mean a hard fall. Skip it unless a teacher has taught it to you.") ===
+            "⚠️ Risque élevé : Perdre l'équilibre ici peut entraîner une chute brutale. Passe-la si un professeur ne te l'a pas apprise." &&
+        traduireFr("Usually held for 5 breaths on each side.") === "Tenue en général 5 respirations de chaque côté." &&
+        traduireFr("Warrior II · Left side") === "Guerrier II · Côté gauche");
+    verifier("V42 Privacy: Apple Health / Health Connect is explained in both languages",
+        textes[1].includes("If you turn on Apple Health or Health Connect") && textes[1].includes("Si tu allumes Apple Santé ou Health Connect"));
+}
+
 async function testsAsynchrones() {
     await testsVersion38();
+    await testsVersion42();
     const faux = creerFauxClient("utilisateur-1");
     definirClientPourTests(faux, { id: "utilisateur-1", email: "test@example.com", nom: "Test" });
 
@@ -2710,7 +2747,7 @@ verifier("In the app, the store's subscriptions page opens when RevenueCat gives
         traduireFr("⏱︎ 16 min · 35 steps") === "⏱︎ 16 min · 35 étapes" && traduireFr("⏱︎ 5 min · 1 step") === "⏱︎ 5 min · 1 étape" &&
         traduireFr("Step 1 of 35 · 15 s · 10:15 left") === "Étape 1 sur 35 · 15 s · reste 10:15" &&
         traduireFr("Mon, Oct 5: no practice") === "lun. 5 oct. : pas de pratique" &&
-        traduireFr("Tree Pose: see details") === "Tree Pose : voir la fiche" &&
+        traduireFr("Tree Pose: see details") === "Posture de l'arbre : voir la fiche" &&
         traduireFr("Breathing pace: Calm breath (4 s)") === "Rythme de respiration : Respiration calme (4 s)" &&
         traduireFr("Utkatasana") === "Utkatasana" && !aUneTraductionFr("Stand tall, arms by your sides."));
     verifier("French: every breathing text of the flows (sides, counter poses, key poses)",
@@ -2720,14 +2757,59 @@ verifier("In the app, the store's subscriptions page opens when RevenueCat gives
         traduireFr("Hold for 12 breaths · key pose") === "Tiens 12 respirations · posture clé" &&
         traduireFr("Hold for 14 breaths, Counter pose") === "Tiens 14 respirations, Contre-posture" &&
         traduireFr("Inhale, right leg forward") === "Inspire, jambe droite devant" &&
-        traduireFr("Hold for 5 breaths, A: hold the big toes") === "Hold for 5 breaths, A: hold the big toes");
+        traduireFr("Hold for 5 breaths, A: hold the big toes") === "Tiens 5 respirations, A : tiens les gros orteils" &&
+        traduireFr("Hold for 5 breaths, Something new") === "Hold for 5 breaths, Something new");
     verifier("French voice: said in French only if every sentence is translated (Sanskrit names stay as they are)",
         texteVoixFr("Utkatasana. Hold for 5 breaths.", new Set(["Utkatasana"])) === "Utkatasana. Tiens 5 respirations." &&
         texteVoixFr("Well done. Your practice is complete.") === "Bravo. Ta pratique est terminée." &&
-        texteVoixFr("Chair Pose. Hold for 5 breaths.", new Set(["Utkatasana"])) === null);
+        texteVoixFr("Chair Pose. Hold for 5 breaths.", new Set(["Utkatasana"])) === "Posture de la chaise. Tiens 5 respirations." &&
+        texteVoixFr("Something new. Hold for 5 breaths.") === null);
     verifier("French voice: the most natural French voice is chosen, never a joke voice",
         meilleureVoixFr([{ name: "Thomas", lang: "fr-FR" }, { name: "Amélie (Enhanced)", lang: "fr-CA" }, { name: "Samantha", lang: "en-US" }, { name: "Bulles", lang: "fr-FR" }]).name === "Amélie (Enhanced)" &&
         meilleureVoixFr([{ name: "Samantha", lang: "en-US" }]) === null && langueActuelle() === "en");
+
+// ----- Version 42 : les textes des postures, des flows, des programmes et des faits yoga en français -----
+{
+    const textes = [];
+    for (const p of POSTURES) {
+        textes.push(p.nom, p.description);
+        for (const cle of ["conseils", "bienfaits", "precautions", "alignementCles", "phases"]) textes.push(...(p[cle] || []));
+        for (const regle of p.alignement || []) textes.push(regle.siTropPetit, regle.siTropGrand);
+    }
+    for (const f of FLOWS_DE_BASE) textes.push(f.titre, f.description);
+    for (const programme of PROGRAMMES) textes.push(programme.titre, programme.description, ...programme.jours.map((j) => j.texte));
+    for (const info of INFOS_YOGA) textes.push(info.theme, info.texte);
+    const manquants = textes.filter((t) => typeof t === "string" && t.trim() && dictionnaireFr(t) === undefined && !aUneTraductionFr(t));
+    verifier("V42 French: every pose, flow, program and yoga fact text has a French translation" + (manquants.length ? " (missing: " + manquants.slice(0, 3).join(" | ") + ")" : ""),
+        manquants.length === 0);
+    const notes = new Set();
+    for (const f of FLOWS_DE_BASE) for (const e of f.etapes || []) if (e.note) notes.add(e.note);
+    const notesManquantes = [...notes].filter((n) => traduireFr("Hold for 5 breaths, " + n) === "Hold for 5 breaths, " + n);
+    verifier("V42 French: every step note of the flows is translated" + (notesManquantes.length ? " (missing: " + notesManquantes.join(" | ") + ")" : ""),
+        notesManquantes.length === 0);
+    verifier("V42 French: no empty translation, and the Sanskrit names are never changed",
+        Object.values(TEXTES_DONNEES_FR).every((t) => typeof t === "string" && t.trim()) &&
+        POSTURES.every((p) => !p.sanskrit || traduireFr(p.sanskrit) === p.sanskrit || p.sanskrit === p.nom));
+    verifier("V42 French: the data itself stays in English (sides are read from the English notes)",
+        trouverPosture("samasthiti").nom === "Equal Standing" && coteEtape({ note: "Right side" }) === "R");
+}
+
+// ----- Version 42 : le point habituel rappelé dans Practice, les programmes sur Flows -----
+{
+    const guerrier2 = trouverPosture("virabhadrasana-2") || POSTURES.find((p) => p.alignement && !p.dynamique);
+    const defaut = { message: "Bend the front knee more", fois: 4, sur: 5 };
+    const rappel = rappelPointHabituel(guerrier2, { posture: guerrier2.id, respirations: 5 }, { defaut });
+    verifier("V42 Practice: the usual point is shown and said once (\"Remember: …\", the coach's own phrase)",
+        rappel !== null && rappel.voix === "Remember: bend the front knee more" &&
+        rappel.texte.includes(guerrier2.nom) && rappel.texte.includes("4 of your last 5"));
+    verifier("V42 Practice: no reminder without a usual point, for a short step or a moving pose",
+        rappelPointHabituel(guerrier2, { respirations: 5 }, { defaut: null }) === null &&
+        rappelPointHabituel(guerrier2, { respirations: 1 }, { defaut }) === null &&
+        rappelPointHabituel(POSTURES.find((p) => p.dynamique), { respirations: 5 }, { defaut }) === null &&
+        rappelPointHabituel(null, { respirations: 5 }, { defaut }) === null);
+    verifier("V42 Flows: the program cards are drawn by a shared function (Today and Flows)",
+        typeof afficherCartesProgrammes === "function");
+}
 
 testsAsynchrones().catch((erreur) => {
     verifier("The online tests ran without crashing (" + erreur.message + ")", false);

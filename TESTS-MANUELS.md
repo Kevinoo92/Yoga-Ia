@@ -530,3 +530,15 @@ Avant : migration 012 lancée et `conseil-alignement-ia` redéployée dans Supab
 - [ ] Voix enregistrée (après `node scripts/creer-voix.js --fournisseur …`) : la liste Voice propose « 🎙️ YogaVela voice (recorded) » ; une annonce entière est dite par la voix enregistrée, jamais un mélange ; sans réseau, une phrase déjà entendue est redite
 - [ ] Pied de page : « 🌐 Français (beta) » passe l'interface en français, « 🌐 English » revient ; les onglets, Today, Practice, Flows et Progress sont en français ; les noms et textes des postures restent en anglais (deuxième étape)
 - [ ] En français, la voix est française pour « Inspire », les tenues, Savasana guidée et le coach habituel ; les noms des postures sont dits en sanskrit
+
+## Version 42 (français complet, programmes sur Flows, point habituel, santé)
+
+- [ ] Petit iPhone (SE, 375 × 667) : pendant une séance, rien ne dépasse et on n'a pas besoin de défiler ; le temps restant reste visible au-dessus des boutons
+- [ ] Flows : la section « Programs » montre les programmes (le plan « Your first 2 weeks » s'il existe) ; « ▶ Start day 1 » ouvre la bonne séance ; un jour fait se coche aussi dans Today
+- [ ] Practice avec la caméra, sur une posture où tu as un point habituel (3 vérifications sur 5) : « 🎯 Your usual point in … » s'affiche pendant la tenue, et la voix dit « Remember: … » ; rien pendant les transitions ; caché sur téléphone pendant la séance si la place manque
+- [ ] Appli (iPhone puis Android) : Progress → « Save my sessions to Apple Health / Health Connect » demande la permission ; une séance terminée apparaît dans Santé → Pleine conscience (Android : Health Connect → Pleine conscience)
+- [ ] « 🌐 Français » : les postures (noms, conseils, bienfaits, précautions, variantes), les flows, les programmes et les faits yoga sont en français ; les noms sanskrits ne changent pas
+- [ ] En français : Help, Privacy, Terms et Legal notice sont entièrement en français (bannière « Traduction de la version anglaise » sur Privacy et Terms) ; `help.html#camera` ouvre toujours la bonne question
+- [ ] En français : le bilan d'alignement (Check-up), « Comment poser le téléphone », le questionnaire, la fin de séance, les rappels, l'écran « Unlock YogaVela » (dates en français), la page publique et la page introuvable
+- [ ] Revenir en anglais (« 🌐 English ») : tout revient en anglais, y compris les pages de texte
+- [ ] Relecture du français par une personne francophone (tutoiement, termes de yoga) avant le lancement

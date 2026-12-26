@@ -35,6 +35,10 @@
 	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>YogaVela uses the camera to check your alignment during yoga poses. The video is analysed on your device and never leaves it.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>YogaVela saves the length of each session you finish as Mindful Minutes, only if you turn this on.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>YogaVela doesn't read your health data. It only saves the minutes of the sessions you finish, if you turn this on.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

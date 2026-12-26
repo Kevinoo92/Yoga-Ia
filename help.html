@@ -120,6 +120,97 @@
             <a id="lien-contact-aide" class="bouton-principal" href="mailto:karmaandco@gmail.com">Contact us</a>
         </section>
     </main>
+    <!-- V42 : la version française de cette page, montrée à la place quand la langue est le français (traduction.js). -->
+    <template id="texte-fr">
+        <header class="entete-page">
+            <div class="textes-entete">
+                <h1>Aide</h1>
+                <p class="accroche">Des réponses courtes aux questions fréquentes.</p>
+            </div>
+        </header>
+
+        <section class="carte-texte">
+            <h2>Pour commencer</h2>
+            <details id="compte">
+                <summary>Ai-je besoin d'un compte ?</summary>
+                <p>Non. Tu peux parcourir les postures, suivre les flows guidés et créer les tiens sans compte : tout reste alors sur cet appareil. Un compte gratuit garde tes flows et tes séances sur tous tes appareils, et t'offre 7 jours de Premium (sans carte), puis 20 crédits pour continuer à utiliser le coach caméra et l'IA.</p>
+            </details>
+            <details id="debuter">
+                <summary>Je débute en yoga. Par où commencer ?</summary>
+                <p>Ouvre <a href="accueil.html">Aujourd'hui</a> : l'appli te propose une séance pour ton niveau et un plan en douceur pour tes deux premières semaines. Les postures marquées « ⚠️ Expert » ou « ⚠️ Risque élevé » ne te sont jamais proposées.</p>
+            </details>
+            <details id="installer">
+                <summary>Comment mettre YogaVela sur mon écran d'accueil ?</summary>
+                <p><strong>iPhone :</strong> ouvre YogaVela dans Safari, touche le bouton Partager, puis « Sur l'écran d'accueil ».</p><p><strong>Android :</strong> ouvre-la dans Chrome, touche le menu ⋮, puis « Ajouter à l'écran d'accueil » ou « Installer l'application ».</p>
+            </details>
+            <details id="hors-ligne">
+                <summary>Est-ce que ça marche sans internet ?</summary>
+                <p>Oui, une fois que tu l'as ouverte avec internet. Les postures et les flows guidés marchent hors ligne, et tes séances se synchronisent quand tu retrouves le réseau. Créer un flow avec l'IA et le bilan IA ont besoin d'internet.</p>
+            </details>
+        </section>
+
+        <section class="carte-texte">
+            <h2>Le coach caméra</h2>
+            <details id="camera">
+                <summary>Comment poser mon téléphone ?</summary>
+                <div data-guide-camera></div><p>Le cadre autour de la vidéo devient vert quand tout ton corps est visible.</p>
+            </details>
+            <details id="camera-refusee">
+                <summary>La caméra ne s'allume pas</summary>
+                <ul><li>Autorise la caméra quand ton navigateur le demande. Si tu l'as refusée avant, touche l'icône à côté de l'adresse, autorise la caméra pour YogaVela, puis recharge la page.</li><li>Sur iPhone, vérifie aussi Réglages → Apps → Safari → Caméra.</li><li>Ferme les autres applis qui utilisent la caméra, comme un appel vidéo.</li><li>La première fois, il faut internet pour charger le détecteur de postures.</li></ul>
+            </details>
+            <details id="camera-precision">
+                <summary>Les conseils ne correspondent pas à ce que je fais</summary>
+                <ul><li>Vérifie que rien ne cache tes pieds, tes mains ou tes hanches.</li><li>Porte des vêtements qui laissent voir la forme de tes jambes et de tes bras.</li><li>Ajoute de la lumière devant toi, et tourne-toi comme l'appli le demande (de profil ou de face).</li></ul><p>La caméra donne une estimation utile, pas une mesure parfaite. Si un conseil fait mal, écoute ton corps.</p>
+            </details>
+            <details id="video">
+                <summary>Qui peut voir ma vidéo ?</summary>
+                <p>Personne. La posture est détectée sur ton appareil, et aucune image ni vidéo n'est envoyée ou enregistrée. Si tu demandes un bilan IA, seuls les angles de tes articulations (des nombres) sont envoyés. Voir la page <a href="privacy.html">Confidentialité</a>.</p>
+            </details>
+        </section>
+
+        <section class="carte-texte">
+            <h2>Pratiquer</h2>
+            <details id="voix">
+                <summary>Je n'entends pas la voix</summary>
+                <ul><li>Monte le volume, et vérifie le bouton silencieux de l'iPhone.</li><li>La cloche, les vagues et la musique suivent aussi le bouton silencieux.</li><li>Dans Pratique, vérifie que l'option de la voix est allumée.</li><li>Tu peux choisir une autre voix dans « Réglages de la séance ».</li></ul>
+            </details>
+            <details id="rythme">
+                <summary>Puis-je ralentir un flow ?</summary>
+                <p>Oui. Dans <a href="seance.html">Pratique</a>, ouvre « Réglages de la séance » : tu peux choisir le rythme de respiration et la durée des tenues.</p>
+            </details>
+            <details id="douleur">
+                <summary>J'ai mal quelque part. Que faire ?</summary>
+                <p>Arrête-toi, et repose-toi dans la <a href="index.html?posture=balasana">posture de l'enfant</a> ou allongé. Le yoga ne doit jamais faire mal. YogaVela ne remplace pas un médecin ni un professeur : demande-leur conseil avant de pratiquer si tu es blessé, enceinte ou si tu as un problème de santé.</p>
+            </details>
+        </section>
+
+        <section class="carte-texte">
+            <h2>Crédits, Premium et compte</h2>
+            <details id="credits">
+                <summary>À quoi servent les crédits ?</summary>
+                <p>Une séance avec la caméra coûte 3 crédits, un bilan d'alignement 5 (résumé IA compris), un bilan IA 3 et un flow IA 2. Tout le reste est gratuit. Premium les couvre tous, dans le cadre d'une utilisation raisonnable. Chaque nouveau compte commence avec 7 jours de Premium offerts : rien n'est payé à la fin.</p>
+            </details>
+            <details id="remboursement">
+                <summary>Comment résilier ou être remboursé ?</summary>
+                <p>Tu peux résilier Premium à tout moment : ouvre le menu du compte (ton initiale, en haut à droite) et touche <strong>Résilier mon abonnement</strong>. Premium reste actif jusqu'à la fin de la période payée. Tu peux aussi demander un remboursement dans les 14 jours. Les étapes sont dans <a href="terms.html#refunds">Conditions et remboursements</a>.</p>
+            </details>
+            <details id="mot-de-passe">
+                <summary>Je n'ai pas reçu l'email</summary>
+                <p>Attends quelques minutes et regarde dans tes courriers indésirables. Puis réessaie depuis « Se connecter » → « Mot de passe oublié ? ». Si tu t'es inscrit avec Google, utilise « Continuer avec Google » : il n'y a pas de mot de passe.</p>
+            </details>
+            <details id="supprimer">
+                <summary>Comment télécharger ou effacer mes données ?</summary>
+                <p>Connecte-toi, ouvre le menu du compte (ton initiale, en haut), puis « Exporter mes données » ou « Supprimer mon compte ».</p>
+            </details>
+        </section>
+
+        <section class="carte-texte">
+            <h2>Toujours bloqué ?</h2>
+            <p>Écris-nous et dis-nous ce que tu faisais. L'email contient déjà la version de l'appli, ce qui nous aide à trouver le problème.</p>
+            <a id="lien-contact-aide" class="bouton-principal" href="mailto:karmaandco@gmail.com">Nous écrire</a>
+        </section>
+    </template>
 
     <!-- Le suivi des erreurs (version 38), en premier pour tout voir -->
     <script src="erreurs.js"></script>

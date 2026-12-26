@@ -4,4 +4,6 @@
     <string name="title_activity_main">YogaVela</string>
     <string name="package_name">com.karmaandco.yogavela</string>
     <string name="custom_url_scheme">com.karmaandco.yogavela</string>
+    <!-- Health Connect montre cette page quand on touche « Privacy policy » (version 42) -->
+    <string name="health_connect_privacy_policy_url">https://yoga-ia-yvkl.netlify.app/privacy.html</string>
 </resources>
