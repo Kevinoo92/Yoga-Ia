@@ -51,6 +51,17 @@ function tonPourStyle(style) {
     return style === "vinyasa" || style === "ashtanga" ? "dynamique" : "doux";
 }
 
+// V42 : le ton peut aussi se choisir dans Practice (liste « Tone ») : « auto » suit le style du flow,
+// « doux » ou « dynamique » passe avant lui, pour tous les flows.
+const REGLAGES_TON_VOIX = ["auto", "doux", "dynamique"];
+function validerReglageTon(valeur) {
+    return REGLAGES_TON_VOIX.includes(valeur) ? valeur : "auto";
+}
+function tonEffectif(reglage, tonDuStyle) {
+    const choisi = validerReglageTon(reglage);
+    return choisi === "auto" ? (tonDuStyle === "dynamique" ? "dynamique" : "doux") : choisi;
+}
+
 // Les fichiers à jouer pour ce texte, ou null s'il en manque un seul.
 // personnage : « femme » ou « homme » (le personnage choisi dans Practice) ; ton : « doux » ou
 // « dynamique ». Si une phrase manque dans ce ton, on essaie tout le texte dans l'autre ton

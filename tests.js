@@ -2741,6 +2741,20 @@ verifier("In the app, the store's subscriptions page opens when RevenueCat gives
             Boolean(semaineYin) && semaineYin.jours.length === 5 &&
             semaineYin.jours.every((jour) => blocsDuJour(jour).every((bloc) => FLOWS_DE_BASE.find((f) => f.id === bloc.flow).style === "yin")) &&
             adresseJourProgramme(semaineYin, 0) === "seance.html?flow=yin-short&tours=1&programme=yin-5&jour=0");
+        verifier("V42: the chosen voice tone wins over the style; automatic follows it",
+            tonEffectif("auto", "dynamique") === "dynamique" && tonEffectif("auto", "doux") === "doux" &&
+            tonEffectif("doux", "dynamique") === "doux" && tonEffectif("dynamique", "doux") === "dynamique" &&
+            tonEffectif("n'importe quoi", "dynamique") === "dynamique" && validerReglageTon(undefined) === "auto");
+        verifier("V42 review: welcome counters, programme pill, screen-reader names and Sanskrit details are translated to French",
+            traduireFr("Welcome · 2 of 3") === "Bienvenue · 2 sur 3" && traduireFr("Question 1 of 8") === "Question 1 sur 8" &&
+            traduireFr("Day 2: Week 1") === "Jour 2 : Semaine 1" && traduireFr("Tadasana (on tiptoes)") === "Tadasana (sur la pointe des pieds)" &&
+            traduireFr("Lotus Pose, expert, high risk: see details") === "Lotus, experte, risque élevé : voir la fiche" &&
+            traduireFr("Add Goddess Pose (Utkata Konasana)") === "Ajouter Posture de la déesse (Utkata Konasana)" &&
+            traduireFr("★ For you") === "★ Pour toi" && traduireFr("Goddess Pose (Utkata Konasana)") === "Goddess Pose (Utkata Konasana)");
+        verifier("V42 review: the Yin name of a step comes from its note, never a side or a rebound",
+            nomYinEtape({ note: "Butterfly" }) === "Butterfly" && nomYinEtape({ note: "Dragon · Right side" }) === "Dragon" &&
+            nomYinEtape({ note: "Right side" }) === null && nomYinEtape({ note: "Rebound" }) === null &&
+            nomYinEtape({ note: "Arrive and settle" }) === null && nomYinEtape({}) === null);
         const posturesYin = ["seal", "ankle-stretch", "cat-pulling-tail", "supported-fish", "winged-dragon", "twisted-dragon", "shoelace-fold"];
         verifier("V42 Yin: the 7 new Yin poses exist, each in a family of variations, none high risk or expert",
             posturesYin.every((id) => trouverPosture(id) && FAMILLES_POSTURES.some((f) => f.postures.includes(id)) && !jamaisProposee(trouverPosture(id))));

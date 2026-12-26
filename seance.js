@@ -199,7 +199,8 @@ function afficherApercuSuivant(index) {
     const posture = trouverPosture(suivante.posture);
     titre.textContent = "Next";
     const nom = document.createElement("strong");
-    nom.textContent = posture.nom;
+    // Dans un flow Yin, le nom Yin (« Butterfly ») : c'est celui que dit la séance.
+    nom.textContent = (styleFlow(flow) === "yin" && nomYinEtape(suivante)) || posture.nom;
     apercuSuivant.replaceChildren(titre, dessinerEtape(posture, suivante), nom);
 }
 
@@ -1017,6 +1018,7 @@ boutonRecommencer.addEventListener("click", () => {
 // Le bouton de la voix : on l'allume ou on l'éteint.
 brancherBoutonsVoix(boutonVoix, document.getElementById("bouton-coaching"));
 brancherChoixVoix(document.getElementById("choix-voix"));
+brancherChoixTon(document.getElementById("choix-ton"), document.getElementById("choix-voix"));
 
 // Le pantin (version 21) : le choix est gardé dans le navigateur, le CSS fait le reste.
 const choixPantin = document.getElementById("choix-pantin");

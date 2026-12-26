@@ -57,10 +57,43 @@ function personnageVoix() {
 }
 
 // Version 42 : le ton de la voix enregistrée suit le style du flow (seance.js appelle
-// definirTonVoix) ; ailleurs (Align, Check-up), le ton doux.
-let tonVoixActuel = "doux";
+// definirTonVoix) ; ailleurs (Align, Check-up), le ton doux. La personne peut aussi imposer
+// un ton (liste « Tone » de Practice, gardée sous iaYoga.tonVoix) : il passe avant le style.
+const CLE_TON_VOIX = "iaYoga.tonVoix";
+let tonDuStyleActuel = "doux";
 function definirTonVoix(ton) {
-    tonVoixActuel = ton === "dynamique" ? "dynamique" : "doux";
+    tonDuStyleActuel = ton === "dynamique" ? "dynamique" : "doux";
+}
+function tonVoixUtilise() {
+    return tonEffectif(lireStockage(CLE_TON_VOIX, "auto"), tonDuStyleActuel);
+}
+
+// La liste « Tone » de Practice : visible seulement avec la voix enregistrée de YogaVela.
+function brancherChoixTon(liste, listeVoix) {
+    const textes = {
+        auto: "🎚️ Tone: automatic (follows the style)",
+        doux: "🌿 Tone: soft",
+        dynamique: "⚡ Tone: dynamic",
+    };
+    liste.replaceChildren(...REGLAGES_TON_VOIX.map((valeur) => {
+        const option = document.createElement("option");
+        option.value = valeur;
+        option.textContent = textes[valeur];
+        return option;
+    }));
+    liste.value = validerReglageTon(lireStockage(CLE_TON_VOIX, "auto"));
+    function montrerSiUtile() {
+        liste.hidden = !voixEnregistreeChoisie();
+        const bouton = liste.nextElementSibling;
+        if (bouton && bouton.classList.contains("liste-bouton")) bouton.hidden = liste.hidden;
+    }
+    montrerSiUtile();
+    if (listeVoix) listeVoix.addEventListener("change", montrerSiUtile);
+    liste.addEventListener("change", () => {
+        ecrireStockage(CLE_TON_VOIX, validerReglageTon(liste.value));
+        if (voixActive) parler("Breathe in slowly. And breathe out.");
+    });
+    return montrerSiUtile;
 }
 
 function voixEnregistreeChoisie() {
@@ -147,10 +180,13 @@ function brancherChoixVoix(liste) {
     }
     function remplir() {
         const voix = voixAnglaisesTriees(speechSynthesis.getVoices());
-        const enregistree = typeof catalogueVoixPret === "function" && catalogueVoixPret(catalogueVoixActuel(), personnageVoix());
+        // V42 (revue) : la voix enregistrée n'existe qu'en anglais ; en français, la voix
+        // automatique est la meilleure voix française de l'appareil (pas de nom anglais affiché).
+        const autreLangue = typeof langueActuelle === "function" && langueActuelle() !== catalogueVoixActuel().langue;
+        const enregistree = !autreLangue && typeof catalogueVoixPret === "function" && catalogueVoixPret(catalogueVoixActuel(), personnageVoix());
         const auto = document.createElement("option");
         auto.value = "";
-        auto.textContent = "🗣️ Voice: automatic" + (enregistree ? " (YogaVela voice)" : voix[0] ? " (" + voix[0].name + ")" : "");
+        auto.textContent = "🗣️ Voice: automatic" + (enregistree ? " (YogaVela voice)" : voix[0] && !autreLangue ? " (" + voix[0].name + ")" : "");
         const options = [auto];
         if (enregistree) {
             const option = document.createElement("option");
@@ -215,7 +251,7 @@ function parler(texte) {
         }
     }
     // Version 41 : la voix enregistrée, si toutes les phrases du texte ont leur fichier.
-    const fichiers = voixEnregistreeChoisie() ? fichiersPourTexte(texte, catalogueVoixActuel(), personnageVoix(), tonVoixActuel) : null;
+    const fichiers = voixEnregistreeChoisie() ? fichiersPourTexte(texte, catalogueVoixActuel(), personnageVoix(), tonVoixUtilise()) : null;
     if (fichiers) {
         if (window.speechSynthesis) speechSynthesis.cancel();
         jouerVoixHumaine(fichiers, texte, parlerTelephone);

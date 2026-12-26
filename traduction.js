@@ -91,7 +91,24 @@ const TRADUCTIONS_FR = {
     "Got it": "Compris",
     "Show": "Afficher",
     "Hide": "Masquer",
-    "Next": "Suivante",
+    "Next": "Suivant",
+    // V42 (revue) : textes restés en anglais.
+    "A few quick questions to suggest a first plan. Everything else stays yours to explore.":
+        "Quelques questions rapides pour te proposer un premier plan. Tout le reste est à toi d'explorer.",
+    "★ For you": "★ Pour toi",
+    "🎚️ Tone: automatic (follows the style)": "🎚️ Ton : automatique (suit le style)",
+    "🌿 Tone: soft": "🌿 Ton : doux",
+    "⚡ Tone: dynamic": "⚡ Ton : dynamique",
+    "Voice tone": "Ton de la voix",
+    "🗣️ Voice: automatic": "🗣️ Voix : automatique",
+    "+ Add to a new flow": "+ Ajouter à un nouveau flow",
+    "+ Add to my draft flow": "+ Ajouter à mon brouillon",
+    "“15 minutes to loosen my back after work”": "« 15 minutes pour détendre mon dos après le travail »",
+    "“A gentle morning flow for stiff hips”": "« Un flow doux le matin pour des hanches raides »",
+    "“Something calm before sleep, no standing poses”": "« Quelque chose de calme avant de dormir, sans posture debout »",
+    "you@example.com": "toi@exemple.fr",
+    "‹ Back": "‹ Retour",
+    "6 months to 2 years": "6 mois à 2 ans",
     "On this page": "Sur cette page",
     "No internet: YogaVela works with what is saved on this device. Your sessions will be sent when you're back online.":
         "Pas d'internet : YogaVela fonctionne avec ce qui est enregistré sur cet appareil. Tes séances seront envoyées au retour du réseau.",
@@ -203,7 +220,7 @@ const TRADUCTIONS_FR = {
     "Clear filters": "Effacer les filtres",
     "All poses": "Toutes les postures",
     "Search a pose": "Chercher une posture",
-    "Search: a pose, hips, back…": "Chercher : une posture, hanches, dos…",
+    "Search: pose, hips, back…": "Chercher : posture, hanches, dos…",
     "Search a pose…": "Chercher une posture…",
     "Did you mean": "Tu voulais dire",
     "Variations": "Variantes",
@@ -1035,13 +1052,45 @@ function traduireRespirationFr(texte) {
 }
 
 // Les textes avec un nombre ou un nom : [modèle, traduction].
+const QUALIFICATIFS_SANSKRIT_FR = {
+    "variation": "variante", "Yin variation": "variante Yin", "quad stretch": "étirement de la cuisse", "low": "basse",
+    "Yoga Mudra": "Yoga Mudra", "knees lifted": "genoux levés", "open hip": "hanche ouverte", "forward fold": "penché en avant",
+    "full": "complète", "seated arms": "bras, assis", "preparation": "préparation", "cactus arms": "bras en cactus",
+    "on tiptoes": "sur la pointe des pieds", "toes tucked": "orteils retournés", "forearm variation": "variante sur l'avant-bras",
+    "leg lifted": "jambe levée",
+};
+
 const MODELES_FR = [
     [/^(.+) · (Right side|Left side)$/, (m) => traduireFr(m[1]) + " · " + TRADUCTIONS_FR[m[2]]],
+    // V42 (revue) : les noms des cartes lus par le lecteur d'écran.
+    [/^(.+?)((?:, expert|, high risk)*): (see details|choose this pose)$/, (m) => traduireFr(m[1]) +
+        m[2].replace(", expert", ", experte").replace(", high risk", ", risque élevé") + (m[3] === "see details" ? " : voir la fiche" : " : choisir cette posture")],
+    [/^(.+?), (Beginner|Intermediate|Advanced) \((easier|more challenging)\)((?:, expert|, high risk)*)$/, (m) => traduireFr(m[1]) + ", " +
+        TRADUCTIONS_FR[m[2]].toLowerCase() + " (" + (m[3] === "easier" ? "plus facile" : "plus difficile") + ")" +
+        m[4].replace(", expert", ", experte").replace(", high risk", ", risque élevé")],
+    // Les précisions entre parenthèses de quelques noms sanskrits.
+    [/^(.+) \(([^()]+)\)$/, (m) => QUALIFICATIFS_SANSKRIT_FR[m[2]] ? traduireFr(m[1]) + " (" + QUALIFICATIFS_SANSKRIT_FR[m[2]] + ")" : null],
+    [/^(.+) in Sirsasana$/, (m) => m[1] + " en Sirsasana"],
+    [/^(\d+) poses, with tips and easier variations\.$/, (m) => m[1] + " postures, avec des conseils et des variantes plus faciles."],
+    [/^All the poses and guided flows\. A free account adds (\d+) days of Premium, then (\d+) credits for the camera coach and the AI\.$/,
+        (m) => "Toutes les postures et les flows guidés. Un compte gratuit offre " + m[1] + " jours de Premium, puis " + m[2] + " crédits pour le coach caméra et l'IA."],
+    [/^📅 (.+) · Day (\d+) of (\d+)$/, (m) => "📅 " + traduireFr(m[1]) + " · Jour " + m[2] + " sur " + m[3]],
+    [/^📅 (.+) · (\d+) of (\d+) days done ✓$/, (m) => "📅 " + traduireFr(m[1]) + " · " + m[2] + " jours sur " + m[3] + " faits ✓"],
+    [/^📅 (.+) · complete 🎉$/, (m) => "📅 " + traduireFr(m[1]) + " · terminé 🎉"],
+    [/^Your program: (.+) · (.+)\. Show it\.$/, (m) => "Ton programme : " + traduireFr("📅 " + m[1] + " · " + m[2]).slice(3) + ". L'afficher."],
+    [/^Week (\d+)$/, (m) => "Semaine " + m[1]],
+    [/^(\d+) sessions a week, (.+) each, chosen from your answers\. Go at your own pace\.$/,
+        (m) => m[1] + " séances par semaine, " + m[2] + " chacune, choisies d'après tes réponses. Avance à ton rythme."],
     [/^(.+): see details$/, (m) => traduireFr(m[1]) + " : voir la fiche"],
-    [/^Add (.+)$/, (m) => "Ajouter " + m[1]],
+    // « Add Goddess Pose (Utkata Konasana) » : on traduit le nom, le sanskrit reste.
+    [/^Add (.+)$/, (m) => "Ajouter " + (traduireFr(m[1]) !== m[1] ? traduireFr(m[1]) : m[1].replace(/^(.+?) \(/, (tout, nom) => traduireFr(nom) + " ("))],
+    [/^\+ Add (.+)$/, (m) => "+ Ajouter " + traduireFr(m[1])],
     [/^Hide the poses of (.+)$/, (m) => "Masquer les postures de " + traduireFr(m[1])],
     // V42 : le bilan d'alignement (circuit.js).
     [/^Pose (\d+) of (\d+)$/, (m) => "Posture " + m[1] + " sur " + m[2]],
+    // V42 (revue) : les compteurs de la bienvenue et du questionnaire.
+    [/^Welcome · (\d+) of (\d+)$/, (m) => "Bienvenue · " + m[1] + " sur " + m[2]],
+    [/^Question (\d+) of (\d+)$/, (m) => "Question " + m[1] + " sur " + m[2]],
     [/^Then: (.+)$/, (m) => "Ensuite : " + traduireFr(m[1])],
     [/^(First|Next|Last) pose: (.+)$/, (m) => ({ First: "Première", Next: "Posture suivante", Last: "Dernière" })[m[1]] + (m[1] === "Next" ? " : " : " posture : ") + traduireFr(m[2])],
     [/^Alignment (\d+)%$/, (m) => "Alignement " + m[1] + " %"],
@@ -1129,7 +1178,7 @@ const MODELES_FR = [
     [/^(.+?)( × \d+)? · (\d+) min$/, (m) => (aUneTraductionFr(m[1]) ? traduireFr(m[1]) + (m[2] || "") + " · " + m[3] + " min" : null)],
     // « Advanced · ⚠️ Expert · ⚠️ High risk » : chaque morceau se traduit seul.
     [/^(Beginner|Intermediate|Advanced)( · .+)$/, (m) => [m[1], ...m[2].split(" · ").slice(1)].map(traduireFr).join(" · ")],
-    [/^Play (.+)$/, (m) => "Lancer " + m[1]],
+    [/^Play (.+)$/, (m) => "Lancer " + traduireFr(m[1])],
     [/^Make my own version of (.+)$/, (m) => "Créer ma version de " + m[1]],
     [/^Hello (.+) 👋$/, (m) => "Bonjour " + m[1] + " 👋"],
     [/^Today's yoga fact · (.+)$/, (m) => "Le fait yoga du jour · " + traduireFr(m[1])],

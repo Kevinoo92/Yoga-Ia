@@ -547,6 +547,8 @@ Avant : migration 012 lancée et `conseil-alignement-ia` redéployée dans Supab
 
 - [ ] Les 7 postures Yin (Seal, Ankle Stretch, Cat Pulling Its Tail, Supported Fish avec son coussin lilas, Winged Dragon, Twisted Dragon, Shoelace Forward Fold) : fiche, côté gauche, dans les séances Yin, en français
 - [ ] « ✨ Ask AI » peut proposer ces nouvelles postures (creer-flow-ia redéployée le 26 décembre 2026)
+- [ ] Practice → « ⚙️ Session settings » : avec la voix YogaVela, la liste « Tone » (automatique, doux, dynamique) ; le ton choisi s'entend dans tous les flows ; la liste est cachée en français ou avec une voix du téléphone
+- [ ] Revue du 26 décembre : sur iPhone SE, le bouton « Next » de la bienvenue reste visible en bas ; dans une séance Yin, « Next » montre le nom Yin (Butterfly, Dragon…) ; en français, les compteurs de la bienvenue, la pastille du programme et les noms lus par le lecteur d'écran sont traduits
 
 - [ ] Flows : trois styles en haut (Vinyasa 2,5 s, Hatha 4 s, Yin 5 s) ; puce « Yin flows (4) » ; le groupe « Yin flows » montre 4 séances (Short Yin Reset, Yin for the Spine, Yin Before Sleep, Yin for Deep Hips)
 - [ ] Profil de pratique avec « 🌙 Slow and deep, long holds (Yin) » : sur Flows, le groupe Yin passe juste après « Your flows » ; Today propose plus souvent une séance Yin

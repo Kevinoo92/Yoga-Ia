@@ -7937,3 +7937,20 @@ body.mode-tele .lecteur {
         display: none;
     }
 }
+
+/* --- Version 42 (revue) : sur téléphone, le bouton du questionnaire reste visible ---
+   La 2e page de bienvenue est plus haute que l'écran d'un iPhone SE : « Next » passait sous le bord. */
+@media (max-width: 699px) {
+    .corps-bienvenue .actions-quiz {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+        background-color: var(--couleur-carte);
+        border-top: 1px solid var(--couleur-bordure);
+    }
+}
+/* Une rangée de boutons vide (question qui avance toute seule) : pas de barre vide en bas. */
+.actions-quiz:empty {
+    display: none;
+}

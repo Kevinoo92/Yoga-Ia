@@ -698,6 +698,14 @@ function coteEtape(etape) {
     return null;
 }
 
+// V42 (revue) : dans un flow Yin, le nom Yin de l'étape (« Butterfly ») est le début de sa note,
+// avant « · ». Les notes qui ne sont pas des noms (côté, rebond, installation) donnent null.
+const NOTES_SANS_NOM_YIN = /^(right side|left side|rebound|arrive and settle|counter pose)$/i;
+function nomYinEtape(etape) {
+    const debut = String((etape && etape.note) || "").split(" · ")[0].trim();
+    return debut && !NOTES_SANS_NOM_YIN.test(debut) ? debut : null;
+}
+
 // Pour le bouton du créateur de flow : aucun côté → R → L → aucun côté.
 function coteSuivant(cote) {
     return cote === null ? "R" : cote === "R" ? "L" : null;
