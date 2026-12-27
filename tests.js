@@ -1115,6 +1115,28 @@ verifier("Alignment: every rule uses a known measure, has a sensible range and a
     corrigeables.every((p) => p.alignement.every((r) => typeof MESURES[r.mesure] === "function" &&
         r.min >= 0 && r.max <= 180 && r.min < r.max && (r.siTropPetit || r.siTropGrand))) &&
     corrigeables.every((p) => p.alignement.every((r) => r.mesure in NOMS_MESURES_IA)));
+// 27 décembre 2026 : la correction visuelle. Le membre idéal tombe dans la zone de la règle.
+{
+    const chaise = trouverPosture("utkatasana");
+    const debout = pointsDepuisAvatar(completerPoints(trouverPosture("samasthiti").avatar));
+    const resultats = verifierPosture(debout, chaise);
+    const guides = guidesVisuels(resultats, debout);
+    const genou = resultats.find((r) => r.regle.mesure === "genou");
+    const guideGenou = guideVisuel(genou, debout);
+    const angleIdeal = guideGenou && calculerAngle(debout[27].visibility ? debout[27] : debout[28], guideGenou.sommet, guideGenou.ideal);
+    const brasBasG2 = pointsDepuisAvatar(completerPoints(trouverPosture("virabhadrasana-2").avatar)).map((p, i) => (i === 15 || i === 16 ? { ...p, y: p.y + 0.12 } : p));
+    const guidesG2 = guidesVisuels(verifierPosture(brasBasG2, trouverPosture("virabhadrasana-2")), brasBasG2);
+    const bienFait = pointsDepuisAvatar(completerPoints(chaise.avatar));
+    verifier("Visual correction: a straight-legged Chair gets at most 2 guides, the ideal thigh bends the knee into its range, a well-made pose gets none",
+        guides.length >= 1 && guides.length <= 2 && guideGenou !== null && guideGenou.type === "membre" &&
+        angleIdeal >= genou.regle.min && angleIdeal <= genou.regle.max &&
+        guidesG2.some((g) => g.guide.mesure === "brasHorizontaux" && g.guide.ideal.y < g.guide.actuel.y) &&
+        guidesVisuels(verifierPosture(bienFait, chaise), bienFait).length === 0);
+    const cache = debout.map((p, i) => (i === 25 || i === 26 ? { ...p, visibility: 0.2 } : p));
+    verifier("Visual correction: no guide for a joint the camera can't see",
+        guideVisuel({ regle: genou.regle, angle: 175, sommet: 25 }, cache) === null);
+}
+
 const guerrier2 = trouverPosture("virabhadrasana-2");
 const dessinG2 = pointsDepuisAvatar(completerPoints(guerrier2.avatar));
 const brasBas = dessinG2.map((p, i) => (i === 15 || i === 16 ? { ...p, y: p.y + 0.12 } : p));
@@ -2490,8 +2512,8 @@ async function testsAppli() {
         pageDeNotification(contenu.url) === contenu.url && pageDeNotification("https://evil.example") === "accueil.html" &&
         pageDeNotification("javascript:alert(1)") === "accueil.html");
     verifier("App: the Google sign-in code is read only from our own address",
-        codeDeRetour("com.karmaandco.yogavela://connexion?code=abc") === "abc" && codeDeRetour("https://evil.example?code=abc") === null &&
-        codeDeRetour("com.karmaandco.yogavela://connexion?error=access_denied") === null);
+        codeDeRetour("app.yogavela://connexion?code=abc") === "abc" && codeDeRetour("https://evil.example?code=abc") === null &&
+        codeDeRetour("app.yogavela://connexion?error=access_denied") === null);
     {
         // Version 40 : Sign in with Apple dans l'appli, par le navigateur du téléphone (comme Google).
         const demandes = [];

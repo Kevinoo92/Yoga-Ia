@@ -5,7 +5,7 @@
 // window.pontAppli. Il n'est ajouté aux pages que par scripts/construire-appli.js : sur le
 // site, window.pontAppli n'existe pas et rien ne change (voir dansAppli, dans config.js).
 
-const ADRESSE_RETOUR_APPLI = "com.karmaandco.yogavela://connexion"; // où Google nous renvoie
+const ADRESSE_RETOUR_APPLI = "app.yogavela://connexion"; // où Google nous renvoie
 const CLE_JETON_APPLI = "iaYoga.appli.jeton";                    // l'adresse d'envoi des notifications
 const PAGES_APPLI = ["accueil.html", "index.html", "flow.html", "seance.html", "camera.html", "dashboard.html"];
 

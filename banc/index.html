@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Camera test bench · YogaVela (development only)</title>
+    <!-- Le banc d'essai de la caméra (27 décembre 2026) : réservé au développement, jamais mis en
+         ligne (scripts/construire.js ne copie que les fichiers à la racine). Il enregistre de courtes
+         vidéos avec la webcam, ou rejoue une vidéo enregistrée, et montre tout ce que la caméra
+         « voit » : squelette, angles, chaque règle, note, phrases du coach. Les vidéos restent sur
+         l'ordinateur (banc/videos/ est ignoré par Git). Mode d'emploi : banc/LISEZ-MOI.md. -->
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="banc.css">
+</head>
+<body class="banc">
+    <main>
+        <h1>Camera test bench</h1>
+        <p class="banc-note">Development only. Videos stay on this computer.</p>
+
+        <section class="banc-reglages">
+            <label>Pose
+                <select id="banc-posture" data-natif></select>
+            </label>
+            <label>Take
+                <select id="banc-prise" data-natif>
+                    <option value="bien">Done well</option>
+                    <option value="erreur">With a deliberate mistake</option>
+                </select>
+            </label>
+            <label id="banc-zone-erreur">Which mistake
+                <input id="banc-erreur" type="text" placeholder="e.g. knee-too-bent">
+            </label>
+            <label>View
+                <select id="banc-vue" data-natif>
+                    <option value="profil">Side</option>
+                    <option value="face">Front</option>
+                </select>
+            </label>
+        </section>
+
+        <section class="banc-boutons">
+            <button id="banc-webcam" class="bouton">📷 Webcam</button>
+            <button id="banc-enregistrer" class="bouton" disabled>⏺ Record 12 s (5 s countdown)</button>
+            <label class="bouton bouton-secondaire">📂 Replay a video
+                <input id="banc-fichier" type="file" accept="video/*" hidden>
+            </label>
+        </section>
+
+        <p id="banc-etat" class="banc-etat" role="status">Choose a pose, then turn on the webcam.</p>
+
+        <div class="banc-scene">
+            <div class="banc-video">
+                <video id="banc-lecteur" playsinline muted></video>
+                <canvas id="banc-calque"></canvas>
+                <div id="banc-compte" class="banc-compte" hidden></div>
+            </div>
+            <div class="banc-mesures">
+                <p class="banc-note-grande">Score: <strong id="banc-score">–</strong></p>
+                <p id="banc-placement" class="banc-placement"></p>
+                <table>
+                    <thead><tr><th>Rule</th><th>Angle</th><th>Target</th><th>Status</th></tr></thead>
+                    <tbody id="banc-regles"></tbody>
+                </table>
+                <h2>Coach</h2>
+                <ol id="banc-coach" class="banc-coach"></ol>
+            </div>
+        </div>
+    </main>
+
+    <script src="../donnees.js"></script>
+    <script src="../avatar.js"></script>
+    <script src="../alignement.js"></script>
+    <script src="../coach.js"></script>
+    <script type="module" src="banc.js"></script>
+</body>
+</html>

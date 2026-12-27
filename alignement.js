@@ -379,6 +379,109 @@ function analyserAlignement(points, posture, l = 1, h = 1, options = {}) {
     return { placement: null, resultats, note: noteAlignement(resultats) };
 }
 
+// --- 27 décembre 2026 : la correction visuelle ---
+// Pour une règle à corriger, où devrait être le membre ? guideVisuel renvoie de quoi dessiner :
+// - « membre » : le segment tel qu'il est (sommet → actuel) et tel qu'il devrait être (sommet → ideal),
+//   en coordonnées de l'image (0 à 1). correcteur.js dessine le membre idéal en pointillés et une
+//   flèche courbe de l'un à l'autre ;
+// - « niveau » : deux points (épaules ou hanches) et la ligne horizontale où ils devraient être.
+// null si la règle n'a pas de dessin, ou si un point n'est pas vu.
+const MARGE_GUIDE = 3; // on vise un peu à l'intérieur de la zone, pas sur son bord
+
+function cibleDuGuide(regle, angle) {
+    if (angle > regle.max) return Math.max(regle.min, regle.max - MARGE_GUIDE);
+    if (angle < regle.min) return Math.min(regle.max, regle.min + MARGE_GUIDE);
+    return null;
+}
+
+// Les trois points d'un angle d'articulation, d'après la mesure et son sommet :
+// [point fixe, sommet, point qui bouge].
+function pointsDeLAngle(mesure, sommet) {
+    const gauche = [P.epauleGauche, P.coudeGauche, P.hancheGauche, P.genouGauche].includes(sommet);
+    const c = gauche
+        ? { epaule: P.epauleGauche, coude: P.coudeGauche, poignet: P.poignetGauche, hanche: P.hancheGauche, genou: P.genouGauche, cheville: P.chevilleGauche }
+        : { epaule: P.epauleDroite, coude: P.coudeDroit, poignet: P.poignetDroit, hanche: P.hancheDroite, genou: P.genouDroit, cheville: P.chevilleDroite };
+    // Le pied reste au sol : c'est la cuisse (la hanche) qui descend ou remonte.
+    if (mesure === "genou" || mesure === "genouLePlusPlie" || mesure === "genouLePlusTendu") return [c.cheville, c.genou, c.hanche];
+    if (mesure === "hanche") return [c.genou, c.hanche, c.epaule];
+    if (mesure === "coude") return [c.epaule, c.coude, c.poignet];
+    if (mesure === "epaule") return [c.hanche, c.epaule, c.coude];
+    return null;
+}
+
+// Un segment base → bout, tourné pour faire « cible » degrés avec la verticale (du même côté).
+function boutSelonVerticale(base, bout, cible, l, h, versLeBas = false) {
+    const dx = (bout.x - base.x) * l, dy = (bout.y - base.y) * h;
+    const longueur = Math.hypot(dx, dy);
+    const cote = dx < 0 ? -1 : 1;
+    const a = (versLeBas ? 180 - cible : cible) * Math.PI / 180;
+    return { x: base.x + (cote * Math.sin(a) * longueur) / l, y: base.y - (Math.cos(a) * longueur) / h };
+}
+
+function guideVisuel(resultat, points, l = 1, h = 1) {
+    if (!resultat || resultat.angle === undefined || !points) return null;
+    const { regle, angle, sommet } = resultat;
+    const cible = cibleDuGuide(regle, angle);
+    if (cible === null) return null;
+    const vu = (...pts) => pts.every(estVisible);
+
+    // 1. Un angle d'articulation : on fait tourner le segment qui bouge autour du sommet.
+    const trio = pointsDeLAngle(regle.mesure, sommet);
+    if (trio) {
+        const [fixe, centre, mobile] = trio.map((i) => points[i]);
+        if (!vu(fixe, centre, mobile)) return null;
+        const ux = (fixe.x - centre.x) * l, uy = (fixe.y - centre.y) * h;
+        const vx = (mobile.x - centre.x) * l, vy = (mobile.y - centre.y) * h;
+        const sens = ux * vy - uy * vx >= 0 ? 1 : -1; // de quel côté du segment fixe est le segment qui bouge
+        const a = Math.atan2(uy, ux) + sens * cible * Math.PI / 180;
+        const longueur = Math.hypot(vx, vy);
+        return { type: "membre", mesure: regle.mesure, sommet: centre, actuel: mobile,
+            ideal: { x: centre.x + (Math.cos(a) * longueur) / l, y: centre.y + (Math.sin(a) * longueur) / h } };
+    }
+
+    // 2. Des mesures par rapport au sol.
+    if (regle.mesure === "buste") {
+        const epaules = milieuVisible(points[P.epauleGauche], points[P.epauleDroite]);
+        const hanches = milieuVisible(points[P.hancheGauche], points[P.hancheDroite]);
+        if (!epaules || !hanches) return null;
+        return { type: "membre", mesure: "buste", sommet: hanches, actuel: epaules, ideal: boutSelonVerticale(hanches, epaules, cible, l, h) };
+    }
+    if (regle.mesure === "tibiaAvant") {
+        const cheville = points[sommet === P.genouGauche ? P.chevilleGauche : P.chevilleDroite];
+        const genou = points[sommet];
+        if (!vu(cheville, genou)) return null;
+        return { type: "membre", mesure: "tibiaAvant", sommet: cheville, actuel: genou, ideal: boutSelonVerticale(cheville, genou, cible, l, h) };
+    }
+    if (regle.mesure === "brasHorizontaux" || regle.mesure === "brasVerticaux") {
+        const epaule = points[sommet];
+        const poignet = points[sommet === P.epauleGauche ? P.poignetGauche : P.poignetDroit];
+        if (!vu(epaule, poignet)) return null;
+        const versLeBas = poignet.y > epaule.y; // le bras garde son sens (vers le ciel ou vers le sol)
+        const depuisVerticale = regle.mesure === "brasVerticaux" ? cible : 90 - cible;
+        return { type: "membre", mesure: regle.mesure, sommet: epaule, actuel: poignet, ideal: boutSelonVerticale(epaule, poignet, depuisVerticale, l, h, versLeBas) };
+    }
+    if (regle.mesure === "epaulesNiveau" || regle.mesure === "hanchesNiveau") {
+        const [ia, ib] = regle.mesure === "epaulesNiveau" ? [P.epauleGauche, P.epauleDroite] : [P.hancheGauche, P.hancheDroite];
+        const a = points[ia], b = points[ib];
+        if (!vu(a, b)) return null;
+        const y = (a.y + b.y) / 2;
+        return { type: "niveau", mesure: regle.mesure, a, b, idealA: { x: a.x, y }, idealB: { x: b.x, y } };
+    }
+    return null;
+}
+
+// Les guides à dessiner : les règles « à corriger » d'abord (le point habituel en premier),
+// puis « presque », 2 au plus pour garder l'image lisible.
+function guidesVisuels(resultats, points, l = 1, h = 1, maximum = 2) {
+    const rang = (r) => (r.statut === "a-corriger" ? 0 : 1) - (r.habituel ? 0.5 : 0);
+    return (resultats || [])
+        .filter((r) => r.statut === "a-corriger" || r.statut === "presque")
+        .sort((a, b) => rang(a) - rang(b))
+        .map((r) => ({ statut: r.statut, guide: guideVisuel(r, points, l, h) }))
+        .filter((g) => g.guide !== null)
+        .slice(0, maximum);
+}
+
 // --- Version 21 : des mesures plus stables ---
 // La caméra tremble un peu d'une image à l'autre : on « lisse » chaque point en le
 // mélangeant avec sa position précédente (moyenne glissante). Après une coupure de

@@ -24,10 +24,10 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.karmaandco.yogavela</string>
+			<string>app.yogavela</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.karmaandco.yogavela</string>
+				<string>app.yogavela</string>
 			</array>
 		</dict>
 	</array>

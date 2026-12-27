@@ -70,6 +70,12 @@
     --couleur-squelette-ok: #43a047;
     --couleur-squelette-presque: #f59e0b;
     --couleur-squelette-erreur: #e53935;
+    /* 27 décembre 2026 : la correction visuelle (sur la vidéo : les mêmes en mode sombre).
+       Le membre idéal en pointillés (vert clair, lisible sur une vidéo sombre ou claire grâce au contour)
+       et la flèche qui montre le geste à faire. */
+    --couleur-guide-ideal: #7ee08a;
+    --couleur-guide-fleche: #ffffff;
+    --couleur-guide-contour: rgba(0, 0, 0, 0.55);
     /* Version 32 : le cadre de la caméra (sur la vidéo : les mêmes en mode sombre) */
     --cadrage-visible: #43a047;
     --cadrage-partiel: #f59e0b;

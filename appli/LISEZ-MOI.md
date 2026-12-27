@@ -6,7 +6,7 @@ L'appli affiche les mêmes pages que le site, rangées DANS l'appli. Capacitor l
 
 | Dossier ou fichier | Rôle |
 |---|---|
-| `capacitor.config.json` | Le nom, l'identifiant (`com.karmaandco.yogavela`) et les réglages de l'appli |
+| `capacitor.config.json` | Le nom, l'identifiant (`app.yogavela`) et les réglages de l'appli |
 | `pont/pont-appli.js` | Le « pont » entre nos pages et le téléphone |
 | `pont/revenuecat-regles.js`, `pont/push-regles.js` | Les règles des achats et de l'envoi des notifications (testées, copiées dans les Edge Functions) |
 | `ios/`, `android/` | Les projets iPhone (Xcode) et Android |
@@ -27,19 +27,19 @@ Un peu plus tard, le fichier `yogavela-android-essai` (un `.apk`) se télécharg
 
 ## Ce qu'il reste à faire, dans l'ordre
 
-⚠️ **Avant tout : confirmer l'identifiant `com.karmaandco.yogavela`.** Une fois l'appli envoyée à Apple ou Google, il ne peut plus changer. S'il change, le corriger partout : `grep -rn "com.karmaandco.yogavela" appli --include="*" --exclude-dir=node_modules`.
+⚠️ **Avant tout : confirmer l'identifiant `app.yogavela`.** Une fois l'appli envoyée à Apple ou Google, il ne peut plus changer. S'il change, le corriger partout : `grep -rn "app.yogavela" appli --include="*" --exclude-dir=node_modules`.
 
 ### 1. Supabase
 - [ ] Lancer `supabase/migrations/009_appli.sql` (après 007 et 008).
 - [ ] Recoller `supprimer-compte`, `envoyer-rappels`, `creer-flow-ia` et `conseil-alignement-ia` (elles acceptent maintenant l'appli).
-- [ ] Authentication → URL Configuration → Redirect URLs : ajouter `com.karmaandco.yogavela://connexion` (pour « Continue with Google »).
+- [ ] Authentication → URL Configuration → Redirect URLs : ajouter `app.yogavela://connexion` (pour « Continue with Google »).
 
 ### 2. Apple (compte Apple Developer, payant)
 - [ ] Créer l'identifiant de l'appli avec la capacité « Push Notifications », puis l'appli dans App Store Connect.
 - [ ] Créer une clé APNs (`.p8`). Dans Supabase → Edge Functions → Secrets : `APNS_CLE` (le contenu du fichier), `APNS_ID_CLE` (Key ID), `APNS_ID_EQUIPE` (Team ID).
 - [ ] « Sign in with Apple » (Apple le demande quand une appli propose « Continue with Google ») : le code est prêt (version 40), le bouton apparaît tout seul dès qu'Apple est activé dans Supabase.
   1. Apple Developer → Identifiers : sur l'identifiant de l'appli, cocher « Sign in with Apple ».
-  2. Identifiers → « + » → **Services IDs** : par exemple `com.karmaandco.yogavela.web`. Le configurer avec « Sign in with Apple » : domaine `hrtwlgufvdohsswjlmje.supabase.co`, adresse de retour `https://hrtwlgufvdohsswjlmje.supabase.co/auth/v1/callback`.
+  2. Identifiers → « + » → **Services IDs** : par exemple `app.yogavela.web`. Le configurer avec « Sign in with Apple » : domaine `hrtwlgufvdohsswjlmje.supabase.co`, adresse de retour `https://hrtwlgufvdohsswjlmje.supabase.co/auth/v1/callback`.
   3. Keys → « + » → cocher « Sign in with Apple » → télécharger la clé `.p8` (une seule fois possible : la ranger en lieu sûr, jamais dans le dépôt).
   4. Supabase → Authentication → Sign In / Providers → **Apple** : activer ; « Client IDs » = le Services ID puis l'identifiant de l'appli, séparés par une virgule ; « Secret Key » = le jeton fabriqué à partir de la clé `.p8` (Supabase explique comment dans cette page).
   5. ⚠️ Ce jeton expire au bout de **6 mois** : noter dans ton agenda de le refaire, sinon la connexion Apple s'arrête.
@@ -70,7 +70,7 @@ Déjà fait dans le dépôt :
 - privacy.html et les fiches des magasins en parlent.
 
 Reste à faire (avec les comptes, plus tard) :
-1. **Avant le premier envoi à Apple** : cocher la capacité **HealthKit** sur l'identifiant `com.karmaandco.yogavela` (developer.apple.com → Identifiers). Sans elle, la signature de l'appli échoue à cause de l'entitlement.
+1. **Avant le premier envoi à Apple** : cocher la capacité **HealthKit** sur l'identifiant `app.yogavela` (developer.apple.com → Identifiers). Sans elle, la signature de l'appli échoue à cause de l'entitlement.
 2. Google Play : remplir le formulaire « Health apps » (Contenu de l'appli → Health Connect) : une seule permission, écrire les minutes de pleine conscience, pour garder une trace de ses séances.
 3. Vérifier sur un vrai téléphone : la carte de Progress, la demande d'autorisation, puis une séance terminée qui apparaît dans Santé / Health Connect.
 4. Lancer le workflow « applis » (GitHub Actions) pour vérifier que les deux applis se construisent avec le plugin.

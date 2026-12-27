@@ -1,0 +1,23 @@
+/* Le banc d'essai de la caméra (développement seulement). Les couleurs viennent du :root de style.css. */
+.banc main { max-width: 1200px; margin: 0 auto; padding: 1rem; }
+.banc-note { color: var(--couleur-texte-doux); margin-top: 0; }
+.banc-reglages, .banc-boutons { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin: 0.75rem 0; }
+.banc-reglages label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; }
+.banc-reglages select, .banc-reglages input { min-height: 40px; padding: 0 0.5rem; border: 1px solid var(--couleur-bordure); border-radius: 8px; background: var(--couleur-carte); color: var(--couleur-texte); }
+.banc-etat { font-weight: 600; }
+.banc-scene { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+@media (max-width: 800px) { .banc-scene { grid-template-columns: 1fr; } }
+.banc-video { position: relative; background: var(--couleur-ecran); border-radius: 12px; overflow: hidden; }
+.banc-video video, .banc-video canvas { display: block; width: 100%; height: auto; transform: scaleX(-1); }
+.banc-video canvas { position: absolute; inset: 0; height: 100%; }
+.banc-compte { position: absolute; inset: 0; display: grid; place-items: center; font-size: 6rem; font-weight: 700; color: var(--couleur-sur-accent); background: var(--couleur-voile); }
+.banc-mesures { background: var(--couleur-carte); border: 1px solid var(--couleur-bordure); border-radius: 12px; padding: 0.75rem 1rem; }
+.banc-note-grande { font-size: 1.3rem; margin: 0 0 0.5rem; }
+.banc-placement { color: var(--couleur-attention); min-height: 1.2em; }
+.banc-mesures table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.banc-mesures th, .banc-mesures td { text-align: left; padding: 0.3rem 0.25rem; border-bottom: 1px solid var(--couleur-bordure); }
+.banc-mesures td.ok { color: var(--couleur-ok); }
+.banc-mesures td.presque { color: var(--couleur-attention); }
+.banc-mesures td.a-corriger { color: var(--couleur-erreur); font-weight: 600; }
+.banc-mesures td.invisible { color: var(--couleur-neutre); }
+.banc-coach { font-size: 0.9rem; padding-left: 1.2rem; max-height: 240px; overflow: auto; }

@@ -14,3 +14,6 @@ captures/
 
 # Les secrets (clés VAPID, secret du réveil) : jamais dans le dépôt
 secrets-local.txt
+
+# Le banc d'essai de la caméra : les vidéos de Kevin restent sur son Mac (27 décembre 2026)
+banc/videos/

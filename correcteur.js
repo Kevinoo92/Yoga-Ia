@@ -97,7 +97,7 @@ function couleurCss(nom) {
 
 // Dessine le squelette (sans le visage) : articulations rouges si à corriger,
 // orange si « presque », vertes sinon.
-function dessinerSquelette(contexte, points, resultats) {
+export function dessinerSquelette(contexte, points, resultats) {
     const l = contexte.canvas.width, h = contexte.canvas.height;
     contexte.clearRect(0, 0, l, h);
     const aCorriger = new Set(
@@ -132,7 +132,90 @@ function dessinerSquelette(contexte, points, resultats) {
             contexte.arc(point.x * l, point.y * h, etat === "ok" ? 6 : 9, 0, 2 * Math.PI);
             contexte.fill();
         }
+    }    dessinerGuides(contexte, guidesVisuels(resultats, points, l, h), l, h, couleurs);
+}
+
+// 27 décembre 2026 : la correction visuelle. Pour chaque règle à corriger (2 au plus) :
+// le membre tel qu'il est, en couleur ; le membre tel qu'il devrait être, en pointillés ;
+// et une flèche courbe qui montre le geste. Pour les épaules ou les hanches pas à niveau :
+// la ligne horizontale à viser. Tout est dessiné deux fois (contour sombre, puis couleur),
+// pour rester lisible sur n'importe quelle vidéo.
+function dessinerGuides(contexte, guides, l, h, couleurs) {
+    if (!guides.length) return;
+    const ideal = couleurCss("--couleur-guide-ideal");
+    const fleche = couleurCss("--couleur-guide-fleche");
+    const contour = couleurCss("--couleur-guide-contour");
+    const px = (p) => [p.x * l, p.y * h];
+    const trait = (de, a, couleur, epaisseur, pointilles = []) => {
+        for (const [c, e] of [[contour, epaisseur + 3], [couleur, epaisseur]]) {
+            contexte.strokeStyle = c;
+            contexte.lineWidth = e;
+            contexte.setLineDash(pointilles);
+            contexte.beginPath();
+            contexte.moveTo(...px(de));
+            contexte.lineTo(...px(a));
+            contexte.stroke();
+        }
+        contexte.setLineDash([]);
+    };
+    contexte.save();
+    contexte.lineCap = "round";
+    for (const { statut, guide } of guides) {
+        const couleurMembre = statut === "a-corriger" ? couleurs.erreur : couleurs.presque;
+        if (guide.type === "niveau") {
+            trait(guide.a, guide.b, couleurMembre, 6);
+            const marge = Math.abs(guide.b.x - guide.a.x) * 0.25;
+            const gauche = { x: Math.min(guide.idealA.x, guide.idealB.x) - marge, y: guide.idealA.y };
+            const droite = { x: Math.max(guide.idealA.x, guide.idealB.x) + marge, y: guide.idealA.y };
+            trait(gauche, droite, ideal, 4, [10, 8]);
+            continue;
+        }
+        const [sx, sy] = px(guide.sommet), [ax, ay] = px(guide.actuel), [ix, iy] = px(guide.ideal);
+        trait(guide.sommet, guide.actuel, couleurMembre, 7);
+        trait(guide.sommet, guide.ideal, ideal, 5, [12, 9]);
+        // Le bout idéal : un rond vide, comme une cible.
+        for (const [c, e] of [[contour, 6], [ideal, 3]]) {
+            contexte.strokeStyle = c;
+            contexte.lineWidth = e;
+            contexte.beginPath();
+            contexte.arc(ix, iy, 11, 0, 2 * Math.PI);
+            contexte.stroke();
+        }
+        // La flèche courbe, du membre actuel vers le membre idéal, autour du sommet.
+        const rayon = Math.hypot(ax - sx, ay - sy) * 0.6;
+        const debut = Math.atan2(ay - sy, ax - sx);
+        let ecart = Math.atan2(iy - sy, ix - sx) - debut;
+        if (ecart > Math.PI) ecart -= 2 * Math.PI;
+        if (ecart < -Math.PI) ecart += 2 * Math.PI;
+        if (Math.abs(ecart) < 0.08 || rayon < 20) continue; // trop petit pour une flèche lisible
+        const fin = debut + ecart * 0.85;
+        const sensHoraire = ecart < 0;
+        for (const [c, e] of [[contour, 7], [fleche, 4]]) {
+            contexte.strokeStyle = c;
+            contexte.lineWidth = e;
+            contexte.beginPath();
+            contexte.arc(sx, sy, rayon, debut, fin, sensHoraire);
+            contexte.stroke();
+        }
+        // La pointe, tangente à l'arc.
+        const px2 = sx + rayon * Math.cos(fin), py2 = sy + rayon * Math.sin(fin);
+        const tangente = fin + (sensHoraire ? -Math.PI / 2 : Math.PI / 2);
+        const taille = 16;
+        const pointe = [[px2 + taille * Math.cos(tangente), py2 + taille * Math.sin(tangente)],
+            [px2 + taille * 0.6 * Math.cos(tangente + 2.3), py2 + taille * 0.6 * Math.sin(tangente + 2.3)],
+            [px2 + taille * 0.6 * Math.cos(tangente - 2.3), py2 + taille * 0.6 * Math.sin(tangente - 2.3)]];
+        for (const [c, e] of [[contour, 3], [fleche, 0]]) {
+            contexte.fillStyle = c === contour ? contour : fleche;
+            contexte.beginPath();
+            contexte.moveTo(...pointe[0]);
+            contexte.lineTo(...pointe[1]);
+            contexte.lineTo(...pointe[2]);
+            contexte.closePath();
+            if (e) { contexte.strokeStyle = contour; contexte.lineWidth = e; contexte.stroke(); }
+            contexte.fill();
+        }
     }
+    contexte.restore();
 }
 
 // Version 33 : les réglages de la correction (niveau, défaut habituel) d'une posture,
