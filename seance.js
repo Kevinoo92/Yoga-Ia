@@ -69,12 +69,19 @@ function enInstallationA(etape) {
 }
 
 let installationAffichee = false;
+let texteDetailsNormal = "";
 function suivreInstallation() {
     const oui = enInstallation();
     if (oui === installationAffichee) return;
     installationAffichee = oui;
     const etape = flow.etapes[indexEtape];
     if (etape) texteRespiration.textContent = oui ? "Get into the pose" : etape.respiration;
+    // 27 décembre 2026 (audit, point 8) : les consignes pour se placer s'affichent aussi à
+    // l'écran pendant ce temps (son coupé, malentendants), à la place du nom sanskrit.
+    const posture = etape && trouverPosture(etape.posture);
+    const decrite = oui && posture && etapeDecrite(flowBase, etape, posture);
+    detailsPosture.textContent = decrite ? posture.description : texteDetailsNormal;
+    detailsPosture.classList.toggle("consigne-installation", Boolean(decrite));
     guideRespiration.classList.toggle("respire", minuteur !== null && !oui);
 }
 
@@ -142,7 +149,9 @@ function afficherEtape(index) {
     nomPosture.textContent = posture.nom + " ⓘ";
     nomPosture.setAttribute("aria-label", posture.nom + ": see details");
     phaseDynamique = -1;
-    detailsPosture.textContent = posture.nomSanskrit + (etape.note ? " · " + etape.note : "");
+    texteDetailsNormal = posture.nomSanskrit + (etape.note ? " · " + etape.note : "");
+    detailsPosture.textContent = texteDetailsNormal;
+    detailsPosture.classList.remove("consigne-installation");
     // La mention des postures à risque (version 29), avec la raison.
     const zoneRisque = document.getElementById("risque-posture");
     // Version 31 : les postures expertes ont leur avertissement et une variante plus facile.

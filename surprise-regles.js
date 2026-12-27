@@ -123,10 +123,19 @@ function etapesDeuxCotes(posture, respirations) {
     return posture.deuxCotes ? deuxCotesDeBase(posture.id, respirations) : [etapeDeBase(posture.id, respirations)];
 }
 
-// Le nombre de secondes d'une liste d'étapes, au rythme du style.
+// Le nombre de secondes d'une liste d'étapes, comme Practice la jouera (27 décembre 2026, remarque
+// de Kevin : « 10 min » donnait 12 à 13 min). Le rythme du style ET le temps pour se placer
+// (installationEtape) comptent. Toujours au rythme « Auto » : la même adresse redonne la même
+// séance, quel que soit le réglage de la personne.
 function secondesSurprise(etapes, style) {
-    return etapes.reduce((total, etape) => total + (etape.respirations || 1), 0) * STYLES_FLOW[style].rythme;
+    const flow = { style, complete: true, surprise: true, etapes,
+        ...(style === "yin" ? { rythmeConseille: STYLES_FLOW.yin.rythme } : {}) };
+    return etapes.reduce((total, etape) => total + dureeEtapeFlow(flow, etape, RYTHME_AUTO), 0);
 }
+
+// Une séance Surprise peut finir un peu avant le temps choisi, jamais beaucoup après.
+const SURPRISE_MIN = 0.96;
+const SURPRISE_MAX = 1.03;
 
 // Une séance avec « plan » postures dans chaque partie.
 function construireSurprise(options, zonesAMenager, plan) {
@@ -219,9 +228,9 @@ function composerSurpriseYin(options, zonesAMenager) {
     const milieu = [];
     for (const posture of choisies) {
         const etapes = posture.deuxCotes ? deuxCotesYin(posture.id, plan.tenue) : [etapeYin(posture.id, plan.tenue)];
-        if (secondes([...debut, ...milieu, ...etapes, ...fin]) > cible * 1.04) continue;
+        if (secondes([...debut, ...milieu, ...etapes, ...fin]) > cible * SURPRISE_MAX) continue;
         milieu.push(...etapes);
-        if (secondes([...debut, ...milieu, ...fin]) >= cible * 0.95) break;
+        if (secondes([...debut, ...milieu, ...fin]) >= cible * 0.97) break;
     }
     // Assis d'abord, puis allongé (sur le ventre ou sur le dos).
     const position = (etape) => (trouverPosture(etape.posture).position === "Seated" ? 0 : 1);
@@ -246,7 +255,7 @@ function composerSurprise(options, zonesAMenager = []) {
     const longue = options.minutes >= 60;
     const maxSalutations = plan.salutations + (longue ? 8 : 3);
     const maxTenuePlus = longue ? 10 : 6;
-    for (let essai = 0; essai < 120 && secondesSurprise(seance.etapes, options.style) < cible * 0.92; essai++) {
+    for (let essai = 0; essai < 120 && secondesSurprise(seance.etapes, options.style) < cible * SURPRISE_MIN; essai++) {
         // Plus de postures possibles : on tient un peu plus longtemps (jusqu'à 4 respirations de plus en Hatha).
         if ([...new Set(ajouts)].every((p) => epuisees.has(p))) {
             if (options.style === "vinyasa" || plan.tenuePlus >= (longue ? 6 : 4)) break;
@@ -269,7 +278,22 @@ function composerSurprise(options, zonesAMenager = []) {
             epuisees.add(partie);
             continue;
         }
+        // Une partie de plus ferait dépasser le temps : on n'en ajoute plus de celle-là.
+        if (secondesSurprise(suivante.etapes, options.style) > cible * SURPRISE_MAX) {
+            plan[partie]--;
+            epuisees.add(partie);
+            continue;
+        }
         seance = suivante;
+    }
+    // Trop long dès le départ (le plan de base, avec le temps pour se placer) : on retire, dans cet
+    // ordre, des respirations en plus, une posture au sol, une debout, une salutation, un échauffement.
+    const retraits = [["tenuePlus", 0], ["sol", 1], ["debout", 1], ["salutations", 1], ["equilibre", 0], ["echauffement", 0], ["sol", 1]];
+    for (let essai = 0; essai < 60 && secondesSurprise(seance.etapes, options.style) > cible * SURPRISE_MAX; essai++) {
+        const retrait = retraits.find(([partie, minimum]) => plan[partie] > minimum);
+        if (!retrait) break;
+        plan[retrait[0]]--;
+        seance = construireSurprise(options, zonesAMenager, plan);
     }
     return emballerSurprise(options, seance.etapes);
 }

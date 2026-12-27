@@ -770,7 +770,7 @@ const TRADUCTIONS_FR = {
     "Lie down and let go": "Allonge-toi et relâche tout",
     "Vinyasa: exhale": "Vinyasa : expire",
     "Counter pose": "Contre-posture",
-    "Get into the pose": "Installe-toi dans la posture",
+    "Get into the pose": "Mets-toi en place",
     // Practice
     "Breathe in, breathe out.": "Inspire, expire.",
     "Choose a flow": "Choisir un flow",
@@ -933,6 +933,8 @@ const TRADUCTIONS_FR = {
     "Tap a pose to add it, or hold and drag it to the right place in your flow. One-sided poses are added for both sides.":
         "Touche une posture pour l'ajouter, ou maintiens-la et glisse-la au bon endroit. Les postures d'un seul côté sont ajoutées des deux côtés.",
     "📷 The camera coach needs a free account: 7 days of Premium on us.": "📷 Le coach caméra demande un compte gratuit : 7 jours de Premium offerts.",
+    "📷 Try the camera coach free for 60 seconds, no account needed.": "📷 Essaie le coach caméra gratuitement pendant 60 secondes, sans compte.",
+    "That was your free camera try. Create a free account to keep going: 7 days of Premium on us.": "C'était ton essai gratuit de la caméra. Crée un compte gratuit pour continuer : 7 jours de Premium offerts.",
     // Les programmes (Today)
     "7 days toward your toes": "7 jours vers tes orteils",
     "A week of gentle forward folds for the back of the legs. No forcing: progress comes slowly.":
@@ -1010,7 +1012,7 @@ const VOIX_FR = {
     "Slowly deepen your breath": "Approfondis lentement ta respiration",
     "Move your fingers and your toes": "Bouge les doigts et les orteils",
     "When you're ready, roll onto your side": "Quand tu es prêt·e, roule sur le côté",
-    "Get into the pose": "Installe-toi dans la posture",
+    "Get into the pose": "Mets-toi en place",
 };
 
 // Le texte que la voix française dira, ou null s'il reste une phrase non traduite (la voix
@@ -1077,7 +1079,20 @@ const QUALIFICATIFS_SANSKRIT_FR = {
     "leg lifted": "jambe levée",
 };
 
+// La raison de la séance conseillée de Today (accueil-regles.js : « For a, b. »)
+const RAISONS_SEANCE_FR = {
+    "more flexibility": "plus de souplesse",
+    "relaxation and better sleep": "te détendre et mieux dormir",
+    "more energy": "plus d'énergie",
+    "strength and balance": "la force et l'équilibre",
+    "a happier back": "un dos plus heureux",
+    "a good start to the day": "bien commencer la journée",
+    "a calm end to the day": "finir la journée en douceur",
+};
+
 const MODELES_FR = [
+    [/^For ((?:more flexibility|relaxation and better sleep|more energy|strength and balance|a happier back|a good start to the day|a calm end to the day)(?:, )?)+\.$/,
+        (m) => "Pour " + m[0].slice(4, -1).split(", ").map((r) => RAISONS_SEANCE_FR[r]).join(", ") + "."],
     [/^(.+) · (Right side|Left side)$/, (m) => traduireFr(m[1]) + " · " + TRADUCTIONS_FR[m[2]]],
     // V42 (revue) : les noms des cartes lus par le lecteur d'écran.
     [/^(.+?)((?:, expert|, high risk)*): (see details|choose this pose)$/, (m) => traduireFr(m[1]) +

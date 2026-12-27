@@ -109,6 +109,14 @@ function eteindreCamera() {
     document.querySelector(".cadre-camera").classList.remove("allumee");
 }
 
+// Audit du 27 décembre 2026 : la fin de l'essai sans compte éteint la caméra ; la rallumer
+// demandera un compte (cameraPayee repasse à false).
+window.addEventListener("yogavela:fin-essai-camera", () => {
+    if (controleCamera) eteindreCamera();
+    cameraPayee = false;
+    statut.textContent = MESSAGE_FIN_ESSAI_CAMERA;
+});
+
 boutonCamera.addEventListener("click", async () => {
     if (controleCamera) {
         eteindreCamera();

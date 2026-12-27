@@ -76,6 +76,12 @@ guidera), ou construire l'appli de test.
 Dans `TESTS-MANUELS.md`, les sections :
 - « Version 42 (suite) : le Yin et la voix en deux tons » ;
 - « Version 43 : plus de postures vérifiées à la caméra ».
+- « Audit du 27 décembre 2026 » (ci-dessous en résumé) :
+  - [ ] Practice sur iPhone, avant de commencer : la ligne ⏮ Start ⏭ reste visible au-dessus des onglets.
+  - [ ] Pendant « Get into the pose » : les consignes pour se placer s'affichent aussi à l'écran (utile son coupé).
+  - [ ] Align : le bouton « Turn on camera » se voit sans défiler, juste sous la vidéo.
+  - [ ] Sans compte (navigation privée) : « Try the camera coach free for 60 seconds » ; la caméra s'éteint au bout d'une minute et propose de créer un compte ; un 2e essai demande un compte.
+  - [ ] Les durées : la carte d'un flow, Today et le temps restant de Practice disent la même chose.
 
 ---
 

@@ -573,3 +573,11 @@ Avant : migration 012 lancée et `conseil-alignement-ia` redéployée dans Supab
 - [ ] Pause pendant « Get into the pose » puis reprise : les consignes sont redites ; reprise après : le nom et les respirations, une seule fois.
 - [ ] En français : la description et les conseils sont dits en français.
 - [ ] Dessins : dans Lizard, Malasana, Crow et Wide-Legged Forward Fold, les bras passent derrière la jambe la plus proche (mains à l'intérieur des pieds).
+
+### Audit du 27 décembre 2026
+
+- [ ] Practice sur téléphone, avant la séance : ⏮ Start ⏭ collé au-dessus de la barre d'onglets ; les options restent en dessous.
+- [ ] « Get into the pose » : la description de la posture s'affiche sous le nom, puis le nom sanskrit revient ; rien ne défile (iPhone SE, couché).
+- [ ] Align : posture choisie compacte, vidéo éteinte en petit bandeau, bouton juste dessous ; allumée, la vidéo reprend sa taille ; la carte du Check-up est en bas.
+- [ ] Invité : un essai de 60 s du coach caméra par appareil (Align ou Practice, pas le Check-up) ; à la fin, caméra éteinte, message et fenêtre « Unlock YogaVela ».
+- [ ] Today en français : la raison de la séance conseillée est traduite (« Pour te détendre et mieux dormir… »).

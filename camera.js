@@ -87,10 +87,19 @@ function eteindreCamera() {
     controleCamera.arreter();
     controleCamera = null;
     boutonCamera.textContent = texteAllumer;
+    document.querySelector(".cadre-camera").classList.remove("allumee");
     listeConseils.replaceChildren();
     statut.textContent = "The camera is off. You can turn it on again on this page without using more credits.";
     bilanIA.cameraEteinte();
 }
+
+// Audit du 27 décembre 2026 : la fin de l'essai sans compte éteint la caméra ; la rallumer
+// demandera un compte (cameraPayee repasse à false).
+window.addEventListener("yogavela:fin-essai-camera", () => {
+    if (controleCamera) eteindreCamera();
+    cameraPayee = false;
+    statut.textContent = MESSAGE_FIN_ESSAI_CAMERA;
+});
 
 boutonCamera.addEventListener("click", async () => {
     if (controleCamera) {
@@ -120,6 +129,8 @@ boutonCamera.addEventListener("click", async () => {
         controleCamera = controle;
         boutonCamera.disabled = false;
         boutonCamera.textContent = "Turn off camera";
+        // Audit du 27 décembre 2026 : éteinte, la vidéo est un petit cadre (le bouton reste visible)
+        document.querySelector(".cadre-camera").classList.add("allumee");
         const note = document.querySelector(".note-cout-camera");
         if (note) note.remove(); // déjà payé pour cette page
         bilanIA.cameraPrete();

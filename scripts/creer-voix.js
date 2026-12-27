@@ -119,6 +119,19 @@ function listerPhrases() {
         }
     }
     ajouter("1 breath", "annonce");
+    // 27 décembre 2026 : Savasana et les séances composées (arrondies avec un Savasana plus
+    // long) dépassent 30 respirations ; les tenues Yin se disent en minutes (Surprise me aussi).
+    for (let n = 31; n <= 250; n++) ajouter("Rest for " + n + " breaths", "annonce");
+    for (let n = 31; n <= 60; n++) {
+        ajouter("Hold for " + n + " breaths", "annonce");
+        ajouter("Hold for " + n + " breaths · key pose", "annonce");
+    }
+    for (let n = 1; n <= 12; n++) {
+        const temps = n === 1 ? "1 minute" : n + " minutes";
+        ajouter("Hold for " + temps, "annonce");
+        ajouter("Rest for " + temps, "annonce");
+    }
+    ajouter("Rest for 30 seconds", "annonce");
     for (const posture of contexte.__p) {
         ajouter(posture.description, "conseil");
         (posture.phases || []).forEach((phase) => ajouter(phase, "conseil"));

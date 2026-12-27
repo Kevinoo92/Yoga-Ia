@@ -650,11 +650,38 @@ verifier("Practice this pose: a two-sided pose gets a right side, then a left si
 verifier("Practice this pose: a transition pose is held at least 8 breaths",
     flowPourPosture(trouverPosture("urdhva-hastasana")).etapes[0].respirations === 8);
 const completes = FLOWS_DE_BASE.filter((f) => f.complete);
-// Compté en respirations (240 = 10 min au rythme d'origine de 2,5 s), pour ne pas
-// dépendre du rythme choisi dans ce navigateur.
-verifier("There are at least 4 complete sessions of about 10 to 20 minutes (at 2.5 s a breath), and none over 45 min",
-    completes.filter((f) => respirationsFlow(f) >= 228 && respirationsFlow(f) <= 480).length >= 4 &&
-    completes.every((f) => respirationsFlow(f) >= 228 && dureeFlow(f, rythmeDuFlow(f, RYTHME_AUTO)) <= 45 * 60));
+// 27 décembre 2026 : la vraie durée (temps pour se placer compris), au rythme « Auto ».
+const minutesReelles = (f) => f.etapes.reduce((t, e) => t + dureeEtapeFlow(f, e, RYTHME_AUTO), 0) / 60;
+verifier("There are at least 3 complete sessions of 15 to 20 minutes, and none over 50 min",
+    completes.filter((f) => minutesReelles(f) >= 14.5 && minutesReelles(f) <= 20.5).length >= 3 &&
+    completes.every((f) => minutesReelles(f) >= 4.5 && minutesReelles(f) <= 50.5));
+// 27 décembre 2026 (Kevin : « arrondis les séances vers le haut, sans rien retirer ») :
+// chaque séance de YogaVela dure un nombre rond de minutes (multiple de 5), à 30 s près.
+verifier("Every YogaVela session lasts a round number of minutes (15, 20, 25… within 30 s)",
+    FLOWS_DE_BASE.filter((f) => f.complete || f.style === "yin").every((f) => {
+        const m = minutesReelles(f);
+        return Math.abs(m - Math.round(m / 5) * 5) <= 0.5;
+    }));
+const trouverFlowParId = (id) => FLOWS_DE_BASE.find((f) => f.id === id);
+verifier("A session made of several flows (or rounds) ends with a slightly longer Savasana to last a round number of minutes",
+    [[{ flow: trouverFlowParId("sun-hatha"), tours: 1 }, { flow: trouverFlowParId("evening-unwind"), tours: 1 }],
+     [{ flow: trouverFlowParId("sleep-deep-rest"), tours: 1 }, { flow: trouverFlowParId("evening-unwind"), tours: 1 }]].every((blocs) => {
+        const m = minutesDesBlocs(blocs);
+        return Math.abs(m - Math.round(m / 5) * 5) <= 0.26 && combinerFlows(blocs).etapes.at(-1).posture === "savasana";
+    }));
+verifier("Today: a 15-minute profile can get a session of up to 20 minutes, and the guided relaxation is never repeated",
+    tempsMaxSeance(15) === 20.5 && tempsMaxSeance(30) === 35.5 && Math.abs(tempsMaxSeance(60) - 70.8) < 0.01 &&
+    noterFlowPourProfil(FLOWS_DE_BASE.find((f) => f.savasanaGuidee), validerReponsesQuiz({ passe: true }), "soir").tours === 1);
+// Une description qui annonce des minutes dit vrai (« Fifteen gentle minutes » = 15 min, à 1 min près).
+const NOMBRES_EN_LETTRES = { Five: 5, Ten: 10, Fifteen: 15, Twenty: 20, "Twenty-five": 25, Thirty: 30, Forty: 40 };
+const dureesLogiques = completes.filter((f) => {
+    const m = minutesReelles(f);
+    const annonce = (f.description || "").match(/^(Five|Ten|Fifteen|Twenty-five|Twenty|Thirty|Forty)\b/);
+    return !annonce || Math.abs(m - NOMBRES_EN_LETTRES[annonce[1]]) <= 1;
+});
+verifier("A session whose description gives its length really lasts that long" +
+    (dureesLogiques.length === completes.length ? "" : " (off: " + completes.filter((f) => !dureesLogiques.includes(f)).map((f) => f.id + " " + minutesReelles(f).toFixed(1)).join(", ") + ")"),
+    dureesLogiques.length === completes.length);
 // Le côté gauche vient juste après le droit, ou après tout l'enchaînement du côté droit (version 21).
 verifier("Complete sessions end with a long Savasana and every right side has its left side, in the same order",
     completes.every((f) => {
@@ -781,6 +808,16 @@ verifier("Camera cost (mobile review): said before tapping, for guests, members 
     noteCoutCamera(true, { solde: 17 }) === "📷 3 credits per camera session · you have 17." &&
     noteCoutCamera(true, null) === "📷 3 credits per camera session." &&
     noteCoutCamera(true, { solde: 0, premiumJusquAu: "2099-01-01" }).includes("Premium"));
+verifier("Today's reason for the recommended session is translated into French",
+    traduireFr("For relaxation and better sleep, a calm end to the day.") === "Pour te détendre et mieux dormir, finir la journée en douceur." &&
+    traduireFr("For more energy.") === "Pour plus d'énergie.");
+verifier("A guest can try the camera coach once per device, 60 seconds, without an account (never the Check-up)",
+    essaiCameraInviteDisponible(null) && !essaiCameraInviteDisponible("2026-12-27") &&
+    !essaiCameraInviteDisponible(null, "circuit") && SECONDES_ESSAI_CAMERA_INVITE === 60 &&
+    noteCoutCamera(false, null, new Date(), "camera", true).includes("60 seconds, no account") &&
+    noteCoutCamera(false, null, new Date(), "camera", false).includes("free account") &&
+    noteCoutCamera(true, { solde: 17 }, new Date(), "camera", true) === "📷 3 credits per camera session · you have 17." &&
+    traduireFr(MESSAGE_FIN_ESSAI_CAMERA) !== MESSAGE_FIN_ESSAI_CAMERA);
 {
     const replies = localStorage.getItem("iaYoga.flowsReplies");
     const deplies = localStorage.getItem("iaYoga.flowsDeplies");
@@ -1031,7 +1068,7 @@ verifier("Long sessions: flows in a row keep one starting position and one Savas
 verifier("Long sessions: the address of a session made of several flows can be read back",
     JSON.stringify(blocsDeSeanceComposee(seanceComposee.id)) === JSON.stringify([{ flow: "morning-wake-up", tours: 1 }, { flow: "evening-unwind", tours: 1 }]) &&
     blocsDeSeanceComposee("sun-a") === null && blocsDeSeanceComposee("seance:") === null);
-const minutesPlan = (plan) => plan.jours.map((jour) => respirationsFlow(seanceDuJour(jour, FLOWS_DE_BASE)) * rythmeDuFlow(seanceDuJour(jour, FLOWS_DE_BASE), RYTHME_AUTO) / 60);
+const minutesPlan = (plan) => plan.jours.map((jour) => minutesDeBase(seanceDuJour(jour, FLOWS_DE_BASE)));
 const planUneHeure = planDeDepart(FLOWS_DE_BASE, { experience: "6-mois-2-ans", frequence: 4, temps: 60 });
 verifier("First 2 weeks: with 1 hour, each session lasts about an hour (several flows in a row)",
     minutesPlan(planUneHeure).every((m) => m >= 45 && m <= 75) && planUneHeure.jours.some((jour) => jour.blocs.length > 1));
@@ -2781,6 +2818,16 @@ verifier("In the app, the store's subscriptions page opens when RevenueCat gives
             [[dos, "dos"], [poignets, "poignets"]].every(([flow, zone]) => flow.etapes.every((e) => e.posture === "samasthiti" ||
                 e.posture === "savasana" || zonesAMenagerPour(trouverPosture(e.posture), [zone]).length === 0)) &&
             secondesSurprise(poignets.etapes, "vinyasa") >= 20 * 60 * 0.88);
+        // 27 décembre 2026 : « 10 min » dure 10 min une fois jouée (temps pour se placer compris).
+        const horsTemps = [];
+        for (const style of OPTIONS_SURPRISE.styles) for (const minutes of OPTIONS_SURPRISE.minutes)
+            for (const niveau of ["Beginner", "Advanced"]) for (const graine of [3, 4242]) {
+                const f = composerSurprise({ minutes, zone: "any", style, niveau, graine });
+                const reelles = f.etapes.reduce((t, e) => t + dureeEtapeFlow(f, e, RYTHME_AUTO), 0) / 60;
+                if (reelles < minutes * 0.9 || reelles > minutes * 1.04) horsTemps.push(style + " " + minutes + " → " + reelles.toFixed(1));
+            }
+        verifier("Surprise me: the session really lasts the time chosen (10, 20, 30, 60 min, setup time included)" +
+            (horsTemps.length ? " (off: " + horsTemps.join(", ") + ")" : ""), horsTemps.length === 0);
         verifier("Surprise me: a style and a title",
             dos.style === "hatha" && composerSurprise(options).titre === "🎲 Surprise: 20-min Hatha · Hips" && styleFlow(dos) === "hatha");
     }
@@ -2802,11 +2849,11 @@ verifier("In the app, the store's subscriptions page opens when RevenueCat gives
             reboundYin().respirations === 6 && etapeYin("savasana", 1).respiration === "Rest for 1 minute" &&
             deuxCotesYin("ashva-sanchalanasana", 3, "Dragon").map((e) => e.note).join() === "Dragon · Right side,Dragon · Left side" &&
             coteEtape(deuxCotesYin("ashva-sanchalanasana", 3, "Dragon")[1]) === "L");
-        verifier("V42 Yin: each Yin flow lasts 18 to 40 minutes, Savasana the longest hold",
+        verifier("V42 Yin: each Yin flow lasts 18 to 40 minutes (rounded up), Savasana the longest hold",
             yin.every((f) => {
                 const minutes = dureeFlow(f) / 60;
                 const savasana = f.etapes[f.etapes.length - 1];
-                return minutes >= 18 && minutes <= 40 && savasana.posture === "savasana" &&
+                return minutes >= 18 && minutes <= 40.5 && savasana.posture === "savasana" &&
                     f.etapes.slice(0, -1).every((e) => e.respirations < savasana.respirations);
             }));
         verifier("V42 Yin: the Holds setting and longer key poses never shorten a Yin flow",

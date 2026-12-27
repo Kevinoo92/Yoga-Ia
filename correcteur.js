@@ -424,9 +424,17 @@ export async function demarrerCorrection({ video, calque, obtenirPosture, surRes
 // Version 22 : la caméra coûte des crédits (credits.js). Avant d'allumer : un premier
 // contrôle (sans rien dépenser). Renvoie true si on peut continuer.
 // action : "camera", ou "circuit" (version 35).
+let essaiInviteEnCours = false;
+
 export async function verifierCreditsCamera(action = "camera") {
     if (typeof payerCamera !== "function") return true;
     const profil = await utilisateurConnecte();
+    // Audit du 27 décembre 2026 : l'essai sans compte (60 s, une fois par appareil)
+    if (!profil && typeof essaiCameraInviteDisponible === "function" &&
+        essaiCameraInviteDisponible(lireEssaiCameraInvite(), action)) {
+        essaiInviteEnCours = true;
+        return true;
+    }
     if (!profil) {
         ouvrirOffres({ action, message: "Create a free account to try the camera coach: " + JOURS_ESSAI + " days of Premium are on us." });
         return false;
@@ -442,6 +450,18 @@ export async function verifierCreditsCamera(action = "camera") {
 // Une fois la caméra allumée : on paie la séance. Si ça échoue, on éteint la caméra.
 export async function payerSeanceCamera(controle, statut, action = "camera") {
     if (typeof payerCamera !== "function") return true;
+    if (essaiInviteEnCours) {
+        // Rien à payer : on note l'essai, et la page éteint la caméra au bout de 60 s
+        // (événement « yogavela:fin-essai-camera », écouté par Align et Practice).
+        essaiInviteEnCours = false;
+        noterEssaiCameraInvite();
+        document.querySelectorAll(".note-cout-camera").forEach((note) => { note.hidden = true; });
+        setTimeout(() => {
+            window.dispatchEvent(new CustomEvent("yogavela:fin-essai-camera"));
+            ouvrirOffres({ action, message: MESSAGE_FIN_ESSAI_CAMERA });
+        }, SECONDES_ESSAI_CAMERA_INVITE * 1000);
+        return true;
+    }
     const paiement = await payerCamera(action);
     if (paiement.ok) return true;
     controle.arreter();

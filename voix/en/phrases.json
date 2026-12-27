@@ -2520,6 +2520,11 @@
   "texte": "Hold for 10 breaths · key pose"
  },
  {
+  "cle": "b6a9c27d",
+  "type": "annonce",
+  "texte": "Hold for 10 minutes"
+ },
+ {
   "cle": "b04e6f7c",
   "type": "annonce",
   "texte": "Hold for 11 breaths"
@@ -2530,6 +2535,11 @@
   "texte": "Hold for 11 breaths · key pose"
  },
  {
+  "cle": "d3e5b80e",
+  "type": "annonce",
+  "texte": "Hold for 11 minutes"
+ },
+ {
   "cle": "efcea609",
   "type": "annonce",
   "texte": "Hold for 12 breaths"
@@ -2538,6 +2548,11 @@
   "cle": "61138d00",
   "type": "annonce",
   "texte": "Hold for 12 breaths · key pose"
+ },
+ {
+  "cle": "bfe4287b",
+  "type": "annonce",
+  "texte": "Hold for 12 minutes"
  },
  {
   "cle": "b89d4ea6",
@@ -2750,6 +2765,96 @@
   "texte": "Hold for 30 breaths · key pose"
  },
  {
+  "cle": "b1f75c12",
+  "type": "annonce",
+  "texte": "Hold for 31 breaths"
+ },
+ {
+  "cle": "1024698d",
+  "type": "annonce",
+  "texte": "Hold for 31 breaths · key pose"
+ },
+ {
+  "cle": "0a764333",
+  "type": "annonce",
+  "texte": "Hold for 32 breaths"
+ },
+ {
+  "cle": "9864ffbe",
+  "type": "annonce",
+  "texte": "Hold for 32 breaths · key pose"
+ },
+ {
+  "cle": "5f8d3d68",
+  "type": "annonce",
+  "texte": "Hold for 33 breaths"
+ },
+ {
+  "cle": "d519ab8f",
+  "type": "annonce",
+  "texte": "Hold for 33 breaths · key pose"
+ },
+ {
+  "cle": "9dff4411",
+  "type": "annonce",
+  "texte": "Hold for 34 breaths"
+ },
+ {
+  "cle": "d0286e88",
+  "type": "annonce",
+  "texte": "Hold for 34 breaths · key pose"
+ },
+ {
+  "cle": "30e0508e",
+  "type": "annonce",
+  "texte": "Hold for 35 breaths"
+ },
+ {
+  "cle": "ece46191",
+  "type": "annonce",
+  "texte": "Hold for 35 breaths · key pose"
+ },
+ {
+  "cle": "94c1cacf",
+  "type": "annonce",
+  "texte": "Hold for 36 breaths"
+ },
+ {
+  "cle": "d43532e2",
+  "type": "annonce",
+  "texte": "Hold for 36 breaths · key pose"
+ },
+ {
+  "cle": "41402d04",
+  "type": "annonce",
+  "texte": "Hold for 37 breaths"
+ },
+ {
+  "cle": "428f7a93",
+  "type": "annonce",
+  "texte": "Hold for 37 breaths · key pose"
+ },
+ {
+  "cle": "ac78f8cd",
+  "type": "annonce",
+  "texte": "Hold for 38 breaths"
+ },
+ {
+  "cle": "38bc3cfc",
+  "type": "annonce",
+  "texte": "Hold for 38 breaths · key pose"
+ },
+ {
+  "cle": "bb5098da",
+  "type": "annonce",
+  "texte": "Hold for 39 breaths"
+ },
+ {
+  "cle": "9108e655",
+  "type": "annonce",
+  "texte": "Hold for 39 breaths · key pose"
+ },
+ {
   "cle": "6b069ba8",
   "type": "annonce",
   "texte": "Hold for 4 breaths"
@@ -2765,6 +2870,106 @@
   "texte": "Hold for 4 minutes"
  },
  {
+  "cle": "b48831b2",
+  "type": "annonce",
+  "texte": "Hold for 40 breaths"
+ },
+ {
+  "cle": "854574ad",
+  "type": "annonce",
+  "texte": "Hold for 40 breaths · key pose"
+ },
+ {
+  "cle": "f7382d05",
+  "type": "annonce",
+  "texte": "Hold for 41 breaths"
+ },
+ {
+  "cle": "564c5a94",
+  "type": "annonce",
+  "texte": "Hold for 41 breaths · key pose"
+ },
+ {
+  "cle": "cabb3788",
+  "type": "annonce",
+  "texte": "Hold for 42 breaths"
+ },
+ {
+  "cle": "956beb2f",
+  "type": "annonce",
+  "texte": "Hold for 42 breaths · key pose"
+ },
+ {
+  "cle": "23b97553",
+  "type": "annonce",
+  "texte": "Hold for 43 breaths"
+ },
+ {
+  "cle": "e63974de",
+  "type": "annonce",
+  "texte": "Hold for 43 breaths · key pose"
+ },
+ {
+  "cle": "4abe80ae",
+  "type": "annonce",
+  "texte": "Hold for 44 breaths"
+ },
+ {
+  "cle": "f4266bb1",
+  "type": "annonce",
+  "texte": "Hold for 44 breaths · key pose"
+ },
+ {
+  "cle": "f94856b1",
+  "type": "annonce",
+  "texte": "Hold for 45 breaths"
+ },
+ {
+  "cle": "8bad4928",
+  "type": "annonce",
+  "texte": "Hold for 45 breaths · key pose"
+ },
+ {
+  "cle": "5a835f24",
+  "type": "annonce",
+  "texte": "Hold for 46 breaths"
+ },
+ {
+  "cle": "77471d33",
+  "type": "annonce",
+  "texte": "Hold for 46 breaths · key pose"
+ },
+ {
+  "cle": "5b226aef",
+  "type": "annonce",
+  "texte": "Hold for 47 breaths"
+ },
+ {
+  "cle": "04ec8902",
+  "type": "annonce",
+  "texte": "Hold for 47 breaths · key pose"
+ },
+ {
+  "cle": "00d2dbfa",
+  "type": "annonce",
+  "texte": "Hold for 48 breaths"
+ },
+ {
+  "cle": "359d0275",
+  "type": "annonce",
+  "texte": "Hold for 48 breaths · key pose"
+ },
+ {
+  "cle": "4d4f646d",
+  "type": "annonce",
+  "texte": "Hold for 49 breaths"
+ },
+ {
+  "cle": "f9a6429c",
+  "type": "annonce",
+  "texte": "Hold for 49 breaths · key pose"
+ },
+ {
   "cle": "6c2d7573",
   "type": "annonce",
   "texte": "Hold for 5 breaths"
@@ -2773,6 +2978,111 @@
   "cle": "517c95fe",
   "type": "annonce",
   "texte": "Hold for 5 breaths · key pose"
+ },
+ {
+  "cle": "d6801a11",
+  "type": "annonce",
+  "texte": "Hold for 5 minutes"
+ },
+ {
+  "cle": "1558e563",
+  "type": "annonce",
+  "texte": "Hold for 50 breaths"
+ },
+ {
+  "cle": "4d3e0b4e",
+  "type": "annonce",
+  "texte": "Hold for 50 breaths · key pose"
+ },
+ {
+  "cle": "8a0bc5d8",
+  "type": "annonce",
+  "texte": "Hold for 51 breaths"
+ },
+ {
+  "cle": "2b74d75f",
+  "type": "annonce",
+  "texte": "Hold for 51 breaths · key pose"
+ },
+ {
+  "cle": "fe8faed5",
+  "type": "annonce",
+  "texte": "Hold for 52 breaths"
+ },
+ {
+  "cle": "2da32584",
+  "type": "annonce",
+  "texte": "Hold for 52 breaths · key pose"
+ },
+ {
+  "cle": "b1d98202",
+  "type": "annonce",
+  "texte": "Hold for 53 breaths"
+ },
+ {
+  "cle": "be84c35d",
+  "type": "annonce",
+  "texte": "Hold for 53 breaths · key pose"
+ },
+ {
+  "cle": "578738bf",
+  "type": "annonce",
+  "texte": "Hold for 54 breaths"
+ },
+ {
+  "cle": "2aedf7b2",
+  "type": "annonce",
+  "texte": "Hold for 54 breaths · key pose"
+ },
+ {
+  "cle": "94c9e234",
+  "type": "annonce",
+  "texte": "Hold for 55 breaths"
+ },
+ {
+  "cle": "72928063",
+  "type": "annonce",
+  "texte": "Hold for 55 breaths · key pose"
+ },
+ {
+  "cle": "ce73b901",
+  "type": "annonce",
+  "texte": "Hold for 56 breaths"
+ },
+ {
+  "cle": "7b169d58",
+  "type": "annonce",
+  "texte": "Hold for 56 breaths · key pose"
+ },
+ {
+  "cle": "d3356cfe",
+  "type": "annonce",
+  "texte": "Hold for 57 breaths"
+ },
+ {
+  "cle": "88324721",
+  "type": "annonce",
+  "texte": "Hold for 57 breaths · key pose"
+ },
+ {
+  "cle": "9b7131eb",
+  "type": "annonce",
+  "texte": "Hold for 58 breaths"
+ },
+ {
+  "cle": "0ab2bed6",
+  "type": "annonce",
+  "texte": "Hold for 58 breaths · key pose"
+ },
+ {
+  "cle": "30eb8be0",
+  "type": "annonce",
+  "texte": "Hold for 59 breaths"
+ },
+ {
+  "cle": "521f9bc7",
+  "type": "annonce",
+  "texte": "Hold for 59 breaths · key pose"
  },
  {
   "cle": "a4240552",
@@ -2785,6 +3095,21 @@
   "texte": "Hold for 6 breaths · key pose"
  },
  {
+  "cle": "fe4617b0",
+  "type": "annonce",
+  "texte": "Hold for 6 minutes"
+ },
+ {
+  "cle": "7a24b4f0",
+  "type": "annonce",
+  "texte": "Hold for 60 breaths"
+ },
+ {
+  "cle": "91c22737",
+  "type": "annonce",
+  "texte": "Hold for 60 breaths · key pose"
+ },
+ {
   "cle": "8efe2fa5",
   "type": "annonce",
   "texte": "Hold for 7 breaths"
@@ -2793,6 +3118,11 @@
   "cle": "5b430334",
   "type": "annonce",
   "texte": "Hold for 7 breaths · key pose"
+ },
+ {
+  "cle": "ac06fb4f",
+  "type": "annonce",
+  "texte": "Hold for 7 minutes"
  },
  {
   "cle": "fe97b4cc",
@@ -2805,6 +3135,11 @@
   "texte": "Hold for 8 breaths · key pose"
  },
  {
+  "cle": "0be2631e",
+  "type": "annonce",
+  "texte": "Hold for 8 minutes"
+ },
+ {
   "cle": "b7ab5897",
   "type": "annonce",
   "texte": "Hold for 9 breaths"
@@ -2813,6 +3148,11 @@
   "cle": "9c18a7ca",
   "type": "annonce",
   "texte": "Hold for 9 breaths · key pose"
+ },
+ {
+  "cle": "afbd8a8d",
+  "type": "annonce",
+  "texte": "Hold for 9 minutes"
  },
  {
   "cle": "be55dc3a",
@@ -7170,6 +7510,11 @@
   "texte": "Repose Pose"
  },
  {
+  "cle": "9ac892d5",
+  "type": "annonce",
+  "texte": "Rest for 1 minute"
+ },
+ {
   "cle": "d7633082",
   "type": "annonce",
   "texte": "Rest for 10 breaths"
@@ -7178,6 +7523,61 @@
   "cle": "ee815bdd",
   "type": "annonce",
   "texte": "Rest for 10 breaths · key pose"
+ },
+ {
+  "cle": "b7168b20",
+  "type": "annonce",
+  "texte": "Rest for 10 minutes"
+ },
+ {
+  "cle": "00a98b20",
+  "type": "annonce",
+  "texte": "Rest for 100 breaths"
+ },
+ {
+  "cle": "c3a0002b",
+  "type": "annonce",
+  "texte": "Rest for 101 breaths"
+ },
+ {
+  "cle": "f3ff198a",
+  "type": "annonce",
+  "texte": "Rest for 102 breaths"
+ },
+ {
+  "cle": "acab6cfd",
+  "type": "annonce",
+  "texte": "Rest for 103 breaths"
+ },
+ {
+  "cle": "3876a57c",
+  "type": "annonce",
+  "texte": "Rest for 104 breaths"
+ },
+ {
+  "cle": "2ae09f87",
+  "type": "annonce",
+  "texte": "Rest for 105 breaths"
+ },
+ {
+  "cle": "40c584a6",
+  "type": "annonce",
+  "texte": "Rest for 106 breaths"
+ },
+ {
+  "cle": "77f6dc09",
+  "type": "annonce",
+  "texte": "Rest for 107 breaths"
+ },
+ {
+  "cle": "6f6f1218",
+  "type": "annonce",
+  "texte": "Rest for 108 breaths"
+ },
+ {
+  "cle": "4047f7a3",
+  "type": "annonce",
+  "texte": "Rest for 109 breaths"
  },
  {
   "cle": "24195d55",
@@ -7190,6 +7590,61 @@
   "texte": "Rest for 11 breaths · key pose"
  },
  {
+  "cle": "b763387f",
+  "type": "annonce",
+  "texte": "Rest for 11 minutes"
+ },
+ {
+  "cle": "927fcc51",
+  "type": "annonce",
+  "texte": "Rest for 110 breaths"
+ },
+ {
+  "cle": "94a586ce",
+  "type": "annonce",
+  "texte": "Rest for 111 breaths"
+ },
+ {
+  "cle": "5f7dab0f",
+  "type": "annonce",
+  "texte": "Rest for 112 breaths"
+ },
+ {
+  "cle": "5ede9f44",
+  "type": "annonce",
+  "texte": "Rest for 113 breaths"
+ },
+ {
+  "cle": "643224a5",
+  "type": "annonce",
+  "texte": "Rest for 114 breaths"
+ },
+ {
+  "cle": "7957fa52",
+  "type": "annonce",
+  "texte": "Rest for 115 breaths"
+ },
+ {
+  "cle": "41616a73",
+  "type": "annonce",
+  "texte": "Rest for 116 breaths"
+ },
+ {
+  "cle": "403a90a8",
+  "type": "annonce",
+  "texte": "Rest for 117 breaths"
+ },
+ {
+  "cle": "34696159",
+  "type": "annonce",
+  "texte": "Rest for 118 breaths"
+ },
+ {
+  "cle": "0fb5fdf6",
+  "type": "annonce",
+  "texte": "Rest for 119 breaths"
+ },
+ {
   "cle": "af957458",
   "type": "annonce",
   "texte": "Rest for 12 breaths"
@@ -7198,6 +7653,61 @@
   "cle": "4bf45ddf",
   "type": "annonce",
   "texte": "Rest for 12 breaths · key pose"
+ },
+ {
+  "cle": "3aef63f2",
+  "type": "annonce",
+  "texte": "Rest for 12 minutes"
+ },
+ {
+  "cle": "4b10f7a2",
+  "type": "annonce",
+  "texte": "Rest for 120 breaths"
+ },
+ {
+  "cle": "451b72f5",
+  "type": "annonce",
+  "texte": "Rest for 121 breaths"
+ },
+ {
+  "cle": "e3c400f8",
+  "type": "annonce",
+  "texte": "Rest for 122 breaths"
+ },
+ {
+  "cle": "82514a03",
+  "type": "annonce",
+  "texte": "Rest for 123 breaths"
+ },
+ {
+  "cle": "42a83a9e",
+  "type": "annonce",
+  "texte": "Rest for 124 breaths"
+ },
+ {
+  "cle": "e2b573a1",
+  "type": "annonce",
+  "texte": "Rest for 125 breaths"
+ },
+ {
+  "cle": "37234a54",
+  "type": "annonce",
+  "texte": "Rest for 126 breaths"
+ },
+ {
+  "cle": "c39ec45f",
+  "type": "annonce",
+  "texte": "Rest for 127 breaths"
+ },
+ {
+  "cle": "b094526a",
+  "type": "annonce",
+  "texte": "Rest for 128 breaths"
+ },
+ {
+  "cle": "cb83715d",
+  "type": "annonce",
+  "texte": "Rest for 129 breaths"
  },
  {
   "cle": "3ae293e3",
@@ -7210,6 +7720,56 @@
   "texte": "Rest for 13 breaths · key pose"
  },
  {
+  "cle": "abe1ab53",
+  "type": "annonce",
+  "texte": "Rest for 130 breaths"
+ },
+ {
+  "cle": "52e36d88",
+  "type": "annonce",
+  "texte": "Rest for 131 breaths"
+ },
+ {
+  "cle": "7f606305",
+  "type": "annonce",
+  "texte": "Rest for 132 breaths"
+ },
+ {
+  "cle": "3cb067b2",
+  "type": "annonce",
+  "texte": "Rest for 133 breaths"
+ },
+ {
+  "cle": "e34aa0ef",
+  "type": "annonce",
+  "texte": "Rest for 134 breaths"
+ },
+ {
+  "cle": "e2ab9524",
+  "type": "annonce",
+  "texte": "Rest for 135 breaths"
+ },
+ {
+  "cle": "81708cb1",
+  "type": "annonce",
+  "texte": "Rest for 136 breaths"
+ },
+ {
+  "cle": "d2e6b6ae",
+  "type": "annonce",
+  "texte": "Rest for 137 breaths"
+ },
+ {
+  "cle": "dbb8f2db",
+  "type": "annonce",
+  "texte": "Rest for 138 breaths"
+ },
+ {
+  "cle": "5f356c50",
+  "type": "annonce",
+  "texte": "Rest for 139 breaths"
+ },
+ {
   "cle": "f8bf1b7e",
   "type": "annonce",
   "texte": "Rest for 14 breaths"
@@ -7218,6 +7778,56 @@
   "cle": "a8b1cda1",
   "type": "annonce",
   "texte": "Rest for 14 breaths · key pose"
+ },
+ {
+  "cle": "a7f60624",
+  "type": "annonce",
+  "texte": "Rest for 140 breaths"
+ },
+ {
+  "cle": "a89511ef",
+  "type": "annonce",
+  "texte": "Rest for 141 breaths"
+ },
+ {
+  "cle": "983127ae",
+  "type": "annonce",
+  "texte": "Rest for 142 breaths"
+ },
+ {
+  "cle": "46bafdb1",
+  "type": "annonce",
+  "texte": "Rest for 143 breaths"
+ },
+ {
+  "cle": "182dde88",
+  "type": "annonce",
+  "texte": "Rest for 144 breaths"
+ },
+ {
+  "cle": "712c1c53",
+  "type": "annonce",
+  "texte": "Rest for 145 breaths"
+ },
+ {
+  "cle": "01fad8b2",
+  "type": "annonce",
+  "texte": "Rest for 146 breaths"
+ },
+ {
+  "cle": "44aad405",
+  "type": "annonce",
+  "texte": "Rest for 147 breaths"
+ },
+ {
+  "cle": "0cfe292c",
+  "type": "annonce",
+  "texte": "Rest for 148 breaths"
+ },
+ {
+  "cle": "86a4b1f7",
+  "type": "annonce",
+  "texte": "Rest for 149 breaths"
  },
  {
   "cle": "f3fd6781",
@@ -7230,6 +7840,56 @@
   "texte": "Rest for 15 breaths · key pose"
  },
  {
+  "cle": "4c0255d5",
+  "type": "annonce",
+  "texte": "Rest for 150 breaths"
+ },
+ {
+  "cle": "ff4c2902",
+  "type": "annonce",
+  "texte": "Rest for 151 breaths"
+ },
+ {
+  "cle": "62cb8c63",
+  "type": "annonce",
+  "texte": "Rest for 152 breaths"
+ },
+ {
+  "cle": "d77e6cd8",
+  "type": "annonce",
+  "texte": "Rest for 153 breaths"
+ },
+ {
+  "cle": "1be66001",
+  "type": "annonce",
+  "texte": "Rest for 154 breaths"
+ },
+ {
+  "cle": "20a813fe",
+  "type": "annonce",
+  "texte": "Rest for 155 breaths"
+ },
+ {
+  "cle": "a4f9dfbf",
+  "type": "annonce",
+  "texte": "Rest for 156 breaths"
+ },
+ {
+  "cle": "e23c8934",
+  "type": "annonce",
+  "texte": "Rest for 157 breaths"
+ },
+ {
+  "cle": "2a61a7bd",
+  "type": "annonce",
+  "texte": "Rest for 158 breaths"
+ },
+ {
+  "cle": "8a670b4a",
+  "type": "annonce",
+  "texte": "Rest for 159 breaths"
+ },
+ {
   "cle": "ba5390b4",
   "type": "annonce",
   "texte": "Rest for 16 breaths"
@@ -7238,6 +7898,56 @@
   "cle": "931206e3",
   "type": "annonce",
   "texte": "Rest for 16 breaths · key pose"
+ },
+ {
+  "cle": "2ba3d1c6",
+  "type": "annonce",
+  "texte": "Rest for 160 breaths"
+ },
+ {
+  "cle": "5f4173a9",
+  "type": "annonce",
+  "texte": "Rest for 161 breaths"
+ },
+ {
+  "cle": "5958ad1c",
+  "type": "annonce",
+  "texte": "Rest for 162 breaths"
+ },
+ {
+  "cle": "165857a7",
+  "type": "annonce",
+  "texte": "Rest for 163 breaths"
+ },
+ {
+  "cle": "89806baa",
+  "type": "annonce",
+  "texte": "Rest for 164 breaths"
+ },
+ {
+  "cle": "917b9b9d",
+  "type": "annonce",
+  "texte": "Rest for 165 breaths"
+ },
+ {
+  "cle": "7f56fe40",
+  "type": "annonce",
+  "texte": "Rest for 166 breaths"
+ },
+ {
+  "cle": "5921524b",
+  "type": "annonce",
+  "texte": "Rest for 167 breaths"
+ },
+ {
+  "cle": "f36273de",
+  "type": "annonce",
+  "texte": "Rest for 168 breaths"
+ },
+ {
+  "cle": "bfad2ae1",
+  "type": "annonce",
+  "texte": "Rest for 169 breaths"
  },
  {
   "cle": "7d10e73f",
@@ -7250,6 +7960,56 @@
   "texte": "Rest for 17 breaths · key pose"
  },
  {
+  "cle": "1cb77f37",
+  "type": "annonce",
+  "texte": "Rest for 170 breaths"
+ },
+ {
+  "cle": "661fd76c",
+  "type": "annonce",
+  "texte": "Rest for 171 breaths"
+ },
+ {
+  "cle": "bad9c579",
+  "type": "annonce",
+  "texte": "Rest for 172 breaths"
+ },
+ {
+  "cle": "9b610f16",
+  "type": "annonce",
+  "texte": "Rest for 173 breaths"
+ },
+ {
+  "cle": "5242511b",
+  "type": "annonce",
+  "texte": "Rest for 174 breaths"
+ },
+ {
+  "cle": "3c2d2390",
+  "type": "annonce",
+  "texte": "Rest for 175 breaths"
+ },
+ {
+  "cle": "303847ad",
+  "type": "annonce",
+  "texte": "Rest for 176 breaths"
+ },
+ {
+  "cle": "3820f03a",
+  "type": "annonce",
+  "texte": "Rest for 177 breaths"
+ },
+ {
+  "cle": "8ff7a92f",
+  "type": "annonce",
+  "texte": "Rest for 178 breaths"
+ },
+ {
+  "cle": "91d17364",
+  "type": "annonce",
+  "texte": "Rest for 179 breaths"
+ },
+ {
   "cle": "627e12ca",
   "type": "annonce",
   "texte": "Rest for 18 breaths"
@@ -7258,6 +8018,56 @@
   "cle": "a3f30c65",
   "type": "annonce",
   "texte": "Rest for 18 breaths · key pose"
+ },
+ {
+  "cle": "ea1968b8",
+  "type": "annonce",
+  "texte": "Rest for 180 breaths"
+ },
+ {
+  "cle": "603923c3",
+  "type": "annonce",
+  "texte": "Rest for 181 breaths"
+ },
+ {
+  "cle": "4ea61b62",
+  "type": "annonce",
+  "texte": "Rest for 182 breaths"
+ },
+ {
+  "cle": "48f4deb5",
+  "type": "annonce",
+  "texte": "Rest for 183 breaths"
+ },
+ {
+  "cle": "c8f7c414",
+  "type": "annonce",
+  "texte": "Rest for 184 breaths"
+ },
+ {
+  "cle": "0425071f",
+  "type": "annonce",
+  "texte": "Rest for 185 breaths"
+ },
+ {
+  "cle": "d88b785e",
+  "type": "annonce",
+  "texte": "Rest for 186 breaths"
+ },
+ {
+  "cle": "a4d62f61",
+  "type": "annonce",
+  "texte": "Rest for 187 breaths"
+ },
+ {
+  "cle": "648002c0",
+  "type": "annonce",
+  "texte": "Rest for 188 breaths"
+ },
+ {
+  "cle": "3e4a56cb",
+  "type": "annonce",
+  "texte": "Rest for 189 breaths"
  },
  {
   "cle": "0278af3d",
@@ -7270,6 +8080,56 @@
   "texte": "Rest for 19 breaths · key pose"
  },
  {
+  "cle": "3d414d09",
+  "type": "annonce",
+  "texte": "Rest for 190 breaths"
+ },
+ {
+  "cle": "060ff5a6",
+  "type": "annonce",
+  "texte": "Rest for 191 breaths"
+ },
+ {
+  "cle": "f02b1087",
+  "type": "annonce",
+  "texte": "Rest for 192 breaths"
+ },
+ {
+  "cle": "fdc1167c",
+  "type": "annonce",
+  "texte": "Rest for 193 breaths"
+ },
+ {
+  "cle": "71f5ddfd",
+  "type": "annonce",
+  "texte": "Rest for 194 breaths"
+ },
+ {
+  "cle": "b9498a8a",
+  "type": "annonce",
+  "texte": "Rest for 195 breaths"
+ },
+ {
+  "cle": "88ea712b",
+  "type": "annonce",
+  "texte": "Rest for 196 breaths"
+ },
+ {
+  "cle": "c5f3fc20",
+  "type": "annonce",
+  "texte": "Rest for 197 breaths"
+ },
+ {
+  "cle": "4a2f7441",
+  "type": "annonce",
+  "texte": "Rest for 198 breaths"
+ },
+ {
+  "cle": "41d2e43e",
+  "type": "annonce",
+  "texte": "Rest for 199 breaths"
+ },
+ {
   "cle": "a10957b5",
   "type": "annonce",
   "texte": "Rest for 2 breaths"
@@ -7278,6 +8138,11 @@
   "cle": "6a435de4",
   "type": "annonce",
   "texte": "Rest for 2 breaths · key pose"
+ },
+ {
+  "cle": "763923df",
+  "type": "annonce",
+  "texte": "Rest for 2 minutes"
  },
  {
   "cle": "1ed20531",
@@ -7290,6 +8155,56 @@
   "texte": "Rest for 20 breaths · key pose"
  },
  {
+  "cle": "ecccbbc5",
+  "type": "annonce",
+  "texte": "Rest for 200 breaths"
+ },
+ {
+  "cle": "d3391772",
+  "type": "annonce",
+  "texte": "Rest for 201 breaths"
+ },
+ {
+  "cle": "91daba13",
+  "type": "annonce",
+  "texte": "Rest for 202 breaths"
+ },
+ {
+  "cle": "d01f6848",
+  "type": "annonce",
+  "texte": "Rest for 203 breaths"
+ },
+ {
+  "cle": "3db24671",
+  "type": "annonce",
+  "texte": "Rest for 204 breaths"
+ },
+ {
+  "cle": "23ef606e",
+  "type": "annonce",
+  "texte": "Rest for 205 breaths"
+ },
+ {
+  "cle": "5a0094af",
+  "type": "annonce",
+  "texte": "Rest for 206 breaths"
+ },
+ {
+  "cle": "5bda5ee4",
+  "type": "annonce",
+  "texte": "Rest for 207 breaths"
+ },
+ {
+  "cle": "fa41332d",
+  "type": "annonce",
+  "texte": "Rest for 208 breaths"
+ },
+ {
+  "cle": "0229dbba",
+  "type": "annonce",
+  "texte": "Rest for 209 breaths"
+ },
+ {
   "cle": "70482f2e",
   "type": "annonce",
   "texte": "Rest for 21 breaths"
@@ -7298,6 +8213,56 @@
   "cle": "24230431",
   "type": "annonce",
   "texte": "Rest for 21 breaths · key pose"
+ },
+ {
+  "cle": "add7ab14",
+  "type": "annonce",
+  "texte": "Rest for 210 breaths"
+ },
+ {
+  "cle": "e904ee1f",
+  "type": "annonce",
+  "texte": "Rest for 211 breaths"
+ },
+ {
+  "cle": "bd6b5f5e",
+  "type": "annonce",
+  "texte": "Rest for 212 breaths"
+ },
+ {
+  "cle": "89b61661",
+  "type": "annonce",
+  "texte": "Rest for 213 breaths"
+ },
+ {
+  "cle": "cef94fb8",
+  "type": "annonce",
+  "texte": "Rest for 214 breaths"
+ },
+ {
+  "cle": "45190ac3",
+  "type": "annonce",
+  "texte": "Rest for 215 breaths"
+ },
+ {
+  "cle": "33860262",
+  "type": "annonce",
+  "texte": "Rest for 216 breaths"
+ },
+ {
+  "cle": "2dd4c5b5",
+  "type": "annonce",
+  "texte": "Rest for 217 breaths"
+ },
+ {
+  "cle": "2361989c",
+  "type": "annonce",
+  "texte": "Rest for 218 breaths"
+ },
+ {
+  "cle": "e0614327",
+  "type": "annonce",
+  "texte": "Rest for 219 breaths"
  },
  {
   "cle": "80ac196f",
@@ -7310,6 +8275,56 @@
   "texte": "Rest for 22 breaths · key pose"
  },
  {
+  "cle": "a4928c67",
+  "type": "annonce",
+  "texte": "Rest for 220 breaths"
+ },
+ {
+  "cle": "2689badc",
+  "type": "annonce",
+  "texte": "Rest for 221 breaths"
+ },
+ {
+  "cle": "5a445a69",
+  "type": "annonce",
+  "texte": "Rest for 222 breaths"
+ },
+ {
+  "cle": "dd0dc186",
+  "type": "annonce",
+  "texte": "Rest for 223 breaths"
+ },
+ {
+  "cle": "0d05ab0b",
+  "type": "annonce",
+  "texte": "Rest for 224 breaths"
+ },
+ {
+  "cle": "cc44ad00",
+  "type": "annonce",
+  "texte": "Rest for 225 breaths"
+ },
+ {
+  "cle": "75adc95d",
+  "type": "annonce",
+  "texte": "Rest for 226 breaths"
+ },
+ {
+  "cle": "5abeaa6a",
+  "type": "annonce",
+  "texte": "Rest for 227 breaths"
+ },
+ {
+  "cle": "6dc91c5f",
+  "type": "annonce",
+  "texte": "Rest for 228 breaths"
+ },
+ {
+  "cle": "e14da254",
+  "type": "annonce",
+  "texte": "Rest for 229 breaths"
+ },
+ {
   "cle": "800d0da4",
   "type": "annonce",
   "texte": "Rest for 23 breaths"
@@ -7318,6 +8333,56 @@
   "cle": "97c6a3b3",
   "type": "annonce",
   "texte": "Rest for 23 breaths · key pose"
+ },
+ {
+  "cle": "b9e055f6",
+  "type": "annonce",
+  "texte": "Rest for 230 breaths"
+ },
+ {
+  "cle": "de93b959",
+  "type": "annonce",
+  "texte": "Rest for 231 breaths"
+ },
+ {
+  "cle": "7df601cc",
+  "type": "annonce",
+  "texte": "Rest for 232 breaths"
+ },
+ {
+  "cle": "3709a597",
+  "type": "annonce",
+  "texte": "Rest for 233 breaths"
+ },
+ {
+  "cle": "c8a5291a",
+  "type": "annonce",
+  "texte": "Rest for 234 breaths"
+ },
+ {
+  "cle": "6472210d",
+  "type": "annonce",
+  "texte": "Rest for 235 breaths"
+ },
+ {
+  "cle": "ac7742f0",
+  "type": "annonce",
+  "texte": "Rest for 236 breaths"
+ },
+ {
+  "cle": "1b649cfb",
+  "type": "annonce",
+  "texte": "Rest for 237 breaths"
+ },
+ {
+  "cle": "3ecfdece",
+  "type": "annonce",
+  "texte": "Rest for 238 breaths"
+ },
+ {
+  "cle": "3caa2451",
+  "type": "annonce",
+  "texte": "Rest for 239 breaths"
  },
  {
   "cle": "1cc1db85",
@@ -7330,6 +8395,56 @@
   "texte": "Rest for 24 breaths · key pose"
  },
  {
+  "cle": "00c64701",
+  "type": "annonce",
+  "texte": "Rest for 240 breaths"
+ },
+ {
+  "cle": "0587fafe",
+  "type": "annonce",
+  "texte": "Rest for 241 breaths"
+ },
+ {
+  "cle": "89d9c6bf",
+  "type": "annonce",
+  "texte": "Rest for 242 breaths"
+ },
+ {
+  "cle": "c71c7034",
+  "type": "annonce",
+  "texte": "Rest for 243 breaths"
+ },
+ {
+  "cle": "30e23cd5",
+  "type": "annonce",
+  "texte": "Rest for 244 breaths"
+ },
+ {
+  "cle": "e42c1002",
+  "type": "annonce",
+  "texte": "Rest for 245 breaths"
+ },
+ {
+  "cle": "47ab7363",
+  "type": "annonce",
+  "texte": "Rest for 246 breaths"
+ },
+ {
+  "cle": "bc5e53d8",
+  "type": "annonce",
+  "texte": "Rest for 247 breaths"
+ },
+ {
+  "cle": "49351ac9",
+  "type": "annonce",
+  "texte": "Rest for 248 breaths"
+ },
+ {
+  "cle": "60dab766",
+  "type": "annonce",
+  "texte": "Rest for 249 breaths"
+ },
+ {
   "cle": "da11e032",
   "type": "annonce",
   "texte": "Rest for 25 breaths"
@@ -7338,6 +8453,11 @@
   "cle": "b5420d2d",
   "type": "annonce",
   "texte": "Rest for 25 breaths · key pose"
+ },
+ {
+  "cle": "095fc450",
+  "type": "annonce",
+  "texte": "Rest for 250 breaths"
  },
  {
   "cle": "494323d3",
@@ -7390,6 +8510,11 @@
   "texte": "Rest for 3 breaths · key pose"
  },
  {
+  "cle": "1727ae00",
+  "type": "annonce",
+  "texte": "Rest for 3 minutes"
+ },
+ {
   "cle": "bf7bcd80",
   "type": "annonce",
   "texte": "Rest for 30 breaths"
@@ -7405,6 +8530,51 @@
   "texte": "Rest for 30 seconds"
  },
  {
+  "cle": "003ccb8b",
+  "type": "annonce",
+  "texte": "Rest for 31 breaths"
+ },
+ {
+  "cle": "4df5caea",
+  "type": "annonce",
+  "texte": "Rest for 32 breaths"
+ },
+ {
+  "cle": "68e4e9dd",
+  "type": "annonce",
+  "texte": "Rest for 33 breaths"
+ },
+ {
+  "cle": "19c0db5c",
+  "type": "annonce",
+  "texte": "Rest for 34 breaths"
+ },
+ {
+  "cle": "97c9ace7",
+  "type": "annonce",
+  "texte": "Rest for 35 breaths"
+ },
+ {
+  "cle": "d044e206",
+  "type": "annonce",
+  "texte": "Rest for 36 breaths"
+ },
+ {
+  "cle": "4d7b7ae9",
+  "type": "annonce",
+  "texte": "Rest for 37 breaths"
+ },
+ {
+  "cle": "81257978",
+  "type": "annonce",
+  "texte": "Rest for 38 breaths"
+ },
+ {
+  "cle": "1fb2c283",
+  "type": "annonce",
+  "texte": "Rest for 39 breaths"
+ },
+ {
   "cle": "5c39801f",
   "type": "annonce",
   "texte": "Rest for 4 breaths"
@@ -7413,6 +8583,61 @@
   "cle": "239bd692",
   "type": "annonce",
   "texte": "Rest for 4 breaths · key pose"
+ },
+ {
+  "cle": "31556f75",
+  "type": "annonce",
+  "texte": "Rest for 4 minutes"
+ },
+ {
+  "cle": "2a40c617",
+  "type": "annonce",
+  "texte": "Rest for 40 breaths"
+ },
+ {
+  "cle": "712d224c",
+  "type": "annonce",
+  "texte": "Rest for 41 breaths"
+ },
+ {
+  "cle": "d1cad9d9",
+  "type": "annonce",
+  "texte": "Rest for 42 breaths"
+ },
+ {
+  "cle": "ad177676",
+  "type": "annonce",
+  "texte": "Rest for 43 breaths"
+ },
+ {
+  "cle": "0e9bbd7b",
+  "type": "annonce",
+  "texte": "Rest for 44 breaths"
+ },
+ {
+  "cle": "9fae6370",
+  "type": "annonce",
+  "texte": "Rest for 45 breaths"
+ },
+ {
+  "cle": "57a9418d",
+  "type": "annonce",
+  "texte": "Rest for 46 breaths"
+ },
+ {
+  "cle": "bbdc499a",
+  "type": "annonce",
+  "texte": "Rest for 47 breaths"
+ },
+ {
+  "cle": "fcdf238f",
+  "type": "annonce",
+  "texte": "Rest for 48 breaths"
+ },
+ {
+  "cle": "fc4017c4",
+  "type": "annonce",
+  "texte": "Rest for 49 breaths"
  },
  {
   "cle": "210c3d14",
@@ -7430,6 +8655,56 @@
   "texte": "Rest for 5 minutes"
  },
  {
+  "cle": "de26fd26",
+  "type": "annonce",
+  "texte": "Rest for 50 breaths"
+ },
+ {
+  "cle": "15585489",
+  "type": "annonce",
+  "texte": "Rest for 51 breaths"
+ },
+ {
+  "cle": "d5d81dfc",
+  "type": "annonce",
+  "texte": "Rest for 52 breaths"
+ },
+ {
+  "cle": "c8421807",
+  "type": "annonce",
+  "texte": "Rest for 53 breaths"
+ },
+ {
+  "cle": "9160920a",
+  "type": "annonce",
+  "texte": "Rest for 54 breaths"
+ },
+ {
+  "cle": "4a0ce57d",
+  "type": "annonce",
+  "texte": "Rest for 55 breaths"
+ },
+ {
+  "cle": "9e0b03a0",
+  "type": "annonce",
+  "texte": "Rest for 56 breaths"
+ },
+ {
+  "cle": "610178ab",
+  "type": "annonce",
+  "texte": "Rest for 57 breaths"
+ },
+ {
+  "cle": "19e9ebbe",
+  "type": "annonce",
+  "texte": "Rest for 58 breaths"
+ },
+ {
+  "cle": "22467bc1",
+  "type": "annonce",
+  "texte": "Rest for 59 breaths"
+ },
+ {
   "cle": "fceaa861",
   "type": "annonce",
   "texte": "Rest for 6 breaths"
@@ -7445,6 +8720,56 @@
   "texte": "Rest for 6 minutes"
  },
  {
+  "cle": "210be635",
+  "type": "annonce",
+  "texte": "Rest for 60 breaths"
+ },
+ {
+  "cle": "26bd22e2",
+  "type": "annonce",
+  "texte": "Rest for 61 breaths"
+ },
+ {
+  "cle": "38502b43",
+  "type": "annonce",
+  "texte": "Rest for 62 breaths"
+ },
+ {
+  "cle": "c2307038",
+  "type": "annonce",
+  "texte": "Rest for 63 breaths"
+ },
+ {
+  "cle": "7ced36e1",
+  "type": "annonce",
+  "texte": "Rest for 64 breaths"
+ },
+ {
+  "cle": "b0a27fde",
+  "type": "annonce",
+  "texte": "Rest for 65 breaths"
+ },
+ {
+  "cle": "dc3c0e9f",
+  "type": "annonce",
+  "texte": "Rest for 66 breaths"
+ },
+ {
+  "cle": "a10ecb94",
+  "type": "annonce",
+  "texte": "Rest for 67 breaths"
+ },
+ {
+  "cle": "4ebba79d",
+  "type": "annonce",
+  "texte": "Rest for 68 breaths"
+ },
+ {
+  "cle": "46c077aa",
+  "type": "annonce",
+  "texte": "Rest for 69 breaths"
+ },
+ {
   "cle": "309ff15e",
   "type": "annonce",
   "texte": "Rest for 7 breaths"
@@ -7453,6 +8778,61 @@
   "cle": "0f552981",
   "type": "annonce",
   "texte": "Rest for 7 breaths · key pose"
+ },
+ {
+  "cle": "0fa0f104",
+  "type": "annonce",
+  "texte": "Rest for 7 minutes"
+ },
+ {
+  "cle": "66c9db84",
+  "type": "annonce",
+  "texte": "Rest for 70 breaths"
+ },
+ {
+  "cle": "ba4b794f",
+  "type": "annonce",
+  "texte": "Rest for 71 breaths"
+ },
+ {
+  "cle": "5669ff0e",
+  "type": "annonce",
+  "texte": "Rest for 72 breaths"
+ },
+ {
+  "cle": "c388f291",
+  "type": "annonce",
+  "texte": "Rest for 73 breaths"
+ },
+ {
+  "cle": "8516ebe8",
+  "type": "annonce",
+  "texte": "Rest for 74 breaths"
+ },
+ {
+  "cle": "2ffff1b3",
+  "type": "annonce",
+  "texte": "Rest for 75 breaths"
+ },
+ {
+  "cle": "d7810a92",
+  "type": "annonce",
+  "texte": "Rest for 76 breaths"
+ },
+ {
+  "cle": "ab8755e5",
+  "type": "annonce",
+  "texte": "Rest for 77 breaths"
+ },
+ {
+  "cle": "eee35d0c",
+  "type": "annonce",
+  "texte": "Rest for 78 breaths"
+ },
+ {
+  "cle": "ea25f1d7",
+  "type": "annonce",
+  "texte": "Rest for 79 breaths"
  },
  {
   "cle": "965ecfcb",
@@ -7465,6 +8845,61 @@
   "texte": "Rest for 8 breaths · key pose"
  },
  {
+  "cle": "2aa2e1c9",
+  "type": "annonce",
+  "texte": "Rest for 8 minutes"
+ },
+ {
+  "cle": "8645516b",
+  "type": "annonce",
+  "texte": "Rest for 80 breaths"
+ },
+ {
+  "cle": "1bbfab60",
+  "type": "annonce",
+  "texte": "Rest for 81 breaths"
+ },
+ {
+  "cle": "c7c3203d",
+  "type": "annonce",
+  "texte": "Rest for 82 breaths"
+ },
+ {
+  "cle": "27c883ca",
+  "type": "annonce",
+  "texte": "Rest for 83 breaths"
+ },
+ {
+  "cle": "723763c7",
+  "type": "annonce",
+  "texte": "Rest for 84 breaths"
+ },
+ {
+  "cle": "f7c0b4bc",
+  "type": "annonce",
+  "texte": "Rest for 85 breaths"
+ },
+ {
+  "cle": "01b6ac49",
+  "type": "annonce",
+  "texte": "Rest for 86 breaths"
+ },
+ {
+  "cle": "195c48e6",
+  "type": "annonce",
+  "texte": "Rest for 87 breaths"
+ },
+ {
+  "cle": "002d04e3",
+  "type": "annonce",
+  "texte": "Rest for 88 breaths"
+ },
+ {
+  "cle": "74dfe558",
+  "type": "annonce",
+  "texte": "Rest for 89 breaths"
+ },
+ {
   "cle": "bc947bc0",
   "type": "annonce",
   "texte": "Rest for 9 breaths"
@@ -7473,6 +8908,61 @@
   "cle": "f6706c27",
   "type": "annonce",
   "texte": "Rest for 9 breaths · key pose"
+ },
+ {
+  "cle": "0ef5c71a",
+  "type": "annonce",
+  "texte": "Rest for 9 minutes"
+ },
+ {
+  "cle": "eba6fb7a",
+  "type": "annonce",
+  "texte": "Rest for 90 breaths"
+ },
+ {
+  "cle": "382383ed",
+  "type": "annonce",
+  "texte": "Rest for 91 breaths"
+ },
+ {
+  "cle": "c1e155d0",
+  "type": "annonce",
+  "texte": "Rest for 92 breaths"
+ },
+ {
+  "cle": "3e64dc5b",
+  "type": "annonce",
+  "texte": "Rest for 93 breaths"
+ },
+ {
+  "cle": "b0a18456",
+  "type": "annonce",
+  "texte": "Rest for 94 breaths"
+ },
+ {
+  "cle": "0193f8b9",
+  "type": "annonce",
+  "texte": "Rest for 95 breaths"
+ },
+ {
+  "cle": "aa5fa1ac",
+  "type": "annonce",
+  "texte": "Rest for 96 breaths"
+ },
+ {
+  "cle": "24062a77",
+  "type": "annonce",
+  "texte": "Rest for 97 breaths"
+ },
+ {
+  "cle": "9f5c5132",
+  "type": "annonce",
+  "texte": "Rest for 98 breaths"
+ },
+ {
+  "cle": "e20c4c85",
+  "type": "annonce",
+  "texte": "Rest for 99 breaths"
  },
  {
   "cle": "a0ed7e55",

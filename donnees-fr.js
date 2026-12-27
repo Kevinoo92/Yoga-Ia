@@ -2324,7 +2324,7 @@ const TEXTES_DONNEES_FR = {
     "Hip Opening Flow": "Flow d'ouverture des hanches",
     "A gentle sequence to release the hips.": "Un enchaînement doux pour libérer les hanches.",
     "Morning Wake-Up": "Réveil du matin",
-    "Ten gentle minutes to wake up the whole body: warm-ups, two easy salutations and standing poses.": "Dix minutes douces pour réveiller tout le corps : échauffements, deux salutations faciles et postures debout.",
+    "Fifteen gentle minutes to wake up the whole body: warm-ups, three easy salutations and standing poses.": "Quinze minutes douces pour réveiller tout le corps : échauffements, trois salutations faciles et postures debout.",
     "Evening Unwind": "Détente du soir",
     "A slow floor sequence to let the day go: long, soft stretches and a long rest.": "Un enchaînement lent au sol pour laisser partir la journée : longs étirements doux et un long repos.",
     "Gentle Back Care": "Soin doux du dos",
@@ -2546,8 +2546,8 @@ const TEXTES_DONNEES_FR = {
     "Deep hips": "Des hanches en profondeur",
     "Notice what changed": "Remarque ce qui a changé",
     "Short Yin Reset": "Petite pause Yin",
-    "Twenty quiet minutes on the floor: a few long, passive holds to release the hips and back. Use cushions as you like.":
-        "Vingt minutes calmes au sol : quelques longues tenues passives pour relâcher les hanches et le dos. Prends des coussins si tu veux.",
+    "Twenty-five quiet minutes on the floor: a few long, passive holds to release the hips and back. Use cushions as you like.":
+        "Vingt-cinq minutes calmes au sol : quelques longues tenues passives pour relâcher les hanches et le dos. Prends des coussins si tu veux.",
     "Yin for the Spine": "Yin pour le dos",
     "Long, soft holds that bend, fold and twist the spine in every direction, then legs up the wall and a long rest.":
         "De longues tenues douces qui étirent, enroulent et tournent le dos dans toutes les directions, puis les jambes contre le mur et un long repos.",

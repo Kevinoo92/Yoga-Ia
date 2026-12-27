@@ -147,8 +147,24 @@ function etapeDecrite(flow, etape, posture = trouverPosture(etape.posture)) {
         // Côté gauche, tour suivant : les consignes aussi, si la tenue est assez longue (8 respirations).
         ((coteEtape(etape) !== "L" && !(etape.tour > 1)) || (etape.respirations || 1) >= RESPIRATIONS_DECRITES_REDITES) &&
         !(flow && flow.rythmeConseille && flow.style !== "yin") &&
+        // 27 décembre 2026 (« fais preuve de logique », Kevin) : une posture déjà décrite plus tôt
+        // dans la séance (le chien tête en bas de chaque salutation…) n'est redécrite que si la
+        // tenue est longue (8 respirations).
+        (!dejaDecriteAvant(flow, etape) || (etape.respirations || 1) >= RESPIRATIONS_DECRITES_REDITES) &&
         // Une courte pause de repos (le « rebound » du Yin, moins de 10 respirations) : juste le nom.
         !(POSTURES_DE_REPOS.includes(posture.id) && (etape.respirations || 1) < 10);
+}
+
+// Vrai si la même posture apparaît plus tôt dans le flow, tenue assez pour avoir été décrite.
+function dejaDecriteAvant(flow, etape) {
+    if (!flow || !Array.isArray(flow.etapes)) return false;
+    const index = flow.etapes.indexOf(etape);
+    if (index <= 0) return false;
+    for (let i = 0; i < index; i++) {
+        const avant = flow.etapes[i];
+        if (avant.posture === etape.posture && (avant.respirations || 1) >= RESPIRATIONS_DECRITES) return true;
+    }
+    return false;
 }
 
 // Le temps qu'il faut pour dire un texte (environ 2,3 mots par seconde, voix lente).
@@ -482,10 +498,31 @@ function blocsDeSeanceComposee(id) {
     return blocs.length > 0 && blocs.every(Boolean) ? blocs : null;
 }
 
+// 27 décembre 2026 (Kevin : « arrondis les séances vers le haut, sans rien retirer ») :
+// une séance composée (plusieurs flows, ou un flow en plusieurs tours) finit par un Savasana
+// un peu plus long, pour durer un nombre rond de minutes (multiple de 5), au rythme « Auto ».
+function arrondirAvecSavasana(flow) {
+    const derniere = flow && flow.etapes[flow.etapes.length - 1];
+    if (!derniere || derniere.posture !== "savasana") return flow;
+    const total = flow.etapes.reduce((t, etape) => t + dureeEtapeFlow(flow, etape, RYTHME_AUTO), 0);
+    const ecart = Math.ceil(total / 300 - 0.0001) * 300 - total;
+    if (ecart < 15) return flow; // déjà rond (à 15 s près)
+    const parRespiration = dureeEtapeFlow(flow, { ...derniere, respirations: derniere.respirations + 1 }, RYTHME_AUTO) -
+        dureeEtapeFlow(flow, derniere, RYTHME_AUTO);
+    if (!(parRespiration > 0)) return flow;
+    const etapes = flow.etapes.slice(0, -1);
+    etapes.push({ ...derniere, respirations: derniere.respirations + Math.ceil(ecart / parRespiration) });
+    return { ...flow, etapes };
+}
+
 function combinerFlows(blocs) {
     const valides = blocs.filter((bloc) => bloc && bloc.flow && Array.isArray(bloc.flow.etapes));
     if (valides.length === 0) return null;
-    if (valides.length === 1) return repeterFlow(valides[0].flow, valides[0].tours || 1);
+    if (valides.length === 1) {
+        const tours = valides[0].tours || 1;
+        const repete = repeterFlow(valides[0].flow, tours);
+        return tours > 1 ? arrondirAvecSavasana(repete) : repete;
+    }
     const etapes = [];
     valides.forEach((bloc, numero) => {
         let liste = repeterFlow(bloc.flow, bloc.tours || 1).etapes.map((etape) => ({ ...etape, tour: undefined }));
@@ -497,7 +534,7 @@ function combinerFlows(blocs) {
     });
     // Le style : celui du bloc le plus long.
     const plusLong = valides.reduce((a, b) => (respirationsFlow(b.flow) * (b.tours || 1) > respirationsFlow(a.flow) * (a.tours || 1) ? b : a));
-    return {
+    return arrondirAvecSavasana({
         id: idSeanceComposee(valides),
         titre: valides.map((bloc) => bloc.flow.titre + ((bloc.tours || 1) > 1 ? " × " + bloc.tours : "")).join(" + "),
         description: "A longer session made of " + valides.length + " flows in a row.",
@@ -505,7 +542,7 @@ function combinerFlows(blocs) {
         complete: true,
         etapes,
         blocs: valides.map((bloc) => ({ flow: bloc.flow.id, tours: bloc.tours || 1 })),
-    };
+    });
 }
 
 // Combien de secondes reste-t-il, de l'étape « index » (déjà entamée) jusqu'à la fin ?

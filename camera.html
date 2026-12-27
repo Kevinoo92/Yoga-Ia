@@ -28,7 +28,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 
-<body>
+<body class="page-alignement">
 
     <main class="page">
         <!-- L'en-tête de la page : un cadre avec le titre et une petite phrase -->
@@ -51,12 +51,6 @@
                 </div>
             </div>
 
-            <!-- Version 35 : plusieurs postures à la suite (circuit.html) -->
-            <a class="carte-circuit" href="circuit.html">
-                <strong>🔁 Alignment Check-up</strong>
-                <span>3 or 4 poses chosen for your level, 30 seconds each, then a recap with an AI summary.</span>
-            </a>
-
             <!-- Version 33 : la correction personnalisée (historique-alignement.js) -->
             <p id="point-habituel" class="note-point-habituel" hidden></p>
 
@@ -70,23 +64,30 @@
                 <canvas id="calque"></canvas>
             </div>
 
-            <!-- Les conseils, mis à jour en direct -->
-            <ul id="conseils" class="conseils"></ul>
-
-            <!-- Le bilan par IA (ia-alignement.js) : seulement des angles, jamais l'image -->
-            <section id="bilan-ia" class="zone-bilan-ia" aria-label="AI feedback"></section>
-
+            <!-- Audit du 27 décembre 2026 : le bouton juste sous la vidéo, en haut de la page -->
             <div class="commandes commandes-camera">
                 <!-- Version 23 (revue mobile) : ce que coûte la caméra, avant le clic (credits.js) -->
+                <button id="bouton-camera" class="bouton-principal">Turn on camera</button>
                 <p class="note-cout-camera" hidden></p>
                 <a class="lien-guide" href="help.html#camera">📱 How to place your phone</a>
-                <button id="bouton-camera" class="bouton-principal">Turn on camera</button>
                 <!-- Les options, dans un plateau comme dans Practice -->
                 <div class="plateau-options" role="group" aria-label="Coach options">
                     <button id="bouton-voix" class="option-seance" type="button" aria-pressed="true">🔊 Voice on</button>
                     <button id="bouton-coaching" class="option-seance" type="button" aria-pressed="true">🎯 Live coaching on</button>
                 </div>
             </div>
+
+            <!-- Les conseils, mis à jour en direct -->
+            <ul id="conseils" class="conseils"></ul>
+
+            <!-- Le bilan par IA (ia-alignement.js) : seulement des angles, jamais l'image -->
+            <section id="bilan-ia" class="zone-bilan-ia" aria-label="AI feedback"></section>
+
+            <!-- Version 35 : plusieurs postures à la suite (circuit.html) -->
+            <a class="carte-circuit" href="circuit.html">
+                <strong>🔁 Alignment Check-up</strong>
+                <span>3 or 4 poses chosen for your level, 30 seconds each, then a recap with an AI summary.</span>
+            </a>
         </section>
     </main>
 

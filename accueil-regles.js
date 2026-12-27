@@ -161,9 +161,24 @@ function nombreDuTexte(texte) {
 
 // Les minutes d'un flow au rythme « Auto » : son rythme conseillé, sinon celui de son
 // style (version 21 : Vinyasa 2,5 s, Hatha 4 s ; voir rythmeDuFlow dans flows.js).
+// 27 décembre 2026 : la vraie durée, celle des cartes et de Practice (temps pour se placer
+// compris), au rythme « Auto ». Avant, seulement les respirations : la séance conseillée
+// pour « 15 minutes » durait 18 minutes une fois jouée.
 function minutesDeBase(flow) {
-    return respirationsFlow(flow) * rythmeDuFlow(flow, RYTHME_AUTO) / 60;
+    return flow.etapes.reduce((total, etape) => total + dureeEtapeFlow(flow, etape, RYTHME_AUTO), 0) / 60;
 }
+
+// Une séance conseillée ne dépasse pas le temps choisi de plus de 18 %, ou de 5 min et demie
+// pour un temps court (27 décembre 2026 : les séances de YogaVela durent des minutes rondes,
+// arrondies vers le haut, demande de Kevin) : 20 min pour 15 min, 35 min pour 30 min, 70 pour 60.
+const DEPASSEMENT_TEMPS_MAX = 1.18;
+const DEPASSEMENT_MINUTES_MIN = 5.5;
+
+function tempsMaxSeance(temps) {
+    return Math.max(temps * DEPASSEMENT_TEMPS_MAX, temps + DEPASSEMENT_MINUTES_MIN);
+}
+// En dessous, un flow est court (une salutation…) : il est proposé en plusieurs tours.
+const MINUTES_FLOW_COURT = 8;
 
 // Le niveau d'un flow : celui de sa posture la plus difficile (0, 1 ou 2).
 function niveauDuFlow(flow) {
@@ -178,7 +193,7 @@ function niveauDuFlow(flow) {
 // Renvoie { score, tours }. Un flow court est proposé en plusieurs tours (5 au plus).
 function noterFlowPourProfil(flow, choix, moment) {
     const minutes = minutesDeBase(flow);
-    const tours = minutes < 5 ? Math.min(5, Math.max(1, Math.round(choix.temps / minutes))) : 1;
+    const tours = minutes < MINUTES_FLOW_COURT && !flow.savasanaGuidee ? Math.min(5, Math.max(1, Math.floor(tempsMaxSeance(choix.temps) / minutes))) : 1;
     let score = 0;
     if (choix.buts.some((but) => (flow.buts || []).includes(but))) score += 4;
     if (flow.moment && flow.moment === moment) score += 2;
@@ -210,6 +225,7 @@ function composerSeance(principal, toursPrincipal, candidats, choix, moment) {
             if (styleFlow(flow) !== styleFlow(principal)) continue;
             const minutes = minutesDeBase(flow);
             if (minutes < 5) continue;
+            if (total + minutes > tempsMaxSeance(choix.temps)) continue; // ferait trop long
             // Le score avec le temps qui reste à remplir.
             const note = noterFlowPourProfil(flow, { ...choix, temps: choix.temps - total }, moment);
             if (!meilleur || note.score > meilleur.score) meilleur = { flow, minutes, score: note.score };
@@ -268,7 +284,15 @@ function seanceConseillee(flows, reponses, maintenant, seances = []) {
     const jour = jourLocal(maintenant);
 
     let meilleur = null;
-    for (const flow of flowsPourProfil(flows, choix)) {
+    const possibles = flowsPourProfil(flows, choix);
+    // D'abord les flows qui tiennent dans le temps choisi (s'il y en a).
+    // (la relaxation guidée de 5 min n'est pas une séance du jour à elle seule)
+    const tiennent = possibles.filter((flow) => {
+        if (flow.savasanaGuidee) return false;
+        const { tours } = noterFlowPourProfil(flow, choix, moment);
+        return minutesDeBase(flow) * tours <= tempsMaxSeance(choix.temps);
+    });
+    for (const flow of (tiennent.length ? tiennent : possibles)) {
         const note = noterFlowPourProfil(flow, choix, moment);
         // Un tout petit bonus qui change chaque jour, pour varier les propositions.
         const score = note.score + (nombreDuTexte(jour + flow.id) % 100) / 100 - 3 * foisRecentes(flow.id, seances, maintenant);

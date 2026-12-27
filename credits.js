@@ -87,7 +87,35 @@ function texteCredits(etat, maintenant = new Date()) {
 // Version 23 (revue mobile) : ce que coûte la caméra, dit AVANT d'appuyer sur le bouton.
 // connecte : la personne a un compte ; etat : ses crédits (ou null si on ne les connaît pas encore).
 // action : "camera" ou "circuit".
-function noteCoutCamera(connecte, etat, maintenant = new Date(), action = "camera") {
+// Audit du 27 décembre 2026 : un invité peut essayer le coach caméra une fois par appareil,
+// 60 secondes, sans compte (Align et Practice ; pas le Check-up ni l'IA, qui restent avec un compte).
+const SECONDES_ESSAI_CAMERA_INVITE = 60;
+const CLE_ESSAI_CAMERA_INVITE = "iaYoga.essaiCameraInvite";
+const MESSAGE_FIN_ESSAI_CAMERA = "That was your free camera try. Create a free account to keep going: " + JOURS_ESSAI + " days of Premium on us.";
+
+// valeur = ce qui est gardé sous CLE_ESSAI_CAMERA_INVITE (null : jamais essayé)
+function essaiCameraInviteDisponible(valeur, action = "camera") {
+    return action === "camera" && !valeur;
+}
+
+function lireEssaiCameraInvite() {
+    try {
+        return localStorage.getItem(CLE_ESSAI_CAMERA_INVITE);
+    } catch {
+        return "inconnu"; // sans stockage, pas d'essai (on ne pourrait pas s'en souvenir)
+    }
+}
+
+function noterEssaiCameraInvite(maintenant = new Date()) {
+    try {
+        localStorage.setItem(CLE_ESSAI_CAMERA_INVITE, maintenant.toISOString().slice(0, 10));
+    } catch {
+        // rien : l'essai s'arrête quand même au bout de 60 s
+    }
+}
+
+function noteCoutCamera(connecte, etat, maintenant = new Date(), action = "camera", essaiInvite = false) {
+    if (!connecte && essaiInvite) return "📷 Try the camera coach free for " + SECONDES_ESSAI_CAMERA_INVITE + " seconds, no account needed.";
     if (!connecte) return "📷 The camera coach needs a free account: " + JOURS_ESSAI + " days of Premium on us.";
     if (estEssai(etat, maintenant)) return "📷 Camera coach included in your free trial (" + texteJoursEssai(joursEssaiRestants(etat, maintenant)) + ").";
     if (estPremium(etat, maintenant)) return "📷 Camera coach included in Premium.";
@@ -521,7 +549,9 @@ function afficherNoteCamera() {
     const notes = document.querySelectorAll(".note-cout-camera");
     if (!notes.length) return;
     notes.forEach((note) => {
-        note.textContent = noteCoutCamera(Boolean(profilActuel()), etatCredits, new Date(), note.dataset.action || "camera");
+        const action = note.dataset.action || "camera";
+        note.textContent = noteCoutCamera(Boolean(profilActuel()), etatCredits, new Date(), action,
+            essaiCameraInviteDisponible(lireEssaiCameraInvite(), action));
         note.hidden = false;
     });
 }
