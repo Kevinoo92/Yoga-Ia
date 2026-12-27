@@ -2933,6 +2933,10 @@ verifier("In the app, the store's subscriptions page opens when RevenueCat gives
         traduireFr("Inhale, right leg forward") === "Inspire, jambe droite devant" &&
         traduireFr("Hold for 5 breaths, A: hold the big toes") === "Tiens 5 respirations, A : tiens les gros orteils" &&
         traduireFr("Hold for 5 breaths, Something new") === "Hold for 5 breaths, Something new");
+    verifier("French typography: a no-break space before : ; ? ! » and after «, so punctuation never starts a line",
+        typographieFr("Plus facile : pose les genoux.") === "Plus facile\u00A0: pose les genoux." &&
+        typographieFr("Prêt ? « Respire »") === "Prêt\u202F? «\u00A0Respire\u00A0»" &&
+        typographieFr("Sans ponctuation") === "Sans ponctuation" && !/[\u00A0\u202F]/.test(traduireFr("Hold for 5 breaths, A: hold the big toes")));
     verifier("French voice: said in French only if every sentence is translated (Sanskrit names stay as they are)",
         texteVoixFr("Utkatasana. Hold for 5 breaths.", new Set(["Utkatasana"])) === "Utkatasana. Tiens 5 respirations." &&
         texteVoixFr("Well done. Your practice is complete.") === "Bravo. Ta pratique est terminée." &&

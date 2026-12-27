@@ -82,7 +82,7 @@
                     "Place your phone, step back: the frame turns green, then live tips guide you.", cameraDessinee),
             },
             "post-practice": { l: 1080, h: 1350, faire: (t) => post(t, "Guided flows, one breath at a time", "A calm voice, a breathing circle and the next pose ahead.", "practice") },
-            "post-poses": { l: 1080, h: 1350, faire: (t) => post(t, "247 poses, explained simply", "Tips, benefits and easier or harder variations for each one.", "fiche") },
+            "post-poses": { l: 1080, h: 1350, faire: (t) => post(t, "254 poses, explained simply", "Tips, benefits and easier or harder variations for each one.", "fiche") },
             "post-today": { l: 1080, h: 1350, faire: (t) => post(t, "A session that fits your day", "Answer 8 quick questions. YogaVela suggests what to practise today.", "today") },
             "post-savasana": { l: 1080, h: 1350, faire: (t) => post(t, "And then, rest", "Soft music and a calm screen for the final relaxation.", "savasana") },
             "story": { l: 1080, h: 1920, faire: story },
@@ -93,16 +93,18 @@
         const ECRANS_MAGASIN = [
             ["practice", "Guided yoga, one breath at a time", "A calm voice, a breathing circle and the next pose ahead."],
             ["align", "A coach that checks your alignment", "Live tips from your camera. Your video never leaves your phone."],
-            ["fiche", "247 poses, explained simply", "Tips, benefits, and easier or harder variations."],
+            ["fiche", "254 poses, explained simply", "Tips, benefits, and easier or harder variations."],
             ["today", "A session that fits your day", "8 quick questions, then YogaVela suggests what to practise."],
             ["progress", "Watch your practice grow", "Streaks, a practice calendar and badges."],
             ["creation", "Build your own flows", "Pick poses, or ask the AI. Both sides added for you."],
             ["savasana", "And then, rest", "Soft music and a calm screen for the final relaxation."],
             ["surprise", "A new session in one tap", "Pick the time, the focus and the style. Surprise me does the rest."],
+            // 27 décembre 2026 : le Yin. App Store seulement (10 captures au plus) ; Google Play en garde 8.
+            ["yin", "Slow down with Yin", "Long, quiet holds on the floor, from 20 to 40 minutes."],
         ];
         ECRANS_MAGASIN.forEach(([capture, titre, sous], i) => {
             MODELES["ios-" + (i + 1)] = { l: 1320, h: 2868, faire: (t) => magasin(t, titre, sous, capture) };
-            MODELES["android-" + (i + 1)] = { l: 1080, h: 1920, faire: (t) => magasin(t, titre, sous, capture) };
+            if (i < 8) MODELES["android-" + (i + 1)] = { l: 1080, h: 1920, faire: (t) => magasin(t, titre, sous, capture) };
         });
 
         function element(balise, classe, texte) {
@@ -166,7 +168,7 @@
             const titre = element("h1", "", "Yoga that sees your alignment");
             titre.style.fontSize = (echelle === 1 ? 96 : 80 * echelle) + "px";
             titre.style.marginTop = 26 * echelle + "px";
-            const sous = element("p", "sous-titre", "Guided flows · 247 poses · a camera coach");
+            const sous = element("p", "sous-titre", "Guided flows · 254 poses · a camera coach");
             sous.style.fontSize = 44 * echelle + "px";
             sous.style.marginTop = 18 * echelle + "px";
             c.append(marque(110 * echelle), titre, sous);

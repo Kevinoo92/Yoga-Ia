@@ -26,20 +26,20 @@ la page à la taille du tableau. Je peux le refaire en une minute.
 
 **TikTok** (80 caractères au plus) :
 
-> Yoga that sees your alignment 🪷 Guided flows · 247 poses · camera coach
+> Yoga that sees your alignment 🪷 Guided flows · 254 poses · camera coach
 
 **Instagram** (150 caractères au plus) :
 
 > Yoga at home, with a coach that sees your pose 🪷
-> Guided flows · 247 poses · live alignment tips
+> Guided flows · 254 poses · live alignment tips
 > Your video never leaves your phone ↓
 
 **En français**, si tu vises d'abord la France :
 
-> Le yoga qui voit ta posture 🪷 Flows guidés · 247 postures · coach caméra
+> Le yoga qui voit ta posture 🪷 Flows guidés · 254 postures · coach caméra
 
 > Ton yoga à la maison, avec un coach qui voit ta posture 🪷
-> Flows guidés · 247 postures · conseils d'alignement en direct
+> Flows guidés · 254 postures · conseils d'alignement en direct
 > Ta vidéo ne quitte jamais ton téléphone ↓
 
 Attention : l'appli est en anglais pour l'instant. Une bio en français pour une appli en anglais peut surprendre.

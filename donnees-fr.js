@@ -1473,7 +1473,7 @@ const TEXTES_DONNEES_FR = {
     "Lean back with a long spine.": "Penche-toi en arrière avec la colonne longue.",
     "Lift the shins to the height of the knees.": "Lève les tibias à la hauteur des genoux.",
     "Reach the arms forward.": "Tends les bras vers l'avant.",
-    "Prepares for full Boat Pose.": "Prépare à la posture du bateau complète.",
+    "Prepares for full Boat Pose.": "Prépare à la posture complète du bateau.",
     "Keep the toes on the floor if the lower back strains.": "Garde les orteils au sol si le bas du dos force.",
     "Shins parallel to the floor.": "Tibias parallèles au sol.",
     "Lean back a little and open your hips": "Penche-toi un peu en arrière et ouvre les hanches",

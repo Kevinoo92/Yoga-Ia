@@ -1,9 +1,9 @@
-# Les fiches App Store et Google Play (version 40)
+# Les fiches App Store et Google Play (version 40, mises à jour le 27 décembre 2026 : Yin, 254 postures, 142 vérifiées à la caméra, yogavela.app)
 
 Tout est prêt à copier-coller, rien n'est envoyé. Les longueurs sont vérifiées (entre parenthèses : le nombre de caractères et le maximum autorisé).
-Les images sont dans ce dossier ; elles se refont avec `reseaux/modeles.html` (modèles `ios-1` à `ios-8`, `android-1` à `android-8`, `play-banniere`).
+Les images sont dans ce dossier ; elles se refont avec `reseaux/modeles.html` (modèles `ios-1` à `ios-9`, `android-1` à `android-8`, `play-banniere`).
 
-⚠️ Les textes disent « 247 poses », « 20 credits », « 3 credits per camera session ». Si l'appli change, les mettre à jour ici aussi.
+⚠️ Les textes disent « 254 poses », « 142 poses » (caméra), « 20 credits », « 3 credits per camera session ». Si l'appli change, les mettre à jour ici aussi.
 
 ⚠️ Version 41 : l'essai gratuit de 7 jours est donné par notre serveur, sans achat (migration 014). C'est permis tant qu'aucun paiement n'est demandé pendant l'essai et qu'il s'arrête tout seul. Si Apple le conteste à la revue, la solution est de le remplacer dans l'appli iPhone par une « offre de lancement » (introductory offer) de 7 jours sur les abonnements, réglée dans App Store Connect (et « free trial » dans Google Play) : aucun code à changer.
 
@@ -21,14 +21,14 @@ YogaVela: Yoga & Poses
 Guided flows & pose alignment
 ```
 
-**Texte promotionnel** (133 / 170, modifiable à tout moment sans nouvelle version) :
+**Texte promotionnel** (147 / 170, modifiable à tout moment sans nouvelle version) :
 ```
-New: the Alignment Check-up. 3 or 4 poses, 30 seconds each, then a recap of your alignment. Place your phone, step back, and breathe.
+New: Yin yoga. Slow sessions with long, quiet holds, and a Yin week. The camera coach now checks 142 poses, and the voice guides you into each one.
 ```
 
-**Mots-clés** (96 / 100, séparés par des virgules, sans espace ; les mots du nom et du sous-titre comptent déjà, inutile de les répéter) :
+**Mots-clés** (95 / 100, séparés par des virgules, sans espace ; les mots du nom et du sous-titre comptent déjà, inutile de les répéter) :
 ```
-vinyasa,hatha,ashtanga,stretch,flexibility,beginner,coach,camera,savasana,breathing,home,workout
+vinyasa,hatha,yin,ashtanga,stretch,flexibility,beginner,coach,camera,savasana,breathing,workout
 ```
 
 **Catégorie** : Health & Fitness (principale), Lifestyle (secondaire).
@@ -37,15 +37,17 @@ vinyasa,hatha,ashtanga,stretch,flexibility,beginner,coach,camera,savasana,breath
 ```
 YogaVela is yoga at home, with a coach that sees your pose.
 
-Place your phone on the floor, step back, and start. The frame turns green when your whole body is in view, then live tips help you align your knees, hips, arms and back. The pose detection runs on your phone: your video is never sent or saved.
+Place your phone on the floor, step back, and start. The frame turns green when your whole body is in view, then live tips help you align your knees, hips, arms and back, in 142 poses. The pose detection runs on your phone: your video is never sent or saved.
 
 GUIDED SESSIONS
-• Vinyasa and Hatha flows from 5 to 40 minutes, themed sessions with counter-poses, and the full Ashtanga Primary Series
-• A calm voice, a breathing circle and the next pose ahead
+• Vinyasa, Hatha and Yin flows from 5 to 50 minutes, themed sessions with counter-poses, and the full Ashtanga Primary Series
+• Yin yoga: slow sessions with long, quiet holds on the floor, and a Yin week
+• A calm voice tells you how to get into each pose, then guides your breath
+• "Surprise me": a new session in one tap, from 10 minutes to an hour
 • Choose your breathing pace, longer holds and soft sounds
 • A guided relaxation with a calming screen for Savasana
 
-247 POSES, EXPLAINED SIMPLY
+254 POSES, EXPLAINED SIMPLY
 • Tips, benefits, alignment points and precautions for each pose
 • Easier and more challenging variations, side by side
 • Expert and high-risk poses are clearly marked, with safer options to start with
@@ -71,17 +73,17 @@ PREMIUM SUBSCRIPTION
 
 YogaVela does not replace a teacher or a doctor. Listen to your body, and ask a doctor before practising if you are pregnant, injured or have a health condition.
 
-Terms of use: https://[TON-DOMAINE]/terms.html
-Privacy Policy: https://[TON-DOMAINE]/privacy.html
+Terms of use: https://yogavela.app/terms.html
+Privacy Policy: https://yogavela.app/privacy.html
 ```
 
-**Adresses** (à remplacer par ton domaine quand le site sera public) :
-- Support URL : `https://[TON-DOMAINE]/help.html`
-- Marketing URL : `https://[TON-DOMAINE]/`
-- Privacy Policy URL : `https://[TON-DOMAINE]/privacy.html`
+**Adresses** (yogavela.app, acheté le 27 décembre 2026 : elles marcheront une fois le domaine relié au site, voir `DOMAINES-LISEZ-MOI.md`) :
+- Support URL : `https://yogavela.app/help.html`
+- Marketing URL : `https://yogavela.app/`
+- Privacy Policy URL : `https://yogavela.app/privacy.html`
 - Contrat de licence (EULA) : celui d'Apple par défaut, et nos Terms dans la description (demandé pour les abonnements).
 
-**Captures** : `captures-iphone/1.png` à `8.png` (la 8e, « Surprise me », ajoutée en V42) (1320 × 2868, iPhone 6,9 pouces : Apple les réduit pour les autres tailles). L'ordre compte : les 3 premières se voient dans les résultats de recherche.
+**Captures** : `captures-iphone/1.png` à `8.png` (la 8e, « Surprise me », ajoutée en V42 ; la 9e, « Yin », le 27 décembre 2026, App Store seulement : Google Play en garde 8) (1320 × 2868, iPhone 6,9 pouces : Apple les réduit pour les autres tailles). L'ordre compte : les 3 premières se voient dans les résultats de recherche.
 
 **Classification par âge** : 4+ (aucun contenu sensible). À la question « Medical or treatment information » : None.
 
@@ -125,7 +127,7 @@ YogaVela: Yoga & Poses
 
 **Description courte** (75 / 80) :
 ```
-Guided yoga flows, 247 poses and a camera coach that checks your alignment.
+Guided yoga flows, 254 poses and a camera coach that checks your alignment.
 ```
 
 **Description complète** : la même que pour l'App Store, en remplaçant le bloc « PREMIUM SUBSCRIPTION » par :

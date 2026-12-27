@@ -29,6 +29,8 @@ const MODELE = "claude-sonnet-5-5";
 
 const ORIGINES_AUTORISEES = [
     "https://yoga-ia-yvkl.netlify.app",
+    "https://yogavela.app",      // le nom de domaine (acheté le 27 décembre 2026)
+    "https://www.yogavela.app",
     "http://localhost:3000",
     "capacitor://localhost", // l'appli iPhone
     "https://localhost",     // l'appli Android

@@ -74,7 +74,7 @@ const EMAILS = [
         modele: "Invite user",
         objet: "You're invited to YogaVela",
         titre: "You're invited",
-        texte: ["You've been invited to try YogaVela: guided flows, 247 poses and a camera coach that checks your alignment.",
+        texte: ["You've been invited to try YogaVela: guided flows, 254 poses and a camera coach that checks your alignment.",
             "Tap the button to create your account."],
         bouton: "Accept the invitation",
         note: "If you don't know why you received this, you can ignore it.",

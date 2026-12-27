@@ -25,6 +25,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 // Plus tard, pour l'appli iPhone (Capacitor), on ajoutera « capacitor://localhost ».
 const ORIGINES_AUTORISEES = [
     "https://yoga-ia-yvkl.netlify.app",
+    "https://yogavela.app",      // le nom de domaine (acheté le 27 décembre 2026)
+    "https://www.yogavela.app",
     "http://localhost:3000",
     "capacitor://localhost", // l'appli iPhone
     "https://localhost",     // l'appli Android

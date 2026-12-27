@@ -141,11 +141,16 @@ function consignePour(type, ton = "doux") {
 function convertirEnM4a(mp3, fichier) {
     const { execFileSync } = require("child_process");
     const provisoire = fichier.replace(/\.m4a$/, ".provisoire.mp3");
+    // Le fichier final n'apparaît qu'une fois complet (renommé à la fin) : un arrêt au milieu
+    // (Ctrl-C, coupure) ne laisse jamais un fichier à moitié écrit, que la reprise sauterait.
+    const enCours = fichier.replace(/\.m4a$/, ".provisoire.m4a");
     fs.writeFileSync(provisoire, mp3);
     try {
-        execFileSync("afconvert", ["-f", "m4af", "-d", "aac", "-b", "48000", "-c", "1", provisoire, fichier]);
+        execFileSync("afconvert", ["-f", "m4af", "-d", "aac", "-b", "48000", "-c", "1", provisoire, enCours]);
+        fs.renameSync(enCours, fichier);
     } finally {
         fs.rmSync(provisoire, { force: true });
+        fs.rmSync(enCours, { force: true });
     }
 }
 
@@ -175,6 +180,23 @@ async function enregistrer(fournisseur, personnage, phrase, ton) {
         return Buffer.from(await reponse.arrayBuffer());
     }
     throw new Error("Fournisseur inconnu : " + fournisseur + " (openai ou elevenlabs).");
+}
+
+// Une coupure de réseau (« fetch failed »), trop de demandes (429) ou une panne du serveur (5xx) :
+// on attend un peu et on réessaie (6 fois au plus, de 5 s à 1 min). Une clé refusée (401)
+// ou une demande fausse (400) arrête tout de suite.
+async function enregistrerAvecReessais(fournisseur, personnage, phrase, ton) {
+    const attentes = [5, 10, 20, 40, 60, 60];
+    for (let essai = 0; ; essai++) {
+        try {
+            return await enregistrer(fournisseur, personnage, phrase, ton);
+        } catch (erreur) {
+            const temporaire = /fetch failed|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN| 429 | 5\d\d /.test(" " + erreur.message + " ");
+            if (!temporaire || essai >= attentes.length) throw erreur;
+            console.error("Réseau : nouvel essai dans " + attentes[essai] + " s (" + erreur.message.slice(0, 60) + ")");
+            await new Promise((fin) => setTimeout(fin, attentes[essai] * 1000));
+        }
+    }
 }
 
 function ecrireCatalogue() {
@@ -250,7 +272,7 @@ async function principal() {
             let faites = 0;
             for (const phrase of restantes) {
                 try {
-                    convertirEnM4a(await enregistrer(fournisseur, personnage, phrase, ton), path.join(dossier, phrase.cle + ".m4a"));
+                    convertirEnM4a(await enregistrerAvecReessais(fournisseur, personnage, phrase, ton), path.join(dossier, phrase.cle + ".m4a"));
                     faites++;
                     if (essai) console.log("  " + nom + " · " + phrase.type + " : voix/" + LANGUE + "/" + nom + "/" + phrase.cle + ".m4a « " + phrase.texte + " »");
                     else if (faites % 25 === 0) console.log(nom + " : " + faites + " / " + restantes.length);

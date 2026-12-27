@@ -25,6 +25,9 @@
     X-Content-Type-Options = "nosniff"
     # Les autres sites ne voient que l'adresse de YogaVela, pas la page exacte.
     Referrer-Policy = "strict-origin-when-cross-origin"
+    # Toujours en https, même si quelqu'un tape « http:// » (revue de sécurité, 27 décembre 2026).
+    # Sans « includeSubDomains » : les sous-domaines (mail.yogavela.app pour Resend) restent libres.
+    Strict-Transport-Security = "max-age=31536000"
 
 # Le service worker, la version et les pages : le navigateur doit toujours
 # vérifier s'il y a du nouveau (« no-cache » veut dire « redemande avant de
@@ -52,6 +55,20 @@
 # L'adresse du site (« / ») affiche la page publique (version 38). Une personne qui connaît
 # déjà YogaVela est envoyée sur Today par redirection.js ; l'appli installée ouvre Today.
 # status = 200 : l'adresse reste « / » (ce n'est pas une redirection visible).
+# yogavela.fr (et www) renvoie vers l'adresse principale, yogavela.app, en gardant la page
+# demandée (27 décembre 2026). Sans effet tant que ces domaines ne sont pas reliés au site.
+[[redirects]]
+  from = "https://yogavela.fr/*"
+  to = "https://yogavela.app/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.yogavela.fr/*"
+  to = "https://yogavela.app/:splat"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/"
   to = "/presentation.html"

@@ -44,9 +44,23 @@ function mettreTexteFr() {
     const modele = document.getElementById("texte-fr");
     const principal = document.querySelector("main");
     if (!modele || !principal) return false;
-    principal.replaceChildren(modele.content.cloneNode(true));
+    const copie = modele.content.cloneNode(true);
+    const parcours = document.createTreeWalker(copie, NodeFilter.SHOW_TEXT);
+    for (let noeud = parcours.nextNode(); noeud; noeud = parcours.nextNode()) noeud.data = typographieFr(noeud.data);
+    principal.replaceChildren(copie);
     modele.remove();
     return true;
+}
+
+// La typographie française (relecture du 27 décembre 2026) : une espace insécable avant « : » et « » »
+// et après « « », une espace fine insécable avant « ; ? ! ». Ainsi, la ponctuation ne passe jamais
+// seule au début de la ligne suivante. Seulement à l'affichage : traduireFr (la voix, les tests)
+// garde des espaces ordinaires.
+function typographieFr(texte) {
+    return String(texte)
+        .replace(/ ([:»])/g, "\u00A0$1")
+        .replace(/« /g, "«\u00A0")
+        .replace(/ ([;?!])/g, "\u202F$1");
 }
 if (typeof document !== "undefined" && langueActuelle() === "fr") mettreTexteFr();
 
@@ -94,7 +108,7 @@ const TRADUCTIONS_FR = {
     "Next": "Suivant",
     // V42 (revue) : textes restés en anglais.
     "A few quick questions to suggest a first plan. Everything else stays yours to explore.":
-        "Quelques questions rapides pour te proposer un premier plan. Tout le reste est à toi d'explorer.",
+        "Quelques questions rapides pour te proposer un premier plan. Pour le reste, explore à ton rythme.",
     "★ For you": "★ Pour toi",
     "🎚️ Tone: automatic (follows the style)": "🎚️ Ton : automatique (suit le style)",
     "🌿 Tone: soft": "🌿 Ton : doux",
@@ -305,7 +319,7 @@ const TRADUCTIONS_FR = {
     "No account needed to start. No card.": "Pas besoin de compte pour commencer. Pas de carte.",
     "What you can do": "Ce que tu peux faire",
     "Follow a guided flow": "Suivre un flow guidé",
-    "From a few minutes to a full session, Vinyasa or Hatha. A voice guides you, breath by breath.": "De quelques minutes à une séance complète, en Vinyasa ou en Hatha. Une voix te guide, respiration après respiration.",
+    "From a few minutes to a full session, Vinyasa, Hatha or Yin. A voice guides you, breath by breath.": "De quelques minutes à une séance complète, en Vinyasa, Hatha ou Yin. Une voix te guide, respiration après respiration.",
     "Learn each pose": "Apprendre chaque posture",
     "Drawings, tips, benefits, precautions, and easier or harder variations for your level.": "Des dessins, des conseils, des bienfaits, des précautions, et des variantes plus faciles ou plus difficiles pour ton niveau.",
     "Create your own flows": "Créer tes propres flows",
@@ -313,7 +327,7 @@ const TRADUCTIONS_FR = {
     "See your progress": "Voir tes progrès",
     "Your streak, your practice calendar, and how your alignment improves, pose by pose.": "Ta série, ton calendrier de pratique, et les progrès de ton alignement, posture par posture.",
     "Your phone checks your alignment": "Ton téléphone vérifie ton alignement",
-    "Place your phone, get into the pose, and hear a short tip when something needs adjusting: “bend your front knee more”.": "Pose ton téléphone, installe-toi dans la posture, et entends un court conseil quand quelque chose est à ajuster : « plie davantage le genou avant ».",
+    "Place your phone, get into the pose, and hear a short tip when something needs adjusting: “bend your front knee more”.": "Pose ton téléphone, installe-toi dans la posture : quand quelque chose est à ajuster, un court conseil te le dit, par exemple « plie davantage le genou avant ».",
     "Private by design:": "Privé par conception :",
     "the pose is detected on your phone. No image or video is ever sent or saved.": "la posture est détectée sur ton téléphone. Aucune image ni vidéo n'est jamais envoyée ni enregistrée.",
     "Free to practise": "Gratuit pour pratiquer",
@@ -369,15 +383,15 @@ const TRADUCTIONS_FR = {
     "Browse flows": "Parcourir les flows",
     "I can't see this side of your body well enough": "Je ne vois pas assez bien ce côté de ton corps",
     "Step back a little: I need to see your feet.": "Recule un peu : j'ai besoin de voir tes pieds.",
-    "Move a little to your right: you're cut off on the left.": "Décale-toi un peu vers ta droite : tu es coupé à gauche.",
-    "Move a little to your left: you're cut off on the right.": "Décale-toi un peu vers ta gauche : tu es coupé à droite.",
+    "Move a little to your right: you're cut off on the left.": "Décale-toi un peu vers ta droite : ton corps sort de l'image à gauche.",
+    "Move a little to your left: you're cut off on the right.": "Décale-toi un peu vers ta gauche : ton corps sort de l'image à droite.",
     "Come a little closer to the camera.": "Rapproche-toi un peu de la caméra.",
     "Whole body in view": "Tout le corps est visible",
     "Adjust your position": "Ajuste ta position",
-    "Turn sideways to the camera for this pose.": "Mets-toi de profil face à la caméra pour cette posture.",
+    "Turn sideways to the camera for this pose.": "Mets-toi de profil par rapport à la caméra pour cette posture.",
     "Face the camera for this pose.": "Mets-toi face à la caméra pour cette posture.",
     "Long": "Longs",
-    "Ponytail": "Queue-de-cheval",
+    "Ponytail": "Queue de cheval",
     "Braid": "Tresse",
     "Short": "Courts",
     "Quiff": "Banane",
@@ -401,7 +415,7 @@ const TRADUCTIONS_FR = {
     "The camera works on your device. No image is ever sent or saved.": "La caméra fonctionne sur ton appareil. Aucune image n'est jamais envoyée ni enregistrée.",
     "Free": "Gratuit",
     "Listen to your body": "Écoute ton corps",
-    "Stop if something hurts. If you are injured, pregnant or unwell, ask a doctor first.": "Arrête-toi si quelque chose fait mal. Si tu es blessé, enceinte ou souffrant, demande d'abord l'avis d'un médecin.",
+    "Stop if something hurts. If you are injured, pregnant or unwell, ask a doctor first.": "Arrête-toi si quelque chose fait mal. Si tu es blessé·e, enceinte ou souffrant·e, demande d'abord l'avis d'un médecin.",
     "Skip intro": "Passer l'intro",
     "Find my practice": "Trouver ma pratique",
     "Great pose! 🎉": "Belle posture ! 🎉",
@@ -409,7 +423,7 @@ const TRADUCTIONS_FR = {
     "The camera is off. You can turn it on again on this page without using more credits.": "La caméra est éteinte. Tu peux la rallumer sur cette page sans utiliser d'autres crédits.",
     "Turn off camera": "Éteindre la caméra",
     "Face the camera.": "Mets-toi face à la caméra.",
-    "Stay sideways to the camera.": "Reste de profil face à la caméra.",
+    "Stay sideways to the camera.": "Reste de profil par rapport à la caméra.",
     "Hold. Fifteen seconds on each side.": "Tiens. Quinze secondes de chaque côté.",
     "Hold for thirty seconds. Keep breathing.": "Tiens trente secondes. Continue de respirer.",
     "Good, hold it there.": "Bien, reste comme ça.",
@@ -469,9 +483,9 @@ const TRADUCTIONS_FR = {
     "This subscription wasn't started in this app: you can manage it where you subscribed.": "Cet abonnement n'a pas été pris dans cette appli : tu peux le gérer là où tu t'es abonné.",
     "One payment a year.": "Un paiement par an.",
     "Your sessions couldn't be loaded.": "Tes séances n'ont pas pu être chargées.",
-    "You are not logged in: these statistics belong to the guest profile.": "Tu n'es pas connecté : ces statistiques sont celles du profil invité.",
+    "You are not logged in: these statistics belong to the guest profile.": "Tu n'es pas connecté·e : ces statistiques sont celles du profil invité.",
     "Log in (top right) to keep your own.": "Connecte-toi (en haut à droite) pour garder les tiennes.",
-    "After your sessions, you felt:": "Après tes séances, tu t'es senti :",
+    "After your sessions, you felt:": "Après tes séances, tu t'es senti·e :",
     "🎉 Goal reached this month. Beautiful.": "🎉 Objectif du mois atteint. Bravo.",
     "Your data couldn't be downloaded": "Tes données n'ont pas pu être téléchargées",
     "← Back to log in": "← Retour à la connexion",
@@ -590,7 +604,7 @@ const TRADUCTIONS_FR = {
     "🎉 Program complete. Well done!": "🎉 Programme terminé. Bravo !",
     "Start again": "Recommencer",
     "Done for today ✓ Come back tomorrow (or keep going if you like).": "Fini pour aujourd'hui ✓ Reviens demain (ou continue si tu veux).",
-    "This browser can't show notifications. Try a recent Chrome, Edge, Firefox or Safari.": "Ce navigateur ne peut pas afficher de notifications. Essaie un Chrome, Edge, Firefox ou Safari récent.",
+    "This browser can't show notifications. Try a recent Chrome, Edge, Firefox or Safari.": "Ce navigateur ne peut pas afficher de notifications. Essaie une version récente de Chrome, Edge, Firefox ou Safari.",
     "Reminders only work on the online version of YogaVela, not on localhost.": "Les rappels ne marchent que sur la version en ligne de YogaVela, pas en local.",
     "You can still look at the settings here.": "Tu peux quand même regarder les réglages ici.",
     "Reminders aren't available in this version of the app yet.": "Les rappels ne sont pas encore disponibles dans cette version de l'appli.",
@@ -690,7 +704,7 @@ const TRADUCTIONS_FR = {
     "I can't see your whole body from the right side yet. Step back a little, or tap Start now.": "Je ne vois pas encore tout ton corps du bon côté. Recule un peu, ou touche Commencer maintenant.",
     "Switch sides.": "Change de côté.",
     "Face the camera": "Mets-toi face à la caméra",
-    "Stay sideways to the camera": "Reste de profil face à la caméra",
+    "Stay sideways to the camera": "Reste de profil par rapport à la caméra",
     "Hold. Fifteen seconds on each side": "Tiens. Quinze secondes de chaque côté",
     "Hold for thirty seconds": "Tiens trente secondes",
     "Hold": "Tiens",
@@ -728,7 +742,7 @@ const TRADUCTIONS_FR = {
     "That's 7 to 10 feet. Your whole body should fit, hands and feet included.": "Tout ton corps doit tenir dans l'image, mains et pieds compris.",
     "Light in front of you": "La lumière devant toi",
     "Avoid a bright window behind you.": "Évite une fenêtre lumineuse derrière toi.",
-    "Turn your side to the phone": "Mets-toi de profil face au téléphone",
+    "Turn your side to the phone": "Mets-toi de profil par rapport au téléphone",
     "Most poses are checked from the side. The app tells you when to face it instead.": "La plupart des postures se vérifient de profil. L'appli te dit quand te mettre de face.",
     "A phone leaning against a wall on the floor, 2 to 3 metres from a person whose whole body is in view, with the light behind the phone.": "Un téléphone appuyé contre un mur, au sol, à 2 ou 3 mètres d'une personne entièrement visible, avec la lumière derrière le téléphone.",
     "More tips ▾": "Plus de conseils ▾",
@@ -980,7 +994,7 @@ const VOIX_FR = {
     "Step back so I can see you": "Recule pour que je te voie",
     "Breathe in slowly": "Inspire lentement",
     "And breathe out": "Et expire",
-    "Let your arms rest a little away from your body, palms facing up": "Laisse tes bras reposer un peu loin du corps, paumes vers le ciel",
+    "Let your arms rest a little away from your body, palms facing up": "Laisse tes bras reposer un peu écartés du corps, paumes vers le ciel",
     "Let your feet fall open": "Laisse tes pieds s'ouvrir",
     "Close your eyes": "Ferme les yeux",
     "Let your breath become natural, without controlling it": "Laisse ta respiration devenir naturelle, sans la contrôler",
@@ -1278,7 +1292,7 @@ function traduireNoeudTexte(noeud) {
     // On garde les espaces autour (mise en page).
     const debut = texte.match(/^\s*/)[0];
     const fin = texte.match(/\s*$/)[0];
-    noeud.data = debut + traduit + fin;
+    noeud.data = debut + typographieFr(traduit) + fin;
 }
 
 function traduireElement(element) {
