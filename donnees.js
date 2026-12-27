@@ -9363,7 +9363,7 @@ const FLOWS_DE_BASE = [
         titre: "Yin for Deep Hips",
         description: "A deep Yin class for the hips: Butterfly, the three Dragons, Sleeping Swan and Frog, held for several minutes with quiet rebounds in between.",
         etapes: [
-            etapeYin("sukhasana", 2, "Arrive and settle"),
+            etapeYin("sukhasana", 1, "Arrive and settle"),
             etapeYin("baddha-konasana-fold", 4, "Butterfly"),
             reboundYin(),
             etapeYin("ashva-sanchalanasana", 2, "Dragon · Right side"),
@@ -9603,4 +9603,142 @@ function zonesAMenagerPour(posture, zones) {
 // Petite fonction utile à toutes les pages : retrouver une posture grâce à son id.
 function trouverPosture(id) {
     return POSTURES.find((posture) => posture.id === id);
+}
+
+// --- Version 43 : plus de postures vérifiées à la caméra (demande de Kevin) ---
+// Des règles « partielles » : seulement les parties du corps que la caméra voit bien
+// (le plus souvent les jambes et le buste ; jamais les mains liées ni les jambes croisées).
+// Un point que la caméra devine (visibilité trop basse) n'est jamais corrigé (alignement.js).
+// Les postures Yin, de repos, les inversions et les équilibres sur les bras n'en ont pas.
+const R43 = {
+    jambesTendues: { mesure: "genou", min: 160, max: 180, siTropPetit: "Keep your legs straight, with soft knees", siTropGrand: "Keep your legs straight, with soft knees" },
+    jambesAuSol: { mesure: "genou", min: 160, max: 180, siTropPetit: "Keep your legs long on the floor", siTropGrand: "Keep your legs long on the floor" },
+    jambeDAppui: { mesure: "genouLePlusTendu", min: 165, max: 180, siTropPetit: "Straighten your standing leg (no locked knee)", siTropGrand: "Straighten your standing leg (no locked knee)" },
+    jambeTendue: { mesure: "genouLePlusTendu", min: 160, max: 180, siTropPetit: "Straighten your extended leg (a small bend is fine)", siTropGrand: "Straighten your extended leg (a small bend is fine)" },
+    jambeArriere: { mesure: "genouLePlusTendu", min: 160, max: 180, siTropPetit: "Straighten your back leg", siTropGrand: "Straighten your back leg" },
+    genouAvant: { mesure: "genouLePlusPlie", min: 80, max: 120, siTropPetit: "Come up a little: front knee at about 90-100°", siTropGrand: "Bend your front knee more, towards 90°" },
+    tibiaAvant: { mesure: "tibiaAvant", min: 0, max: 15, siTropPetit: "Bring your front knee right above your ankle", siTropGrand: "Bring your front knee right above your ankle" },
+    debout: { mesure: "buste", min: 0, max: 12, siTropPetit: "Stand tall: shoulders right above your hips", siTropGrand: "Stand tall: shoulders right above your hips" },
+    assis: { mesure: "buste", min: 0, max: 15, siTropPetit: "Sit tall: shoulders over hips", siTropGrand: "Sit tall: shoulders over hips" },
+    plierHanches: { mesure: "hanche", min: 0, max: 60, siTropPetit: "Fold deeper from the hips", siTropGrand: "Fold deeper from the hips" },
+    plierAssis: { mesure: "hanche", min: 15, max: 70, siTropPetit: "Fold forward from the hips, long back", siTropGrand: "Fold forward from the hips, long back" },
+    busteParallele: { mesure: "buste", min: 70, max: 110, siTropPetit: "Tip forward: torso parallel to the floor", siTropGrand: "Lift your chest a little: torso parallel to the floor" },
+    busteIncline: { mesure: "buste", min: 30, max: 75, siTropPetit: "Lean your chest slightly forward, with a long back", siTropGrand: "Lift your chest: don't fold too far forward" },
+    chaise: { mesure: "genou", min: 80, max: 130, siTropPetit: "Come up a little", siTropGrand: "Sink your hips lower" },
+    chaiseUneJambe: { mesure: "genouLePlusTendu", min: 80, max: 130, siTropPetit: "Come up a little", siTropGrand: "Sink your hips lower" },
+    penche: (min, max) => ({ mesure: "buste", min, max, siTropPetit: "Reach over to the side a little more", siTropGrand: "Ease off: lean a little less to the side" }),
+    hanchesANiveau: { mesure: "hanchesNiveau", min: 0, max: 10, siTropPetit: "Keep your hips level", siTropGrand: "Keep your hips level" },
+    epaulesANiveau: { mesure: "epaulesNiveau", min: 0, max: 10, siTropPetit: "Relax your shoulders and keep them level", siTropGrand: "Relax your shoulders and keep them level" },
+    hanchesSurGenoux: { mesure: "genou", min: 75, max: 105, siTropPetit: "Stack your hips over your knees", siTropGrand: "Stack your hips over your knees" },
+};
+
+const ALIGNEMENT_V43 = {
+    // Debout
+    "padangusthasana": [R43.jambesTendues, R43.plierHanches],
+    "padahastasana": [R43.jambesTendues, R43.plierHanches],
+    "parivrtta-trikonasana": [R43.jambesTendues, { ...R43.busteParallele, siTropPetit: "Hinge forward from the hips over your front leg", max: 115 }],
+    "parivrtta-parsvakonasana": [R43.genouAvant, R43.jambeArriere, R43.tibiaAvant],
+    "utthita-hasta-padangusthasana": [R43.jambesTendues, { mesure: "buste", min: 0, max: 25, siTropPetit: "Keep your torso upright, right above your hips", siTropGrand: "Keep your torso upright, right above your hips" }],
+    "ardha-baddha-padmottanasana": [R43.jambeDAppui],
+    "natarajasana": [R43.jambeDAppui, { ...R43.busteIncline, min: 25, max: 75 }],
+    "garudasana": [{ mesure: "buste", min: 0, max: 20, siTropPetit: "Keep your torso upright, right above your hips", siTropGrand: "Keep your torso upright, right above your hips" }],
+    "svarga-dvijasana": [R43.jambeDAppui, R43.debout],
+    "parivrtta-svarga-dvijasana": [R43.jambeDAppui, R43.debout],
+    "parivrtta-ardha-chandrasana": [R43.jambeDAppui, { ...R43.busteParallele, min: 75, max: 115 }],
+    "parivrtta-hasta-padangusthasana": [R43.jambesTendues, { mesure: "buste", min: 0, max: 25, siTropPetit: "Keep your torso upright, right above your hips", siTropGrand: "Keep your torso upright, right above your hips" }],
+    "urdhva-prasarita-eka-padasana": [R43.jambesTendues, { ...R43.plierHanches, max: 40 }],
+    "dandayamana-dhanurasana": [R43.jambeDAppui, { ...R43.busteIncline, min: 35, max: 85 }],
+    "parivrtta-utkatasana": [R43.chaise, { ...R43.busteIncline, min: 25, max: 60 }],
+    "eka-pada-utkatasana": [R43.chaiseUneJambe, { ...R43.busteIncline, min: 10, max: 45 }],
+    "ragdoll-fold": [{ mesure: "genou", min: 100, max: 170, siTropPetit: "Lengthen your legs (a soft bend is fine)", siTropGrand: "Bend your knees a little more" }, { ...R43.plierHanches, max: 45 }],
+    "parivrtta-uttanasana": [{ ...R43.jambesTendues, min: 150 }, { ...R43.plierHanches, max: 50 }],
+    "parivrtta-ashta-chandrasana": [R43.genouAvant, { ...R43.jambeArriere, siTropPetit: "Straighten your back leg, lift the back heel", siTropGrand: "Straighten your back leg, lift the back heel" }, R43.tibiaAvant],
+    "baddha-virabhadrasana": [{ ...R43.genouAvant, max: 125 }, R43.jambeArriere, R43.tibiaAvant],
+    "airplane-warrior-3": [R43.jambeDAppui, { ...R43.busteParallele, max: 105 }],
+    "ardha-chandra-chapasana": [R43.jambeDAppui, { ...R43.busteParallele, min: 80, max: 125 }],
+    "standing-knee-to-chest": [R43.jambeDAppui, { ...R43.debout, max: 15 }],
+    "supported-side-angle": [R43.genouAvant, R43.jambeArriere, R43.tibiaAvant],
+    "tiptoe-mountain": [{ ...R43.jambesTendues, min: 165, siTropPetit: "Straighten your legs", siTropGrand: "Straighten your legs" }, { mesure: "hanche", min: 165, max: 180, siTropPetit: "Stand tall: hips under your shoulders", siTropGrand: "Stand tall: hips under your shoulders" }, R43.debout],
+    "anuvittasana": [R43.jambesTendues, { mesure: "hanche", min: 125, max: 170, siTropPetit: "Ease off a little", siTropGrand: "Press your hips forward" }],
+    "prapadasana": [{ mesure: "genou", min: 25, max: 70, siTropPetit: "Rise a little: don't sink too low", siTropGrand: "Sink your hips lower" }, { mesure: "buste", min: 0, max: 25, siTropPetit: "Lift your chest: torso upright", siTropGrand: "Lift your chest: torso upright" }],
+    "baddha-parsvakonasana": [R43.genouAvant, R43.jambeArriere, R43.tibiaAvant],
+    "baddha-trikonasana": [R43.jambesTendues, { mesure: "buste", min: 60, max: 110, siTropPetit: "Reach further over your front leg", siTropGrand: "Lift your chest a little, long sides" }],
+    "parivrtta-prasarita-padottanasana": [R43.jambesTendues, R43.plierHanches],
+    // Debout, caméra de face
+    "utthita-tadasana": { vueCamera: "face", regles: [{ ...R43.jambesTendues, min: 165, siTropPetit: "Straighten your legs", siTropGrand: "Straighten your legs" },
+        { mesure: "brasHorizontaux", min: 0, max: 15, siTropPetit: "Lift your arms to shoulder height, parallel to the floor", siTropGrand: "Lift your arms to shoulder height, parallel to the floor" }, R43.debout, R43.epaulesANiveau] },
+    "cactus-mountain": { vueCamera: "face", regles: [R43.debout,
+        { mesure: "coude", min: 75, max: 110, siTropPetit: "Open your elbows a little, towards 90°", siTropGrand: "Bend your elbows more, towards 90°" },
+        { mesure: "epaule", min: 75, max: 110, siTropPetit: "Raise your arms higher", siTropGrand: "Lower your elbows to shoulder height" }] },
+    "indudalasana": { vueCamera: "face", regles: [R43.jambesTendues, R43.penche(10, 35), R43.hanchesANiveau] },
+    "skandasana": { vueCamera: "face", regles: [{ mesure: "genouLePlusPlie", min: 40, max: 85, siTropPetit: "Come up a little", siTropGrand: "Sink your hips lower" }, R43.jambeTendue,
+        { mesure: "buste", min: 0, max: 30, siTropPetit: "Lift your chest: torso upright", siTropGrand: "Lift your chest: torso upright" }] },
+    "kickstand-tree": { vueCamera: "face", regles: [R43.jambeDAppui, R43.debout, R43.hanchesANiveau] },
+    // Au sol, de profil
+    "parivrtta-anjaneyasana": [R43.genouAvant, R43.tibiaAvant],
+    "low-lunge-quad-stretch": [{ mesure: "buste", min: 0, max: 25, siTropPetit: "Lift your chest: torso upright", siTropGrand: "Lift your chest: torso upright" }],
+    "parivrtta-adho-mukha-svanasana": [{ ...R43.jambesTendues, siTropPetit: "Straighten your legs, heels towards the floor", siTropGrand: "Straighten your legs, heels towards the floor" },
+        { mesure: "hanche", min: 55, max: 100, siTropPetit: "Walk your feet back a little", siTropGrand: "Push your hips up and back" }],
+    "open-hip-dog": [{ ...R43.jambesTendues, mesure: "genouLePlusTendu", min: 165 }],
+    "side-forearm-plank": [{ mesure: "hanche", min: 160, max: 180, siTropPetit: "Lift your hips: body in one line", siTropGrand: "Lift your hips: body in one line" }, R43.jambesTendues],
+    "ardha-bhujangasana": [R43.jambesAuSol, { mesure: "buste", min: 55, max: 87, siTropPetit: "Ease off a little", siTropGrand: "Press into your hands to lift your chest a little" }],
+    "ardha-salabhasana": [{ ...R43.jambesTendues, min: 165, siTropPetit: "Keep your legs straight as you lift", siTropGrand: "Keep your legs straight as you lift" },
+        { mesure: "hanche", min: 140, max: 175, siTropPetit: "Ease off a little", siTropGrand: "Lift your legs and shoulders a little higher" }],
+    "uttana-shishosana": [R43.hanchesSurGenoux, { mesure: "coude", min: 150, max: 180, siTropPetit: "Reach your arms long in front of you", siTropGrand: "Reach your arms long in front of you" }],
+    "parsva-balasana": [R43.hanchesSurGenoux],
+    "vyaghrasana": [{ mesure: "coude", min: 160, max: 180, siTropPetit: "Straighten your supporting arm", siTropGrand: "Straighten your supporting arm" },
+        { mesure: "buste", min: 75, max: 105, siTropPetit: "Keep your back flat like a table", siTropGrand: "Keep your back flat like a table" }],
+    "supta-padangusthasana": [{ mesure: "genouLePlusPlie", min: 150, max: 180, siTropPetit: "Keep your legs straight, with soft knees", siTropGrand: "Keep your legs straight, with soft knees" }],
+    "matsyasana": [R43.jambesAuSol],
+    "apanasana": [{ mesure: "hanche", min: 30, max: 80, siTropPetit: "Ease off a little", siTropGrand: "Draw your knees a little closer to your chest" }],
+    "eka-pada-pavanamuktasana": [{ ...R43.jambesAuSol, mesure: "genouLePlusTendu" }],
+    "sarpasana": [{ ...R43.jambesTendues, min: 165, siTropPetit: "Keep your legs straight as you lift", siTropGrand: "Keep your legs straight as you lift" }],
+    "urdhva-dhanurasana": [{ mesure: "coude", min: 155, max: 180, siTropPetit: "Straighten your arms", siTropGrand: "Straighten your arms" }],
+    // Assis
+    "ardha-matsyendrasana": [R43.assis],
+    "marichyasana-a": [R43.jambeTendue, R43.plierAssis],
+    "marichyasana-c": [R43.jambeTendue, R43.assis],
+    "marichyasana-d": [R43.assis],
+    "ardha-baddha-padma-paschimottanasana": [R43.jambeTendue],
+    "triang-mukhaikapada-paschimottanasana": [R43.jambeTendue, R43.plierAssis],
+    "ubhaya-padangusthasana": [{ ...R43.jambesTendues, min: 155 }, { mesure: "hanche", min: 20, max: 60, siTropPetit: "Ease off a little", siTropGrand: "Lift your legs and chest closer together" }],
+    "urdhva-mukha-paschimottanasana": [{ ...R43.jambesTendues, min: 150 }],
+    "agnistambhasana": [R43.assis],
+    "krounchasana": [{ ...R43.jambeTendue, siTropPetit: "Straighten your lifted leg", siTropGrand: "Straighten your lifted leg" }, { ...R43.assis, max: 20 }],
+    "hindolasana": [{ ...R43.assis, max: 20, siTropPetit: "Sit tall: lift your chest", siTropGrand: "Sit tall: lift your chest" }],
+    "bharadvajasana": [R43.assis],
+    "akarna-dhanurasana": [R43.jambeTendue],
+    "mrigasana": [R43.assis],
+    "toe-stretch": [R43.assis],
+    // Assis, caméra de face
+    "upavistha-konasana": { vueCamera: "face", regles: [R43.jambesAuSol] },
+    "gomukhasana": { vueCamera: "face", regles: [R43.assis] },
+    "parivrtta-janu-sirsasana": { vueCamera: "face", regles: [R43.jambeTendue] },
+    "parivrtta-sukhasana": { vueCamera: "face", regles: [R43.assis] },
+    "ardha-padmasana": { vueCamera: "face", regles: [R43.assis] },
+    "parsva-sukhasana": { vueCamera: "face", regles: [R43.penche(12, 40)] },
+    "seated-eagle-arms": { vueCamera: "face", regles: [R43.assis] },
+    "parsva-upavistha-konasana": { vueCamera: "face", regles: [R43.jambesAuSol] },
+    "parighasana": { vueCamera: "face", regles: [R43.jambeTendue, R43.penche(25, 55)] },
+};
+
+for (const [id, valeur] of Object.entries(ALIGNEMENT_V43)) {
+    const posture = trouverPosture(id);
+    if (!posture || posture.alignement) continue;
+    const regles = Array.isArray(valeur) ? valeur : valeur.regles;
+    posture.alignement = regles.map((regle) => ({ ...regle }));
+    if (!Array.isArray(valeur) && valeur.vueCamera) posture.vueCamera = valeur.vueCamera;
+}
+
+// Version 43 (remarque de Kevin) : les mains (ou les bras) à l'intérieur des pieds ou des
+// genoux. De profil, le bras proche est alors dessiné derrière la jambe proche (avatar.js).
+// Seulement le dessin de base (côté droit) : du côté gauche, les membres sont échangés et
+// l'ordre habituel est déjà le bon.
+const BRAS_DEDANS_V43 = ["prasarita-padottanasana", "parivrtta-prasarita-padottanasana", "malasana", "bakasana",
+    "eka-pada-bakasana", "bhujapidasana", "tittibhasana", "utthan-pristhasana", "lizard-on-knee", "winged-dragon",
+    "prasarita-balasana", "baddha-konasana", "baddha-konasana-fold", "kurmasana", "supta-kurmasana", "kukkutasana",
+    "eka-hasta-bhujasana", "astavakrasana", "karandavasana", "garbha-pindasana", "mandukasana"];
+for (const id of BRAS_DEDANS_V43) {
+    const posture = trouverPosture(id);
+    if (posture && posture.avatar) posture.avatar.brasDedans = true;
 }

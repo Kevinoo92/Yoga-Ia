@@ -655,6 +655,7 @@ const TRADUCTIONS_FR = {
     "Whole body": "Tout le corps",
     "A new session made just for you": "Une nouvelle séance faite pour toi",
     "A brand-new session made for you in one tap: warm-up, salutations, standing and floor poses, then Savasana.": "Une séance toute neuve faite pour toi en un geste : échauffement, salutations, postures debout et au sol, puis Savasana.",
+    "In Yin: a few long, quiet holds on the floor.": "En Yin : quelques longues tenues calmes au sol.",
     "On your iPhone: open Control Center, tap Screen Mirroring, then choose your TV (AirPlay). Turn your phone sideways.": "Sur ton iPhone : ouvre le centre de contrôle, touche Recopie de l'écran, puis choisis ta télé (AirPlay). Tourne ton téléphone à l'horizontale.",
     "On Android: swipe down twice, then tap Cast, Smart View or Screen Cast and choose your TV. Turn your phone sideways.": "Sur Android : balaie deux fois vers le bas, touche Caster, Smart View ou Diffuser l'écran et choisis ta télé. Tourne ton téléphone à l'horizontale.",
     "On a Mac: click Control Center, then Screen Mirroring, and choose your TV (AirPlay).": "Sur un Mac : clique sur le centre de contrôle, puis Recopie de l'écran, et choisis ta télé (AirPlay).",
@@ -1009,6 +1010,8 @@ function texteVoixFr(texte, nomsNeutres = new Set()) {
         if (Object.prototype.hasOwnProperty.call(VOIX_FR, phrase)) traduites.push(VOIX_FR[phrase]);
         else if (nomsNeutres.has(phrase)) traduites.push(phrase);
         else if (aUneTraductionFr(phrase)) traduites.push(traduireFr(phrase));
+        // Version 43 : les textes des postures (descriptions, conseils) finissent par un point.
+        else if (aUneTraductionFr(phrase + ".")) traduites.push(traduireFr(phrase + ".").replace(/[.\s]+$/, ""));
         else return null;
     }
     return traduites.join(". ") + ".";
@@ -1142,6 +1145,7 @@ const MODELES_FR = [
         "🎯 Ton point habituel ici : " + minusculeFr(traduireFr(majusculeFr(m[1]))) + " (" + m[2] + " de tes " + m[3] + " dernières vérifications)." + traduireFr(m[4])],
     [/^🎯 (\d+) earlier checks? of this pose(, last score (\d+)%)?\.(.*)$/, (m) =>
         "🎯 " + pluriel(m[1], "vérification précédente", "vérifications précédentes") + " de cette posture" + (m[2] ? ", dernière note " + m[3] + " %" : "") + "." + traduireFr(m[4])],
+    [/^Level: (beginner|intermediate|advanced)\.$/, (m) => "Niveau : " + { beginner: "débutant", intermediate: "intermédiaire", advanced: "avancé" }[m[1]] + "."],
     [/^Tips adapted to your level: (Beginner|Intermediate|Advanced)\.$/, (m) => "Conseils adaptés à ton niveau : " + TRADUCTIONS_FR[m[1]].toLowerCase() + "."],
     [/^📷 Camera coach included in your free trial \((.+)\)\.$/, (m) => "📷 Coach caméra compris dans ton essai gratuit (" + traduireFr(m[1]) + ")."],
     [/^Create a free account to try the camera coach: (\d+) days of Premium are on us\.$/, (m) => "Crée un compte gratuit pour essayer le coach caméra : " + m[1] + " jours de Premium offerts."],

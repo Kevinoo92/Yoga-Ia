@@ -63,6 +63,11 @@ function enInstallation() {
     return Boolean(etape) && minuteur !== null && dureeEtape(etape) - tempsRestant < installationEtape(flowBase, etape);
 }
 
+// Même question, avant que le minuteur tourne (reprise d'une séance en pause).
+function enInstallationA(etape) {
+    return dureeEtape(etape) - tempsRestant < installationEtape(flowBase, etape);
+}
+
 let installationAffichee = false;
 function suivreInstallation() {
     const oui = enInstallation();
@@ -173,7 +178,7 @@ function afficherEtape(index) {
     // La voix (et la cloche) annoncent l'étape seulement pendant la séance.
     if (minuteur !== null) {
         if (index > 0) sons.nouvelleEtape(etape);
-        parler(texteAnnonce(etape, posture));
+        parler(texteAnnonce(etape, posture, etapeDecrite(flowBase, etape, posture)));
     }
 }
 
@@ -354,7 +359,13 @@ function suivreEcranSavasana() {
 function preparerSavasana(etape, posture) {
     const savasana = estSavasana(etape);
     const guidee = sons.savasanaGuidee() || Boolean(flowBase.savasanaGuidee);
-    phrasesGuidees = savasana && guidee ? phrasesSavasanaGuidee(dureeEtape(etape)) : [];
+    // Version 43 : hors de Savasana, les consignes de placement pendant les longues tenues.
+    // Version 43 : une posture décrite dit son nom et ses respirations à la fin de l'installation.
+    const installation = installationEtape(flowBase, etape);
+    const apresInstallation = etapeDecrite(flowBase, etape, posture)
+        ? [{ temps: installation, texte: texteApresInstallation(etape, posture), siLibre: true }] : [];
+    phrasesGuidees = savasana ? (guidee ? phrasesSavasanaGuidee(dureeEtape(etape)) : [])
+        : [...apresInstallation, ...consignesPendantTenue(etape, posture, dureeEtape(etape), installation)];
     sons.savasana(savasana && minuteur !== null, Boolean(flowBase.savasanaGuidee));
     suivreEcranSavasana();
 }
@@ -364,8 +375,12 @@ function preparerSavasana(etape, posture) {
 function direPhraseGuidee() {
     if (phrasesGuidees.length === 0) return;
     const ecoule = dureeEtape(flow.etapes[indexEtape]) - tempsRestant;
-    while (phrasesGuidees.length > 0 && phrasesGuidees[0].temps < ecoule - 3) phrasesGuidees.shift();
+    // Une consigne de placement (siLibre) attend que la voix se taise (annonce, coach),
+    // jusqu'à 12 s ; jamais dans les 3 dernières secondes de l'étape.
+    const oubli = (phrase) => phrase.temps < ecoule - (phrase.siLibre ? 12 : 3) || (phrase.siLibre && tempsRestant < 3);
+    while (phrasesGuidees.length > 0 && oubli(phrasesGuidees[0])) phrasesGuidees.shift();
     if (phrasesGuidees.length > 0 && ecoule >= phrasesGuidees[0].temps) {
+        if (phrasesGuidees[0].siLibre && voixOccupee()) return;
         parler(phrasesGuidees.shift().texte);
     }
 }
@@ -378,7 +393,16 @@ function demarrer() {
     sons.demarrer();
     const etape = flow.etapes[indexEtape];
     sons.savasana(estSavasana(etape), Boolean(flowBase.savasanaGuidee));
-    parler(texteAnnonce(etape, trouverPosture(etape.posture)));
+    // Reprise pendant l'installation : les consignes ; après : le nom et les respirations.
+    const posture = trouverPosture(etape.posture);
+    const decrite = etapeDecrite(flowBase, etape, posture);
+    if (decrite && !enInstallationA(etape)) {
+        const texte = texteApresInstallation(etape, posture);
+        phrasesGuidees = phrasesGuidees.filter((phrase) => phrase.texte !== texte);
+        parler(texte);
+    } else {
+        parler(texteAnnonce(etape, posture, decrite));
+    }
     entrerEnPratique(true);
     installationAffichee = false;
     suivreInstallation();

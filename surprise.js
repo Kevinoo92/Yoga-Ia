@@ -12,7 +12,7 @@ function choixSurpriseParDefaut() {
     const niveau = repondu ? niveauSelonProfil(reponses.experience, reponses.frequence) : "Beginner";
     const temps = repondu ? reponses.temps : 20;
     const style = repondu && reponses.style !== "les-deux" ? reponses.style : (niveau === "Beginner" ? "hatha" : "vinyasa");
-    const parDefaut = { minutes: temps <= 15 ? 10 : temps <= 30 ? 20 : 30, zone: "any", style, niveau };
+    const parDefaut = { minutes: temps <= 15 ? 10 : temps <= 30 ? 20 : 60, zone: "any", style, niveau };
     const dernier = lireStockage(cleUtilisateur(CLE_SURPRISE), null);
     if (!dernier || typeof dernier !== "object") return parDefaut;
     return {
@@ -60,10 +60,12 @@ function creerGroupeSurprise(titre, nom, valeurs, choisie, texte) {
 function ouvrirSurprise() {
     const choix = choixSurpriseParDefaut();
     const fenetre = creerFenetre("🎲 Surprise me", "fenetre-surprise");
-    const intro = creerElement("p", "compteur",
-        "A brand-new session made for you in one tap: warm-up, salutations, standing and floor poses, then Savasana. " +
-        "In Yin: a few long, quiet holds on the floor. " +
-        "Level: " + choix.niveau.toLowerCase() + ".");
+    // Trois phrases séparées : chacune se traduit seule (traduction.js).
+    const intro = creerElement("p", "compteur");
+    intro.append(
+        creerElement("span", "", "A brand-new session made for you in one tap: warm-up, salutations, standing and floor poses, then Savasana."), " ",
+        creerElement("span", "", "In Yin: a few long, quiet holds on the floor."), " ",
+        creerElement("span", "", "Level: " + choix.niveau.toLowerCase() + "."));
     const formulaire = document.createElement("form");
     formulaire.method = "dialog";
     formulaire.append(

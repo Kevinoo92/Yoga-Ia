@@ -30,6 +30,16 @@ function estVisible(point) {
     return point !== undefined && (point.visibility ?? 1) >= VISIBILITE_MINIMUM;
 }
 
+// V42 : « se taire plutôt que se tromper ». Pour CORRIGER, on demande plus : chaque point
+// d'une mesure doit être vu avec au moins cette note. Entre 0,5 et 0,65, la caméra devine
+// plus qu'elle ne voit (un bras caché derrière le corps, une jambe repliée) : la règle est
+// alors « invisible » (ni dite par le coach, ni comptée dans la note).
+const VISIBILITE_CORRECTION = 0.65;
+
+function visibilite(point) {
+    return point === undefined ? 0 : (point.visibility ?? 1);
+}
+
 // L'angle au point B, formé par les segments B→A et B→C, en degrés.
 // Exemple : hanche (A), genou (B), cheville (C) donne l'angle du genou.
 // « largeur » et « hauteur » corrigent les proportions de l'image.
@@ -53,6 +63,7 @@ function angleCote(points, indexA, indexB, indexC, largeur, hauteur) {
         angle: calculerAngle(a, b, c, largeur, hauteur),
         sommet: indexB,
         visibilite: (a.visibility ?? 1) + (b.visibility ?? 1) + (c.visibility ?? 1),
+        visibiliteMin: Math.min(visibilite(a), visibilite(b), visibilite(c)),
     };
 }
 
@@ -116,7 +127,8 @@ function inclinaisonBuste(pts, l, h) {
     const epaules = milieuVisible(pts[P.epauleGauche], pts[P.epauleDroite]);
     const hanches = milieuVisible(pts[P.hancheGauche], pts[P.hancheDroite]);
     if (epaules === null || hanches === null) return null;
-    return { angle: angleAvecVerticale(hanches, epaules, l, h), sommet: P.hancheGauche };
+    const vues = [P.epauleGauche, P.epauleDroite, P.hancheGauche, P.hancheDroite].map((i) => pts[i]).filter(estVisible);
+    return { angle: angleAvecVerticale(hanches, epaules, l, h), sommet: P.hancheGauche, visibiliteMin: Math.min(...vues.map(visibilite)) };
 }
 
 function brasParRapportAuSol(pts, l, h, reference) {
@@ -126,10 +138,13 @@ function brasParRapportAuSol(pts, l, h, reference) {
             const verticale = angleAvecVerticale(pts[epaule], pts[poignet], l, h);
             // 0 à 90° : l'écart avec la verticale (vers le haut ou vers le bas).
             const ecartVerticale = Math.min(verticale, 180 - verticale);
-            return { angle: reference === "vertical" ? ecartVerticale : 90 - ecartVerticale, sommet: epaule };
+            return { angle: reference === "vertical" ? ecartVerticale : 90 - ecartVerticale, sommet: epaule,
+                visibiliteMin: Math.min(visibilite(pts[epaule]), visibilite(pts[poignet])) };
         });
     if (bras.length === 0) return null;
-    return bras.reduce((pire, b) => (b.angle > pire.angle ? b : pire));
+    // Un bras bien vu suffit : on ne juge pas un bras que la caméra devine.
+    const bienVus = bras.filter((b) => b.visibiliteMin >= VISIBILITE_CORRECTION);
+    return (bienVus.length ? bienVus : bras).reduce((pire, b) => (b.angle > pire.angle ? b : pire));
 }
 
 function tibiaDeLaJambePliee(pts, l, h) {
@@ -139,14 +154,14 @@ function tibiaDeLaJambePliee(pts, l, h) {
     if (plie === null) return null;
     const cheville = plie.sommet === P.genouGauche ? P.chevilleGauche : P.chevilleDroite;
     const verticale = angleAvecVerticale(pts[cheville], pts[plie.sommet], l, h);
-    return { angle: verticale, sommet: plie.sommet };
+    return { angle: verticale, sommet: plie.sommet, visibiliteMin: Math.min(plie.visibiliteMin ?? 1, visibilite(pts[cheville])) };
 }
 
 function penteLigne(pts, indexA, indexB, l, h) {
     const a = pts[indexA], b = pts[indexB];
     if (!estVisible(a) || !estVisible(b)) return null;
     const degres = Math.atan2(Math.abs((b.y - a.y) * h), Math.abs((b.x - a.x) * l)) * 180 / Math.PI;
-    return { angle: degres, sommet: indexA };
+    return { angle: degres, sommet: indexA, visibiliteMin: Math.min(visibilite(a), visibilite(b)) };
 }
 
 function lesDeuxGenoux(pts, l, h, choix) {
@@ -174,7 +189,7 @@ function verifierPosture(points, posture, largeur = 1, hauteur = 1, options = {}
     return posture.alignement.map((regle) => {
         const habituel = Boolean(defaut && defaut.mesure === regle.mesure);
         const mesure = MESURES[regle.mesure](points, largeur, hauteur);
-        if (mesure === null) {
+        if (mesure === null || (mesure.visibiliteMin ?? 1) < VISIBILITE_CORRECTION) {
             return { regle, statut: "invisible", message: "I can't see this side of your body well enough", habituel };
         }
         const angle = Math.round(mesure.angle);

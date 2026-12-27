@@ -15,6 +15,11 @@
   "texte": "A gentler Side Plank: the bottom knee stays on the floor, the top leg is long"
  },
  {
+  "cle": "89ed1e47",
+  "type": "conseil",
+  "texte": "A good partner for the Kneeling Toe Stretch: do one after the other"
+ },
+ {
   "cle": "81b92f5e",
   "type": "conseil",
   "texte": "A headstand with the arms stretched forward on the floor: almost all the balance comes from the head and the core"
@@ -23,6 +28,11 @@
   "cle": "636926ed",
   "type": "conseil",
   "texte": "A high lunge: front knee bent over the ankle, back leg straight on the toes, arms reaching up"
+ },
+ {
+  "cle": "f0a5f165",
+  "type": "conseil",
+  "texte": "A little water on the arms helps them slide"
  },
  {
   "cle": "b5e81b2e",
@@ -85,6 +95,11 @@
   "texte": "Arms bent like Chaturanga, one leg stretches forward over the arm and the other stretches back, off the floor"
  },
  {
+  "cle": "22591d23",
+  "type": "conseil",
+  "texte": "Arms reach back, palms down"
+ },
+ {
   "cle": "9c27494a",
   "type": "conseil",
   "texte": "Arms straight, chest open, thighs lifted off the floor"
@@ -93,6 +108,11 @@
   "cle": "6f97b8a2",
   "type": "annonce",
   "texte": "Arrive and breathe"
+ },
+ {
+  "cle": "8fe1ae59",
+  "type": "conseil",
+  "texte": "Balance just behind the sit bones"
  },
  {
   "cle": "64df3262",
@@ -165,6 +185,36 @@
   "texte": "Banana Pose"
  },
  {
+  "cle": "6ab1a30a",
+  "type": "conseil",
+  "texte": "Be able to drop back into Wheel and stand up again first"
+ },
+ {
+  "cle": "bd9fea9a",
+  "type": "conseil",
+  "texte": "Be at ease in Compass and Side Plank first"
+ },
+ {
+  "cle": "82987892",
+  "type": "conseil",
+  "texte": "Be at ease in Forearm Stand and deep backbends first"
+ },
+ {
+  "cle": "f576725f",
+  "type": "conseil",
+  "texte": "Be at ease in Mermaid and Wheel first"
+ },
+ {
+  "cle": "1007c636",
+  "type": "conseil",
+  "texte": "Be at ease in Tortoise Pose first"
+ },
+ {
+  "cle": "79e6e1f0",
+  "type": "conseil",
+  "texte": "Be very steady in Scorpion first"
+ },
+ {
   "cle": "72520b29",
   "type": "conseil",
   "texte": "Bend into Chair Pose on the inhale, stand up on the exhale"
@@ -180,9 +230,134 @@
   "texte": "Bend one knee up, wrap the arm around the shin and fold forward"
  },
  {
+  "cle": "3405369f",
+  "type": "conseil",
+  "texte": "Bend one knee, foot flat beside the other thigh"
+ },
+ {
+  "cle": "a46c0f08",
+  "type": "conseil",
+  "texte": "Bend the back knee and hook the foot into the elbow"
+ },
+ {
+  "cle": "b251ab18",
+  "type": "conseil",
+  "texte": "Bend the elbows into a shelf"
+ },
+ {
+  "cle": "8a8bbad5",
+  "type": "conseil",
+  "texte": "Bend the elbows to about 90 degrees, at shoulder height"
+ },
+ {
+  "cle": "72e10060",
+  "type": "conseil",
+  "texte": "Bend the front knee above the ankle"
+ },
+ {
+  "cle": "da4b70e5",
+  "type": "conseil",
+  "texte": "Bend the front knee over the ankle"
+ },
+ {
+  "cle": "c03496f6",
+  "type": "conseil",
+  "texte": "Bend the front knee towards 90°"
+ },
+ {
+  "cle": "4e4399de",
+  "type": "conseil",
+  "texte": "Bend the knee in the direction of the toes"
+ },
+ {
   "cle": "84301cd6",
   "type": "conseil",
   "texte": "Bend the knees as if sitting back, arms up, weight in the heels"
+ },
+ {
+  "cle": "5a6c9021",
+  "type": "conseil",
+  "texte": "Bend the knees as much as you need"
+ },
+ {
+  "cle": "ace2506c",
+  "type": "conseil",
+  "texte": "Bend the knees generously and lift the heels"
+ },
+ {
+  "cle": "a979a837",
+  "type": "conseil",
+  "texte": "Bend the knees if the back rounds"
+ },
+ {
+  "cle": "69de27f6",
+  "type": "conseil",
+  "texte": "Bend the knees if the back rounds too much"
+ },
+ {
+  "cle": "184a48c1",
+  "type": "conseil",
+  "texte": "Bend the knees if the feet don't reach the floor"
+ },
+ {
+  "cle": "00935be8",
+  "type": "conseil",
+  "texte": "Bend the knees if the hand doesn't reach the floor"
+ },
+ {
+  "cle": "9dca2ce7",
+  "type": "conseil",
+  "texte": "Bend the knees if you can't reach the toes"
+ },
+ {
+  "cle": "f66691e2",
+  "type": "conseil",
+  "texte": "Bend the knees if you need to"
+ },
+ {
+  "cle": "c6e3e3d6",
+  "type": "conseil",
+  "texte": "Bend the knees in the same direction as the toes"
+ },
+ {
+  "cle": "d8c29e28",
+  "type": "conseil",
+  "texte": "Bend the knees slowly and keep the belly active"
+ },
+ {
+  "cle": "75753ea0",
+  "type": "conseil",
+  "texte": "Bend the knees slowly, then lift the chest forward"
+ },
+ {
+  "cle": "33b5d24e",
+  "type": "conseil",
+  "texte": "Bend the knees to find the balance"
+ },
+ {
+  "cle": "ee5b15c9",
+  "type": "conseil",
+  "texte": "Bend the knees to lengthen the back"
+ },
+ {
+  "cle": "600a60de",
+  "type": "conseil",
+  "texte": "Bend the knees to make it lighter"
+ },
+ {
+  "cle": "7671b880",
+  "type": "conseil",
+  "texte": "Bend the lower knee for balance"
+ },
+ {
+  "cle": "141eafc0",
+  "type": "conseil",
+  "texte": "Bend the standing knee if the hamstrings are tight"
+ },
+ {
+  "cle": "c3df890e",
+  "type": "conseil",
+  "texte": "Bend the top knee and reach back for the foot"
  },
  {
   "cle": "50c3e2c3",
@@ -230,6 +405,16 @@
   "texte": "Big Toe Pose"
  },
  {
+  "cle": "f8caa597",
+  "type": "conseil",
+  "texte": "Big toes together, knees wide"
+ },
+ {
+  "cle": "c64f25b2",
+  "type": "conseil",
+  "texte": "Bind only if it comes easily"
+ },
+ {
   "cle": "dc2593c8",
   "type": "annonce",
   "texte": "Bird of Paradise"
@@ -270,6 +455,16 @@
   "texte": "Both Feet Behind the Head"
  },
  {
+  "cle": "c9ff2ed3",
+  "type": "conseil",
+  "texte": "Bottom hand under the face"
+ },
+ {
+  "cle": "ba51e6a8",
+  "type": "conseil",
+  "texte": "Bottom hand under the shoulder, bottom knee under the hip"
+ },
+ {
   "cle": "5f142468",
   "type": "annonce",
   "texte": "Bound Angle Forward Bend"
@@ -295,14 +490,114 @@
   "texte": "Bound Triangle"
  },
  {
+  "cle": "4c9d4564",
+  "type": "conseil",
+  "texte": "Bow inside the front knee"
+ },
+ {
   "cle": "42e51f00",
   "type": "annonce",
   "texte": "Bow Pose"
  },
  {
+  "cle": "3e16ce39",
+  "type": "conseil",
+  "texte": "Breathe calmly instead of holding the breath"
+ },
+ {
+  "cle": "bbd90166",
+  "type": "conseil",
+  "texte": "Breathe calmly into the back"
+ },
+ {
   "cle": "07ec466d",
   "type": "message",
   "texte": "Breathe in slowly"
+ },
+ {
+  "cle": "411ba5d2",
+  "type": "conseil",
+  "texte": "Breathe into the back"
+ },
+ {
+  "cle": "84668383",
+  "type": "conseil",
+  "texte": "Breathe into the belly"
+ },
+ {
+  "cle": "7199f7e6",
+  "type": "conseil",
+  "texte": "Breathe into the chest"
+ },
+ {
+  "cle": "d20b0f90",
+  "type": "conseil",
+  "texte": "Breathe into the front of the back hip"
+ },
+ {
+  "cle": "36dddbb2",
+  "type": "conseil",
+  "texte": "Breathe into the long side"
+ },
+ {
+  "cle": "47ae371e",
+  "type": "conseil",
+  "texte": "Breathe into the long side of the ribs"
+ },
+ {
+  "cle": "078fb4fd",
+  "type": "conseil",
+  "texte": "Breathe into the lower back"
+ },
+ {
+  "cle": "16999132",
+  "type": "conseil",
+  "texte": "Breathe into the upper back"
+ },
+ {
+  "cle": "3a1df88c",
+  "type": "conseil",
+  "texte": "Breathe slowly"
+ },
+ {
+  "cle": "84710ec4",
+  "type": "conseil",
+  "texte": "Breathe slowly and let the twist come"
+ },
+ {
+  "cle": "14aea13c",
+  "type": "conseil",
+  "texte": "Breathe slowly into the back"
+ },
+ {
+  "cle": "8284a37f",
+  "type": "conseil",
+  "texte": "Breathe slowly into the outer hip"
+ },
+ {
+  "cle": "dbc17b3d",
+  "type": "conseil",
+  "texte": "Breathe slowly through the nose"
+ },
+ {
+  "cle": "a7b18b85",
+  "type": "conseil",
+  "texte": "Breathe slowly, and uncross the feet gently to come out"
+ },
+ {
+  "cle": "7303418f",
+  "type": "conseil",
+  "texte": "Breathe slowly, then release the feet"
+ },
+ {
+  "cle": "a82247a3",
+  "type": "conseil",
+  "texte": "Breathe slowly: this pose comes with time"
+ },
+ {
+  "cle": "4a61476c",
+  "type": "conseil",
+  "texte": "Breathe wide into the ribs"
  },
  {
   "cle": "2f6519e2",
@@ -313,6 +608,46 @@
   "cle": "4ce73a9d",
   "type": "annonce",
   "texte": "Bridge Pose"
+ },
+ {
+  "cle": "6a4dc7c8",
+  "type": "conseil",
+  "texte": "Bring the chest to the legs, not the head to the knees"
+ },
+ {
+  "cle": "48f46c5b",
+  "type": "conseil",
+  "texte": "Bring the feet a little closer to the hands"
+ },
+ {
+  "cle": "59df777f",
+  "type": "conseil",
+  "texte": "Bring the foot up with your hands, never by pushing the knee"
+ },
+ {
+  "cle": "6ad90a62",
+  "type": "conseil",
+  "texte": "Bring the hands under the shoulders"
+ },
+ {
+  "cle": "1fc442ad",
+  "type": "conseil",
+  "texte": "Bring the knees and the heels close together"
+ },
+ {
+  "cle": "866254b0",
+  "type": "conseil",
+  "texte": "Bring the shoulder well under the knee"
+ },
+ {
+  "cle": "98cb6ee6",
+  "type": "conseil",
+  "texte": "Bring the shoulders well under the knees"
+ },
+ {
+  "cle": "b5dc038a",
+  "type": "conseil",
+  "texte": "Bring the soles of the feet together"
  },
  {
   "cle": "f0e48c67",
@@ -353,6 +688,11 @@
   "cle": "99a8c734",
   "type": "coach",
   "texte": "Bring your knees right above your ankles"
+ },
+ {
+  "cle": "6c6be4df",
+  "type": "conseil",
+  "texte": "Build a steady Headstand and Tripod Headstand first"
  },
  {
   "cle": "7a5cead5",
@@ -400,6 +740,16 @@
   "texte": "Chair Rises"
  },
  {
+  "cle": "ab88ad92",
+  "type": "conseil",
+  "texte": "Change the crossing of the legs on the second side"
+ },
+ {
+  "cle": "14ebd721",
+  "type": "conseil",
+  "texte": "Change the side of the head halfway"
+ },
+ {
   "cle": "ae0e8698",
   "type": "annonce",
   "texte": "Child to Down Dog"
@@ -415,6 +765,16 @@
   "texte": "Child's Pose with the knees wide and the arms reaching forward"
  },
  {
+  "cle": "ea7576b8",
+  "type": "conseil",
+  "texte": "Close the eyes and breathe naturally"
+ },
+ {
+  "cle": "02fcbc2c",
+  "type": "conseil",
+  "texte": "Close the eyes and breathe slowly"
+ },
+ {
   "cle": "a4a20f58",
   "type": "savasana",
   "texte": "Close your eyes"
@@ -428,6 +788,36 @@
   "cle": "c57ec74b",
   "type": "annonce",
   "texte": "Cobra-Child Flow"
+ },
+ {
+  "cle": "02fde7d0",
+  "type": "conseil",
+  "texte": "Come down carefully"
+ },
+ {
+  "cle": "cfd6c757",
+  "type": "conseil",
+  "texte": "Come down slowly"
+ },
+ {
+  "cle": "685a93ac",
+  "type": "conseil",
+  "texte": "Come down slowly and rest in Child's Pose"
+ },
+ {
+  "cle": "03425f9f",
+  "type": "conseil",
+  "texte": "Come down slowly, one leg at a time, and rest in Child's Pose"
+ },
+ {
+  "cle": "42ad2f0c",
+  "type": "conseil",
+  "texte": "Come out at once if the head is pushed down"
+ },
+ {
+  "cle": "8c51270a",
+  "type": "conseil",
+  "texte": "Come out slowly and rest in Child's Pose"
  },
  {
   "cle": "6d60fc3f",
@@ -453,6 +843,11 @@
   "cle": "81d906a3",
   "type": "coach",
   "texte": "Come up a little: front knee over the ankle"
+ },
+ {
+  "cle": "14c75b0c",
+  "type": "conseil",
+  "texte": "Come up one vertebra at a time"
  },
  {
   "cle": "7031f1ec",
@@ -485,6 +880,36 @@
   "texte": "Crocodile Pose"
  },
  {
+  "cle": "048bd924",
+  "type": "conseil",
+  "texte": "Cross the ankle just above the standing knee, foot flexed"
+ },
+ {
+  "cle": "696a5ae5",
+  "type": "conseil",
+  "texte": "Cross the ankles and squeeze"
+ },
+ {
+  "cle": "a37890c8",
+  "type": "conseil",
+  "texte": "Cross the ankles for a deeper stretch"
+ },
+ {
+  "cle": "8ffe7b79",
+  "type": "conseil",
+  "texte": "Cross the elbows, then bring the palms together if you can"
+ },
+ {
+  "cle": "8903e73b",
+  "type": "conseil",
+  "texte": "Cross the legs instead of lotus to learn it"
+ },
+ {
+  "cle": "d23bc1c0",
+  "type": "conseil",
+  "texte": "Cross the legs without using the hands"
+ },
+ {
   "cle": "d8448fcf",
   "type": "annonce",
   "texte": "Crow Pose"
@@ -515,6 +940,16 @@
   "texte": "Dolphin Pose"
  },
  {
+  "cle": "da0be631",
+  "type": "conseil",
+  "texte": "Don't move the head"
+ },
+ {
+  "cle": "c8c1f3db",
+  "type": "conseil",
+  "texte": "Don't turn the head"
+ },
+ {
   "cle": "541b888a",
   "type": "annonce",
   "texte": "Downward Dog with Bent Knees"
@@ -530,6 +965,41 @@
   "texte": "Downward-Facing Dog"
  },
  {
+  "cle": "e6825327",
+  "type": "conseil",
+  "texte": "Draw the belly in"
+ },
+ {
+  "cle": "eedf9cdc",
+  "type": "conseil",
+  "texte": "Draw the belly in gently"
+ },
+ {
+  "cle": "905cb658",
+  "type": "conseil",
+  "texte": "Draw the belly in so the lower back stays long"
+ },
+ {
+  "cle": "e68d0a74",
+  "type": "conseil",
+  "texte": "Draw the belly in to keep the hips high"
+ },
+ {
+  "cle": "91972038",
+  "type": "conseil",
+  "texte": "Draw the belly in, body in one line"
+ },
+ {
+  "cle": "c16cee51",
+  "type": "conseil",
+  "texte": "Draw the legs in slowly on the exhale"
+ },
+ {
+  "cle": "24ca600b",
+  "type": "conseil",
+  "texte": "Draw the shoulder blades gently towards each other"
+ },
+ {
   "cle": "0d2eb032",
   "type": "coach",
   "texte": "Draw your knees a little closer to your chest"
@@ -538,6 +1008,16 @@
   "cle": "cc7fd4a4",
   "type": "coach",
   "texte": "Draw your knees toward your armpits"
+ },
+ {
+  "cle": "881e48f5",
+  "type": "conseil",
+  "texte": "Drop the back knee if balance is hard"
+ },
+ {
+  "cle": "c621e700",
+  "type": "conseil",
+  "texte": "Drop the knees for an easier version"
  },
  {
   "cle": "00c4f0af",
@@ -560,9 +1040,84 @@
   "texte": "Ease off a little"
  },
  {
+  "cle": "ae9392f3",
+  "type": "coach",
+  "texte": "Ease off: lean a little less to the side"
+ },
+ {
   "cle": "58dfa4b0",
   "type": "coach",
   "texte": "Ease up a little: front knee at about 90°"
+ },
+ {
+  "cle": "81ff5d12",
+  "type": "conseil",
+  "texte": "Easier: bend the knees"
+ },
+ {
+  "cle": "0ccf5d02",
+  "type": "conseil",
+  "texte": "Easier: bend the knees, like a table"
+ },
+ {
+  "cle": "16774f8e",
+  "type": "conseil",
+  "texte": "Easier: bend the leg into a simple seated pose"
+ },
+ {
+  "cle": "d68c027c",
+  "type": "conseil",
+  "texte": "Easier: half lotus or simple cross-legged"
+ },
+ {
+  "cle": "142620fc",
+  "type": "conseil",
+  "texte": "Easier: hold the foot against the thigh"
+ },
+ {
+  "cle": "a0ef1cf9",
+  "type": "conseil",
+  "texte": "Easier: legs up the wall"
+ },
+ {
+  "cle": "7c670464",
+  "type": "conseil",
+  "texte": "Easier: lie back on a cushion"
+ },
+ {
+  "cle": "cbd325b4",
+  "type": "conseil",
+  "texte": "Easier: lift one leg at a time"
+ },
+ {
+  "cle": "a969b70e",
+  "type": "conseil",
+  "texte": "Easier: lower the back knee to the floor"
+ },
+ {
+  "cle": "0dd2c19a",
+  "type": "conseil",
+  "texte": "Easier: lower the bottom knee"
+ },
+ {
+  "cle": "4c563748",
+  "type": "conseil",
+  "texte": "Easier: lower the knees"
+ },
+ {
+  "cle": "269de69c",
+  "type": "conseil",
+  "texte": "Easier: lower the knees to the floor"
+ },
+ {
+  "cle": "78170afc",
+  "type": "conseil",
+  "texte": "Easier: rest the feet on a chair"
+ },
+ {
+  "cle": "8023ce90",
+  "type": "conseil",
+  "texte": "Easier: rest the toes on the floor"
  },
  {
   "cle": "e7d18690",
@@ -583,6 +1138,16 @@
   "cle": "66d1b85f",
   "type": "annonce",
   "texte": "Eight-Angle Pose"
+ },
+ {
+  "cle": "cd968cf0",
+  "type": "conseil",
+  "texte": "Elbow under the shoulder, forearm forward"
+ },
+ {
+  "cle": "164f0f1d",
+  "type": "conseil",
+  "texte": "Elbows under the shoulders"
  },
  {
   "cle": "a597a6e0",
@@ -608,6 +1173,11 @@
   "cle": "7fa0590f",
   "type": "annonce",
   "texte": "Equestrian Lunge"
+ },
+ {
+  "cle": "4e6b302a",
+  "type": "conseil",
+  "texte": "Even a small lift is enough"
  },
  {
   "cle": "c1933eb8",
@@ -1000,6 +1570,11 @@
   "texte": "Exhale: Warrior III"
  },
  {
+  "cle": "1d3b25e5",
+  "type": "conseil",
+  "texte": "Extend the lifted leg only as far as is comfortable"
+ },
+ {
   "cle": "7b2b6cc4",
   "type": "annonce",
   "texte": "Extended Hand-to-Big-Toe Pose"
@@ -1020,6 +1595,16 @@
   "texte": "Extended Triangle"
  },
  {
+  "cle": "d248d45d",
+  "type": "conseil",
+  "texte": "Feel the belly press the floor on each inhale"
+ },
+ {
+  "cle": "4e3ab34c",
+  "type": "conseil",
+  "texte": "Feet hip-width apart, under the knees"
+ },
+ {
   "cle": "2816abd6",
   "type": "conseil",
   "texte": "Feet wide and parallel, fold forward and bring the crown of the head towards the floor"
@@ -1033,6 +1618,56 @@
   "cle": "ffcd504f",
   "type": "annonce",
   "texte": "Figure Four"
+ },
+ {
+  "cle": "2bd40252",
+  "type": "conseil",
+  "texte": "Find a steady Crow first"
+ },
+ {
+  "cle": "9b5cad09",
+  "type": "conseil",
+  "texte": "Find a steady Half Moon first"
+ },
+ {
+  "cle": "d869e01d",
+  "type": "conseil",
+  "texte": "Find a steady Shoulder Stand first"
+ },
+ {
+  "cle": "cbafc70b",
+  "type": "conseil",
+  "texte": "Find a steady Side Plank before lifting the leg"
+ },
+ {
+  "cle": "53b0ceda",
+  "type": "conseil",
+  "texte": "Find a still point to look at"
+ },
+ {
+  "cle": "a848ad6c",
+  "type": "conseil",
+  "texte": "Find the balance with bent knees first"
+ },
+ {
+  "cle": "496087f6",
+  "type": "conseil",
+  "texte": "Find the bind before standing up"
+ },
+ {
+  "cle": "21a7c07b",
+  "type": "conseil",
+  "texte": "Find the bind in Bound Side Angle first"
+ },
+ {
+  "cle": "1c404bff",
+  "type": "conseil",
+  "texte": "Fingers point toward the feet"
+ },
+ {
+  "cle": "cc855bf8",
+  "type": "conseil",
+  "texte": "Fingers point towards the feet"
  },
  {
   "cle": "a11cdaab",
@@ -1055,9 +1690,54 @@
   "texte": "Five-Pointed Star"
  },
  {
+  "cle": "5aabcacf",
+  "type": "conseil",
+  "texte": "Fix your eyes on a still point"
+ },
+ {
+  "cle": "b7b815d8",
+  "type": "conseil",
+  "texte": "Fix your gaze on a point"
+ },
+ {
+  "cle": "2d58b0a6",
+  "type": "conseil",
+  "texte": "Fix your gaze on a still point"
+ },
+ {
+  "cle": "65546094",
+  "type": "conseil",
+  "texte": "Fix your gaze on one point for balance"
+ },
+ {
   "cle": "90ce7108",
   "type": "conseil",
   "texte": "Flat back, hands on the shins or the floor, gaze forward"
+ },
+ {
+  "cle": "d0952d28",
+  "type": "conseil",
+  "texte": "Flex the crossed foot"
+ },
+ {
+  "cle": "9ac698a1",
+  "type": "conseil",
+  "texte": "Flex the feet and press the legs down"
+ },
+ {
+  "cle": "10ebe3b0",
+  "type": "conseil",
+  "texte": "Flex the feet to protect the knees"
+ },
+ {
+  "cle": "29a3baa6",
+  "type": "conseil",
+  "texte": "Flex the front foot to protect the knee"
+ },
+ {
+  "cle": "110c0f0e",
+  "type": "conseil",
+  "texte": "Flex the lifted foot to keep the leg active"
  },
  {
   "cle": "1ee9cd56",
@@ -1080,6 +1760,11 @@
   "texte": "Fold deeper over your front leg"
  },
  {
+  "cle": "8d0e38ea",
+  "type": "conseil",
+  "texte": "Fold forward a little if it feels good"
+ },
+ {
   "cle": "50d98d98",
   "type": "coach",
   "texte": "Fold forward from the hips, leading with your chest"
@@ -1088,6 +1773,26 @@
   "cle": "cd7a7c11",
   "type": "coach",
   "texte": "Fold forward from the hips, long back"
+ },
+ {
+  "cle": "0fcf582e",
+  "type": "conseil",
+  "texte": "Fold forward over the straight leg"
+ },
+ {
+  "cle": "e08a3a9f",
+  "type": "conseil",
+  "texte": "Fold forward to relax deeper"
+ },
+ {
+  "cle": "0653e6ab",
+  "type": "conseil",
+  "texte": "Fold forward with a long back"
+ },
+ {
+  "cle": "e1a1f7a7",
+  "type": "conseil",
+  "texte": "Fold forward with a long spine"
  },
  {
   "cle": "aa9a4708",
@@ -1100,9 +1805,39 @@
   "texte": "Fold from the hips and let the head hang, knees soft if needed"
  },
  {
+  "cle": "332b3ced",
+  "type": "conseil",
+  "texte": "Fold from the hips with a long back"
+ },
+ {
+  "cle": "bcf4cb05",
+  "type": "conseil",
+  "texte": "Fold from the hips, not from the waist"
+ },
+ {
+  "cle": "27afec5f",
+  "type": "conseil",
+  "texte": "Fold gently"
+ },
+ {
+  "cle": "0ac9f487",
+  "type": "conseil",
+  "texte": "Fold one leg back beside the hip"
+ },
+ {
+  "cle": "c849a728",
+  "type": "conseil",
+  "texte": "Fold over the front leg with a long spine"
+ },
+ {
   "cle": "8ff8b866",
   "type": "annonce",
   "texte": "Foot Behind the Head"
+ },
+ {
+  "cle": "ada9b366",
+  "type": "conseil",
+  "texte": "Forearm on the thigh is an easier option"
  },
  {
   "cle": "a7e88963",
@@ -1420,6 +2155,11 @@
   "texte": "Front knee bent over the ankle, arms wide at shoulder height, gaze over the front hand"
  },
  {
+  "cle": "73453adb",
+  "type": "conseil",
+  "texte": "Front knee over the ankle"
+ },
+ {
   "cle": "d92c7bf7",
   "type": "conseil",
   "texte": "Front knee over the ankle, back foot at 45°, hips facing forward, arms up"
@@ -1460,6 +2200,11 @@
   "texte": "Gate Pose"
  },
  {
+  "cle": "15e8d6e1",
+  "type": "conseil",
+  "texte": "Go down only as far as you can come back up"
+ },
+ {
   "cle": "2ddb4b35",
   "type": "annonce",
   "texte": "Goddess Pose"
@@ -1473,6 +2218,16 @@
   "cle": "9ee4ec51",
   "type": "coach",
   "texte": "Great, keep breathing"
+ },
+ {
+  "cle": "6a674764",
+  "type": "conseil",
+  "texte": "Grow tall before bending to the side"
+ },
+ {
+  "cle": "dd5fb042",
+  "type": "conseil",
+  "texte": "Grow tall on each inhale"
  },
  {
   "cle": "928adfaa",
@@ -1545,9 +2300,19 @@
   "texte": "Half Standing Forward Bend"
  },
  {
+  "cle": "3d73f689",
+  "type": "conseil",
+  "texte": "Hand on the shin or a block, the other arm up"
+ },
+ {
   "cle": "28ea355b",
   "type": "annonce",
   "texte": "Hand Under Foot Pose"
+ },
+ {
+  "cle": "6068feb9",
+  "type": "conseil",
+  "texte": "Hands at the heart"
  },
  {
   "cle": "d4c4fe5c",
@@ -1565,9 +2330,34 @@
   "texte": "Hands by the ears, press up into a full arch with arms and legs straight"
  },
  {
+  "cle": "2253d897",
+  "type": "conseil",
+  "texte": "Hands on blocks if the floor is far"
+ },
+ {
+  "cle": "838227f8",
+  "type": "conseil",
+  "texte": "Hands on blocks or on the hips is easier"
+ },
+ {
+  "cle": "7560388e",
+  "type": "conseil",
+  "texte": "Hands on the back of the hips, fingers down"
+ },
+ {
   "cle": "ddebe462",
   "type": "conseil",
   "texte": "Hands on the floor between the feet, the legs rest on the upper arms and stretch forward, off the floor"
+ },
+ {
+  "cle": "7d407f9d",
+  "type": "conseil",
+  "texte": "Hands on the floor or a block for balance"
+ },
+ {
+  "cle": "c7dd52a3",
+  "type": "conseil",
+  "texte": "Hands on the floor or fingertips"
  },
  {
   "cle": "de129ca7",
@@ -1585,9 +2375,39 @@
   "texte": "Hands on the floor, the legs resting high on the upper arms, ankles crossed, lifting the feet"
  },
  {
+  "cle": "ca2e2140",
+  "type": "conseil",
+  "texte": "Hands on the lower back for an easier version"
+ },
+ {
+  "cle": "b54126a5",
+  "type": "conseil",
+  "texte": "Hands on the shins for the lift"
+ },
+ {
+  "cle": "2eca28b1",
+  "type": "conseil",
+  "texte": "Hands on the shins if the floor is too far"
+ },
+ {
+  "cle": "ce5f5083",
+  "type": "conseil",
+  "texte": "Hands shoulder-width apart, arms straight"
+ },
+ {
   "cle": "24793c37",
   "type": "conseil",
   "texte": "Hands shoulder-width, stack hips over shoulders and legs over hips"
+ },
+ {
+  "cle": "1dea7fed",
+  "type": "conseil",
+  "texte": "Hands under the shoulders"
+ },
+ {
+  "cle": "5924913a",
+  "type": "conseil",
+  "texte": "Hands under the shoulders, fingers towards the feet"
  },
  {
   "cle": "26906c70",
@@ -1640,6 +2460,11 @@
   "texte": "Himalayan Duck"
  },
  {
+  "cle": "e5355432",
+  "type": "conseil",
+  "texte": "Hinge forward from the hips"
+ },
+ {
   "cle": "f535528c",
   "type": "coach",
   "texte": "Hinge forward from the hips over your front leg"
@@ -1655,9 +2480,29 @@
   "texte": "Hips square, hands in reverse prayer, fold over the straight front leg"
  },
  {
+  "cle": "98617dc5",
+  "type": "conseil",
+  "texte": "Hips stay over the knees"
+ },
+ {
   "cle": "6f94c376",
   "type": "conseil",
   "texte": "Hips supported by the hands, the legs angled over the face: a gentler shoulder stand"
+ },
+ {
+  "cle": "ae8671b9",
+  "type": "conseil",
+  "texte": "Hold a Handstand for a full minute first"
+ },
+ {
+  "cle": "742acf30",
+  "type": "conseil",
+  "texte": "Hold a steady Handstand and Scorpion first"
+ },
+ {
+  "cle": "62de0f3e",
+  "type": "conseil",
+  "texte": "Hold behind the thigh of the bottom leg"
  },
  {
   "cle": "64942954",
@@ -1970,9 +2815,24 @@
   "texte": "Hold for 9 breaths · key pose"
  },
  {
+  "cle": "be55dc3a",
+  "type": "conseil",
+  "texte": "Hold opposite elbows and let the head hang"
+ },
+ {
   "cle": "ce541a03",
   "type": "conseil",
   "texte": "Hold the ankles and kick them back to lift the chest and thighs"
+ },
+ {
+  "cle": "498f57e1",
+  "type": "conseil",
+  "texte": "Hold the ankles or the backs of the thighs if the feet are far"
+ },
+ {
+  "cle": "cecf9643",
+  "type": "conseil",
+  "texte": "Hold the ankles, not the feet"
  },
  {
   "cle": "dc2b1d5d",
@@ -1980,9 +2840,104 @@
   "texte": "Hold the back foot, kick it into your hand and reach forward with the other arm"
  },
  {
+  "cle": "ce12a4a7",
+  "type": "conseil",
+  "texte": "Hold the back with the hands if needed"
+ },
+ {
+  "cle": "933597f2",
+  "type": "conseil",
+  "texte": "Hold the big toes with two fingers"
+ },
+ {
+  "cle": "f7470e3c",
+  "type": "conseil",
+  "texte": "Hold the body in one straight line"
+ },
+ {
+  "cle": "08b84f6a",
+  "type": "conseil",
+  "texte": "Hold the calf or use a strap"
+ },
+ {
+  "cle": "a2b456fe",
+  "type": "conseil",
+  "texte": "Hold the elbows behind the back if the bind doesn't come"
+ },
+ {
+  "cle": "572d47b7",
+  "type": "conseil",
+  "texte": "Hold the foot and the knee if the shin is far"
+ },
+ {
+  "cle": "b584bc39",
+  "type": "conseil",
+  "texte": "Hold the foot or the ankle, or use a strap"
+ },
+ {
+  "cle": "c4ef19dc",
+  "type": "conseil",
+  "texte": "Hold the foot, the ankle or the back of the thigh"
+ },
+ {
+  "cle": "583a281a",
+  "type": "conseil",
+  "texte": "Hold the knee if you can't bind"
+ },
+ {
+  "cle": "f84b5468",
+  "type": "conseil",
+  "texte": "Hold the knee instead of binding if needed"
+ },
+ {
+  "cle": "b801e502",
+  "type": "conseil",
+  "texte": "Hold the knee instead of the toe if needed"
+ },
+ {
+  "cle": "7533b6b6",
+  "type": "conseil",
+  "texte": "Hold the shin or the back of the thigh"
+ },
+ {
+  "cle": "38e4e644",
+  "type": "conseil",
+  "texte": "Hold the shins or the ankles"
+ },
+ {
+  "cle": "e0073ca7",
+  "type": "conseil",
+  "texte": "Hold the shoulders instead, like a hug, if it is too much"
+ },
+ {
+  "cle": "2817e697",
+  "type": "conseil",
+  "texte": "Hook one elbow outside the knees first"
+ },
+ {
+  "cle": "9c132ed4",
+  "type": "conseil",
+  "texte": "Hook the elbow outside the front knee"
+ },
+ {
+  "cle": "e0b25225",
+  "type": "conseil",
+  "texte": "Hook the foot around the arm"
+ },
+ {
+  "cle": "8b8f9241",
+  "type": "conseil",
+  "texte": "Hook the leg high on the arm"
+ },
+ {
   "cle": "e37f22fa",
   "type": "annonce",
   "texte": "Hovering Tabletop"
+ },
+ {
+  "cle": "a7f05775",
+  "type": "conseil",
+  "texte": "Hug the knee in, standing tall"
  },
  {
   "cle": "0b68efdc",
@@ -1993,6 +2948,11 @@
   "cle": "bf0cd100",
   "type": "message",
   "texte": "I can't see your whole body from the right side yet"
+ },
+ {
+  "cle": "77c965e0",
+  "type": "conseil",
+  "texte": "If the knees can't stack, stretch the bottom leg forward"
  },
  {
   "cle": "265333a6",
@@ -2465,6 +3425,16 @@
   "texte": "Intense Side Stretch"
  },
  {
+  "cle": "96150198",
+  "type": "conseil",
+  "texte": "Interlace the fingers and cup the back of the head"
+ },
+ {
+  "cle": "c81a4d08",
+  "type": "conseil",
+  "texte": "Interlace the hands behind you before folding"
+ },
+ {
   "cle": "5c0cf577",
   "type": "annonce",
   "texte": "Inverted Staff Pose"
@@ -2475,14 +3445,519 @@
   "texte": "Inverted V, long spine, heels reaching towards the floor"
  },
  {
+  "cle": "e11b024c",
+  "type": "conseil",
+  "texte": "It's a gentle alternative to Chaturanga"
+ },
+ {
+  "cle": "e5857593",
+  "type": "conseil",
+  "texte": "Keep a micro-bend in the front knee"
+ },
+ {
+  "cle": "aea302c9",
+  "type": "conseil",
+  "texte": "Keep a small bend in the front knee"
+ },
+ {
   "cle": "a909a352",
   "type": "coach",
   "texte": "Keep a soft bend in your elbows"
  },
  {
+  "cle": "32134b01",
+  "type": "conseil",
+  "texte": "Keep both feet active"
+ },
+ {
+  "cle": "8c1b5c45",
+  "type": "conseil",
+  "texte": "Keep both hips facing the floor at first"
+ },
+ {
+  "cle": "b4c324b7",
+  "type": "conseil",
+  "texte": "Keep both hips pressing into the floor"
+ },
+ {
+  "cle": "d976e47e",
+  "type": "conseil",
+  "texte": "Keep both legs straight but not locked"
+ },
+ {
   "cle": "78f225f2",
   "type": "coach",
   "texte": "Keep both legs straight, with soft knees"
+ },
+ {
+  "cle": "8b64b8e1",
+  "type": "conseil",
+  "texte": "Keep both shoulders and hips on the floor"
+ },
+ {
+  "cle": "f418b1f2",
+  "type": "conseil",
+  "texte": "Keep both shoulders on the floor"
+ },
+ {
+  "cle": "c65b2d26",
+  "type": "conseil",
+  "texte": "Keep both sit bones grounded"
+ },
+ {
+  "cle": "8aaf5a18",
+  "type": "conseil",
+  "texte": "Keep both sit bones on the floor"
+ },
+ {
+  "cle": "fac06c40",
+  "type": "conseil",
+  "texte": "Keep little weight on the head"
+ },
+ {
+  "cle": "38cc6da3",
+  "type": "conseil",
+  "texte": "Keep looking towards the toes"
+ },
+ {
+  "cle": "46639c85",
+  "type": "conseil",
+  "texte": "Keep most of the weight in the feet"
+ },
+ {
+  "cle": "64ee6df4",
+  "type": "conseil",
+  "texte": "Keep most of the weight in the forearms"
+ },
+ {
+  "cle": "0aac608b",
+  "type": "conseil",
+  "texte": "Keep most of the weight off the head"
+ },
+ {
+  "cle": "a9c1f137",
+  "type": "conseil",
+  "texte": "Keep pressing the hands into the floor to unload the neck"
+ },
+ {
+  "cle": "e9c9b062",
+  "type": "conseil",
+  "texte": "Keep the arms reaching forward"
+ },
+ {
+  "cle": "9b40cc24",
+  "type": "conseil",
+  "texte": "Keep the arms straight"
+ },
+ {
+  "cle": "4fdb7292",
+  "type": "conseil",
+  "texte": "Keep the arms wide and steady while the leg moves"
+ },
+ {
+  "cle": "a495d907",
+  "type": "conseil",
+  "texte": "Keep the back flat like a table"
+ },
+ {
+  "cle": "45bb1b61",
+  "type": "conseil",
+  "texte": "Keep the back flat, like a table"
+ },
+ {
+  "cle": "e26c464c",
+  "type": "conseil",
+  "texte": "Keep the back knee in the same place"
+ },
+ {
+  "cle": "83b6c772",
+  "type": "conseil",
+  "texte": "Keep the back leg bent while learning"
+ },
+ {
+  "cle": "a6dcdd6d",
+  "type": "conseil",
+  "texte": "Keep the back leg strong"
+ },
+ {
+  "cle": "a0a0d084",
+  "type": "conseil",
+  "texte": "Keep the back long rather than the leg straight"
+ },
+ {
+  "cle": "4a7d69f8",
+  "type": "conseil",
+  "texte": "Keep the back long, as if sliding down a wall"
+ },
+ {
+  "cle": "6d026002",
+  "type": "conseil",
+  "texte": "Keep the back of the head on the floor"
+ },
+ {
+  "cle": "556912ef",
+  "type": "conseil",
+  "texte": "Keep the bent knee over the toes"
+ },
+ {
+  "cle": "71f4e60c",
+  "type": "conseil",
+  "texte": "Keep the body in one straight line"
+ },
+ {
+  "cle": "4954cbb5",
+  "type": "conseil",
+  "texte": "Keep the chest facing forward"
+ },
+ {
+  "cle": "7a6da106",
+  "type": "conseil",
+  "texte": "Keep the chest lifted"
+ },
+ {
+  "cle": "4a3a4ad3",
+  "type": "conseil",
+  "texte": "Keep the chest lifted, arms forward or hands at the heart"
+ },
+ {
+  "cle": "4dd2447f",
+  "type": "conseil",
+  "texte": "Keep the chest open to the side"
+ },
+ {
+  "cle": "adb23005",
+  "type": "conseil",
+  "texte": "Keep the Cobra low and easy"
+ },
+ {
+  "cle": "ba503967",
+  "type": "conseil",
+  "texte": "Keep the elbows bent and close to the body"
+ },
+ {
+  "cle": "4f1a8b6f",
+  "type": "conseil",
+  "texte": "Keep the elbows close to the body"
+ },
+ {
+  "cle": "cbe23dab",
+  "type": "conseil",
+  "texte": "Keep the elbows close to the ribs, above the wrists"
+ },
+ {
+  "cle": "c6744629",
+  "type": "conseil",
+  "texte": "Keep the elbows hugging in"
+ },
+ {
+  "cle": "859c9cf0",
+  "type": "conseil",
+  "texte": "Keep the elbows shoulder-width apart"
+ },
+ {
+  "cle": "f830eaa9",
+  "type": "conseil",
+  "texte": "Keep the elbows under the shoulders"
+ },
+ {
+  "cle": "dbd088a0",
+  "type": "conseil",
+  "texte": "Keep the feet apart on the floor if they don't cross"
+ },
+ {
+  "cle": "e731feb8",
+  "type": "conseil",
+  "texte": "Keep the feet on the floor to start"
+ },
+ {
+  "cle": "36fb1e50",
+  "type": "conseil",
+  "texte": "Keep the folded knee down and relaxed"
+ },
+ {
+  "cle": "c70c6e7e",
+  "type": "conseil",
+  "texte": "Keep the front knee above the ankle"
+ },
+ {
+  "cle": "a45c6990",
+  "type": "conseil",
+  "texte": "Keep the front knee bent over the ankle"
+ },
+ {
+  "cle": "336b667f",
+  "type": "conseil",
+  "texte": "Keep the front knee over the ankle"
+ },
+ {
+  "cle": "ee3b269d",
+  "type": "conseil",
+  "texte": "Keep the hands close to the floor all along"
+ },
+ {
+  "cle": "497b38c5",
+  "type": "conseil",
+  "texte": "Keep the hands firmly on the back"
+ },
+ {
+  "cle": "2f0e4246",
+  "type": "conseil",
+  "texte": "Keep the hands on the floor if the bind doesn't come"
+ },
+ {
+  "cle": "936b8fa1",
+  "type": "conseil",
+  "texte": "Keep the hands still, move from the hips"
+ },
+ {
+  "cle": "3720db59",
+  "type": "conseil",
+  "texte": "Keep the head and shoulders on the floor"
+ },
+ {
+  "cle": "ffa2a4b8",
+  "type": "conseil",
+  "texte": "Keep the head and the shoulders on the floor"
+ },
+ {
+  "cle": "a7d352f9",
+  "type": "conseil",
+  "texte": "Keep the hips above the knees"
+ },
+ {
+  "cle": "6cd48719",
+  "type": "conseil",
+  "texte": "Keep the hips level"
+ },
+ {
+  "cle": "e27a09e2",
+  "type": "conseil",
+  "texte": "Keep the hips level as the leg lifts"
+ },
+ {
+  "cle": "287b1ec2",
+  "type": "conseil",
+  "texte": "Keep the hips level over the feet"
+ },
+ {
+  "cle": "48ea83c9",
+  "type": "conseil",
+  "texte": "Keep the hips level with the shoulders"
+ },
+ {
+  "cle": "532115fc",
+  "type": "conseil",
+  "texte": "Keep the hips level, use a cushion under them"
+ },
+ {
+  "cle": "59fc26ff",
+  "type": "conseil",
+  "texte": "Keep the hips over the knee"
+ },
+ {
+  "cle": "6925a082",
+  "type": "conseil",
+  "texte": "Keep the hips square"
+ },
+ {
+  "cle": "01747821",
+  "type": "conseil",
+  "texte": "Keep the knees bent in the first rounds"
+ },
+ {
+  "cle": "88b24b95",
+  "type": "conseil",
+  "texte": "Keep the knees hip-width apart"
+ },
+ {
+  "cle": "21cb7299",
+  "type": "conseil",
+  "texte": "Keep the knees in line with the feet"
+ },
+ {
+  "cle": "8c43fafc",
+  "type": "conseil",
+  "texte": "Keep the knees in line with the toes"
+ },
+ {
+  "cle": "59cd4abe",
+  "type": "conseil",
+  "texte": "Keep the knees level, side by side"
+ },
+ {
+  "cle": "47c21a9d",
+  "type": "conseil",
+  "texte": "Keep the knees soft"
+ },
+ {
+  "cle": "71d92547",
+  "type": "conseil",
+  "texte": "Keep the knees together"
+ },
+ {
+  "cle": "3b51a6c8",
+  "type": "conseil",
+  "texte": "Keep the lifted knee bent while learning"
+ },
+ {
+  "cle": "debd446f",
+  "type": "conseil",
+  "texte": "Keep the lower back close to the floor"
+ },
+ {
+  "cle": "7d5dc1b7",
+  "type": "conseil",
+  "texte": "Keep the lower back on the floor"
+ },
+ {
+  "cle": "d6f00c4c",
+  "type": "conseil",
+  "texte": "Keep the neck long"
+ },
+ {
+  "cle": "fb889c53",
+  "type": "conseil",
+  "texte": "Keep the neck long, gaze down and forward"
+ },
+ {
+  "cle": "debbe595",
+  "type": "conseil",
+  "texte": "Keep the neck long, look at the floor"
+ },
+ {
+  "cle": "a0d24151",
+  "type": "conseil",
+  "texte": "Keep the neck relaxed"
+ },
+ {
+  "cle": "34db03c7",
+  "type": "conseil",
+  "texte": "Keep the neck relaxed, don't throw the head back"
+ },
+ {
+  "cle": "b7f1eb0c",
+  "type": "conseil",
+  "texte": "Keep the neck still"
+ },
+ {
+  "cle": "0fcf018c",
+  "type": "conseil",
+  "texte": "Keep the neck still, don't turn the head"
+ },
+ {
+  "cle": "c745c2b6",
+  "type": "conseil",
+  "texte": "Keep the neck still, gaze toward the chest"
+ },
+ {
+  "cle": "b2321349",
+  "type": "conseil",
+  "texte": "Keep the opposite sit bone heavy"
+ },
+ {
+  "cle": "1f446223",
+  "type": "conseil",
+  "texte": "Keep the other leg long and relaxed"
+ },
+ {
+  "cle": "2b1f955f",
+  "type": "conseil",
+  "texte": "Keep the other leg long on the floor"
+ },
+ {
+  "cle": "dfad49d7",
+  "type": "conseil",
+  "texte": "Keep the ribs soft instead of pushing them forward"
+ },
+ {
+  "cle": "f2f1855a",
+  "type": "conseil",
+  "texte": "Keep the shoulders lifted as the knees land"
+ },
+ {
+  "cle": "337fb909",
+  "type": "conseil",
+  "texte": "Keep the shoulders relaxed"
+ },
+ {
+  "cle": "9b1df7c0",
+  "type": "conseil",
+  "texte": "Keep the shoulders relaxed as the arms rise"
+ },
+ {
+  "cle": "28a082cc",
+  "type": "conseil",
+  "texte": "Keep the shoulders soft, away from the ears"
+ },
+ {
+  "cle": "3fdfba91",
+  "type": "conseil",
+  "texte": "Keep the sit bones heavy on the floor"
+ },
+ {
+  "cle": "6c70c284",
+  "type": "conseil",
+  "texte": "Keep the standing knee slightly soft"
+ },
+ {
+  "cle": "a9d3e0a8",
+  "type": "conseil",
+  "texte": "Keep the standing knee soft"
+ },
+ {
+  "cle": "df48dd4e",
+  "type": "conseil",
+  "texte": "Keep the standing knee soft as you fold"
+ },
+ {
+  "cle": "57a1d460",
+  "type": "conseil",
+  "texte": "Keep the standing leg strong"
+ },
+ {
+  "cle": "827c266d",
+  "type": "conseil",
+  "texte": "Keep the straight leg on the floor"
+ },
+ {
+  "cle": "31738bab",
+  "type": "conseil",
+  "texte": "Keep the thighs lifted and the legs active"
+ },
+ {
+  "cle": "48f3a4df",
+  "type": "conseil",
+  "texte": "Keep the weight even in both hands"
+ },
+ {
+  "cle": "b7b77044",
+  "type": "conseil",
+  "texte": "Keep the weight in the elbows if the neck feels it"
+ },
+ {
+  "cle": "36085194",
+  "type": "conseil",
+  "texte": "Keep the weight in the forearms"
+ },
+ {
+  "cle": "6fa3b270",
+  "type": "conseil",
+  "texte": "Keep the weight on the shoulders"
+ },
+ {
+  "cle": "c6d1979b",
+  "type": "conseil",
+  "texte": "Keep the weight on the shoulders, never on the neck"
+ },
+ {
+  "cle": "f2790d25",
+  "type": "conseil",
+  "texte": "Keep the weight on the shoulders, not the neck"
+ },
+ {
+  "cle": "b9d62727",
+  "type": "conseil",
+  "texte": "Keep turning the chest upwards"
  },
  {
   "cle": "35fc61e7",
@@ -2553,6 +4028,26 @@
   "cle": "80fbfb13",
   "type": "coach",
   "texte": "Keep your torso upright, right above your hips"
+ },
+ {
+  "cle": "b30e38d9",
+  "type": "conseil",
+  "texte": "Kick the feet into the hands to lift"
+ },
+ {
+  "cle": "36e5ebb6",
+  "type": "conseil",
+  "texte": "Kick the foot into the hand"
+ },
+ {
+  "cle": "70d28987",
+  "type": "conseil",
+  "texte": "Kick the foot into the hand to lift the leg"
+ },
+ {
+  "cle": "f1350b33",
+  "type": "conseil",
+  "texte": "Kick the foot into the hand to open the chest"
  },
  {
   "cle": "630b9c87",
@@ -2655,6 +4150,16 @@
   "texte": "Knees-to-Chest Pose"
  },
  {
+  "cle": "4148157a",
+  "type": "conseil",
+  "texte": "Lead with the chest, then let the back round gently"
+ },
+ {
+  "cle": "2e67a4a4",
+  "type": "conseil",
+  "texte": "Lean a little more forward as the leg stretches"
+ },
+ {
   "cle": "ce5d095b",
   "type": "coach",
   "texte": "Lean back a little and open your hips"
@@ -2670,14 +4175,89 @@
   "texte": "Lean back a little, open the hips"
  },
  {
+  "cle": "bf2a5ec4",
+  "type": "conseil",
+  "texte": "Lean back on the hands only as far as feels kind to the ankles"
+ },
+ {
+  "cle": "543fa703",
+  "type": "conseil",
+  "texte": "Lean back on the hands, then the elbows, only as far as the knees allow"
+ },
+ {
+  "cle": "6f0a4d4c",
+  "type": "conseil",
+  "texte": "Lean back with a long spine"
+ },
+ {
   "cle": "dbcccdca",
   "type": "coach",
   "texte": "Lean forward a little from the hips"
  },
  {
+  "cle": "8814fe9a",
+  "type": "conseil",
+  "texte": "Lean forward from the hips, back long"
+ },
+ {
+  "cle": "1aaec1af",
+  "type": "conseil",
+  "texte": "Lean forward over the front shin for more stretch"
+ },
+ {
+  "cle": "af88e9e2",
+  "type": "conseil",
+  "texte": "Lean forward slowly"
+ },
+ {
+  "cle": "c9f29172",
+  "type": "conseil",
+  "texte": "Lean forward to lift"
+ },
+ {
+  "cle": "f88c192c",
+  "type": "conseil",
+  "texte": "Lean forward to lift the back leg"
+ },
+ {
+  "cle": "84189a76",
+  "type": "conseil",
+  "texte": "Lean forward to lift the legs"
+ },
+ {
+  "cle": "45c6a0fb",
+  "type": "conseil",
+  "texte": "Lean forward until the feet float"
+ },
+ {
+  "cle": "2603d28c",
+  "type": "conseil",
+  "texte": "Lean forward with the hands on the floor to make it lighter"
+ },
+ {
+  "cle": "f3a4cf9b",
+  "type": "conseil",
+  "texte": "Lean on the forearms and do one leg at a time"
+ },
+ {
+  "cle": "6014ec69",
+  "type": "conseil",
+  "texte": "Lean over the long leg, chest turning up"
+ },
+ {
   "cle": "6a107680",
   "type": "coach",
   "texte": "Lean your chest slightly forward, with a long back"
+ },
+ {
+  "cle": "0106337a",
+  "type": "conseil",
+  "texte": "Learn it with a teacher, near a wall"
+ },
+ {
+  "cle": "e118a4c0",
+  "type": "conseil",
+  "texte": "Leave the hands in the same place"
  },
  {
   "cle": "f8ae1abb",
@@ -2698,6 +4278,56 @@
   "cle": "d1c4c82c",
   "type": "conseil",
   "texte": "Legs wide, hold the feet and fold forward with a long spine"
+ },
+ {
+  "cle": "3d1379d8",
+  "type": "conseil",
+  "texte": "Lengthen first, then twist"
+ },
+ {
+  "cle": "9d75572d",
+  "type": "conseil",
+  "texte": "Lengthen on the inhale, twist on the exhale"
+ },
+ {
+  "cle": "aad0f81e",
+  "type": "conseil",
+  "texte": "Lengthen the back each time you lift"
+ },
+ {
+  "cle": "91bbc8be",
+  "type": "conseil",
+  "texte": "Lengthen the back until it is flat"
+ },
+ {
+  "cle": "80060935",
+  "type": "conseil",
+  "texte": "Lengthen the front of the body on each inhale"
+ },
+ {
+  "cle": "e0d101c3",
+  "type": "conseil",
+  "texte": "Lengthen the spine and relax the shoulders"
+ },
+ {
+  "cle": "e150c039",
+  "type": "conseil",
+  "texte": "Lengthen the spine before each twist"
+ },
+ {
+  "cle": "fd426e48",
+  "type": "conseil",
+  "texte": "Lengthen the spine before folding"
+ },
+ {
+  "cle": "473c3fad",
+  "type": "conseil",
+  "texte": "Lengthen the spine before you turn"
+ },
+ {
+  "cle": "2208a5a2",
+  "type": "conseil",
+  "texte": "Lengthen the spine on each inhale, twist a little on each exhale"
  },
  {
   "cle": "5e411d9d",
@@ -2723,6 +4353,156 @@
   "cle": "f0271550",
   "type": "coach",
   "texte": "Lengthen your spine, don't collapse over the leg"
+ },
+ {
+  "cle": "35f81a6a",
+  "type": "conseil",
+  "texte": "Let the arms float up behind you"
+ },
+ {
+  "cle": "d03edc8a",
+  "type": "conseil",
+  "texte": "Let the arms rest by your sides"
+ },
+ {
+  "cle": "38562edc",
+  "type": "conseil",
+  "texte": "Let the arms rest open, palms up"
+ },
+ {
+  "cle": "00a39486",
+  "type": "conseil",
+  "texte": "Let the back rest on the floor"
+ },
+ {
+  "cle": "2bb9f6cc",
+  "type": "conseil",
+  "texte": "Let the belly drop as you inhale"
+ },
+ {
+  "cle": "6214b6c5",
+  "type": "conseil",
+  "texte": "Let the buttocks and legs relax: the back stays passive"
+ },
+ {
+  "cle": "cedf451b",
+  "type": "conseil",
+  "texte": "Let the chest soften with each exhale"
+ },
+ {
+  "cle": "82e06cf3",
+  "type": "conseil",
+  "texte": "Let the elbows bend as you go down"
+ },
+ {
+  "cle": "50cb8635",
+  "type": "conseil",
+  "texte": "Let the foot drop towards the opposite hip"
+ },
+ {
+  "cle": "69399335",
+  "type": "conseil",
+  "texte": "Let the forehead rest on the floor"
+ },
+ {
+  "cle": "d7758430",
+  "type": "conseil",
+  "texte": "Let the front knee open a little"
+ },
+ {
+  "cle": "4a794702",
+  "type": "conseil",
+  "texte": "Let the head and neck hang heavy"
+ },
+ {
+  "cle": "6b1becb4",
+  "type": "conseil",
+  "texte": "Let the head follow the chest"
+ },
+ {
+  "cle": "fc2d5bda",
+  "type": "conseil",
+  "texte": "Let the head follow the spine"
+ },
+ {
+  "cle": "e07134e8",
+  "type": "conseil",
+  "texte": "Let the head follow the spine, or keep the chin in"
+ },
+ {
+  "cle": "e3e66bce",
+  "type": "conseil",
+  "texte": "Let the hips sink forward gently"
+ },
+ {
+  "cle": "f42e5149",
+  "type": "conseil",
+  "texte": "Let the hips sink gently"
+ },
+ {
+  "cle": "6823c955",
+  "type": "conseil",
+  "texte": "Let the hips sink to the heels in Child's Pose"
+ },
+ {
+  "cle": "e58b6c3c",
+  "type": "conseil",
+  "texte": "Let the hips tilt with the movement"
+ },
+ {
+  "cle": "46d74abe",
+  "type": "conseil",
+  "texte": "Let the knees fall to one side"
+ },
+ {
+  "cle": "6692f63d",
+  "type": "conseil",
+  "texte": "Let the knees stay soft in the fold"
+ },
+ {
+  "cle": "2bd2ea13",
+  "type": "conseil",
+  "texte": "Let the legs angle over the face"
+ },
+ {
+  "cle": "0edaab1a",
+  "type": "conseil",
+  "texte": "Let the legs fall open and relax"
+ },
+ {
+  "cle": "4f3a502c",
+  "type": "conseil",
+  "texte": "Let the lower back stay comfortable"
+ },
+ {
+  "cle": "5669a4fa",
+  "type": "conseil",
+  "texte": "Let the ribs stay soft"
+ },
+ {
+  "cle": "af872fc9",
+  "type": "conseil",
+  "texte": "Let the shoulders relax towards the floor; no need to force the twist"
+ },
+ {
+  "cle": "478367d3",
+  "type": "conseil",
+  "texte": "Let the shoulders slide under the knees little by little"
+ },
+ {
+  "cle": "dbd109fd",
+  "type": "conseil",
+  "texte": "Let the twist start from the belly"
+ },
+ {
+  "cle": "8b01d07c",
+  "type": "conseil",
+  "texte": "Let the whole body be heavy"
+ },
+ {
+  "cle": "ff1bbf40",
+  "type": "conseil",
+  "texte": "Let the whole body relax on the floor"
  },
  {
   "cle": "5cc2b32b",
@@ -2770,6 +4550,11 @@
   "texte": "Lie on the back, arms and legs relaxed, let the breath become natural"
  },
  {
+  "cle": "0452a7d3",
+  "type": "conseil",
+  "texte": "Lift by pressing the floor away"
+ },
+ {
   "cle": "f6f5f337",
   "type": "conseil",
   "texte": "Lift into a low Cobra on the inhale, push back to Child's Pose on the exhale"
@@ -2780,9 +4565,189 @@
   "texte": "Lift into Boat Pose on the inhale, lower the back and the legs close to the floor on the exhale"
  },
  {
+  "cle": "2d46365d",
+  "type": "conseil",
+  "texte": "Lift one arm and the opposite leg if that is enough"
+ },
+ {
+  "cle": "65cb8340",
+  "type": "conseil",
+  "texte": "Lift one knee at a time to learn it"
+ },
+ {
+  "cle": "cf222b68",
+  "type": "conseil",
+  "texte": "Lift one leg at a time while learning"
+ },
+ {
   "cle": "d038273a",
   "type": "conseil",
   "texte": "Lift one leg in Downward Dog on the inhale, shift forward and draw the knee to the nose on the exhale"
+ },
+ {
+  "cle": "9c22081d",
+  "type": "conseil",
+  "texte": "Lift the back leg to hip height"
+ },
+ {
+  "cle": "229f9556",
+  "type": "conseil",
+  "texte": "Lift the chest"
+ },
+ {
+  "cle": "337f2610",
+  "type": "conseil",
+  "texte": "Lift the chest and keep the back long"
+ },
+ {
+  "cle": "ca96261a",
+  "type": "conseil",
+  "texte": "Lift the chest and legs together"
+ },
+ {
+  "cle": "c676a15b",
+  "type": "conseil",
+  "texte": "Lift the chest and reach the arms in line with the back"
+ },
+ {
+  "cle": "e6fed960",
+  "type": "conseil",
+  "texte": "Lift the chest before leaning back"
+ },
+ {
+  "cle": "db6d35bd",
+  "type": "conseil",
+  "texte": "Lift the chest before reaching back"
+ },
+ {
+  "cle": "54c0d021",
+  "type": "conseil",
+  "texte": "Lift the chest before taking the head back"
+ },
+ {
+  "cle": "ce80713c",
+  "type": "conseil",
+  "texte": "Lift the chest first, then lean back"
+ },
+ {
+  "cle": "5c5e0c30",
+  "type": "conseil",
+  "texte": "Lift the chest in the squat"
+ },
+ {
+  "cle": "ed1677ba",
+  "type": "conseil",
+  "texte": "Lift the chest with the back muscles, hands barely pressing"
+ },
+ {
+  "cle": "3d8dad0a",
+  "type": "conseil",
+  "texte": "Lift the chest, then bring the hands to the heart"
+ },
+ {
+  "cle": "6a6edd11",
+  "type": "conseil",
+  "texte": "Lift the elbows to shoulder height"
+ },
+ {
+  "cle": "cf11d957",
+  "type": "conseil",
+  "texte": "Lift the heels first, then bend the knees"
+ },
+ {
+  "cle": "e3ee37cd",
+  "type": "conseil",
+  "texte": "Lift the heels slowly, straight up"
+ },
+ {
+  "cle": "1b07b8a4",
+  "type": "conseil",
+  "texte": "Lift the hips and the chest before going back"
+ },
+ {
+  "cle": "0cf27e4d",
+  "type": "conseil",
+  "texte": "Lift the hips as the leg goes up"
+ },
+ {
+  "cle": "75c88714",
+  "type": "conseil",
+  "texte": "Lift the hips away from the floor"
+ },
+ {
+  "cle": "8b995fed",
+  "type": "conseil",
+  "texte": "Lift the hips first, then the leg"
+ },
+ {
+  "cle": "45bb8c0d",
+  "type": "conseil",
+  "texte": "Lift the hips high"
+ },
+ {
+  "cle": "5ca9cf54",
+  "type": "conseil",
+  "texte": "Lift the hips high and squeeze the legs"
+ },
+ {
+  "cle": "25eca003",
+  "type": "conseil",
+  "texte": "Lift the knees only a few centimetres"
+ },
+ {
+  "cle": "fa86db55",
+  "type": "conseil",
+  "texte": "Lift the leg first, then bend the knee"
+ },
+ {
+  "cle": "582b32ad",
+  "type": "conseil",
+  "texte": "Lift the leg from the buttock, knee straight"
+ },
+ {
+  "cle": "701303de",
+  "type": "conseil",
+  "texte": "Lift the leg in line with the back"
+ },
+ {
+  "cle": "6abc4c18",
+  "type": "conseil",
+  "texte": "Lift the leg only to hip height"
+ },
+ {
+  "cle": "2e7d5120",
+  "type": "conseil",
+  "texte": "Lift the legs higher if the back arches"
+ },
+ {
+  "cle": "058a873f",
+  "type": "conseil",
+  "texte": "Lift the shins to the height of the knees"
+ },
+ {
+  "cle": "973fc13d",
+  "type": "conseil",
+  "texte": "Lift the straight leg with the core"
+ },
+ {
+  "cle": "c738b6c9",
+  "type": "conseil",
+  "texte": "Lift through the crown of the head"
+ },
+ {
+  "cle": "a222fdf7",
+  "type": "conseil",
+  "texte": "Lift through the side of the body"
+ },
+ {
+  "cle": "4119f7c0",
+  "type": "conseil",
+  "texte": "Lift up before bending to the side"
+ },
+ {
+  "cle": "16ca4f3b",
+  "type": "conseil",
+  "texte": "Lift with the back, not the arms"
  },
  {
   "cle": "873089f9",
@@ -2885,6 +4850,11 @@
   "texte": "Lift your thighs and chest a little higher"
  },
  {
+  "cle": "a259f4a8",
+  "type": "conseil",
+  "texte": "Lift, then twist"
+ },
+ {
   "cle": "92675cea",
   "type": "annonce",
   "texte": "Lifted Lotus"
@@ -2918,6 +4888,46 @@
   "cle": "96a335dc",
   "type": "annonce",
   "texte": "Locust Pose"
+ },
+ {
+  "cle": "8a74ee86",
+  "type": "conseil",
+  "texte": "Look at a still point in front of you"
+ },
+ {
+  "cle": "5c8b4458",
+  "type": "conseil",
+  "texte": "Look at the floor to keep the neck long"
+ },
+ {
+  "cle": "32c01a28",
+  "type": "conseil",
+  "texte": "Look down if the neck feels strained"
+ },
+ {
+  "cle": "d1667270",
+  "type": "conseil",
+  "texte": "Look forward, not down"
+ },
+ {
+  "cle": "e90d31b8",
+  "type": "conseil",
+  "texte": "Look slightly forward, between the hands"
+ },
+ {
+  "cle": "24766882",
+  "type": "conseil",
+  "texte": "Look slightly forward, neck long"
+ },
+ {
+  "cle": "30c72834",
+  "type": "conseil",
+  "texte": "Look towards the chest"
+ },
+ {
+  "cle": "85755e74",
+  "type": "conseil",
+  "texte": "Look up gently"
  },
  {
   "cle": "5043b94a",
@@ -2965,6 +4975,56 @@
   "texte": "Low plank, body in one line, elbows hugging the ribs above the wrists"
  },
  {
+  "cle": "cc2c15fd",
+  "type": "conseil",
+  "texte": "Lower only as far as is comfortable"
+ },
+ {
+  "cle": "b113d3e8",
+  "type": "conseil",
+  "texte": "Lower slowly"
+ },
+ {
+  "cle": "6e3d0feb",
+  "type": "conseil",
+  "texte": "Lower slowly, with the belly active"
+ },
+ {
+  "cle": "301dd3a1",
+  "type": "conseil",
+  "texte": "Lower the arms to the hips if the shoulders tire"
+ },
+ {
+  "cle": "83697342",
+  "type": "conseil",
+  "texte": "Lower the hips only as far as is comfortable"
+ },
+ {
+  "cle": "ef87c09d",
+  "type": "conseil",
+  "texte": "Lower the knees a little behind the hips"
+ },
+ {
+  "cle": "7ccc8e20",
+  "type": "conseil",
+  "texte": "Lower the leg only as far as the hips stay level"
+ },
+ {
+  "cle": "05412d91",
+  "type": "conseil",
+  "texte": "Lower the leg slowly"
+ },
+ {
+  "cle": "f7f9768c",
+  "type": "conseil",
+  "texte": "Lower the leg with both hands"
+ },
+ {
+  "cle": "a828cf9b",
+  "type": "conseil",
+  "texte": "Lower the legs only as far as the back stays on the floor"
+ },
+ {
   "cle": "ded71853",
   "type": "coach",
   "texte": "Lower your chest towards parallel"
@@ -2983,6 +5043,11 @@
   "cle": "827e5a5f",
   "type": "coach",
   "texte": "Lower your chest: keep your body parallel to the floor"
+ },
+ {
+  "cle": "3d1e6557",
+  "type": "coach",
+  "texte": "Lower your elbows to shoulder height"
  },
  {
   "cle": "2a08ddcc",
@@ -3155,6 +5220,21 @@
   "texte": "Lying on the belly, the chest rises on straight arms and the feet come to the back of the head"
  },
  {
+  "cle": "97a304ed",
+  "type": "conseil",
+  "texte": "Make one line from the hands to the back heel"
+ },
+ {
+  "cle": "03c58002",
+  "type": "conseil",
+  "texte": "Make one long line from the back foot to the fingertips"
+ },
+ {
+  "cle": "59869cf0",
+  "type": "conseil",
+  "texte": "Make the breath as long as the movement"
+ },
+ {
   "cle": "63e5f984",
   "type": "annonce",
   "texte": "Marichi's Pose A"
@@ -3175,6 +5255,16 @@
   "texte": "Marichi's Pose D"
  },
  {
+  "cle": "22684c80",
+  "type": "conseil",
+  "texte": "Master Foot Behind the Head on each side first, for a long time"
+ },
+ {
+  "cle": "74e8925c",
+  "type": "conseil",
+  "texte": "Master Foot Behind the Head on the floor first"
+ },
+ {
   "cle": "e46dbf2d",
   "type": "annonce",
   "texte": "Mermaid Pose"
@@ -3183,6 +5273,61 @@
   "cle": "4cf3a19b",
   "type": "conseil",
   "texte": "Move from Plank to Downward-Facing Dog and back, with the breath"
+ },
+ {
+  "cle": "99f50f32",
+  "type": "conseil",
+  "texte": "Move one hand at a time"
+ },
+ {
+  "cle": "d8f9b286",
+  "type": "conseil",
+  "texte": "Move slowly and breathe out on the effort"
+ },
+ {
+  "cle": "b024d808",
+  "type": "conseil",
+  "texte": "Move slowly in and out"
+ },
+ {
+  "cle": "f9d91cbc",
+  "type": "conseil",
+  "texte": "Move slowly, one breath per movement"
+ },
+ {
+  "cle": "35162353",
+  "type": "conseil",
+  "texte": "Move slowly, with control"
+ },
+ {
+  "cle": "34db471c",
+  "type": "conseil",
+  "texte": "Move slowly, without using momentum"
+ },
+ {
+  "cle": "a7cbb92c",
+  "type": "conseil",
+  "texte": "Move the body like a seesaw, in one piece"
+ },
+ {
+  "cle": "1271567b",
+  "type": "conseil",
+  "texte": "Move the feet a little away from you for a softer stretch"
+ },
+ {
+  "cle": "211aca9a",
+  "type": "conseil",
+  "texte": "Move the hips a little away from the wall if the legs feel tight"
+ },
+ {
+  "cle": "e35ddc81",
+  "type": "conseil",
+  "texte": "Move the hips gently back and forth if it feels good"
+ },
+ {
+  "cle": "debbc46b",
+  "type": "conseil",
+  "texte": "Move with the breath, without rushing"
  },
  {
   "cle": "51c32d44",
@@ -3198,6 +5343,26 @@
   "cle": "b5978a68",
   "type": "coach",
   "texte": "Move your hips slightly away from the wall"
+ },
+ {
+  "cle": "f407d41e",
+  "type": "conseil",
+  "texte": "Never force the knees into lotus"
+ },
+ {
+  "cle": "136a2547",
+  "type": "conseil",
+  "texte": "Never go into it alone or without a full warm-up"
+ },
+ {
+  "cle": "e70b845c",
+  "type": "conseil",
+  "texte": "Never pull the head towards the feet"
+ },
+ {
+  "cle": "deb67932",
+  "type": "conseil",
+  "texte": "Never turn the head in the pose"
  },
  {
   "cle": "29bde5b8",
@@ -3310,6 +5475,86 @@
   "texte": "One-Legged Wheel"
  },
  {
+  "cle": "451285f0",
+  "type": "conseil",
+  "texte": "Only once each leg goes easily behind the head on its own"
+ },
+ {
+  "cle": "20fedc96",
+  "type": "conseil",
+  "texte": "Only take half lotus if the knee feels fine"
+ },
+ {
+  "cle": "172dc1d3",
+  "type": "conseil",
+  "texte": "Only try it when Wheel feels steady"
+ },
+ {
+  "cle": "e1aeef98",
+  "type": "conseil",
+  "texte": "Only try this with an easy, comfortable lotus"
+ },
+ {
+  "cle": "e456fc1b",
+  "type": "conseil",
+  "texte": "Only use half lotus if your knee is completely comfortable"
+ },
+ {
+  "cle": "3213f863",
+  "type": "conseil",
+  "texte": "Only with a steady Headstand and an easy Lotus"
+ },
+ {
+  "cle": "1e511cf9",
+  "type": "conseil",
+  "texte": "Only with an easy lotus and a steady shoulder stand"
+ },
+ {
+  "cle": "cbc62bae",
+  "type": "conseil",
+  "texte": "Only with an easy Lotus and a strong Forearm Stand"
+ },
+ {
+  "cle": "e10d6211",
+  "type": "conseil",
+  "texte": "Only with an easy, comfortable lotus"
+ },
+ {
+  "cle": "89abb331",
+  "type": "conseil",
+  "texte": "Open the bent knee out to the side"
+ },
+ {
+  "cle": "8a08b680",
+  "type": "conseil",
+  "texte": "Open the chest and look slightly up"
+ },
+ {
+  "cle": "cabd4968",
+  "type": "conseil",
+  "texte": "Open the knee to the side"
+ },
+ {
+  "cle": "fa1f2505",
+  "type": "conseil",
+  "texte": "Open the knees wide for more space"
+ },
+ {
+  "cle": "9e619c4b",
+  "type": "conseil",
+  "texte": "Open the legs wide, kneecaps pointing up"
+ },
+ {
+  "cle": "f5a84edf",
+  "type": "conseil",
+  "texte": "Open the mouth wide and make a long “haaa” sound"
+ },
+ {
+  "cle": "8c8be914",
+  "type": "coach",
+  "texte": "Open your elbows a little, towards 90°"
+ },
+ {
   "cle": "62e30543",
   "type": "coach",
   "texte": "Open your knees a little: ankles over knees"
@@ -3318,6 +5563,31 @@
   "cle": "656ed49f",
   "type": "annonce",
   "texte": "Open-Hip Dog"
+ },
+ {
+  "cle": "f0d7adcf",
+  "type": "conseil",
+  "texte": "Pad the back knee"
+ },
+ {
+  "cle": "723864e9",
+  "type": "conseil",
+  "texte": "Pad the back knee with a blanket"
+ },
+ {
+  "cle": "ff804ed7",
+  "type": "conseil",
+  "texte": "Pad the kneeling knee"
+ },
+ {
+  "cle": "1d2f44e9",
+  "type": "conseil",
+  "texte": "Pad the knees and the tops of the feet with a blanket"
+ },
+ {
+  "cle": "8724fda9",
+  "type": "conseil",
+  "texte": "Pad the knees if needed"
  },
  {
   "cle": "9cb06c96",
@@ -3338,6 +5608,56 @@
   "cle": "16faad74",
   "type": "conseil",
   "texte": "Place one foot in half lotus, bind it from behind and fold over the standing leg"
+ },
+ {
+  "cle": "068e663a",
+  "type": "conseil",
+  "texte": "Place one hand on the front knee for balance"
+ },
+ {
+  "cle": "82ebe772",
+  "type": "conseil",
+  "texte": "Place one leg, then the other, and keep the back of the neck strong"
+ },
+ {
+  "cle": "63e81af4",
+  "type": "conseil",
+  "texte": "Place the feet wide and parallel"
+ },
+ {
+  "cle": "51a54b7e",
+  "type": "conseil",
+  "texte": "Place the foot above or below the knee, never on it"
+ },
+ {
+  "cle": "2581dde9",
+  "type": "conseil",
+  "texte": "Place the foot against the inner thigh"
+ },
+ {
+  "cle": "56e09bd5",
+  "type": "conseil",
+  "texte": "Place the hands on the lower back, fingers down"
+ },
+ {
+  "cle": "03e26465",
+  "type": "conseil",
+  "texte": "Place the hands so the elbows stack over the wrists"
+ },
+ {
+  "cle": "f9e056e0",
+  "type": "conseil",
+  "texte": "Place the hands wider than the shoulders and turn the fingers out"
+ },
+ {
+  "cle": "99386caf",
+  "type": "conseil",
+  "texte": "Place the knee high over the shoulder first"
+ },
+ {
+  "cle": "ee9dac11",
+  "type": "conseil",
+  "texte": "Place the knees high on the back of the arms"
  },
  {
   "cle": "c0a09860",
@@ -3380,9 +5700,169 @@
   "texte": "Plow Pose"
  },
  {
+  "cle": "08c5295b",
+  "type": "conseil",
+  "texte": "Point the feet straight back"
+ },
+ {
+  "cle": "806934d9",
+  "type": "conseil",
+  "texte": "Point the knees in the same direction as the toes"
+ },
+ {
+  "cle": "dc7622a0",
+  "type": "conseil",
+  "texte": "Practise at a wall first"
+ },
+ {
+  "cle": "7a682372",
+  "type": "conseil",
+  "texte": "Practise beside a wall, with a teacher"
+ },
+ {
+  "cle": "c7dea44b",
+  "type": "conseil",
+  "texte": "Practise near a wall"
+ },
+ {
+  "cle": "3aac7faa",
+  "type": "conseil",
+  "texte": "Practise with a teacher and a clear space around you"
+ },
+ {
+  "cle": "a7185af0",
+  "type": "conseil",
+  "texte": "Practise with hands on the floor first"
+ },
+ {
+  "cle": "841388cc",
+  "type": "conseil",
+  "texte": "Prepare for months with Compass, Pigeon and deep hip openers"
+ },
+ {
+  "cle": "776cca54",
+  "type": "conseil",
+  "texte": "Prepare with Camel, Wheel and shoulder openers"
+ },
+ {
+  "cle": "f33f0a78",
+  "type": "conseil",
+  "texte": "Prepare with Crow and Side Crow"
+ },
+ {
+  "cle": "fb800963",
+  "type": "conseil",
+  "texte": "Prepare with forward folds and Crow"
+ },
+ {
+  "cle": "c43c0c2d",
+  "type": "conseil",
+  "texte": "Prepare with the feet on the floor first"
+ },
+ {
+  "cle": "a5e8e978",
+  "type": "conseil",
+  "texte": "Prepare with Wheel and Dolphin first"
+ },
+ {
+  "cle": "903fc583",
+  "type": "conseil",
+  "texte": "Press both feet evenly into the floor"
+ },
+ {
+  "cle": "62ebc2d7",
+  "type": "conseil",
+  "texte": "Press evenly through both hands"
+ },
+ {
+  "cle": "6d02a5ff",
+  "type": "conseil",
+  "texte": "Press evenly through the big and little toes"
+ },
+ {
+  "cle": "736021bc",
+  "type": "conseil",
+  "texte": "Press firmly into the hand that stays on the floor"
+ },
+ {
+  "cle": "612c5546",
+  "type": "conseil",
+  "texte": "Press firmly into the lower hand"
+ },
+ {
+  "cle": "86554ad8",
+  "type": "conseil",
+  "texte": "Press foot and leg into each other"
+ },
+ {
+  "cle": "4ae3eaff",
+  "type": "conseil",
+  "texte": "Press into the hands and feet to lift the hips"
+ },
+ {
   "cle": "d1010052",
   "type": "coach",
   "texte": "Press into your hands to lift your chest a little"
+ },
+ {
+  "cle": "3ba18e10",
+  "type": "conseil",
+  "texte": "Press mostly through the hands, not the head"
+ },
+ {
+  "cle": "9ca78472",
+  "type": "conseil",
+  "texte": "Press slowly"
+ },
+ {
+  "cle": "8d4f6fe1",
+  "type": "conseil",
+  "texte": "Press the arms into the floor"
+ },
+ {
+  "cle": "9f1f5b16",
+  "type": "conseil",
+  "texte": "Press the back foot down before lifting the front leg"
+ },
+ {
+  "cle": "f028603e",
+  "type": "conseil",
+  "texte": "Press the back heel away"
+ },
+ {
+  "cle": "3cfbdbd6",
+  "type": "conseil",
+  "texte": "Press the back heel firmly into the floor"
+ },
+ {
+  "cle": "f141fffd",
+  "type": "conseil",
+  "texte": "Press the bottom foot into the floor"
+ },
+ {
+  "cle": "2ed44b51",
+  "type": "conseil",
+  "texte": "Press the elbows against the knees"
+ },
+ {
+  "cle": "879eaff1",
+  "type": "conseil",
+  "texte": "Press the floor away"
+ },
+ {
+  "cle": "dd102294",
+  "type": "conseil",
+  "texte": "Press the floor away with both hands"
+ },
+ {
+  "cle": "a4544546",
+  "type": "conseil",
+  "texte": "Press the floor away with straight arms"
+ },
+ {
+  "cle": "8f47a196",
+  "type": "conseil",
+  "texte": "Press the floor away with the hands"
  },
  {
   "cle": "fd326fab",
@@ -3390,9 +5870,94 @@
   "texte": "Press the floor away: arms in line with your back"
  },
  {
+  "cle": "0218f8f9",
+  "type": "conseil",
+  "texte": "Press the forearm down to lift the chest"
+ },
+ {
+  "cle": "66028ce0",
+  "type": "conseil",
+  "texte": "Press the forearms down"
+ },
+ {
+  "cle": "0976dca0",
+  "type": "conseil",
+  "texte": "Press the forearms down and spread the shoulder blades"
+ },
+ {
+  "cle": "e866ab0c",
+  "type": "conseil",
+  "texte": "Press the forearms down to lift the shoulders"
+ },
+ {
+  "cle": "53e33d5e",
+  "type": "conseil",
+  "texte": "Press the forearms firmly into the floor"
+ },
+ {
+  "cle": "d541dce9",
+  "type": "conseil",
+  "texte": "Press the hands down and lengthen the spine"
+ },
+ {
+  "cle": "c5f493cb",
+  "type": "conseil",
+  "texte": "Press the hands down to lengthen the back"
+ },
+ {
+  "cle": "a07eaed8",
+  "type": "conseil",
+  "texte": "Press the hands into the floor and keep the shoulders lifted"
+ },
+ {
+  "cle": "7981f3a7",
+  "type": "conseil",
+  "texte": "Press the hips forward and keep the legs strong"
+ },
+ {
+  "cle": "3d1916e7",
+  "type": "conseil",
+  "texte": "Press the legs into the floor"
+ },
+ {
+  "cle": "f3546dce",
+  "type": "conseil",
+  "texte": "Press the legs together"
+ },
+ {
+  "cle": "066fa515",
+  "type": "conseil",
+  "texte": "Press the shins into the floor"
+ },
+ {
   "cle": "ba0537a8",
   "type": "conseil",
   "texte": "Press the sole of the foot into the inner thigh, hips level, arms overhead"
+ },
+ {
+  "cle": "61c3d9be",
+  "type": "conseil",
+  "texte": "Press the standing foot firmly down"
+ },
+ {
+  "cle": "2d3cb085",
+  "type": "conseil",
+  "texte": "Press the standing hand into the floor"
+ },
+ {
+  "cle": "da926239",
+  "type": "conseil",
+  "texte": "Press the tops of the feet down"
+ },
+ {
+  "cle": "791f1a34",
+  "type": "conseil",
+  "texte": "Press through the feet to lift"
+ },
+ {
+  "cle": "ab54d44f",
+  "type": "conseil",
+  "texte": "Press through the feet to lift the hips"
  },
  {
   "cle": "a7d15dc5",
@@ -3410,14 +5975,49 @@
   "texte": "Press your hips forward over your knees"
  },
  {
+  "cle": "250c361a",
+  "type": "conseil",
+  "texte": "Pull the foot up slowly"
+ },
+ {
   "cle": "a3210d4e",
   "type": "annonce",
   "texte": "Puppy Pose"
  },
  {
+  "cle": "b3fe31e4",
+  "type": "conseil",
+  "texte": "Push the floor away and round the back a little"
+ },
+ {
+  "cle": "aedbf8b3",
+  "type": "conseil",
+  "texte": "Push the floor away with straight arms"
+ },
+ {
   "cle": "84c42f81",
   "type": "coach",
   "texte": "Push the floor away: long arms and long back"
+ },
+ {
+  "cle": "f814f092",
+  "type": "conseil",
+  "texte": "Push the hips forward over the knees"
+ },
+ {
+  "cle": "a09c2e8c",
+  "type": "conseil",
+  "texte": "Push the hips forward to keep the balance"
+ },
+ {
+  "cle": "3af62a23",
+  "type": "conseil",
+  "texte": "Push the hips up and back"
+ },
+ {
+  "cle": "458f0249",
+  "type": "conseil",
+  "texte": "Push through the heels to stand"
  },
  {
   "cle": "471ffaf8",
@@ -3428,6 +6028,61 @@
   "cle": "69ad28f5",
   "type": "coach",
   "texte": "Push your hips up and back"
+ },
+ {
+  "cle": "6b3e34b0",
+  "type": "conseil",
+  "texte": "Put a blanket under the heels if they lift"
+ },
+ {
+  "cle": "6a2e287e",
+  "type": "conseil",
+  "texte": "Put a cushion between the heels and the hips if needed"
+ },
+ {
+  "cle": "8bad49ff",
+  "type": "conseil",
+  "texte": "Put a cushion in front of your face"
+ },
+ {
+  "cle": "cb33b229",
+  "type": "conseil",
+  "texte": "Put a cushion under the back knee"
+ },
+ {
+  "cle": "9e1597b4",
+  "type": "conseil",
+  "texte": "Put a folded blanket under the heels"
+ },
+ {
+  "cle": "b1143dda",
+  "type": "conseil",
+  "texte": "Put a folded blanket under the shoulders"
+ },
+ {
+  "cle": "4356fa13",
+  "type": "conseil",
+  "texte": "Put blankets under the knees"
+ },
+ {
+  "cle": "0ac895e3",
+  "type": "conseil",
+  "texte": "Put cushions under the knees for support"
+ },
+ {
+  "cle": "e624eed1",
+  "type": "conseil",
+  "texte": "Put the back knee down"
+ },
+ {
+  "cle": "e0b90561",
+  "type": "conseil",
+  "texte": "Put the cushion under the shoulder blades, with a folded blanket under the head"
+ },
+ {
+  "cle": "886a4243",
+  "type": "conseil",
+  "texte": "Put the hands on blocks to have more room"
  },
  {
   "cle": "83ba93ee",
@@ -3450,6 +6105,11 @@
   "texte": "Raise your arms higher, next to your ears"
  },
  {
+  "cle": "37d14267",
+  "type": "conseil",
+  "texte": "Reach back through the lifted heel"
+ },
+ {
   "cle": "aa1723ff",
   "type": "coach",
   "texte": "Reach back through your heel: straighten the lifted leg"
@@ -3458,6 +6118,76 @@
   "cle": "3cecec5c",
   "type": "coach",
   "texte": "Reach further over your front leg"
+ },
+ {
+  "cle": "0c13c125",
+  "type": "conseil",
+  "texte": "Reach long rather than high"
+ },
+ {
+  "cle": "d8045135",
+  "type": "conseil",
+  "texte": "Reach long through the fingers and the toes"
+ },
+ {
+  "cle": "46e1f1c8",
+  "type": "conseil",
+  "texte": "Reach out through the lifted heel"
+ },
+ {
+  "cle": "a0f85d1d",
+  "type": "coach",
+  "texte": "Reach over to the side a little more"
+ },
+ {
+  "cle": "279b12bd",
+  "type": "conseil",
+  "texte": "Reach the arm and the opposite leg at the same time"
+ },
+ {
+  "cle": "ac6007d7",
+  "type": "conseil",
+  "texte": "Reach the arms forward"
+ },
+ {
+  "cle": "fa74c4c9",
+  "type": "conseil",
+  "texte": "Reach the arms forward and rest the forehead"
+ },
+ {
+  "cle": "4983419b",
+  "type": "conseil",
+  "texte": "Reach the arms forward at shoulder height"
+ },
+ {
+  "cle": "1bd4728e",
+  "type": "conseil",
+  "texte": "Reach the hands towards the feet"
+ },
+ {
+  "cle": "53ad7b77",
+  "type": "conseil",
+  "texte": "Reach the other arm over the head and clasp the hands"
+ },
+ {
+  "cle": "3413b723",
+  "type": "conseil",
+  "texte": "Reach the top arm over the ear"
+ },
+ {
+  "cle": "114420ab",
+  "type": "conseil",
+  "texte": "Reach the top arm up"
+ },
+ {
+  "cle": "21bfb979",
+  "type": "conseil",
+  "texte": "Reach through the fingers and the heels"
+ },
+ {
+  "cle": "2f3a14c6",
+  "type": "conseil",
+  "texte": "Reach up through the fingertips, arms by your ears"
  },
  {
   "cle": "53dc0774",
@@ -3510,6 +6240,36 @@
   "texte": "Reclining Pigeon"
  },
  {
+  "cle": "519d9bf9",
+  "type": "conseil",
+  "texte": "Relax everything on the last exhale"
+ },
+ {
+  "cle": "a5873afd",
+  "type": "conseil",
+  "texte": "Relax on each exhale, never force"
+ },
+ {
+  "cle": "6a0c3f06",
+  "type": "conseil",
+  "texte": "Relax the face completely afterwards"
+ },
+ {
+  "cle": "16dd9138",
+  "type": "conseil",
+  "texte": "Relax the head"
+ },
+ {
+  "cle": "c2bb0b06",
+  "type": "conseil",
+  "texte": "Relax the shoulders and the face"
+ },
+ {
+  "cle": "921489bd",
+  "type": "conseil",
+  "texte": "Relax the shoulders on the floor"
+ },
+ {
   "cle": "86112b9a",
   "type": "savasana",
   "texte": "Relax your feet, your ankles, and your legs"
@@ -3523,6 +6283,11 @@
   "cle": "db46809b",
   "type": "coach",
   "texte": "Relax your shoulders and keep them level"
+ },
+ {
+  "cle": "ec03a0e2",
+  "type": "conseil",
+  "texte": "Release at once if the head is pushed forward"
  },
  {
   "cle": "f384cd07",
@@ -3643,6 +6408,11 @@
   "cle": "c0ea8d54",
   "type": "coach",
   "texte": "Remember: ease off a little"
+ },
+ {
+  "cle": "30bd72e2",
+  "type": "coach",
+  "texte": "Remember: ease off: lean a little less to the side"
  },
  {
   "cle": "01ef1a0f",
@@ -3935,6 +6705,11 @@
   "texte": "Remember: lower your chest: keep your body parallel to the floor"
  },
  {
+  "cle": "34166a82",
+  "type": "coach",
+  "texte": "Remember: lower your elbows to shoulder height"
+ },
+ {
   "cle": "77561ec9",
   "type": "coach",
   "texte": "Remember: lower your hips in line with your back"
@@ -3953,6 +6728,11 @@
   "cle": "85a2399d",
   "type": "coach",
   "texte": "Remember: move your hips slightly away from the wall"
+ },
+ {
+  "cle": "4add0799",
+  "type": "coach",
+  "texte": "Remember: open your elbows a little, towards 90°"
  },
  {
   "cle": "a38cfe50",
@@ -4028,6 +6808,11 @@
   "cle": "688ed87b",
   "type": "coach",
   "texte": "Remember: reach further over your front leg"
+ },
+ {
+  "cle": "e849193c",
+  "type": "coach",
+  "texte": "Remember: reach over to the side a little more"
  },
  {
   "cle": "63ca0471",
@@ -4695,6 +7480,91 @@
   "texte": "Rest in a wide Child's Pose on the inhale, lift the hips into Downward Dog on the exhale"
  },
  {
+  "cle": "8c641968",
+  "type": "conseil",
+  "texte": "Rest on the forearms to lift the chest"
+ },
+ {
+  "cle": "a9897577",
+  "type": "conseil",
+  "texte": "Rest the back hand lightly on the leg"
+ },
+ {
+  "cle": "2c40fb2b",
+  "type": "conseil",
+  "texte": "Rest the forearm lightly on the thigh"
+ },
+ {
+  "cle": "5eb40c61",
+  "type": "conseil",
+  "texte": "Rest the forearms on the floor or on a cushion"
+ },
+ {
+  "cle": "d9dbf17e",
+  "type": "conseil",
+  "texte": "Rest the forehead on a cushion or on the hands"
+ },
+ {
+  "cle": "18d7c4a5",
+  "type": "conseil",
+  "texte": "Rest the forehead on the floor or a cushion"
+ },
+ {
+  "cle": "7b3c89c1",
+  "type": "conseil",
+  "texte": "Rest the forehead or chin on the floor"
+ },
+ {
+  "cle": "226a1169",
+  "type": "conseil",
+  "texte": "Rest the hands on the floor or the forehead on a cushion"
+ },
+ {
+  "cle": "876944f8",
+  "type": "conseil",
+  "texte": "Rest the hands on the knees"
+ },
+ {
+  "cle": "b982fc75",
+  "type": "conseil",
+  "texte": "Rest the hands on the thighs"
+ },
+ {
+  "cle": "8d075b7f",
+  "type": "conseil",
+  "texte": "Rest the head on a cushion if it helps"
+ },
+ {
+  "cle": "3b0ce4a7",
+  "type": "conseil",
+  "texte": "Rest the head on a cushion if needed"
+ },
+ {
+  "cle": "a5a91042",
+  "type": "conseil",
+  "texte": "Rest the heel on the ankle, toes on the floor"
+ },
+ {
+  "cle": "e3048fd0",
+  "type": "conseil",
+  "texte": "Rest the lower hand on the leg"
+ },
+ {
+  "cle": "a6ace6b4",
+  "type": "conseil",
+  "texte": "Rest the lower hand on the shin or the floor"
+ },
+ {
+  "cle": "1d1746ff",
+  "type": "conseil",
+  "texte": "Rest the opposite elbow on the front thigh"
+ },
+ {
+  "cle": "843741fb",
+  "type": "conseil",
+  "texte": "Rest the other foot under the opposite knee"
+ },
+ {
   "cle": "38236098",
   "type": "annonce",
   "texte": "Rest, then change sides"
@@ -4770,9 +7640,49 @@
   "texte": "Rise a little: don't sink too low"
  },
  {
+  "cle": "ae50de65",
+  "type": "conseil",
+  "texte": "Rock gently from side to side if you like"
+ },
+ {
+  "cle": "fd584871",
+  "type": "conseil",
+  "texte": "Rock gently if it feels good"
+ },
+ {
+  "cle": "ba768cf2",
+  "type": "conseil",
+  "texte": "Rock slowly"
+ },
+ {
   "cle": "879aeb11",
   "type": "annonce",
   "texte": "Rock the Baby"
+ },
+ {
+  "cle": "9dc26638",
+  "type": "conseil",
+  "texte": "Roll down one vertebra at a time"
+ },
+ {
+  "cle": "cf7b758f",
+  "type": "conseil",
+  "texte": "Roll forward slowly"
+ },
+ {
+  "cle": "172dcfe7",
+  "type": "conseil",
+  "texte": "Roll onto the outer edge of the front foot and let the knee fall out"
+ },
+ {
+  "cle": "fb5d830c",
+  "type": "conseil",
+  "texte": "Roll the shoulders back and open the chest"
+ },
+ {
+  "cle": "5ad872d0",
+  "type": "conseil",
+  "texte": "Roll the top shoulder back to open the chest"
  },
  {
   "cle": "a3fab70f",
@@ -4783,6 +7693,31 @@
   "cle": "c5299900",
   "type": "annonce",
   "texte": "Rooster Pose"
+ },
+ {
+  "cle": "6bcb2759",
+  "type": "conseil",
+  "texte": "Round the back as the knee comes forward"
+ },
+ {
+  "cle": "931c941b",
+  "type": "conseil",
+  "texte": "Round the back as you exhale"
+ },
+ {
+  "cle": "c0895072",
+  "type": "conseil",
+  "texte": "Round the back softly"
+ },
+ {
+  "cle": "0e9c31e5",
+  "type": "conseil",
+  "texte": "Round the back strongly"
+ },
+ {
+  "cle": "77a4b305",
+  "type": "conseil",
+  "texte": "Round the lower back slightly, towards the floor"
  },
  {
   "cle": "071db2ef",
@@ -4835,9 +7770,44 @@
   "texte": "Seated with one leg long, the other bent, lean sideways over the long leg with the top arm over the head"
  },
  {
+  "cle": "5197311b",
+  "type": "conseil",
+  "texte": "Send the hips back as if to sit"
+ },
+ {
+  "cle": "842ea555",
+  "type": "conseil",
+  "texte": "Send the hips up and back"
+ },
+ {
+  "cle": "bf809660",
+  "type": "conseil",
+  "texte": "Settle into a strong Plank first"
+ },
+ {
   "cle": "3d8d46c1",
   "type": "conseil",
   "texte": "Shift forward into a low lunge on the inhale, shift back and straighten the front leg on the exhale"
+ },
+ {
+  "cle": "e7e3f9a8",
+  "type": "conseil",
+  "texte": "Shift forward slowly"
+ },
+ {
+  "cle": "0107db24",
+  "type": "conseil",
+  "texte": "Shift the weight slightly onto the toes"
+ },
+ {
+  "cle": "ab723947",
+  "type": "conseil",
+  "texte": "Shift the weight slowly, fingertip by fingertip"
+ },
+ {
+  "cle": "8921854a",
+  "type": "conseil",
+  "texte": "Shift the weight to the standing foot before lifting"
  },
  {
   "cle": "4e0611ef",
@@ -4853,6 +7823,16 @@
   "cle": "a1ae52a2",
   "type": "annonce",
   "texte": "Shoulder-Pressing Pose"
+ },
+ {
+  "cle": "47cf2bbc",
+  "type": "conseil",
+  "texte": "Shoulders above the wrists"
+ },
+ {
+  "cle": "fa7adcef",
+  "type": "conseil",
+  "texte": "Shoulders above the wrists in Plank"
  },
  {
   "cle": "5a210431",
@@ -4910,6 +7890,16 @@
   "texte": "Sink into a deep squat on the inhale, lift the hips into a forward fold on the exhale"
  },
  {
+  "cle": "eab43898",
+  "type": "conseil",
+  "texte": "Sink into Chair first, then twist from the ribs"
+ },
+ {
+  "cle": "aeb701b4",
+  "type": "conseil",
+  "texte": "Sink the hips toward the heels"
+ },
+ {
   "cle": "7a8762e8",
   "type": "coach",
   "texte": "Sink your hips back towards your heels"
@@ -4918,6 +7908,11 @@
   "cle": "ff146c80",
   "type": "coach",
   "texte": "Sink your hips lower"
+ },
+ {
+  "cle": "a0cc4804",
+  "type": "conseil",
+  "texte": "Sit back as if onto a chair, weight in the heels"
  },
  {
   "cle": "df438975",
@@ -4933,6 +7928,96 @@
   "cle": "ed3a349f",
   "type": "coach",
   "texte": "Sit down between your heels (on a block if needed)"
+ },
+ {
+  "cle": "7c35cfa2",
+  "type": "conseil",
+  "texte": "Sit low as if into a chair"
+ },
+ {
+  "cle": "e39f5950",
+  "type": "conseil",
+  "texte": "Sit on a block or a cushion if the knees feel it"
+ },
+ {
+  "cle": "72bfd4bc",
+  "type": "conseil",
+  "texte": "Sit on a cushion"
+ },
+ {
+  "cle": "2c4cd92c",
+  "type": "conseil",
+  "texte": "Sit on a cushion if the back rounds"
+ },
+ {
+  "cle": "86770043",
+  "type": "conseil",
+  "texte": "Sit on a cushion if the knees are higher than the hips"
+ },
+ {
+  "cle": "34eee3ba",
+  "type": "conseil",
+  "texte": "Sit on a cushion so the hips are higher than the knees"
+ },
+ {
+  "cle": "eaa87233",
+  "type": "conseil",
+  "texte": "Sit on a cushion to keep the hips level"
+ },
+ {
+  "cle": "f5fb9af4",
+  "type": "conseil",
+  "texte": "Sit on a cushion to keep the spine long"
+ },
+ {
+  "cle": "2a55d359",
+  "type": "conseil",
+  "texte": "Sit on a cushion to tilt the pelvis forward"
+ },
+ {
+  "cle": "3b9fe875",
+  "type": "conseil",
+  "texte": "Sit on a cushion under the front hip if it lifts"
+ },
+ {
+  "cle": "eab9803a",
+  "type": "conseil",
+  "texte": "Sit sideways against the wall, then swing the legs up"
+ },
+ {
+  "cle": "e82e83fe",
+  "type": "conseil",
+  "texte": "Sit tall"
+ },
+ {
+  "cle": "98ada512",
+  "type": "conseil",
+  "texte": "Sit tall and let the knees drop"
+ },
+ {
+  "cle": "47869a77",
+  "type": "conseil",
+  "texte": "Sit tall and relax the shoulders"
+ },
+ {
+  "cle": "d6c4e68a",
+  "type": "conseil",
+  "texte": "Sit tall before twisting"
+ },
+ {
+  "cle": "27d715f6",
+  "type": "conseil",
+  "texte": "Sit tall first, then turn"
+ },
+ {
+  "cle": "21794643",
+  "type": "conseil",
+  "texte": "Sit tall on the sit bones"
+ },
+ {
+  "cle": "7430967a",
+  "type": "conseil",
+  "texte": "Sit tall, hands on the knees"
  },
  {
   "cle": "dddccbbc",
@@ -4953,6 +8038,11 @@
   "cle": "a70d01ad",
   "type": "coach",
   "texte": "Sit tall: shoulders over hips"
+ },
+ {
+  "cle": "0ef06fad",
+  "type": "conseil",
+  "texte": "Sit the hips back slowly"
  },
  {
   "cle": "1be56bd2",
@@ -5055,6 +8145,31 @@
   "texte": "Sleeping Tortoise"
  },
  {
+  "cle": "36391248",
+  "type": "conseil",
+  "texte": "Slide the arms under the knees little by little"
+ },
+ {
+  "cle": "2f850f08",
+  "type": "conseil",
+  "texte": "Slide the hands under the feet, palms up"
+ },
+ {
+  "cle": "c89ee97e",
+  "type": "conseil",
+  "texte": "Slide the hips back before folding"
+ },
+ {
+  "cle": "c2aafe06",
+  "type": "conseil",
+  "texte": "Slide the knees apart little by little"
+ },
+ {
+  "cle": "1c289456",
+  "type": "conseil",
+  "texte": "Slide the shoulders away from the ears"
+ },
+ {
   "cle": "1b98a6d9",
   "type": "coach",
   "texte": "Slide your back foot further back"
@@ -5115,6 +8230,51 @@
   "texte": "Splits"
  },
  {
+  "cle": "11fc6d03",
+  "type": "conseil",
+  "texte": "Spread the fingers and toes"
+ },
+ {
+  "cle": "4993891a",
+  "type": "conseil",
+  "texte": "Spread the fingers on the knees like claws"
+ },
+ {
+  "cle": "665ada4e",
+  "type": "conseil",
+  "texte": "Spread the fingers wide"
+ },
+ {
+  "cle": "dfd0a944",
+  "type": "conseil",
+  "texte": "Spread the fingers wide and press through the hands"
+ },
+ {
+  "cle": "9dd40ca5",
+  "type": "conseil",
+  "texte": "Spread the fingers wide to share the weight"
+ },
+ {
+  "cle": "227a3513",
+  "type": "conseil",
+  "texte": "Spread your weight evenly between both feet"
+ },
+ {
+  "cle": "56e619e5",
+  "type": "conseil",
+  "texte": "Square the hips before folding"
+ },
+ {
+  "cle": "53dd0d65",
+  "type": "conseil",
+  "texte": "Square the hips before twisting"
+ },
+ {
+  "cle": "f8ebee5a",
+  "type": "conseil",
+  "texte": "Square the hips to the front"
+ },
+ {
   "cle": "a42b5a0c",
   "type": "conseil",
   "texte": "Square the hips, twist the chest towards the front leg, opposite hand down"
@@ -5133,6 +8293,41 @@
   "cle": "45a70df8",
   "type": "conseil",
   "texte": "Squatting on the balls of the feet, sit on the heels and balance with the hands at the heart"
+ },
+ {
+  "cle": "c48e01a2",
+  "type": "conseil",
+  "texte": "Squeeze the elbows together"
+ },
+ {
+  "cle": "3a082b19",
+  "type": "conseil",
+  "texte": "Squeeze the legs together"
+ },
+ {
+  "cle": "8b09fad7",
+  "type": "conseil",
+  "texte": "Squeeze the thighs onto the arms"
+ },
+ {
+  "cle": "614496f8",
+  "type": "conseil",
+  "texte": "Stack the feet or stagger them"
+ },
+ {
+  "cle": "fa8e7505",
+  "type": "conseil",
+  "texte": "Stack the hands and rest the forehead on them"
+ },
+ {
+  "cle": "33a09510",
+  "type": "conseil",
+  "texte": "Stack the hips on top of each other"
+ },
+ {
+  "cle": "5baaecc2",
+  "type": "conseil",
+  "texte": "Stack the knees on top of each other"
  },
  {
   "cle": "bf9d1a1f",
@@ -5165,9 +8360,24 @@
   "texte": "Staff Pose"
  },
  {
+  "cle": "a2063790",
+  "type": "conseil",
+  "texte": "Stagger the feet for more stability"
+ },
+ {
   "cle": "d6ebf394",
   "type": "conseil",
   "texte": "Stand tall on one leg, hold the big toe of the other and extend it forward"
+ },
+ {
+  "cle": "25d08f9e",
+  "type": "conseil",
+  "texte": "Stand tall on the standing leg first"
+ },
+ {
+  "cle": "8dd4743e",
+  "type": "conseil",
+  "texte": "Stand tall, weight even"
  },
  {
   "cle": "e4f9845f",
@@ -5188,6 +8398,16 @@
   "cle": "d36ee8b4",
   "type": "annonce",
   "texte": "Stand up and breathe"
+ },
+ {
+  "cle": "2b0770af",
+  "type": "conseil",
+  "texte": "Stand up slowly, keeping the standing knee soft"
+ },
+ {
+  "cle": "aedf53f1",
+  "type": "conseil",
+  "texte": "Stand up slowly, near a wall"
  },
  {
   "cle": "2bb99fa7",
@@ -5295,9 +8515,59 @@
   "texte": "Star to Goddess"
  },
  {
+  "cle": "89731833",
+  "type": "conseil",
+  "texte": "Start from Extended Side Angle, front knee well bent"
+ },
+ {
+  "cle": "7112a675",
+  "type": "conseil",
+  "texte": "Start from the Supine Twist, knees to one side"
+ },
+ {
+  "cle": "3892c29a",
+  "type": "conseil",
+  "texte": "Start in Sphinx; come up to Seal only if the lower back feels good"
+ },
+ {
+  "cle": "90e1d4d1",
+  "type": "conseil",
+  "texte": "Start in Tabletop"
+ },
+ {
+  "cle": "b6cc519d",
+  "type": "conseil",
+  "texte": "Start seated, with one leg high on the arm"
+ },
+ {
+  "cle": "fc92b7f8",
+  "type": "conseil",
+  "texte": "Start the movement from the tailbone"
+ },
+ {
+  "cle": "39f86625",
+  "type": "conseil",
+  "texte": "Start with the fingertips on the floor in front of you"
+ },
+ {
   "cle": "f52a1158",
   "type": "annonce",
   "texte": "Starting position"
+ },
+ {
+  "cle": "3bf0cb5a",
+  "type": "conseil",
+  "texte": "Stay a few minutes if you can"
+ },
+ {
+  "cle": "e1e34da7",
+  "type": "conseil",
+  "texte": "Stay as long as it feels restful: this is a pose for letting go"
+ },
+ {
+  "cle": "1e92e9cb",
+  "type": "conseil",
+  "texte": "Stay near a wall"
  },
  {
   "cle": "ceac4de3",
@@ -5308,6 +8578,31 @@
   "cle": "9bb7572d",
   "type": "coach",
   "texte": "Step back so I can see you"
+ },
+ {
+  "cle": "beb7c1d9",
+  "type": "conseil",
+  "texte": "Step the front foot to the outer edge of the mat"
+ },
+ {
+  "cle": "40d99037",
+  "type": "conseil",
+  "texte": "Stop where the stretch is strong, not painful"
+ },
+ {
+  "cle": "6f4a710f",
+  "type": "conseil",
+  "texte": "Straighten the front leg little by little"
+ },
+ {
+  "cle": "7d87ce83",
+  "type": "conseil",
+  "texte": "Straighten the leg only as far as it goes without pain"
+ },
+ {
+  "cle": "7fa2fb9f",
+  "type": "conseil",
+  "texte": "Straighten the legs little by little"
  },
  {
   "cle": "9db2247e",
@@ -5370,6 +8665,21 @@
   "texte": "Straighten your supporting arm"
  },
  {
+  "cle": "6a356bd7",
+  "type": "conseil",
+  "texte": "Stretch the arms wide at shoulder height"
+ },
+ {
+  "cle": "e5eded01",
+  "type": "conseil",
+  "texte": "Stretch the leg higher if the back arches"
+ },
+ {
+  "cle": "f86c6b2a",
+  "type": "conseil",
+  "texte": "Stretch the side of the body before reaching down"
+ },
+ {
   "cle": "d4cd8f2d",
   "type": "annonce",
   "texte": "Sugarcane Pose"
@@ -5383,6 +8693,16 @@
   "cle": "b96c19c4",
   "type": "annonce",
   "texte": "Supine Twist"
+ },
+ {
+  "cle": "e26040d3",
+  "type": "conseil",
+  "texte": "Support the back with the hands"
+ },
+ {
+  "cle": "4e56574c",
+  "type": "conseil",
+  "texte": "Support the hips with the hands, elbows close"
  },
  {
   "cle": "81d7684b",
@@ -5405,6 +8725,11 @@
   "texte": "Supporting the back with the hands, lift the legs and hips straight up"
  },
  {
+  "cle": "9f5788a9",
+  "type": "conseil",
+  "texte": "Sway gently from side to side if it feels good"
+ },
+ {
   "cle": "e962b8b1",
   "type": "message",
   "texte": "Switch sides"
@@ -5420,9 +8745,24 @@
   "texte": "That's it, well done"
  },
  {
+  "cle": "459afd46",
+  "type": "conseil",
+  "texte": "The hand on the floor stays inside the front foot, on a block if needed"
+ },
+ {
   "cle": "a69c7514",
   "type": "conseil",
   "texte": "The head and both hands make a triangle on the floor; the legs rise straight up"
+ },
+ {
+  "cle": "ae8a71c3",
+  "type": "conseil",
+  "texte": "The movement comes from the hip, never from the knee or the neck"
+ },
+ {
+  "cle": "754eec8e",
+  "type": "conseil",
+  "texte": "This pose takes years of preparation in backbends"
  },
  {
   "cle": "3e6fc01d",
@@ -5450,6 +8790,11 @@
   "texte": "Tiger Pose"
  },
  {
+  "cle": "315cca30",
+  "type": "conseil",
+  "texte": "Tilt forward slowly to keep your balance"
+ },
+ {
   "cle": "8cc1d2cd",
   "type": "coach",
   "texte": "Tip forward: torso parallel to the floor"
@@ -5468,6 +8813,11 @@
   "cle": "75f6f9f3",
   "type": "annonce",
   "texte": "Tortoise Pose"
+ },
+ {
+  "cle": "46211568",
+  "type": "conseil",
+  "texte": "Touch the toes to the floor between two movements if needed"
  },
  {
   "cle": "3d7c827e",
@@ -5490,6 +8840,126 @@
   "texte": "Tripod Headstand"
  },
  {
+  "cle": "61543081",
+  "type": "conseil",
+  "texte": "Tuck all the toes under, the little ones too"
+ },
+ {
+  "cle": "a1bf5f8f",
+  "type": "conseil",
+  "texte": "Tuck the chin towards the chest"
+ },
+ {
+  "cle": "d1624313",
+  "type": "conseil",
+  "texte": "Tuck the tailbone under before pulling the foot in"
+ },
+ {
+  "cle": "3ecfebc7",
+  "type": "conseil",
+  "texte": "Tuck the toes under before you lift"
+ },
+ {
+  "cle": "101f5a6f",
+  "type": "conseil",
+  "texte": "Tuck the toes under to bring the heels closer"
+ },
+ {
+  "cle": "7d0c7ca6",
+  "type": "conseil",
+  "texte": "Turn from the belly, not just the shoulders"
+ },
+ {
+  "cle": "0547d0c4",
+  "type": "conseil",
+  "texte": "Turn from the belly, then the chest"
+ },
+ {
+  "cle": "bd31f072",
+  "type": "conseil",
+  "texte": "Turn from the belly, then the chest; the head follows last"
+ },
+ {
+  "cle": "b1321966",
+  "type": "conseil",
+  "texte": "Turn from the ribs and keep the hips steady"
+ },
+ {
+  "cle": "03c370a8",
+  "type": "conseil",
+  "texte": "Turn from the ribs, not the neck"
+ },
+ {
+  "cle": "6f3ba2ce",
+  "type": "conseil",
+  "texte": "Turn the chest toward the lifted arm"
+ },
+ {
+  "cle": "cb55025b",
+  "type": "conseil",
+  "texte": "Turn the chest towards the straight leg"
+ },
+ {
+  "cle": "e5d14c13",
+  "type": "conseil",
+  "texte": "Turn the chest up, towards the ceiling"
+ },
+ {
+  "cle": "44cf2f1e",
+  "type": "conseil",
+  "texte": "Turn the elbows up before lifting the leg higher"
+ },
+ {
+  "cle": "8de0d03d",
+  "type": "conseil",
+  "texte": "Turn the fingers forward over the feet"
+ },
+ {
+  "cle": "02c7c04f",
+  "type": "conseil",
+  "texte": "Turn the head last"
+ },
+ {
+  "cle": "de3dc61e",
+  "type": "conseil",
+  "texte": "Turn the head to the side that feels best"
+ },
+ {
+  "cle": "70e014e7",
+  "type": "conseil",
+  "texte": "Turn the hips towards the front of the mat"
+ },
+ {
+  "cle": "c04092bb",
+  "type": "conseil",
+  "texte": "Turn the toes out a little"
+ },
+ {
+  "cle": "617d97c0",
+  "type": "conseil",
+  "texte": "Turn the toes out and let the hips sink"
+ },
+ {
+  "cle": "73dc220d",
+  "type": "conseil",
+  "texte": "Twist a little more on each exhale"
+ },
+ {
+  "cle": "0689a561",
+  "type": "conseil",
+  "texte": "Twist deeply before placing the hands"
+ },
+ {
+  "cle": "5f547ce6",
+  "type": "conseil",
+  "texte": "Twist first in the forward fold, then stand up"
+ },
+ {
+  "cle": "de1b19bf",
+  "type": "conseil",
+  "texte": "Twist from the belly"
+ },
+ {
   "cle": "4182594f",
   "type": "annonce",
   "texte": "Twisted Downward Dog"
@@ -5498,6 +8968,11 @@
   "cle": "37bbf69c",
   "type": "annonce",
   "texte": "Twisted Dragon"
+ },
+ {
+  "cle": "6cfde3d8",
+  "type": "conseil",
+  "texte": "Uncross the legs before coming down"
  },
  {
   "cle": "1e384151",
@@ -5525,6 +9000,76 @@
   "texte": "Upward-Facing Forward Bend"
  },
  {
+  "cle": "6cf133cc",
+  "type": "conseil",
+  "texte": "Use a block under the hand"
+ },
+ {
+  "cle": "867b79c8",
+  "type": "conseil",
+  "texte": "Use a block under the hand if needed"
+ },
+ {
+  "cle": "a2d3838f",
+  "type": "conseil",
+  "texte": "Use a block under the lower hand"
+ },
+ {
+  "cle": "72f57108",
+  "type": "conseil",
+  "texte": "Use a cushion under the back if needed"
+ },
+ {
+  "cle": "c69f42bb",
+  "type": "conseil",
+  "texte": "Use a strap around the foot"
+ },
+ {
+  "cle": "b77163ff",
+  "type": "conseil",
+  "texte": "Use a strap around the foot for as long as you need"
+ },
+ {
+  "cle": "0882de2a",
+  "type": "conseil",
+  "texte": "Use a strap around the foot if it is far away"
+ },
+ {
+  "cle": "52b19b2e",
+  "type": "conseil",
+  "texte": "Use a strap around the foot to learn the arm position"
+ },
+ {
+  "cle": "7fc4b3e6",
+  "type": "conseil",
+  "texte": "Use a strap if the hands don't meet"
+ },
+ {
+  "cle": "bae6f1e6",
+  "type": "conseil",
+  "texte": "Use blocks or cushions under the hips"
+ },
+ {
+  "cle": "ac46213d",
+  "type": "conseil",
+  "texte": "Use blocks under the hands"
+ },
+ {
+  "cle": "237a6e31",
+  "type": "conseil",
+  "texte": "Use blocks under the hands and under the hips"
+ },
+ {
+  "cle": "af8224e7",
+  "type": "conseil",
+  "texte": "Use blocks under the hands or forearms"
+ },
+ {
+  "cle": "7fdfefec",
+  "type": "conseil",
+  "texte": "Use the back muscles more than the arms"
+ },
+ {
   "cle": "af45447f",
   "type": "annonce",
   "texte": "Vinyasa: exhale"
@@ -5533,6 +9078,21 @@
   "cle": "db6adfaa",
   "type": "annonce",
   "texte": "Visvamitra's Pose"
+ },
+ {
+  "cle": "8cebc15f",
+  "type": "conseil",
+  "texte": "Walk the feet in only as far as the back stays long"
+ },
+ {
+  "cle": "efc858d7",
+  "type": "conseil",
+  "texte": "Walk the hands forward and lower the forearms or forehead"
+ },
+ {
+  "cle": "db560cec",
+  "type": "conseil",
+  "texte": "Walk the hands towards the feet very slowly"
  },
  {
   "cle": "6a5d2610",
@@ -5568,6 +9128,31 @@
   "cle": "5c52db52",
   "type": "coach",
   "texte": "Walk your hands back a little to open the angle"
+ },
+ {
+  "cle": "1bb9b917",
+  "type": "conseil",
+  "texte": "Warm up the back and shoulders first"
+ },
+ {
+  "cle": "8e4c011a",
+  "type": "conseil",
+  "texte": "Warm up the hamstrings and the sides of the body well"
+ },
+ {
+  "cle": "fadd22f8",
+  "type": "conseil",
+  "texte": "Warm up the hips and inner thighs first"
+ },
+ {
+  "cle": "01cb5686",
+  "type": "conseil",
+  "texte": "Warm up the legs and hips well first"
+ },
+ {
+  "cle": "859ee224",
+  "type": "conseil",
+  "texte": "Warm up with Cobra, Bow and King Pigeon"
  },
  {
   "cle": "56243ec6",
@@ -5658,6 +9243,16 @@
   "cle": "9b7c8183",
   "type": "conseil",
   "texte": "Wrap one leg around the other, cross the arms, sit low as if in a chair"
+ },
+ {
+  "cle": "cdb9d591",
+  "type": "conseil",
+  "texte": "Wrap the arm around the bent leg"
+ },
+ {
+  "cle": "2b99b7a2",
+  "type": "conseil",
+  "texte": "Wrap the arms and legs as far as is comfortable"
  },
  {
   "cle": "681619cc",

@@ -122,6 +122,8 @@ function listerPhrases() {
     for (const posture of contexte.__p) {
         ajouter(posture.description, "conseil");
         (posture.phases || []).forEach((phase) => ajouter(phase, "conseil"));
+        // Version 43 : les consignes de placement dites pendant les longues tenues.
+        (posture.conseils || []).forEach((conseil) => ajouter(conseil, "conseil"));
     }
     // Les phrases écrites directement dans le code (fin de séance, cadre de la caméra…).
     for (const fichier of ["seance.js", "circuit.js", "correcteur.js", "camera.js", "seance-camera.js", "voix.js"]) {

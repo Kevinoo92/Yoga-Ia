@@ -21,7 +21,8 @@ function completerPoints(avatar) {
     // « tient » (version 21) n'est pas une articulation : on le met de côté.
     // « miroir » (version 23) dit seulement de quel côté regarde le personnage.
     // « coussin » (version 42) : un accessoire posé au sol, pas une articulation.
-    const { tient, miroir, coussin, ...articulations } = avatar;
+    // « brasDedans » (version 43) : l'ordre du dessin, pas une articulation.
+    const { tient, miroir, coussin, brasDedans, ...articulations } = avatar;
     const points = {
         ...articulations,
         // La taille (version 21) : le milieu du dos. Sans précision, elle est à mi-chemin
@@ -165,6 +166,7 @@ function melangerPostures(avatarDepart, avatarArrivee, t) {
     if (sens) resultat.miroir = true;
     const coussin = (t < 0.5 ? avatarDepart : avatarArrivee).coussin;
     if (coussin) resultat.coussin = coussin;
+    if ((t < 0.5 ? avatarDepart : avatarArrivee).brasDedans) resultat.brasDedans = true;
     return resultat;
 }
 
@@ -415,10 +417,14 @@ function remplirAvatar(svg, avatar, genre = genreActuel(), coupe) {
     // 3. La tête
     corps.append(dessinerTete(P, axeTete, sens, deFace, genre, g.tete, coupe));
 
-    // 4. Le côté proche
+    // 4. Le côté proche. Version 43 (remarque de Kevin) : quand les mains sont posées à
+    // l'intérieur des pieds ou des genoux (Lizard, Malasana, Crow, écart jambes tendues…),
+    // le bras proche passe derrière la jambe proche (« brasDedans: true » dans les données).
     const proche = creerForme("g", { class: "cote-proche" });
+    const brasDedans = Boolean(avatar.brasDedans) && !deFace;
+    if (brasDedans) couche(proche, ...bras(P.epaule, P.coude, P.main, "proche"));
     couche(proche, ...jambe(P.hanche, P.genou, P.cheville, P.pied, "proche"));
-    couche(proche, ...bras(P.epaule, P.coude, P.main, "proche"));
+    if (!brasDedans) couche(proche, ...bras(P.epaule, P.coude, P.main, "proche"));
     corps.append(proche);
     return svg;
 }

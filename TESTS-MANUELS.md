@@ -323,7 +323,7 @@ Avant : `006_ia_alignement.sql` exécuté, la fonction `conseil-alignement-ia` d
 - [ ] Alignment (V21) : Tree Pose, Warrior 2, Triangle, Goddess… se vérifient **de face** ; les autres **de profil**. De face pour une posture de profil → « Turn sideways to the camera for this pose. » (et l'inverse).
 - [ ] Alignment : pieds cachés → « Step back a little: I need to see your feet. » ; trop loin → « Come a little closer » ; au bord → « Move back to the middle ».
 - [ ] Alignment : la note « Alignment 86% · best 92% » s'affiche ; un petit écart est en orange (« Almost: … ») et le coach vocal ne le dit pas ; les points du squelette sont verts, orange ou rouges ; les mesures ne sautent plus d'une image à l'autre.
-- [ ] Alignment : la page « Change pose » propose 67 postures (42 avant la version 41).
+- [ ] Alignment : la page « Change pose » propose 142 postures (42 avant la version 41, 67 en version 42).
 - [ ] Practice, Savasana (par exemple le flow « Guided Relaxation ») : l'écran devient un paysage calme en fondu, avec la musique douce, une phrase, un rond qui respire et le temps qui reste ; le paysage change toutes les 45 s. « Pause » met la séance en pause et ferme l'écran ; « Hide » (ou Échap) le ferme, la séance continue. Sur téléphone, il couvre tout l'écran. Avec « réduire les animations », rien ne bouge.
 - [ ] Practice : la liste « 🧍 Figure » change le pantin (neutral, woman, man), et le choix reste après un rechargement.
 - [ ] Flows → Complete sessions : les 7 nouvelles séances à thème (Hips & Lower Back, Shoulders & Neck Release, Deep Rest for Sleep, Gentle Flow, Heart-Opening Backbends, Core & Balance, Full Body Flow), de 24 à 40 min, avec des étapes « Counter pose » après les flexions arrière et les efforts.
@@ -559,3 +559,17 @@ Avant : migration 012 lancée et `conseil-alignement-ia` redéployée dans Supab
 - [ ] Programme « Yin week » (Today et Flows) : 5 jours, uniquement des séances Yin ; un jour fait se coche
 - [ ] Français : « Tiens 3 minutes », « Repos, 30 secondes », « Papillon », « Cygne endormi · Côté gauche », « Flows Yin »
 - [ ] Voix enregistrée (après l'enregistrement complet) : ton doux en Hatha, Yin et relaxation ; ton dynamique en Vinyasa et Ashtanga ; la relaxation reste douce dans tous les styles
+
+## Version 43 : plus de postures vérifiées à la caméra
+
+- [ ] Sur un vrai téléphone, quelques nouvelles postures : Humble Warrior, Revolved Chair, Standing Crescent Moon (de face), Marichyasana C, Half Locust : les corrections sont justes et pas trop bavardes.
+- [ ] Cacher une jambe (derrière un meuble, ou sortie de l'image) : le coach ne dit rien sur cette jambe, la note ne baisse pas.
+- [ ] Mauvaise lumière : le coach se tait plutôt que de donner une fausse correction.
+- [ ] Le bilan « ✨ AI feedback » marche sur une nouvelle posture (`conseil-alignement-ia` redéployé le 26 décembre 2026).
+- [ ] En français : les nouvelles corrections sont dites en français (« Penche-toi un peu plus sur le côté »).
+- [ ] Surprise me : le choix « 60 min » donne une séance d'environ une heure (Vinyasa, Hatha et Yin).
+- [ ] Practice, voix allumée, posture tenue 5 respirations ou plus : d'abord comment se placer, « Get into the pose » quelques secondes, puis le nom et « Hold for … breaths » ; pendant la tenue, les conseils un par un, sans couper le coach de la caméra.
+- [ ] Enchaînement rapide (salutation, Vinyasa) : seulement le nom ; côté gauche et 2e tour : les consignes redites seulement pour une tenue de 8 respirations ou plus.
+- [ ] Pause pendant « Get into the pose » puis reprise : les consignes sont redites ; reprise après : le nom et les respirations, une seule fois.
+- [ ] En français : la description et les conseils sont dits en français.
+- [ ] Dessins : dans Lizard, Malasana, Crow et Wide-Legged Forward Fold, les bras passent derrière la jambe la plus proche (mains à l'intérieur des pieds).

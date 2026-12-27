@@ -295,18 +295,53 @@ function changerVoix(active) {
 // Ce que la voix dit pour une étape : le nom, la respiration, et pour les
 // postures tenues plusieurs respirations, le conseil de la description
 // (et les deux phases pour une posture dynamique).
-function texteAnnonce(etape, posture) {
-    // Version 41 : en français, le nom sanskrit et la respiration (les descriptions ne sont pas
-    // encore traduites : la voix française ne lit pas de texte anglais).
-    if (typeof langueActuelle === "function" && langueActuelle() === "fr" && posture.nomSanskrit) {
-        return posture.nomSanskrit + ". " + etape.respiration + ".";
-    }
-    let texte = posture.nom + ". " + etape.respiration + ".";
-    if (posture.dynamique) {
-        // Pour une posture en mouvement : on annonce les deux phases.
-        texte += " " + posture.phases.join(". ") + ".";
-    } else if ((etape.respirations || 1) >= 3) {
-        texte += " " + posture.description;
-    }
+// Version 43 (demande de Kevin) : le nom, puis comment se placer (la description), et
+// seulement ensuite combien de respirations tenir.
+// Ce que la voix dit au début d'une étape (version 43, demande de Kevin) :
+// - une posture décrite (etapeDecrite, flows.js) : seulement les consignes pour se placer ;
+//   le nom et les respirations viennent après le temps d'installation (texteApresInstallation) ;
+// - un enchaînement rapide (1 ou 2 respirations) : seulement le nom ;
+// - sinon : le nom et les respirations (et les deux phases d'une posture en mouvement).
+// En français : le nom sanskrit (la description est traduite par parler, texteVoixFr).
+function texteAnnonce(etape, posture, decrite = false) {
+    if (decrite && posture.description) return posture.description;
+    const francais = typeof langueActuelle === "function" && langueActuelle() === "fr" && posture.nomSanskrit;
+    const nom = francais ? posture.nomSanskrit : posture.nom;
+    if ((etape.respirations || 1) < 3 && !posture.dynamique) return nom + ".";
+    let texte = nom + ". " + etape.respiration + ".";
+    if (posture.dynamique && !francais) texte += " " + posture.phases.join(". ") + ".";
     return texte;
+}
+
+// Après le temps d'installation d'une posture décrite : le nom, puis les respirations.
+function texteApresInstallation(etape, posture) {
+    const francais = typeof langueActuelle === "function" && langueActuelle() === "fr" && posture.nomSanskrit;
+    return (francais ? posture.nomSanskrit : posture.nom) + ". " + etape.respiration + ".";
+}
+
+// Version 43 (demande de Kevin) : pendant une tenue assez longue, la voix donne toutes
+// les consignes pour bien se placer (les conseils de la posture), réparties dans la tenue,
+// après l'annonce, et jamais dans les 3 dernières secondes. Rien pour une tenue courte,
+// une posture en mouvement ni Savasana (qui a sa relaxation guidée).
+// → [{ temps, texte, siLibre: true }] : temps en secondes depuis le début de l'étape.
+function consignesPendantTenue(etape, posture, duree, installation = 0) {
+    if (!posture || posture.dynamique || etape.posture === "savasana" || (etape.respirations || 1) < 5) return [];
+    const conseils = (posture.conseils || []).filter(Boolean);
+    if (!conseils.length) return [];
+    // Après l'annonce ; pour une posture décrite, après l'installation et « nom, respirations ».
+    const debut = installation > 0
+        ? Math.max(8, installation + secondesDeParole(texteApresInstallation(etape, posture)) + 2)
+        : Math.max(8, secondesDeParole(texteAnnonce(etape, posture)) + 2);
+    const fin = duree - 3;
+    const parole = conseils.reduce((total, conseil) => total + secondesDeParole(conseil), 0);
+    // L'écart entre deux consignes : au moins 3 s, au plus 20 s (une longue tenue Yin reste calme).
+    const ecart = Math.min(20, Math.max(3, (fin - debut - parole) / conseils.length));
+    const phrases = [];
+    let temps = debut;
+    for (const conseil of conseils) {
+        if (temps + secondesDeParole(conseil) > fin) break;
+        phrases.push({ temps: Math.round(temps * 10) / 10, texte: conseil, siLibre: true });
+        temps += secondesDeParole(conseil) + ecart;
+    }
+    return phrases;
 }

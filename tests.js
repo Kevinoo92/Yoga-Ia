@@ -48,9 +48,11 @@ verifier("The generator picks only poses of the chosen type",
 
 // Test 4 : la voix et la durée des flows.
 const sunA = FLOWS_DE_BASE[0];
-verifier("The voice announces the pose name and the breath",
-    texteAnnonce(sunA.etapes[1], trouverPosture(sunA.etapes[1].posture)) === "Upward Salute. Inhale.");
-verifier("Sun Salutation A lasts 15 breaths", dureeFlow(sunA) === 15 * DUREE_RESPIRATION);
+const installationsDe = (f) => f.etapes.reduce((total, e) => total + installationEtape(f, e), 0);
+verifier("The voice says only the name in a quick sequence",
+    texteAnnonce(sunA.etapes[1], trouverPosture(sunA.etapes[1].posture)) === "Upward Salute.");
+verifier("Sun Salutation A lasts 15 breaths, plus the time to get into the held poses",
+    dureeFlow(sunA) === 15 * DUREE_RESPIRATION + installationsDe(sunA));
 
 // Test 5 : chaque pantin doit réussir sa propre posture.
 // On transforme ses articulations en « faux points MediaPipe ».
@@ -70,7 +72,10 @@ function pantinVersPoints(avatar) {
 }
 
 for (const posture of POSTURES.filter((p) => p.alignement)) {
-    const resultats = verifierPosture(pantinVersPoints(posture.avatar), posture);
+    // Version 43 : le dessin (de profil ou de face) qui réussit le plus de règles.
+    const resultats = [posture.avatar, posture.avatarFace].filter(Boolean)
+        .map((dessin) => verifierPosture(pantinVersPoints(dessin), posture))
+        .reduce((meilleur, r) => (r.filter((x) => x.statut === "ok").length > meilleur.filter((x) => x.statut === "ok").length ? r : meilleur));
     for (const r of resultats) {
         verifier(posture.nom + ": " + r.regle.mesure + " = " + r.angle + "° (expected " +
             r.regle.min + " to " + r.regle.max + "°)", r.statut === "ok");
@@ -1120,6 +1125,64 @@ verifier("Alignment: Warrior 2 with the arms dropping is corrected, a small miss
     noteAlignement(verifierPosture(dessinG2, guerrier2)) === 100 &&
     verifierPosture(dessinG2.map((p, i) => (i === 15 || i === 16 ? { ...p, y: p.y + 0.08 } : p)), guerrier2)
         .find((r) => r.regle.mesure === "brasHorizontaux").statut === "presque");
+const brasDevines = dessinG2.map((p, i) => (i === 15 || i === 16 ? { ...p, y: p.y + 0.12, visibility: 0.55 } : p));
+verifier("V42: a point the camera only guesses (visibility under 0.65) is never corrected, and the rule is not scored",
+    verifierPosture(brasDevines, guerrier2).find((r) => r.regle.mesure === "brasHorizontaux").statut === "invisible" &&
+    noteAlignement(verifierPosture(brasDevines, guerrier2)) === 100 &&
+    verifierPosture(dessinG2.map((p, i) => (i === 16 ? { ...p, y: p.y + 0.12, visibility: 0.55 } : p)), guerrier2)
+        .find((r) => r.regle.mesure === "brasHorizontaux").statut === "ok");
+// Version 43 : la description avant les respirations, et les consignes pendant la tenue.
+{
+    const guerrier = trouverPosture("virabhadrasana-2");
+    const tenue8 = { posture: guerrier.id, respiration: "Hold for 8 breaths", respirations: 8 };
+    const installation = installationEtape({ etapes: [tenue8] }, tenue8);
+    const annonce = texteApresInstallation(tenue8, guerrier);
+    verifier("V43: the voice gives the placement cues first, then time to get into the pose, then the name and the breaths",
+        etapeDecrite(null, tenue8, guerrier) && texteAnnonce(tenue8, guerrier, true) === guerrier.description &&
+        annonce === guerrier.nom + ". Hold for 8 breaths." &&
+        installation >= Math.round(secondesDeParole(guerrier.description)) + 3 && installation <= INSTALLATION_MAX);
+    verifier("V43: on the left side or a later round, the cues again only for a long hold; never in a moving pose, Savasana or an Ashtanga series",
+        etapeDecrite(null, { ...tenue8, note: "Left side" }, guerrier) && etapeDecrite(null, { ...tenue8, tour: 2 }, guerrier) &&
+        !etapeDecrite(null, { ...tenue8, respirations: 5, note: "Left side" }, guerrier) &&
+        !etapeDecrite(null, { ...tenue8, respirations: 5, tour: 2 }, guerrier) && etapeDecrite(null, { ...tenue8, respirations: 5 }, guerrier) &&
+        !etapeDecrite(null, etapeTenue(trouverPosture("cat-cow"), 8), trouverPosture("cat-cow")) &&
+        !etapeDecrite(null, { posture: "savasana", respirations: 30 }, trouverPosture("savasana")) &&
+        !etapeDecrite({ rythmeConseille: 8 }, tenue8, guerrier) && installationEtape({ rythmeConseille: 8 }, tenue8) === 0);
+    const consignes = consignesPendantTenue(tenue8, guerrier, 40, installation);
+    verifier("V43: during a long hold, the pose's tips are spread after the announcement, never in the last 3 seconds",
+        consignes.length >= 2 && consignes.every((c, i) => guerrier.conseils.includes(c.texte) && c.siLibre &&
+            c.temps >= installation + secondesDeParole(annonce) && c.temps + secondesDeParole(c.texte) <= 37 && (i === 0 || c.temps > consignes[i - 1].temps)));
+    verifier("V43: no tips for a short hold, a moving pose or Savasana; all of them in a long Yin hold, calmly spaced",
+        consignesPendantTenue({ ...tenue8, respirations: 3 }, guerrier, 12).length === 0 &&
+        consignesPendantTenue(etapeTenue(trouverPosture("cat-cow"), 8), trouverPosture("cat-cow"), 32).length === 0 &&
+        consignesPendantTenue({ posture: "savasana", respirations: 30 }, trouverPosture("savasana"), 120).length === 0 &&
+        consignesPendantTenue({ posture: guerrier.id, respirations: 36 }, guerrier, 180).length === guerrier.conseils.length);
+}
+// Version 43 : les mains à l'intérieur des pieds (remarque de Kevin) : le bras proche derrière la jambe proche.
+{
+    const lezard = trouverPosture("utthan-pristhasana");
+    const ordre = (svg) => [...svg.querySelectorAll(".cote-proche .bras, .cote-proche .cuisse")].map((f) => (f.classList.contains("bras") ? "bras" : "jambe"));
+    const svgLezard = dessinerAvatar(lezard.avatar);
+    const svgGuerrier = dessinerAvatar(trouverPosture("virabhadrasana-2").avatar);
+    verifier("V43: in Lizard, Crow or Malasana the near arm is drawn behind the near leg (hands inside the feet); elsewhere in front",
+        ordre(svgLezard)[0] === "bras" && ordre(svgGuerrier)[0] === "jambe" &&
+        ["malasana", "bakasana", "prasarita-padottanasana"].every((id) => trouverPosture(id).avatar.brasDedans === true) &&
+        !("brasDedans" in completerPoints(lezard.avatar)) && !avatarPourCote(lezard.avatar, "L").brasDedans &&
+        melangerPostures(trouverPosture("balasana").avatar, lezard.avatar, 0.8).brasDedans === true);
+}
+// Version 43 : plus de postures vérifiées (règles partielles).
+const posturesV43 = Object.keys(ALIGNEMENT_V43).map(trouverPosture);
+verifier("V43: about 140 poses can be checked by the camera, never a High risk, Expert or moving pose",
+    corrigeables.length >= 140 && posturesV43.every((p) => p && p.alignement && !jamaisProposee(p) && !p.dynamique));
+verifier("V43: each new pose passes its rules with the drawing the camera sees (front view poses: the front drawing)",
+    posturesV43.every((p) => {
+        const dessin = vueCameraPour(p) === "face" ? p.avatarFace : p.avatar;
+        return dessin && verifierPosture(pointsDepuisAvatar(completerPoints(dessin)), p).every((r) => r.statut === "ok");
+    }));
+const tibiaDevine = pointsDepuisAvatar(completerPoints(trouverPosture("baddha-virabhadrasana").avatar))
+    .map((p, i) => ([25, 26, 27, 28].includes(i) ? { ...p, visibility: 0.4 } : p));
+verifier("V43: Humble Warrior with the legs badly seen: the legs are not corrected, only the rules the camera can check",
+    verifierPosture(tibiaDevine, trouverPosture("baddha-virabhadrasana")).every((r) => r.statut === "invisible"));
 verifier("Alignment: the score goes from 100 (in range) to 0 (30° or more away), and is null without measures",
     noteAlignement([{ angle: 170, regle: { min: 160, max: 180 } }]) === 100 &&
     noteAlignement([{ angle: 130, regle: { min: 160, max: 180 } }]) === 0 &&
@@ -1700,21 +1763,21 @@ verifier("Today: every goal has words that fit after 'For'",
         const tenues = ["utkatasana", "guerrier-1", "virabhadrasana-2", "vrksasana", "malasana", "savasana"];
         const courtes = ["urdhva-hastasana", "ardha-uttanasana", "chaturanga", "chien-tete-en-haut", "marjaryasana", "bitilasana"];
         const mixte = perso([...tenues, ...courtes]);
-        const tenuesMixte = mixte.etapes.filter((e) => e.respirations >= 3).length;
-        const attendu = mixte.etapes.reduce((t, e) => t + e.respirations * (e.respirations >= 3 ? 4 : 2.5), 0) + tenuesMixte * 5;
-        verifier("Durations: in your own Vinyasa flow, held poses keep a calm 4 s breath with 5 s to get into them, movements stay quick",
+        const attendu = mixte.etapes.reduce((t, e) => t + e.respirations * (e.respirations >= 3 ? 4 : 2.5), 0) + installationsDe(mixte);
+        verifier("Durations: in your own Vinyasa flow, held poses keep a calm 4 s breath with time to get into them, movements stay quick",
+            mixte.etapes.every((e) => e.respirations >= 3 ? installationEtape(mixte, e) >= 5 : installationEtape(mixte, e) === 0) &&
             styleFlow(mixte) === "vinyasa" && dureeFlow(mixte) === attendu);
         verifier("Durations: short poses that turn your flow into a Vinyasa don't make it shorter",
             dureeFlow(mixte) > dureeFlow(perso(tenues)));
         const fourni = { ...mixte, style: "vinyasa" };
-        verifier("Durations: YogaVela's own flows keep their pace", dureeFlow(fourni) === respirationsFlow(fourni) * 2.5);
+        verifier("Durations: YogaVela's own flows keep their pace", dureeFlow(fourni) === respirationsFlow(fourni) * 2.5 + installationsDe(fourni));
         const restant = tempsRestantFlow(mixte.etapes, 0, dureeEtapeFlow(mixte, mixte.etapes[0]), (e) => dureeEtapeFlow(mixte, e));
         verifier("Durations: the card and Practice's countdown agree", restant === dureePratique(mixte));
         localStorage.setItem(CLE_TENUE, "10");
         verifier("Durations: the card counts the 'Holds' chosen in Practice",
             dureePratique(mixte) > dureeFlow(mixte) && dureePratique(mixte) === dureeFlow(ajusterTenues(mixte, 10)));
         localStorage.setItem(CLE_RYTHME, "5");
-        verifier("Durations: a pace you chose applies to every breath", dureeFlow(mixte) === respirationsFlow(mixte) * 5 + tenuesMixte * 5);
+        verifier("Durations: a pace you chose applies to every breath", dureeFlow(mixte) === respirationsFlow(mixte) * 5 + installationsDe(mixte));
         // Version 37 : les deux côtés, et l'installation.
         const arbre = trouverPosture("vrksasana");
         verifier("Creator: a one-sided pose is added for both sides, another pose once",
@@ -1722,9 +1785,13 @@ verifier("Today: every goal has words that fit after 'For'",
             !conseilsPourFlow([...etapesAAjouter(arbre), etapeTenue(trouverPosture("savasana"), 10)]).some((c) => /both sides/.test(c.texte)));
         verifier("Creator: an older flow with one side gets a tip that completes it",
             conseilsPourFlow([etapeTenue(arbre, 5)]).some((c) => c.suggestion && c.suggestion.autreCote && c.suggestion.position === 1));
-        verifier("Getting into a pose: 5 s in your own flows only, never for quick movements or YogaVela's flows",
+        verifier("Getting into a pose: never for quick movements or an Ashtanga series, 5 to 12 s after the cues of a held pose",
             installationEtape(mixte, { respirations: 5 }) === 5 && installationEtape(mixte, { respirations: 1 }) === 0 &&
-            FLOWS_DE_BASE.every((f) => f.etapes.every((e) => installationEtape(f, e) === 0)));
+            FLOWS_DE_BASE.every((f) => f.etapes.every((e) => {
+                const temps = installationEtape(f, e);
+                if ((f.rythmeConseille && f.style !== "yin") || (e.respirations || 1) < 3) return temps === 0;
+                return etapeDecrite(f, e) ? temps >= 5 && temps <= INSTALLATION_MAX : temps === 0;
+            })));
     } finally {
         gardes.forEach(([cle, valeur]) => (valeur === null ? localStorage.removeItem(cle) : localStorage.setItem(cle, valeur)));
     }
@@ -1739,7 +1806,8 @@ verifier("Today: every goal has words that fit after 'For'",
             for (let graine = 1; graine <= 60; graine++) {
                 const { vue, postures } = composerCircuit({ niveau, nombre, hasard: hasards(graine * 7919) });
                 vues.add(vue);
-                const permis = niveau === null || niveau === "Beginner" ? ["Beginner"] : ["Beginner", "Intermediate"];
+                // Depuis la version 43, des postures avancées ont aussi des règles.
+                const permis = ["Beginner", "Intermediate", "Advanced"].slice(0, Math.max(1, ["Beginner", "Intermediate", "Advanced"].indexOf(niveau) + 1));
                 toutBon = toutBon && postures.length === nombre && new Set(postures.map(familleCircuit)).size === nombre &&
                     postures.every((p) => !estExperte(p) && !estARisque(p) && p.alignement && vueCameraPour(p) === vue && permis.includes(p.niveau));
             }

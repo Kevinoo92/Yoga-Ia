@@ -13,7 +13,7 @@
 // Fonctions pures (le hasard vient de la graine), testées.
 
 const OPTIONS_SURPRISE = {
-    minutes: [10, 20, 30],
+    minutes: [10, 20, 30, 60], // 60 : version 43, demande de Kevin
     zones: ["any", "hips", "hamstrings", "spine", "shoulders", "core"],
     styles: ["vinyasa", "hatha", "yin"],
     niveaux: { b: "Beginner", i: "Intermediate", a: "Advanced" },
@@ -35,6 +35,7 @@ const PLAN_SURPRISE = {
     10: { echauffement: 1, salutations: 2, debout: 2, equilibre: 0, sol: 2, savasana: 10 },
     20: { echauffement: 2, salutations: 3, debout: 3, equilibre: 1, sol: 3, savasana: 15 },
     30: { echauffement: 2, salutations: 4, debout: 4, equilibre: 1, sol: 5, savasana: 20 },
+    60: { echauffement: 3, salutations: 5, debout: 7, equilibre: 2, sol: 9, savasana: 30 },
 };
 
 // Un générateur de hasard qui dépend seulement de la graine (« mulberry32 »).
@@ -196,6 +197,7 @@ const PLAN_SURPRISE_YIN = {
     10: { tenue: 1.5, savasana: 2 },
     20: { tenue: 2, savasana: 3 },
     30: { tenue: 3, savasana: 5 },
+    60: { tenue: 4, savasana: 6 },
 };
 
 function composerSurpriseYin(options, zonesAMenager) {
@@ -240,11 +242,14 @@ function composerSurprise(options, zonesAMenager = []) {
     const ajouts = options.style === "vinyasa" ? ["salutations", "debout", "sol", "tenue"] : ["sol", "debout", "sol"];
     let seance = construireSurprise(options, zonesAMenager, plan);
     const epuisees = new Set();
-    const maxSalutations = plan.salutations + 3; // pas plus de 3 salutations en plus : ce serait répétitif
+    // Pas plus de 3 salutations en plus : ce serait répétitif (une heure de Vinyasa en garde plus, comme en cours).
+    const longue = options.minutes >= 60;
+    const maxSalutations = plan.salutations + (longue ? 8 : 3);
+    const maxTenuePlus = longue ? 10 : 6;
     for (let essai = 0; essai < 120 && secondesSurprise(seance.etapes, options.style) < cible * 0.92; essai++) {
         // Plus de postures possibles : on tient un peu plus longtemps (jusqu'à 4 respirations de plus en Hatha).
         if ([...new Set(ajouts)].every((p) => epuisees.has(p))) {
-            if (options.style === "vinyasa" || plan.tenuePlus >= 4) break;
+            if (options.style === "vinyasa" || plan.tenuePlus >= (longue ? 6 : 4)) break;
             plan.tenuePlus++;
             seance = construireSurprise(options, zonesAMenager, plan);
             continue;
@@ -252,7 +257,7 @@ function composerSurprise(options, zonesAMenager = []) {
         const partie = ajouts[essai % ajouts.length];
         if (epuisees.has(partie)) continue;
         if (partie === "tenue") {
-            if (plan.tenuePlus >= 6) epuisees.add("tenue");
+            if (plan.tenuePlus >= maxTenuePlus) epuisees.add("tenue");
             else plan.tenuePlus++;
             seance = construireSurprise(options, zonesAMenager, plan);
             continue;

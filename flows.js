@@ -133,8 +133,38 @@ function rythmeEtape(flow, etape, reglage = lireReglageRythme()) {
 // Les flows de YogaVela gardent leur durée : leurs transitions sont déjà dans leurs étapes.
 const DUREE_INSTALLATION = 5;
 
+// Version 43 (demande de Kevin) : pour une posture tenue (5 respirations ou plus), la voix
+// donne d'abord les consignes pour se placer (la description), puis laisse un temps
+// d'installation, et dit ensuite le nom et les respirations. Pas pour une posture en
+// mouvement, Savasana, ni les flows qui ont leur
+// propre rythme (Série 1 d'Ashtanga, relaxation guidée : ils gardent leurs comptes ; le Yin, si).
+// Une tenue de 3 ou 4 respirations (salutation Hatha…) reste un enchaînement : le nom et les respirations.
+const RESPIRATIONS_DECRITES = 5;
+const RESPIRATIONS_DECRITES_REDITES = 8; // Kevin, 27 décembre 2026 : « si le temps le permet »
+function etapeDecrite(flow, etape, posture = trouverPosture(etape.posture)) {
+    return Boolean(posture && posture.description) && !posture.dynamique && posture.id !== "savasana" &&
+        (etape.respirations || 1) >= RESPIRATIONS_DECRITES &&
+        // Côté gauche, tour suivant : les consignes aussi, si la tenue est assez longue (8 respirations).
+        ((coteEtape(etape) !== "L" && !(etape.tour > 1)) || (etape.respirations || 1) >= RESPIRATIONS_DECRITES_REDITES) &&
+        !(flow && flow.rythmeConseille && flow.style !== "yin") &&
+        // Une courte pause de repos (le « rebound » du Yin, moins de 10 respirations) : juste le nom.
+        !(POSTURES_DE_REPOS.includes(posture.id) && (etape.respirations || 1) < 10);
+}
+
+// Le temps qu'il faut pour dire un texte (environ 2,3 mots par seconde, voix lente).
+function secondesDeParole(texte) {
+    const mots = String(texte || "").split(/\s+/).filter(Boolean).length;
+    return mots / 2.3 + 1;
+}
+
+// Le temps d'installation : le temps de dire la description, plus 3 s pour se placer
+// (12 s au plus). Dans un flow créé, 5 s au moins pour chaque posture tenue (version 37).
+const INSTALLATION_MAX = 12;
 function installationEtape(flow, etape) {
-    return flowCree(flow) && (etape.respirations || 1) >= 3 ? DUREE_INSTALLATION : 0;
+    const base = flowCree(flow) && (etape.respirations || 1) >= 3 ? DUREE_INSTALLATION : 0;
+    const posture = trouverPosture(etape.posture);
+    if (!etapeDecrite(flow, etape, posture)) return base;
+    return Math.max(base, Math.min(INSTALLATION_MAX, Math.round(secondesDeParole(posture.description)) + 3));
 }
 
 // Les secondes d'une étape, installation comprise : la même fonction pour Practice et les cartes.
