@@ -3,7 +3,7 @@
     "rewrites": [
         {
             "source": "/",
-            "destination": "/presentation.html"
+            "destination": "/index.html"
         },
         {
             "source": "/accueil",

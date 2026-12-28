@@ -52,9 +52,8 @@
   [headers.values]
     Cache-Control = "no-cache"
 
-# L'adresse du site (« / ») affiche la page publique (version 38). Une personne qui connaît
-# déjà YogaVela est envoyée sur Today par redirection.js ; l'appli installée ouvre Today.
-# status = 200 : l'adresse reste « / » (ce n'est pas une redirection visible).
+# L'adresse du site (« / ») : la page Poses ; redirection.js envoie un visiteur qui arrive
+# de l'extérieur sur la page publique, ou sur Today s'il connaît déjà YogaVela.
 # yogavela.fr (et www) renvoie vers l'adresse principale, yogavela.app, en gardant la page
 # demandée (27 décembre 2026). Sans effet tant que ces domaines ne sont pas reliés au site.
 [[redirects]]
@@ -69,8 +68,6 @@
   status = 301
   force = true
 
-[[redirects]]
-  from = "/"
-  to = "/presentation.html"
-  status = 200
-  force = true
+# « / » n'est plus réécrit vers presentation.html (28 décembre 2026) : Netlify ramène
+# index.html à « / », et la page Poses devenait la page publique. C'est redirection.js
+# (dans index.html) qui envoie un nouveau visiteur vers presentation.html.

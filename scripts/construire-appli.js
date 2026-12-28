@@ -32,6 +32,11 @@ fs.rmSync(WWW, { recursive: true, force: true });
 fs.cpSync(SITE, WWW, { recursive: true });
 // La page publique (avec les prix du site) ne sert pas dans l'appli.
 for (const nom of ["sw.js", "manifest.webmanifest", "presentation.html", "presentation.js", "redirection.js"]) fs.rmSync(path.join(WWW, nom), { force: true });
+// Dans l'appli, pas de page publique : on retire aussi le script qui y envoie (index.html).
+{
+    const index = path.join(WWW, "index.html");
+    fs.writeFileSync(index, fs.readFileSync(index, "utf8").replace(/\s*<script src="redirection\.js"><\/script>/, ""));
+}
 
 // Version 43 : les fichiers de voix (près de 250 Mo) restent sur le site : l'appli les lit
 // en ligne (adresseFichierVoix, voix-humaine.js). On garde seulement les catalogues.

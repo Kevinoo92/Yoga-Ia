@@ -2002,6 +2002,16 @@ verifier("An unexpected error never shows its technical text",
 verifier("The public page sends people who know YogaVela to Today, and only them",
     connaitDejaYogaVela(["iaYoga.quiz"]) && connaitDejaYogaVela(["sb-abc-auth-token"]) && !connaitDejaYogaVela([]) &&
     !connaitDejaYogaVela(["iaYoga.sons"]));
+verifier("The site address shows Poses inside the app, the public page to a new visitor, Today to someone known", (() => {
+    const base = { chemin: "/", recherche: "", ancre: "", referent: "", origine: "https://yogavela.app", cles: [] };
+    return destinationAdresseSite(base) === "presentation.html"
+        && destinationAdresseSite({ ...base, cles: ["iaYoga.quiz"] }) === "accueil.html"
+        && destinationAdresseSite({ ...base, recherche: "?pour=alignement" }) === null
+        && destinationAdresseSite({ ...base, ancre: "#access_token=x" }) === null
+        && destinationAdresseSite({ ...base, referent: "https://yogavela.app/camera.html" }) === null
+        && destinationAdresseSite({ ...base, referent: "https://www.google.com/" }) === "presentation.html"
+        && destinationAdresseSite({ ...base, chemin: "/index.html" }) === null;
+})());
 verifier("The phone guide shows a drawing and its tips",
     creerGuideCamera().querySelectorAll("li").length === CONSEILS_CAMERA.length && creerDessinGuide().querySelector("svg .corps") !== null);
 verifier("A pose drawn later starts empty and knows what to draw",
