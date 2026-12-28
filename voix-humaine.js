@@ -108,6 +108,14 @@ function arreterVoixHumaine() {
     }
 }
 
+// Version 43 : dans l'appli iPhone / Android, les fichiers de voix ne sont pas rangés dans
+// l'appli (près de 250 Mo : trop lourd pour Google Play, limité à 200 Mo) ; ils viennent du
+// site, au moment où la phrase est dite. Sans réseau, la voix du téléphone prend le relais.
+function adresseFichierVoix(chemin, dansLAppli, site) {
+    if (!dansLAppli || !site || /^https?:/.test(chemin)) return chemin;
+    return site.replace(/\/?$/, "/") + chemin.replace(/^\.?\//, "");
+}
+
 // Joue les fichiers ; si l'un d'eux ne se charge pas, la voix du téléphone dit le texte.
 function jouerVoixHumaine(fichiers, texte, secours) {
     arreterVoixHumaine();
@@ -121,7 +129,9 @@ function jouerVoixHumaine(fichiers, texte, secours) {
             lecteurVoixHumaine.enCours = false;
             return;
         }
-        audio.src = fichier;
+        audio.src = adresseFichierVoix(fichier,
+            typeof dansAppli === "function" && dansAppli(),
+            typeof ADRESSE_SITE === "string" ? ADRESSE_SITE : "");
         audio.play().catch(() => echec());
     };
     const echec = () => {

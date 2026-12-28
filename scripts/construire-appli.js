@@ -33,6 +33,19 @@ fs.cpSync(SITE, WWW, { recursive: true });
 // La page publique (avec les prix du site) ne sert pas dans l'appli.
 for (const nom of ["sw.js", "manifest.webmanifest", "presentation.html", "presentation.js", "redirection.js"]) fs.rmSync(path.join(WWW, nom), { force: true });
 
+// Version 43 : les fichiers de voix (près de 250 Mo) restent sur le site : l'appli les lit
+// en ligne (adresseFichierVoix, voix-humaine.js). On garde seulement les catalogues.
+const VOIX_APPLI = path.join(WWW, "voix");
+if (fs.existsSync(VOIX_APPLI)) {
+    for (const langue of fs.readdirSync(VOIX_APPLI)) {
+        const dossier = path.join(VOIX_APPLI, langue);
+        if (!fs.statSync(dossier).isDirectory()) continue;
+        for (const nom of fs.readdirSync(dossier)) {
+            if (fs.statSync(path.join(dossier, nom)).isDirectory()) fs.rmSync(path.join(dossier, nom), { recursive: true });
+        }
+    }
+}
+
 // --- 1. Les bibliothèques ---
 const EXTERNE = path.join(WWW, "externe");
 fs.mkdirSync(EXTERNE);

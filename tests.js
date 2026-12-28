@@ -3058,6 +3058,14 @@ verifier("In the app, the store's subscriptions page opens when RevenueCat gives
         typeof afficherCartesProgrammes === "function");
 }
 
+verifier("In the app, recorded voice files come from the website (not packed in the app)", () => {
+    const site = "https://yogavela.app/";
+    return adresseFichierVoix("voix/en/femme-doux/abc.m4a", true, site) === "https://yogavela.app/voix/en/femme-doux/abc.m4a"
+        && adresseFichierVoix("voix/en/femme-doux/abc.m4a", false, site) === "voix/en/femme-doux/abc.m4a"
+        && adresseFichierVoix("./voix/en/homme-doux/x.m4a", true, "https://a.app") === "https://a.app/voix/en/homme-doux/x.m4a"
+        && adresseFichierVoix("voix/en/x.m4a", true, "") === "voix/en/x.m4a";
+});
+
 testsAsynchrones().catch((erreur) => {
     verifier("The online tests ran without crashing (" + erreur.message + ")", false);
 }).finally(() => {

@@ -57,7 +57,10 @@ Un peu plus tard, le fichier `yogavela-android-essai` (un `.apk`) se télécharg
 - [ ] Rien à coder de plus : achat, « Restore purchases », « Cancel my subscription » (page des abonnements du magasin), prix du magasin affichés, et depuis la version 40 la déconnexion de RevenueCat quand on se déconnecte de YogaVela.
 - [ ] Pendant les essais (TestFlight) : secret `REVENUECAT_ESSAIS` = `oui`. **Le retirer avant l'ouverture au public**, sinon les faux achats donneraient de vrais crédits.
 
-### 5. Sur un vrai téléphone
+### 5. La voix enregistrée
+- [ ] Avant d'envoyer l'appli aux magasins : mettre le site en ligne avec les fichiers de voix (dossier `voix/`). L'appli ne les contient pas (près de 250 Mo) : elle les lit sur `ADRESSE_SITE` (`config.js`), au moment où la phrase est dite ; sans réseau, c'est la voix du téléphone.
+
+### 6. Sur un vrai téléphone
 Voir « L'appli iPhone et Android » dans `TESTS-MANUELS.md`.
 
 ## Apple Santé et Health Connect (installé en version 42)
