@@ -41,6 +41,7 @@ const CHAKRA_DES_PAGES = {
     "flow.html": 2,       // Flows : l'eau, le mouvement
     "dashboard.html": 3,  // Progress : le feu, l'élan
     "seance.html": 4,     // Practice : l'air, le souffle
+    "respiration.html": 4, // Breathe : le souffle
     "privacy.html": 5,    // les textes : la parole
     "terms.html": 5,
     "help.html": 5,

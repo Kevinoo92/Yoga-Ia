@@ -39,6 +39,7 @@ function brancherBoutonsVoix(boutonVoix, boutonCoaching) {
 
 // La voix est-elle en train de parler ?
 function voixOccupee() {
+    if (typeof liaisonTele !== "undefined" && liaisonTele.voixOccupee()) return true;
     if (typeof voixHumaineOccupee === "function" && voixHumaineOccupee()) return true;
     return Boolean(window.speechSynthesis && speechSynthesis.speaking);
 }
@@ -240,6 +241,12 @@ function nomsNeutresVoix() {
 
 function parler(texte) {
     if (!voixActive) return;
+    // 28 décembre 2026 : une télé est reliée (ecran-tele.js) : c'est elle qui parle.
+    if (typeof liaisonTele !== "undefined" && liaisonTele.actif) {
+        arreterVoix();
+        liaisonTele.voix(texte);
+        return;
+    }
     // En français, si toutes les phrases sont traduites et qu'une voix française existe.
     if (typeof langueActuelle === "function" && langueActuelle() === "fr" && window.speechSynthesis) {
         const fr = texteVoixFr(texte, nomsNeutresVoix());

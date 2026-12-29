@@ -8059,3 +8059,678 @@ body.mode-tele .lecteur {
         font-size: 0.85rem;
     }
 }
+
+/* --- 28 décembre 2026 (remarque de Kevin) : l'Alignment Check-up mis en valeur en haut d'Align --- */
+.carte-circuit-vedette {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    border: none;
+    background: linear-gradient(135deg, var(--couleur-accent), var(--couleur-accent-profond));
+    color: var(--couleur-sur-accent);
+    box-shadow: var(--ombre-survol);
+    transition: transform var(--transition);
+}
+
+.carte-circuit-vedette:hover,
+.carte-circuit-vedette:focus-visible {
+    transform: translateY(-1px);
+}
+
+.carte-circuit-vedette strong {
+    color: var(--couleur-sur-accent);
+    font-size: 1.05rem;
+}
+
+.carte-circuit-vedette .icone-circuit {
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.carte-circuit-vedette .textes-circuit {
+    display: grid;
+    gap: 2px;
+    flex: 1;
+    font-size: 0.9rem;
+}
+
+.carte-circuit-vedette .fleche-circuit {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background-color: var(--couleur-carte);
+    color: var(--couleur-accent);
+    font-weight: 600;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+}
+
+@media (max-width: 700px) {
+    .carte-circuit-vedette {
+        padding: 10px 12px;
+        gap: 10px;
+    }
+
+    .carte-circuit-vedette .textes-circuit {
+        font-size: 0.82rem;
+    }
+}
+
+/* Les deux modes d'Align (une posture / Check-up), en haut de camera.html et circuit.html */
+.modes-alignement {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    max-width: 560px;
+    margin: 0 auto 10px;
+    padding: 4px;
+    border-radius: 999px;
+    background-color: var(--couleur-carte);
+    border: 1px solid var(--couleur-bordure);
+}
+
+.modes-alignement a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    color: var(--couleur-texte);
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color var(--transition), color var(--transition);
+}
+
+.modes-alignement .mode-court {
+    display: none;
+}
+
+.modes-alignement a[aria-current="page"] {
+    background: linear-gradient(135deg, var(--couleur-accent), var(--couleur-accent-profond));
+    color: var(--couleur-sur-accent);
+}
+
+.modes-alignement a:not([aria-current]):hover {
+    background-color: var(--couleur-accent-clair);
+}
+
+@media (max-width: 700px) {
+    /* La place pour les deux modes : la phrase d'accroche d'Align se cache sur téléphone */
+    .page-alignement .entete-page .accroche {
+        display: none;
+    }
+
+    .page-alignement .lecteur-camera .cadre-camera:not(.allumee) {
+        height: 84px;
+    }
+
+    .page-alignement .lecteur-camera > .posture-choisie .compteur {
+        display: none;
+    }
+
+    .page-alignement .lecteur-camera > .posture-choisie .modele {
+        flex-basis: 64px;
+    }
+
+    .page-alignement .lecteur-camera > .posture-choisie .modele .avatar {
+        height: 64px;
+    }
+
+    .page-alignement .lecteur-camera {
+        margin-top: 0;
+    }
+
+    .modes-alignement .mode-long {
+        display: none;
+    }
+
+    .modes-alignement .mode-court {
+        display: inline;
+    }
+
+    .modes-alignement a {
+        font-size: 0.85rem;
+    }
+}
+
+/* ----- 28 décembre 2026 : « 📺 TV view » aussi dans Align et le Check-up -----
+   Le téléphone, couché au sol, filme ; la télé (recopie de l'écran) montre ta vidéo avec le
+   squelette en très grand à gauche, la posture, l'état et les conseils en gros à droite. */
+body.mode-tele .modes-alignement,
+body.mode-tele .carte-circuit-vedette,
+body.mode-tele .lecteur-camera .lien-guide,
+body.mode-tele .lecteur-camera .note-cout-camera,
+body.mode-tele .lecteur-camera .plateau-options,
+body.mode-tele .lecteur-camera #point-habituel,
+body.mode-tele.page-alignement #bilan-ia,
+body.mode-tele .lien-circuit {
+    display: none !important;
+}
+
+body.mode-tele .lecteur.lecteur-camera:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    max-width: none;
+    margin: 0;
+    padding: max(60px, 3vh, env(safe-area-inset-top)) max(3vw, env(safe-area-inset-right)) max(3vh, env(safe-area-inset-bottom)) max(3vw, env(safe-area-inset-left));
+    border: 0;
+    border-radius: 0;
+    background-color: var(--couleur-fond);
+    grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+    grid-template-rows: none;
+    grid-auto-rows: min-content;
+    align-content: center;
+    column-gap: 3vw;
+    row-gap: 1.5vh;
+    overflow-y: auto;
+}
+
+body.mode-tele .lecteur-camera > * {
+    grid-column: 2;
+    margin: 0;
+}
+
+body.mode-tele .lecteur-camera > .cadre-camera {
+    grid-column: 1;
+    grid-row: 1 / span 12;
+    align-self: center;
+    justify-self: center;
+    width: 100%;
+    height: auto;
+    max-height: calc(100vh - 90px);
+    max-width: calc((100vh - 90px) * 4 / 3);
+    margin: 0;
+}
+
+body.mode-tele .lecteur-camera > .cadre-camera:not(.allumee) {
+    aspect-ratio: 4 / 3;
+}
+
+body.mode-tele .lecteur-camera .posture-choisie {
+    padding: 1vh 1vw;
+}
+
+body.mode-tele .lecteur-camera .posture-choisie .modele .avatar {
+    height: min(22vh, 14vw);
+}
+
+body.mode-tele .lecteur-camera .posture-choisie .compteur,
+body.mode-tele .lecteur-camera .posture-choisie .bouton-secondaire {
+    display: none;
+}
+
+body.mode-tele #nom-posture-choisie,
+body.mode-tele #nom-posture {
+    font-size: clamp(1.4rem, 3.4vw, 4.5rem);
+    line-height: 1.1;
+}
+
+body.mode-tele #sanskrit-posture-choisie,
+body.mode-tele #sanskrit-posture {
+    font-size: clamp(0.9rem, 1.6vw, 2rem);
+}
+
+body.mode-tele .lecteur-camera #statut {
+    font-size: clamp(1rem, 2vw, 2.6rem);
+    text-align: left;
+}
+
+body.mode-tele .lecteur-camera .conseils li {
+    font-size: clamp(0.95rem, 1.7vw, 2.2rem);
+    line-height: 1.35;
+}
+
+body.mode-tele .minuteur-circuit strong {
+    font-size: clamp(2rem, 6vw, 8rem);
+}
+
+body.mode-tele .lecteur-camera > .commandes-camera {
+    position: static;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+}
+
+/* Le récapitulatif du Check-up, en grand mais lisible normalement */
+body.mode-tele #zone-recap:not([hidden]) {
+    display: block;
+    font-size: clamp(1rem, 1.6vw, 2rem);
+}
+
+/* ----- 28 décembre 2026 : le vrai deuxième écran (tv.html) -----
+   La télé, à l'horizontale, vue de loin : de très gros textes, rien à toucher pendant la
+   séance. Le téléphone n'envoie que du texte et des nombres. */
+.page-tv {
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+.ecran-tv {
+    min-height: 100vh;
+    padding: max(3vh, env(safe-area-inset-top)) max(4vw, env(safe-area-inset-right)) max(3vh, env(safe-area-inset-bottom)) max(4vw, env(safe-area-inset-left));
+    box-sizing: border-box;
+}
+
+.tv-accueil:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2vh;
+    min-height: 90vh;
+    text-align: center;
+}
+
+.tv-accueil h1,
+.tv-accueil .tv-grand-titre {
+    margin: 0;
+    font-size: clamp(1.8rem, 4.5vw, 5rem);
+}
+
+.tv-logo .logo {
+    width: clamp(64px, 8vw, 140px);
+    height: clamp(64px, 8vw, 140px);
+    border-radius: 22%;
+}
+
+.tv-texte {
+    max-width: 50ch;
+    margin: 0;
+    font-size: clamp(1rem, 2vw, 2.2rem);
+}
+
+.tv-gros-bouton {
+    min-height: 64px;
+    padding: 0.6em 1.6em;
+    font-size: clamp(1.1rem, 2vw, 2rem);
+}
+
+.tv-chiffres {
+    margin: 1vh 0;
+    font-size: clamp(4rem, 16vw, 18rem);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    color: var(--couleur-accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.tv-seance:not([hidden]) {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 2vh;
+    height: calc(100vh - 6vh);
+}
+
+.tv-haut {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2vw;
+}
+
+.tv-titre,
+.tv-compteur {
+    margin: 0;
+    font-size: clamp(0.9rem, 1.6vw, 2rem);
+    color: var(--couleur-texte-doux);
+}
+
+.tv-titre {
+    font-weight: 700;
+    color: var(--couleur-texte);
+}
+
+.tv-milieu {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4vw;
+    align-items: center;
+    min-height: 0;
+}
+
+.tv-personnage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 100%;
+    min-height: 0;
+}
+
+.tv-scene {
+    width: 100%;
+    height: 100%;
+    max-height: 70vh;
+}
+
+.tv-scene .avatar {
+    width: 100%;
+    height: 100%;
+}
+
+.tv-souffle {
+    position: absolute;
+    right: 4%;
+    bottom: 6%;
+    width: clamp(48px, 7vw, 140px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 4px solid var(--couleur-accent);
+    opacity: 0.7;
+}
+
+.tv-souffle.respire {
+    animation: respirer var(--duree-respiration, 2.5s) ease-in-out infinite;
+}
+
+.tv-infos {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2vh;
+    min-height: 0;
+}
+
+.tv-nom {
+    margin: 0;
+    font-size: clamp(1.8rem, 4.6vw, 6rem);
+    line-height: 1.05;
+}
+
+.tv-details {
+    margin: 0;
+    font-size: clamp(1rem, 1.8vw, 2.4rem);
+    font-style: italic;
+    color: var(--couleur-texte-doux);
+}
+
+.tv-respiration,
+.tv-temps {
+    margin: 0;
+    font-size: clamp(1.4rem, 3.4vw, 4.5rem);
+    font-weight: 700;
+    color: var(--couleur-accent);
+}
+
+.tv-temps:empty,
+.tv-respiration:empty,
+.tv-details:empty,
+.tv-suivante:empty {
+    display: none;
+}
+
+.tv-camera:not([hidden]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.5vw;
+    align-items: start;
+}
+
+.tv-squelette {
+    height: min(30vh, 22vw);
+    width: auto;
+    border-radius: var(--arrondi);
+    border: 4px solid var(--cadrage-absent, var(--couleur-bordure));
+    background-color: var(--couleur-ecran);
+}
+
+.tv-camera[data-cadrage="visible"] .tv-squelette {
+    border-color: var(--cadrage-visible);
+}
+
+.tv-camera[data-cadrage="partiel"] .tv-squelette {
+    border-color: var(--cadrage-partiel);
+}
+
+.tv-statut {
+    margin: 0;
+    font-size: clamp(1rem, 1.9vw, 2.4rem);
+}
+
+.tv-conseils {
+    margin: 0.5vh 0 0;
+    padding-left: 1.2em;
+    font-size: clamp(1rem, 1.9vw, 2.4rem);
+    line-height: 1.3;
+}
+
+.tv-suivante {
+    margin: 0;
+    font-size: clamp(0.9rem, 1.6vw, 2rem);
+    color: var(--couleur-texte-doux);
+}
+
+.tv-barre {
+    height: 10px;
+    border-radius: 5px;
+    background-color: var(--couleur-bordure);
+    overflow: hidden;
+}
+
+.tv-barre span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background-color: var(--couleur-accent);
+    transition: width 1s linear;
+}
+
+.tv-pause {
+    position: fixed;
+    inset: auto 0 12vh;
+    margin: 0 auto;
+    width: max-content;
+    padding: 0.3em 1em;
+    border-radius: 999px;
+    font-size: clamp(1.2rem, 2.6vw, 3rem);
+    background-color: var(--couleur-carte);
+    box-shadow: var(--ombre);
+}
+
+/* Le bouton « Connect a TV » relié */
+#bouton-connexion-tele[aria-pressed="true"] {
+    background-color: var(--couleur-accent);
+    color: var(--couleur-sur-accent);
+}
+
+.champ-code-tele {
+    display: block;
+    width: 100%;
+    max-width: 260px;
+    margin: 12px auto;
+    padding: 10px;
+    font-size: 2.2rem;
+    letter-spacing: 0.4em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.etapes-tele {
+    padding-left: 1.2em;
+    line-height: 1.5;
+}
+
+/* Dans Align et le Check-up, le squelette est le cœur de l'écran : plus grand. */
+.tv-seance[data-mode="alignement"] .tv-squelette,
+.tv-seance[data-mode="circuit"] .tv-squelette {
+    height: min(48vh, 30vw);
+}
+
+.tv-souffle[hidden] {
+    display: none;
+}
+
+/* Comme sur le téléphone, le squelette est vu en miroir (on se voit comme dans une glace). */
+.tv-squelette {
+    transform: scaleX(-1);
+}
+
+/* ----- 28 décembre 2026 : « 🌬️ Breathe » (respiration.html) ----- */
+.choix-respiration {
+    display: grid;
+    gap: 12px;
+}
+
+.exercices-respiration {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+}
+
+.durees-respiration {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+}
+
+.choix-respiration-option {
+    display: grid;
+    gap: 4px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 2px solid var(--couleur-bordure);
+    border-radius: var(--arrondi);
+    background-color: var(--couleur-carte);
+    color: var(--couleur-texte);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--transition), background-color var(--transition);
+}
+
+.durees-respiration .choix-respiration-option {
+    min-width: 72px;
+    text-align: center;
+    border-radius: 999px;
+}
+
+.choix-respiration-option[aria-checked="true"] {
+    border-color: var(--couleur-accent);
+    background-color: color-mix(in srgb, var(--couleur-accent) 12%, var(--couleur-carte));
+}
+
+.sous-titre-respiration {
+    font-weight: 600;
+    color: var(--couleur-accent);
+}
+
+.description-respiration {
+    font-size: 0.9rem;
+    color: var(--couleur-texte-doux);
+}
+
+.scene-respiration {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    margin: 24px 0 12px;
+}
+
+.rond-respiration-cadre {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(70vw, 300px);
+    aspect-ratio: 1;
+}
+
+.rond-respiration {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--couleur-accent) 30%, transparent), color-mix(in srgb, var(--couleur-accent) 70%, transparent));
+    transform: scale(var(--taille-souffle, 0.45));
+    transition: transform 0.12s linear;
+}
+
+.rond-respiration[data-phase="retiens"],
+.rond-respiration[data-phase="attends"] {
+    background: radial-gradient(circle, color-mix(in srgb, var(--couleur-touche) 35%, transparent), color-mix(in srgb, var(--couleur-touche) 75%, transparent));
+}
+
+.phase-respiration {
+    position: relative;
+    margin: 0;
+    font-size: clamp(1.6rem, 6vw, 2.6rem);
+    font-weight: 700;
+    color: var(--couleur-texte);
+}
+
+.secondes-phase {
+    position: relative;
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--couleur-texte);
+    font-variant-numeric: tabular-nums;
+}
+
+.commandes-respiration {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+
+.note-respiration {
+    max-width: 60ch;
+    margin: 16px auto 0;
+    text-align: center;
+}
+
+/* Pendant l'exercice : on cache le choix pour ne garder que le rond. */
+.respiration-en-cours .choix-respiration,
+.respiration-en-cours .page-respiration .entete-page .accroche {
+    display: none;
+}
+
+.description-choisie {
+    display: none;
+    margin: 0;
+}
+
+/* Sur téléphone : les exercices en 2 colonnes, la description de celui qui est choisi en dessous. */
+@media (max-width: 699px) {
+    .exercices-respiration {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .exercices-respiration .description-respiration {
+        display: none;
+    }
+
+    .description-choisie {
+        display: block;
+        font-size: 0.9rem;
+        color: var(--couleur-texte-doux);
+    }
+
+    .scene-respiration {
+        margin-top: 12px;
+    }
+
+    .rond-respiration-cadre {
+        width: min(62vw, 260px);
+    }
+}
+
+/* Le bouton Start de Breathe reste visible au-dessus des onglets (téléphone). */
+@media (max-width: 699px) {
+    .commandes-respiration {
+        position: sticky;
+        bottom: calc(var(--hauteur-onglets) + env(safe-area-inset-bottom) + 8px);
+        z-index: 3;
+        padding: 8px;
+        border-radius: 999px;
+        background-color: color-mix(in srgb, var(--couleur-fond) 88%, transparent);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+    }
+}

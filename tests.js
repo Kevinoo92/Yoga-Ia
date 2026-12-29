@@ -3076,6 +3076,82 @@ verifier("In the app, recorded voice files come from the website (not packed in 
         && adresseFichierVoix("voix/en/x.m4a", true, "") === "voix/en/x.m4a";
 });
 
+verifier("Breathe: rounds fit the chosen minutes, the circle grows on inhale and shrinks on exhale, holds keep it still", (() => {
+    const carre = trouverExerciceRespiration("carre");
+    const calme = trouverExerciceRespiration("coherence");
+    const sommeil = trouverExerciceRespiration("4-7-8");
+    const debut = etatRespiration(carre, 3, 0);
+    const milieuInspire = etatRespiration(carre, 3, 2);
+    const retiens = etatRespiration(carre, 3, 5);
+    const expire = etatRespiration(carre, 3, 10);
+    const attends = etatRespiration(carre, 3, 13);
+    return dureeCycleRespiration(carre) === 16 && cyclesRespiration(carre, 3) === 11
+        && cyclesRespiration(calme, 5) === 30 && dureeExerciceRespiration(calme, 10) === 600
+        && cyclesRespiration(sommeil, 10) === 8 && cyclesRespiration(sommeil, 1) === 3
+        && debut.phase === "inspire" && debut.cycle === 1 && debut.taille === 0
+        && milieuInspire.taille === 0.5 && retiens.phase === "retiens" && retiens.taille === 1
+        && expire.phase === "expire" && Math.abs(expire.taille - 0.5) < 1e-9 && attends.phase === "attends" && attends.taille === 0
+        && etatRespiration(carre, 3, 16).cycle === 2 && etatRespiration(carre, 3, 9999).fini
+        && trouverExerciceRespiration("inconnu").id === "coherence"
+        && seanceRespiration(calme, 300.4).flowId === "breathe-coherence" && seanceRespiration(calme, 300.4).secondes === 300
+        && EXERCICES_RESPIRATION.every((e) => e.phases.every(([phase, s]) => TEXTES_PHASES_RESPIRATION[phase] && s > 0 && (phase === "inspire" || phase === "expire" || s <= 7)))
+        && PHRASES_VOIX_RESPIRATION.includes(TEXTES_PHASES_RESPIRATION.retiens);
+})());
+
+verifier("TV link: 4-digit codes, secret session id, only numbers for the skeleton, messages checked", (() => {
+    const codes = [0, 0.0427, 0.5, 0.99999999].map(codeTeleAleatoire);
+    const points = [{ x: 0.123456, y: 0.5, visibility: 0.91234 }, { x: 0.2, y: 0.3 }];
+    const compact = compacterPointsTele(points);
+    const id = identifiantSeanceTele(new Uint8Array(16).fill(171));
+    return codes.join(",") === "0000,0427,5000,9999"
+        && validerCodeTele(" 04 27 ") === "0427" && validerCodeTele("427") === null && validerCodeTele("12a4") === null
+        && canalCodeTele("0427") === "yogavela-tv-0427"
+        && id === "ab".repeat(16) && identifiantSeanceValide(id) && !identifiantSeanceValide("1234")
+        && canalSeanceTele(id) !== canalCodeTele("0427")
+        && JSON.stringify(compact) === "[[0.123,0.5,0.912],[0.2,0.3,1]]"
+        && decompacterPointsTele(compact)[0].visibility === 0.912
+        && validerMessageTele("squelette", { points: compact })
+        && !validerMessageTele("squelette", { points: [[0.1, 0.2, "x"]] })
+        && !validerMessageTele("squelette", { points: [[5, 0.2, 1]] })
+        && !validerMessageTele("image", { data: "..." })
+        && !validerMessageTele("accepte", { seance: "court" }) && validerMessageTele("accepte", { seance: id })
+        && !validerMessageTele("voix", { texte: "x".repeat(2000) }) && validerMessageTele("voix", { texte: "Inhale." })
+        && !validerMessageTele("etat", { texte: "x".repeat(30000) })
+        && peutEnvoyerTele(0, 1000, 1000) && !peutEnvoyerTele(500, 1000, 1000)
+        && secondesVoixTele("one two three four five six seven eight nine ten one two three") > 5
+        && compacterResultatsTele([{ regle: { mesure: "genou", min: 80, max: 100 }, angle: 120.6, sommet: 25, statut: "a-corriger", message: "long text" }])[0].angle === 121;
+})());
+
+verifier("Align voice guide: where to stand, get ready with the description, hold, then the tips one by one", (() => {
+    const posture = { nom: "Warrior II", description: "Front knee bent over the ankle, arms wide.", conseils: ["Tip one.", "Tip two."] };
+    const g = creerGuideAlignement(posture, 0);
+    const pas = (temps, visible, autres = {}) => avancerGuideAlignement(g, { temps, visible, voixLibre: true, ...autres });
+    const r = [];
+    r.push(pas(1, false) === null);                                              // on laisse 2 s
+    r.push(pas(2.5, false, { conseilCourt: "Move left" }) === "Move a little to your left.");
+    r.push(pas(5, false) === null);                                              // 10 s entre deux
+    r.push(pas(13, false) === "Take a few steps back so your whole body is in the picture.");
+    r.push(coachPermisParGuide(g) === false);
+    r.push(pas(14, true) === "Get ready. Warrior II. Front knee bent over the ankle, arms wide.");
+    r.push(pas(16, true) === null);                                              // le temps de s'installer
+    const installe = 14 + dureeInstallationGuide(posture);
+    r.push(pas(installe, true, { voixLibre: false }) === null);                  // jamais par-dessus une voix
+    r.push(pas(installe + 0.1, true) === "Now hold the pose and breathe calmly.");
+    r.push(coachPermisParGuide(g) === true);
+    r.push(pas(installe + 5, true) === null);
+    r.push(pas(installe + 13, true) === "Tip one.");
+    r.push(pas(installe + 26, true) === "Tip two.");
+    r.push(pas(installe + 39, true) === "Well done. Rest when you're ready.");
+    r.push(pas(installe + 60, true) === null);
+    // sortie de l'image plus de 4 s : retour au placement, puis on recommence
+    pas(installe + 61, false);
+    pas(installe + 66, false);
+    r.push(g.etape === "placement" && pas(installe + 68.5, false) !== null);
+    g.enPause = true;
+    r.push(pas(installe + 90, true) === null);
+    return r.every(Boolean) && PHRASES_GUIDE_ALIGNEMENT.every((p) => traduireFr(p) !== p);
+})());
+
 testsAsynchrones().catch((erreur) => {
     verifier("The online tests ran without crashing (" + erreur.message + ")", false);
 }).finally(() => {

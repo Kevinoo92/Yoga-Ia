@@ -92,6 +92,8 @@ function listerPhrases() {
     // Dans cet ordre : une phrase qui sert à deux endroits garde le ton le plus doux.
     [...chaines("sons.js", "PHRASES_SAVASANA"), ...chaines("sons.js", "PHRASE_FIN_SAVASANA")].forEach((t) => ajouter(t, "savasana"));
     [...chaines("coach.js", "FELICITATIONS"), ...chaines("coach.js", "PHRASE_ABSENCE")].forEach((t) => ajouter(t, "coach"));
+    chaines("guide-alignement.js", "PHRASES_GUIDE_ALIGNEMENT").forEach((t) => ajouter(t, "coach"));
+    chaines("respiration-regles.js", "PHRASES_VOIX_RESPIRATION").forEach((t) => ajouter(t, "savasana"));
     for (const posture of contexte.__p) {
         for (const regle of posture.alignement || []) {
             for (const message of [regle.siTropPetit, regle.siTropGrand].filter(Boolean)) {

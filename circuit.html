@@ -38,6 +38,13 @@
             </div>
         </header>
 
+        <!-- 28 décembre 2026 (remarque de Kevin) : deux façons de vérifier son alignement,
+             bien visibles en haut d'Align : une posture, ou le Check-up (plusieurs à la suite) -->
+        <nav class="modes-alignement" aria-label="Alignment mode">
+            <a href="camera.html">🎯 One pose</a>
+            <a href="circuit.html" aria-current="page"><span class="mode-long">🔁 Check-up · 3–4 poses</span><span class="mode-court">🔁 Check-up</span></a>
+        </nav>
+
         <!-- 1. Le choix des postures (circuit-regles.js) -->
         <section id="zone-preparation" class="lecteur lecteur-camera">
             <p id="intro-circuit"></p>
@@ -87,6 +94,8 @@
                 <div class="plateau-options" role="group" aria-label="Coach options">
                     <button id="bouton-voix" class="option-seance" type="button" aria-pressed="true">🔊 Voice on</button>
                     <button id="bouton-coaching" class="option-seance" type="button" aria-pressed="true">🎯 Live coaching on</button>
+                    <button id="bouton-tele" class="option-seance" type="button" aria-pressed="false">📺 TV view</button>
+                    <button id="bouton-connexion-tele" class="option-seance" type="button" aria-pressed="false">🔗 Connect a TV</button>
                 </div>
             </div>
         </section>
@@ -146,6 +155,9 @@
     <script src="version.js"></script>
     <script src="hors-ligne.js"></script>
     <!-- type="module" permet d'importer du code venant d'autres fichiers -->
+    <script src="ecran-tele-regles.js"></script>
+    <script src="ecran-tele.js"></script>
+    <script src="tele.js"></script>
     <script type="module" src="circuit.js"></script>
 </body>
 

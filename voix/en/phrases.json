@@ -790,6 +790,11 @@
   "texte": "Cobra-Child Flow"
  },
  {
+  "cle": "b75fad7c",
+  "type": "coach",
+  "texte": "Come a little closer"
+ },
+ {
   "cle": "02fde7d0",
   "type": "conseil",
   "texte": "Come down carefully"
@@ -948,6 +953,11 @@
   "cle": "c8c1f3db",
   "type": "conseil",
   "texte": "Don't turn the head"
+ },
+ {
+  "cle": "8dd31791",
+  "type": "coach",
+  "texte": "Done"
  },
  {
   "cle": "541b888a",
@@ -1181,7 +1191,7 @@
  },
  {
   "cle": "c1933eb8",
-  "type": "annonce",
+  "type": "savasana",
   "texte": "Exhale"
  },
  {
@@ -2200,6 +2210,16 @@
   "texte": "Gate Pose"
  },
  {
+  "cle": "4d070be7",
+  "type": "coach",
+  "texte": "Get back on your mat and get into the pose"
+ },
+ {
+  "cle": "76726784",
+  "type": "coach",
+  "texte": "Get ready"
+ },
+ {
   "cle": "15e8d6e1",
   "type": "conseil",
   "texte": "Go down only as far as you can come back up"
@@ -3160,6 +3180,11 @@
   "texte": "Hold opposite elbows and let the head hang"
  },
  {
+  "cle": "e4047e64",
+  "type": "coach",
+  "texte": "Hold still for 8 seconds"
+ },
+ {
   "cle": "ce541a03",
   "type": "conseil",
   "texte": "Hold the ankles and kick them back to lift the chest and thighs"
@@ -3193,6 +3218,11 @@
   "cle": "f7470e3c",
   "type": "conseil",
   "texte": "Hold the body in one straight line"
+ },
+ {
+  "cle": "bec856db",
+  "type": "savasana",
+  "texte": "Hold the breath"
  },
  {
   "cle": "08b84f6a",
@@ -3366,7 +3396,7 @@
  },
  {
   "cle": "a952a09e",
-  "type": "annonce",
+  "type": "savasana",
   "texte": "Inhale"
  },
  {
@@ -5610,6 +5640,16 @@
   "texte": "Mermaid Pose"
  },
  {
+  "cle": "4ccfebf6",
+  "type": "coach",
+  "texte": "Move a little to your left"
+ },
+ {
+  "cle": "1aa9132b",
+  "type": "coach",
+  "texte": "Move a little to your right"
+ },
+ {
   "cle": "4cf3a19b",
   "type": "conseil",
   "texte": "Move from Plank to Downward-Facing Dog and back, with the breath"
@@ -5713,6 +5753,11 @@
   "cle": "4e17a650",
   "type": "savasana",
   "texte": "Nothing to do now"
+ },
+ {
+  "cle": "2f679684",
+  "type": "coach",
+  "texte": "Now hold the pose and breathe calmly"
  },
  {
   "cle": "773106e7",
@@ -9055,6 +9100,11 @@
   "texte": "Rest the other foot under the opposite knee"
  },
  {
+  "cle": "25fb5511",
+  "type": "coach",
+  "texte": "Rest when you're ready"
+ },
+ {
   "cle": "38236098",
   "type": "annonce",
   "texte": "Rest, then change sides"
@@ -10230,9 +10280,24 @@
   "texte": "Tabletop"
  },
  {
+  "cle": "fd3de92d",
+  "type": "coach",
+  "texte": "Take a few steps back so your whole body is in the picture"
+ },
+ {
+  "cle": "29432aa2",
+  "type": "savasana",
+  "texte": "Take a moment before you get up"
+ },
+ {
   "cle": "b7569055",
   "type": "coach",
   "texte": "That's it, well done"
+ },
+ {
+  "cle": "49844cd0",
+  "type": "coach",
+  "texte": "The check starts in 10 seconds"
  },
  {
   "cle": "459afd46",
@@ -10671,7 +10736,7 @@
  },
  {
   "cle": "0fb20597",
-  "type": "message",
+  "type": "coach",
   "texte": "Well done"
  },
  {
@@ -10748,6 +10813,11 @@
   "cle": "681619cc",
   "type": "annonce",
   "texte": "Yogi's Sleep"
+ },
+ {
+  "cle": "d6169070",
+  "type": "coach",
+  "texte": "You can relax"
  },
  {
   "cle": "6e227c8a",

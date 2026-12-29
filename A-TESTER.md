@@ -60,6 +60,14 @@ Avec ton compte (le coach caméra a besoin d'un compte).
 - [ ] **Alignment Check-up** (en haut d'Align) : 3 ou 4 postures, puis le récapitulatif et le résumé IA.
 - [ ] « ✨ AI feedback » sur une posture : le bilan arrive et il est sensé.
 
+### Après le test du 28 décembre 2026 (remarques de Kevin)
+- [ ] Align, caméra allumée, téléphone au sol : la voix dit de reculer, puis « Get ready », le nom et comment se placer, puis « Now hold the pose… » et les conseils un par un.
+- [ ] « ✨ Check my pose with AI » : 10 s de décompte (« Get back on your mat… ») avant la mesure, puis « Hold still for 8 seconds », puis « Done ».
+- [ ] « 🌬️ Breathe » (carte de Today) : un exercice de 3 min, la voix (Inhale / Hold the breath / Exhale), la cloche, puis la séance dans Progress.
+- [ ] « 🔗 Connect a TV » : ouvrir yoga-ia-yvkl.netlify.app/tv.html sur la télé ou l'ordinateur, « Show my code », taper le code sur le téléphone (Practice, Align, Check-up) ; la séance en grand et la voix sur la télé, le squelette et les corrections ; « Disconnect », puis la télé redonne un code.
+- [ ] « 📺 TV view » dans Align et le Check-up, avec la recopie de l'écran sur une télé : la vidéo et les conseils en grand, la voix sur la télé.
+- [ ] En haut d'Align : « 🎯 One pose / 🔁 Check-up » ; la carte « Alignment Check-up » sous le bouton de la caméra.
+
 ## 4. Sur ton iPhone (quand le site sera en ligne, ou avec l'appli de test)
 
 La liste « Sur un vrai iPhone (version 39) » de `TESTS-MANUELS.md` :

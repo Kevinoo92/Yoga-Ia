@@ -251,6 +251,25 @@ function commencerLaTenue() {
     afficherPosture();
 }
 
+// 28 décembre 2026 : ce que la télé reliée affiche (ecran-tele.js), du texte seulement.
+window.etatPourTele = () => {
+    const zoneRecap = !trouver("zone-recap").hidden;
+    if (!circuit || !etat) return { mode: "circuit", titre: "Alignment Check-up", attente: true, ...etatCameraPourTele() };
+    const posture = postureDuMoment();
+    return {
+        mode: "circuit",
+        titre: "Alignment Check-up",
+        posture: posture.id,
+        cote: etat.cote || null,
+        details: trouver("numero-posture").textContent + " · " + trouver("cote-circuit").textContent,
+        temps: trouver("temps-circuit").textContent,
+        progression: parseFloat(trouver("barre-circuit").style.width) || 0,
+        suivante: trouver("suivante-posture").textContent,
+        termine: zoneRecap,
+        ...etatCameraPourTele(),
+    };
+};
+
 function afficherPosture() {
     const posture = postureDuMoment();
     trouver("numero-posture").textContent = "Pose " + (etat.index + 1) + " of " + circuit.postures.length;
@@ -262,6 +281,7 @@ function afficherPosture() {
     trouver("points-circuit").replaceChildren(...circuit.postures.map((p, i) =>
         creerElement("span", i < etat.index ? "fait" : i === etat.index ? "actuel" : "")));
     afficherTemps();
+    if (typeof liaisonTele !== "undefined") liaisonTele.signaler();
 }
 
 function afficherTemps() {

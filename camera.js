@@ -48,6 +48,16 @@ afficherPointHabituel();
 window.addEventListener("yogavela:alignement", afficherPointHabituel);
 
 // Le bilan par IA (ia-alignement.js) : il reçoit les angles, seulement pendant une vérification.
+// 28 décembre 2026 : ce que la télé reliée affiche (ecran-tele.js), du texte seulement.
+window.etatPourTele = () => ({
+    mode: "alignement",
+    titre: "Alignment",
+    posture: postureChoisie.id,
+    vue: vueCameraPour(postureChoisie),
+    details: postureChoisie.nomSanskrit,
+    ...etatCameraPourTele(),
+});
+
 const bilanIA = creerBilanIA(document.getElementById("bilan-ia"), postureChoisie);
 
 // La meilleure note d'alignement depuis que la caméra est allumée (version 21).
@@ -63,11 +73,35 @@ function texteEtat(resultats, bilan) {
     return debut + " Alignment " + bilan.note + "% · best " + meilleureNote + "%";
 }
 
+// 28 décembre 2026 : le guide vocal (guide-alignement.js) dit où se placer, comment se mettre
+// dans la posture, puis les conseils pendant la tenue. Créé quand la caméra s'allume.
+let guide = null;
+let derniereCorrection = -Infinity;
+window.addEventListener("yogavela:bilan-ia", (evenement) => {
+    if (!guide) return;
+    guide.enPause = evenement.detail.enCours;
+    guide.derniereParole = performance.now() / 1000; // pas de phrase juste après le bilan
+});
+
 function recevoirResultats(resultats, angles, bilan) {
+    const temps = performance.now() / 1000;
     bilanIA.recevoir(resultats, angles);
-    if (voixActive && coachingActif) {
-        const phrase = analyserPourCoach(coach, resultats, performance.now() / 1000, voixOccupee());
-        if (phrase) parler(phrase);
+    if (voixActive && coachingActif && coachPermisParGuide(guide)) {
+        const phrase = analyserPourCoach(coach, resultats, temps, voixOccupee());
+        if (phrase) {
+            parler(phrase);
+            derniereCorrection = temps;
+        }
+    }
+    if (guide && voixActive) {
+        const placement = bilan && bilan.placement;
+        const phraseGuide = avancerGuideAlignement(guide, {
+            temps,
+            visible: resultats !== null && !placement,
+            conseilCourt: placement ? (TEXTES_CADRAGE_COURTS[placement] || null) : null,
+            voixLibre: !voixOccupee() && temps - derniereCorrection > 4,
+        });
+        if (phraseGuide) parler(phraseGuide);
     }
     if (resultats === null) {
         statut.textContent = "Step back so your whole body is in the picture.";
@@ -89,6 +123,7 @@ function eteindreCamera() {
     boutonCamera.textContent = texteAllumer;
     document.querySelector(".cadre-camera").classList.remove("allumee");
     listeConseils.replaceChildren();
+    guide = null;
     statut.textContent = "The camera is off. You can turn it on again on this page without using more credits.";
     bilanIA.cameraEteinte();
 }
@@ -136,6 +171,7 @@ boutonCamera.addEventListener("click", async () => {
         bilanIA.cameraPrete();
         // Le coach commence à compter à partir du moment où la caméra est allumée.
         reinitialiserCoach(coach, performance.now() / 1000);
+        guide = creerGuideAlignement(postureChoisie, performance.now() / 1000);
     } catch (erreur) {
         console.error(erreur);
         statut.textContent = messageErreurCamera(erreur);

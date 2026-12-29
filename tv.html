@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>YogaVela on your TV</title>
+    <meta name="description" content="Open this page on your TV or computer, type the code on your phone, and follow your YogaVela session on the big screen.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="YogaVela">
+    <meta property="og:title" content="YogaVela on your TV">
+    <meta property="og:description" content="Open this page on your TV or computer, type the code on your phone, and follow your YogaVela session on the big screen.">
+    <meta property="og:image" content="https://yoga-ia-yvkl.netlify.app/partage.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="theme-color" content="#f3f7f8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#10201f" media="(prefers-color-scheme: dark)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="YogaVela">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+
+<!-- Le deuxième écran (28 décembre 2026) : la télé affiche un code, le téléphone s'y relie,
+     puis la télé montre la séance en grand et parle. Rien n'est filmé ici : le téléphone
+     n'envoie que du texte et des nombres. -->
+<body class="page-tv">
+    <main id="contenu" class="ecran-tv">
+        <!-- 1. Avant de commencer : un toucher pour autoriser le son -->
+        <section id="tv-depart" class="tv-accueil">
+            <div class="tv-logo" aria-hidden="true"></div>
+            <h1>YogaVela on your TV</h1>
+            <p class="tv-texte">Your phone films you and gives the tips. This screen shows your session in large, and speaks.</p>
+            <button id="tv-commencer" class="bouton-principal tv-gros-bouton" type="button">Show my code</button>
+            <p class="compteur">This also turns on the sound of this screen.</p>
+        </section>
+
+        <!-- 2. Le code à taper sur le téléphone -->
+        <section id="tv-code" class="tv-accueil" hidden>
+            <div class="tv-logo" aria-hidden="true"></div>
+            <h2 class="tv-grand-titre">Connect your phone</h2>
+            <p class="tv-texte">On your phone, in Practice, Align or the Check-up, tap “🔗 Connect a TV” and type:</p>
+            <p id="tv-chiffres" class="tv-chiffres" aria-live="polite"></p>
+            <p id="tv-message-code" class="compteur">Only numbers and text travel from your phone to this screen: never the video.</p>
+            <button id="tv-nouveau-code" class="bouton-secondaire" type="button">New code</button>
+        </section>
+
+        <!-- 3. Relié : la séance en grand -->
+        <section id="tv-seance" class="tv-seance" hidden>
+            <header class="tv-haut">
+                <p id="tv-titre" class="tv-titre"></p>
+                <p id="tv-compteur" class="tv-compteur"></p>
+            </header>
+            <div class="tv-milieu">
+                <div class="tv-personnage">
+                    <div id="tv-scene" class="tv-scene"></div>
+                    <div id="tv-souffle" class="tv-souffle" aria-hidden="true"></div>
+                </div>
+                <div class="tv-infos">
+                    <h2 id="tv-nom" class="tv-nom"></h2>
+                    <p id="tv-details" class="tv-details"></p>
+                    <p id="tv-respiration" class="tv-respiration"></p>
+                    <p id="tv-temps" class="tv-temps"></p>
+                    <div id="tv-camera" class="tv-camera" hidden>
+                        <canvas id="tv-squelette" class="tv-squelette" width="480" height="640"></canvas>
+                        <div class="tv-camera-textes">
+                            <p id="tv-statut" class="tv-statut"></p>
+                            <ul id="tv-conseils" class="tv-conseils"></ul>
+                        </div>
+                    </div>
+                    <p id="tv-suivante" class="tv-suivante"></p>
+                </div>
+            </div>
+            <div class="tv-barre" aria-hidden="true"><span id="tv-progression"></span></div>
+            <p id="tv-pause" class="tv-pause" hidden>Paused</p>
+        </section>
+    </main>
+
+    <script src="erreurs.js"></script>
+    <script src="traduction.js"></script>
+    <script src="donnees.js"></script>
+    <script src="avatar.js"></script>
+    <script src="alignement.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"
+        integrity="sha384-8ljL080xacUYrqBXUJRcP68fd1dVCh9qK/xi9QMzxUgOVNycXp0s6mBZAjBMp9W0"
+        crossorigin="anonymous"></script>
+    <script src="config.js"></script>
+    <script src="hors-ligne-regles.js"></script>
+    <script src="profils.js"></script>
+    <script src="voix-humaine.js"></script>
+    <script src="voix/en/catalogue.js"></script>
+    <script src="voix.js"></script>
+    <script src="decor.js"></script>
+    <script src="version.js"></script>
+    <script src="ecran-tele-regles.js"></script>
+    <script type="module" src="tv.js"></script>
+</body>
+
+</html>

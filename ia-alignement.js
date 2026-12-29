@@ -169,6 +169,19 @@ function creerBilanCircuitIA(zone, etapes) {
     });
 }
 
+// 28 décembre 2026 (remarque de Kevin) : le téléphone est loin, posé au sol. Après le clic,
+// un décompte pour retourner sur le tapis et se mettre dans la posture, avec la voix.
+const SECONDES_PREPARATION_IA = 10;
+
+// Prévient la page (camera.js : le guide vocal se tait pendant le bilan).
+function signalerBilanIA(enCours) {
+    window.dispatchEvent(new CustomEvent("yogavela:bilan-ia", { detail: { enCours } }));
+}
+
+function direBilanIA(phrase) {
+    if (typeof parler === "function" && typeof voixActive !== "undefined" && voixActive) parler(phrase);
+}
+
 function creerBilanIA(zone, posture) {
     let camera = false;
     let collecte = null; // pendant la vérification : la liste des mesures
@@ -177,8 +190,8 @@ function creerBilanIA(zone, posture) {
     titre.textContent = "✨ AI feedback";
     const explication = document.createElement("p");
     explication.className = "compteur";
-    explication.textContent = "Hold the pose for " + LIMITES_ALIGNEMENT_IA.DUREE_SECONDES +
-        " seconds. The AI reads your joint angles (only numbers, never the video) and gives you a short personal summary.";
+    explication.textContent = "After you tap, you have " + SECONDES_PREPARATION_IA + " seconds to get back on your mat, then hold the pose for " +
+        LIMITES_ALIGNEMENT_IA.DUREE_SECONDES + " seconds. The AI reads your joint angles (only numbers, never the video) and gives you a short personal summary.";
     const bouton = document.createElement("button");
     bouton.type = "button";
     bouton.className = "bouton-principal";
@@ -228,9 +241,31 @@ function creerBilanIA(zone, posture) {
                 return;
             }
         }
-        collecte = [];
         resultat.hidden = true;
         bouton.disabled = true;
+        signalerBilanIA(true);
+        // 1. Le temps de retourner sur le tapis (rien n'est mesuré).
+        collecte = "preparation";
+        const finPreparation = Date.now() + SECONDES_PREPARATION_IA * 1000;
+        const comptePreparation = () => {
+            const reste = Math.max(0, Math.ceil((finPreparation - Date.now()) / 1000));
+            bouton.textContent = "Get ready… " + reste + " s";
+            afficherMessage("Get back on your mat and get into the pose.", "info");
+        };
+        comptePreparation();
+        direBilanIA("Get back on your mat and get into the pose. The check starts in 10 seconds.");
+        const intervallePreparation = setInterval(comptePreparation, 250);
+        await new Promise((resoudre) => setTimeout(resoudre, SECONDES_PREPARATION_IA * 1000));
+        clearInterval(intervallePreparation);
+        if (!camera) { // caméra éteinte pendant le décompte
+            collecte = null;
+            signalerBilanIA(false);
+            mettreAJour();
+            return;
+        }
+        // 2. La mesure.
+        collecte = [];
+        direBilanIA("Hold still for 8 seconds.");
         const debut = Date.now();
         const total = LIMITES_ALIGNEMENT_IA.DUREE_SECONDES;
         const compte = () => {
@@ -242,8 +277,10 @@ function creerBilanIA(zone, posture) {
         const intervalle = setInterval(compte, 1000);
         setTimeout(async () => {
             clearInterval(intervalle);
-            const echantillons = collecte;
+            const echantillons = Array.isArray(collecte) ? collecte : [];
             collecte = null;
+            direBilanIA("Done. You can relax.");
+            signalerBilanIA(false);
             if (echantillons.length < LIMITES_ALIGNEMENT_IA.ECHANTILLONS_MIN) {
                 afficherMessage("I couldn't see you well enough. Step back so your whole body is in the picture, then try again.", "erreur");
                 mettreAJour();
@@ -280,7 +317,7 @@ function creerBilanIA(zone, posture) {
     return {
         recevoir(resultats, angles) {
             // Pendant la vérification, on garde chaque mesure où la personne est visible.
-            if (!collecte || resultats === null || !angles) return;
+            if (!Array.isArray(collecte) || resultats === null || !angles) return;
             collecte.push({
                 angles,
                 regles: resultats.map((r) => ({ mesure: r.regle.mesure, angle: r.angle, statut: r.statut })),

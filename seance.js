@@ -184,12 +184,38 @@ function afficherEtape(index) {
     zoneVue.hidden = !aUneVueDeFace(posture) || Boolean(posture.dynamique);
     mettreAJourCompteur();
     mettreAJourSuite();
+    if (typeof liaisonTele !== "undefined") liaisonTele.signaler();
     // La voix (et la cloche) annoncent l'étape seulement pendant la séance.
     if (minuteur !== null) {
         if (index > 0) sons.nouvelleEtape(etape);
         parler(texteAnnonce(etape, posture, etapeDecrite(flowBase, etape, posture)));
     }
 }
+
+// 28 décembre 2026 : ce que la télé reliée affiche (ecran-tele.js). Seulement du texte et
+// des nombres : la télé redessine elle-même le personnage.
+window.etatPourTele = () => {
+    const etape = flow.etapes[Math.max(0, indexEtape)];
+    if (!etape) return null;
+    const suivante = flow.etapes[indexEtape + 1];
+    return {
+        mode: "seance",
+        titre: flowBase.titre,
+        posture: etape.posture,
+        cote: coteEtape(etape),
+        vue: vueActuelle,
+        phase: phaseDynamique,
+        details: detailsPosture.textContent,
+        respiration: texteRespiration.textContent,
+        rythme: DUREE_RESPIRATION,
+        compteur: compteur.textContent,
+        progression: parseFloat(barreProgression.style.width) || 0,
+        enPause: minuteur === null,
+        termine: !finSeance.hidden,
+        suivante: suivante ? trouverPosture(suivante.posture).nom : "",
+        ...etatCameraPourTele(),
+    };
+};
 
 // Les conseils de la posture, sous son nom.
 function afficherAstuces(posture) {
@@ -317,6 +343,7 @@ function mettreAJourDynamique() {
     const phase = Math.floor(ecoule / (DUREE_RESPIRATION / 2)) % 2;
     if (phase === phaseDynamique) return;
     phaseDynamique = phase;
+    if (typeof liaisonTele !== "undefined") liaisonTele.signaler();
     animerPantin(phase === 0 ? posture.avatar : posture.avatarB, "profil");
     texteRespiration.textContent = posture.phases[phase];
     parlerSiLibre(posture.phases[phase].replace(":", ","));
@@ -416,6 +443,7 @@ function demarrer() {
     installationAffichee = false;
     suivreInstallation();
     suivreEcranSavasana();
+    if (typeof liaisonTele !== "undefined") liaisonTele.signaler();
 }
 
 function mettreEnPause() {
@@ -427,6 +455,7 @@ function mettreEnPause() {
     entrerEnPratique(false);
     suivreInstallation();
     ecranSavasana.cacher();
+    if (typeof liaisonTele !== "undefined") liaisonTele.signaler();
 }
 
 // --- Pendant la pratique : l'écran reste allumé, et le mode « focus » sur téléphone ---

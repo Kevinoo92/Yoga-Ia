@@ -383,6 +383,7 @@ export async function demarrerCorrection({ video, calque, obtenirPosture, surRes
                 // quand même le squelette, sans conseils.
                 const bilan = analyserAlignement(points, posture, calque.width, calque.height, reglagesPour(posture));
                 dessinerSquelette(contexte, points, bilan.resultats);
+                if (typeof liaisonTele !== "undefined") liaisonTele.squelette(points, bilan.resultats, calque.width, calque.height);
                 const etatCadrage = cadrageCourt(points, calque.width, calque.height, lumiere.sombre(maintenant));
                 // Version 32 : les points du corps qui manquent clignotent.
                 if (etatCadrage.etat === "partiel") dessinerPointsManquants(contexte, pointsManquants(points), maintenant);
@@ -396,6 +397,7 @@ export async function demarrerCorrection({ video, calque, obtenirPosture, surRes
                 }
             } else {
                 contexte.clearRect(0, 0, calque.width, calque.height);
+                if (typeof liaisonTele !== "undefined") liaisonTele.squelette(null);
                 cadrage.mettreAJour(cadrageCourt(null, 1, 1, lumiere.sombre(maintenant)), maintenant / 1000);
                 if (tempsDesConseils) {
                     derniersConseils = maintenant;

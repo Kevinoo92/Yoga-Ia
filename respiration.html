@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>YogaVela: breathe</title>
+    <meta name="description" content="A few minutes of guided breathing: calm breathing, longer exhale, box breathing and 4-7-8 for sleep.">
+    <!-- L'aperçu quand on partage le lien (WhatsApp, Instagram…) ; l'adresse suit celle du site (scripts/construire.js) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="YogaVela">
+    <meta property="og:title" content="YogaVela: breathe">
+    <meta property="og:description" content="A few minutes of guided breathing: calm breathing, longer exhale, box breathing and 4-7-8 for sleep.">
+    <meta property="og:image" content="https://yoga-ia-yvkl.netlify.app/partage.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="style.css">
+    <!-- L'appli installable sur l'écran d'accueil (PWA) -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icone.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="theme-color" content="#f3f7f8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#10201f" media="(prefers-color-scheme: dark)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="YogaVela">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+
+<body>
+    <main class="page page-respiration">
+        <header class="entete-page">
+            <div class="textes-entete">
+                <h1>Breathe</h1>
+                <p class="accroche">A few slow minutes of guided breathing, anywhere.</p>
+            </div>
+        </header>
+
+        <!-- Le choix : l'exercice et la durée (respiration.js) -->
+        <section id="choix-respiration" class="carte-dashboard choix-respiration" aria-label="Choose an exercise">
+            <div id="exercices-respiration" class="exercices-respiration" role="radiogroup" aria-label="Exercise"></div>
+            <div class="durees-respiration" role="radiogroup" aria-label="Duration" id="durees-respiration"></div>
+            <p id="description-choisie" class="description-choisie"></p>
+            <p id="duree-annoncee" class="compteur"></p>
+        </section>
+
+        <!-- Le rond qui respire -->
+        <section class="scene-respiration" aria-live="polite">
+            <div class="rond-respiration-cadre">
+                <div id="rond-respiration" class="rond-respiration" aria-hidden="true"></div>
+                <p id="phase-respiration" class="phase-respiration">Ready</p>
+                <p id="secondes-phase" class="secondes-phase"></p>
+            </div>
+            <p id="temps-respiration" class="compteur"></p>
+        </section>
+
+        <div class="commandes-respiration">
+            <button id="bouton-respiration" class="bouton-principal" type="button">Start</button>
+            <button id="bouton-arret-respiration" class="bouton-secondaire" type="button" hidden>Stop</button>
+            <button id="bouton-voix" class="option-seance" type="button" aria-pressed="true">🔊 Voice on</button>
+        </div>
+        <p id="message-respiration" class="compteur" aria-live="polite"></p>
+        <p class="note-respiration compteur" id="avertissement-respiration"></p>
+    </main>
+
+    <script src="erreurs.js"></script>
+    <script src="traduction.js"></script>
+    <script src="donnees.js"></script>
+    <script src="avatar.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"
+        integrity="sha384-8ljL080xacUYrqBXUJRcP68fd1dVCh9qK/xi9QMzxUgOVNycXp0s6mBZAjBMp9W0"
+        crossorigin="anonymous"></script>
+    <script src="config.js"></script>
+    <script src="hors-ligne-regles.js"></script>
+    <script src="profils.js"></script>
+    <script src="decor.js"></script>
+    <script src="entete.js"></script>
+    <script src="credits.js"></script>
+    <script src="listes.js"></script>
+    <script src="flows.js"></script>
+    <script src="voix-humaine.js"></script>
+    <script src="voix/en/catalogue.js"></script>
+    <script src="voix.js"></script>
+    <script src="sons.js"></script>
+    <script src="progres-regles.js"></script>
+    <script src="sante.js"></script>
+    <script src="respiration-regles.js"></script>
+    <script src="respiration.js"></script>
+    <script src="version.js"></script>
+    <script src="hors-ligne.js"></script>
+</body>
+
+</html>
