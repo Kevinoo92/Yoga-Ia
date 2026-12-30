@@ -56,6 +56,8 @@
             <div class="commandes commandes-camera">
                 <p class="note-cout-camera" data-action="circuit" hidden></p>
                 <a class="lien-guide" href="help.html#camera">📱 How to place your phone</a>
+                <!-- 30 décembre 2026 : relier la télé dès le départ (ecran-tele.js) -->
+                <button class="option-seance" type="button" aria-pressed="false" data-connexion-tele>🔗 Connect a TV</button>
                 <button id="bouton-demarrer" class="bouton-principal" type="button">▶&#xFE0E; Start my check-up</button>
                 <p id="message-depart" class="compteur" aria-live="polite"></p>
             </div>
@@ -141,6 +143,7 @@
     <!-- Le logo et les décorations (version 27) -->
     <script src="decor.js"></script>
     <script src="entete.js"></script>
+    <script src="installation.js"></script>
     <!-- Les crédits et Premium (version 22) -->
     <script src="credits.js"></script>
     <!-- Les listes déroulantes à nos couleurs (version 22) -->
@@ -157,6 +160,7 @@
     <!-- type="module" permet d'importer du code venant d'autres fichiers -->
     <script src="ecran-tele-regles.js"></script>
     <script src="ecran-tele.js"></script>
+    <script src="cast.js"></script>
     <script src="tele.js"></script>
     <script type="module" src="circuit.js"></script>
 </body>

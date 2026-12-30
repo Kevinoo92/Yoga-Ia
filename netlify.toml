@@ -16,7 +16,9 @@
     # - 'wasm-unsafe-eval' : MediaPipe utilise WebAssembly ;
     # - data: : les petits dessins SVG intégrés au CSS (la vague, etc.).
     # - hrtwlgufvdohsswjlmje.supabase.co : nos comptes et notre base Supabase.
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com https://hrtwlgufvdohsswjlmje.supabase.co wss://hrtwlgufvdohsswjlmje.supabase.co; img-src 'self' data: blob:; style-src 'self'; media-src 'self' blob:; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    # - www.gstatic.com : le Chromecast de Google (cast.js, tv.html?cast=1), chargé seulement
+    #   quand CHROMECAST_APP_ID (config.js) est rempli.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://www.gstatic.com 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com https://www.gstatic.com https://hrtwlgufvdohsswjlmje.supabase.co wss://hrtwlgufvdohsswjlmje.supabase.co; img-src 'self' data: blob:; style-src 'self'; media-src 'self' blob:; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     # La caméra seulement pour YogaVela ; ni micro ni localisation.
     Permissions-Policy = "camera=(self), microphone=(), geolocation=()"
     # Empêche d'afficher YogaVela dans le cadre d'un autre site (anti-« clickjacking »).
@@ -51,6 +53,13 @@
   for = "/"
   [headers.values]
     Cache-Control = "no-cache"
+
+# 30 décembre 2026 : une adresse courte pour la télé (yogavela.app/tv), facile à taper à la
+# télécommande ; la page reste tv.html.
+[[redirects]]
+  from = "/tv"
+  to = "/tv.html"
+  status = 200
 
 # L'adresse du site (« / ») : la page Poses ; redirection.js envoie un visiteur qui arrive
 # de l'extérieur sur la page publique, ou sur Today s'il connaît déjà YogaVela.

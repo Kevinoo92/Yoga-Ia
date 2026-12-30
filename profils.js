@@ -127,6 +127,31 @@ if (clientSupabase) {
     });
 }
 
+// --- Le secret de la télé (30 décembre 2026) ---
+// Pour que la télé et le téléphone connectés au même compte se relient tout seuls, sans code :
+// un secret de 128 bits gardé avec le compte (user_metadata.tele de Supabase Auth, que seul
+// ce compte peut lire). Voir ecran-tele-regles.js. « creer » : le fabriquer s'il n'existe pas
+// encore (la télé le fait ; le téléphone se contente de le lire). Renvoie le secret ou null.
+async function secretTeleDuCompte(creer = false) {
+    if (!clientSupabase || !(await utilisateurConnecte())) return null;
+    try {
+        // getUser (et pas la copie de la session) : le secret a pu être créé par l'autre appareil.
+        const { data, error } = await clientSupabase.auth.getUser();
+        if (error || !data || !data.user) return null;
+        const actuel = (data.user.user_metadata || {}).tele;
+        if (typeof secretTeleValide === "function" ? secretTeleValide(actuel) : /^[0-9a-f]{32}$/.test(actuel || "")) {
+            return actuel;
+        }
+        if (!creer) return null;
+        const octets = crypto.getRandomValues(new Uint8Array(16));
+        const nouveau = Array.from(octets, (o) => o.toString(16).padStart(2, "0")).join("");
+        const reponse = await clientSupabase.auth.updateUser({ data: { tele: nouveau } });
+        return reponse.error ? null : nouveau;
+    } catch (erreur) {
+        return null; // hors-ligne : la connexion par code reste possible
+    }
+}
+
 // Pour les tests : on remplace Supabase par un faux client, sans toucher à localStorage.
 function definirClientPourTests(client, profil) {
     clientSupabase = client;

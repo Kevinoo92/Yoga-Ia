@@ -65,6 +65,10 @@ Avec ton compte (le coach caméra a besoin d'un compte).
 - [ ] « ✨ Check my pose with AI » : 10 s de décompte (« Get back on your mat… ») avant la mesure, puis « Hold still for 8 seconds », puis « Done ».
 - [ ] « 🌬️ Breathe » (carte de Today) : un exercice de 3 min, la voix (Inhale / Hold the breath / Exhale), la cloche, puis la séance dans Progress.
 - [ ] « 🔗 Connect a TV » : ouvrir yoga-ia-yvkl.netlify.app/tv.html sur la télé ou l'ordinateur, « Show my code », taper le code sur le téléphone (Practice, Align, Check-up) ; la séance en grand et la voix sur la télé, le squelette et les corrections ; « Disconnect », puis la télé redonne un code.
+- [ ] QR code (30 décembre 2026) : sur la page télé (yoga-ia-yvkl.netlify.app/tv), viser le QR code avec l'appareil photo de l'iPhone, toucher le lien : Practice s'ouvre et se relie tout seul (« 📺 Connected to your TV »).
+- [ ] Mémoire : après une première liaison (QR ou code), fermer la page télé, la rouvrir (« Show my code ») avec Practice ouvert sur le téléphone : ils se relient tout seuls, sans compte ni code.
+- [ ] Même compte : connecté·e à YogaVela sur l'ordi ET le téléphone, ouvrir /tv sur l'ordi (« Show my code »), puis Practice sur le téléphone : la liaison se fait toute seule, sans code.
+- [ ] Sur l'ordi, dans Chrome ou Edge : « ⬇️ Install YogaVela TV on this computer » (page télé) et « ⬇️ Install YogaVela » (bas de page) ouvrent la fenêtre d'installation ; l'appli installée s'ouvre en fenêtre à part. (Pas de bouton dans Safari : c'est normal.)
 - [ ] « 📺 TV view » dans Align et le Check-up, avec la recopie de l'écran sur une télé : la vidéo et les conseils en grand, la voix sur la télé.
 - [ ] En haut d'Align : « 🎯 One pose / 🔁 Check-up » ; la carte « Alignment Check-up » sous le bouton de la caméra.
 

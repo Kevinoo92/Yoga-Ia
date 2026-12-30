@@ -129,10 +129,14 @@
                 you tap <em>Get my AI summary</em>: the same numbers are then sent for each pose of the check-up. No image or video is ever sent. We don't keep
                 these numbers or the AI's answer: we only count how many AI checks you did in the last 24 hours (to
                 limit usage).</p>
-            <p><strong>Your TV (Connect a TV).</strong> Only if you type a TV code on your phone: while the two are
+            <p><strong>Your TV (Connect a TV).</strong> Only if you connect a TV (code, QR code, Chromecast, or the same account on both screens): while the two are
                 connected, your phone sends the TV the pose, the session text, the tips, the phrases to say and the
                 points of your skeleton (only numbers). Never any image or video. These messages pass through our
-                provider Supabase in real time and are not stored.</p>
+                provider Supabase in real time and are not stored. So that they connect by themselves next time, the TV
+                screen keeps a random key in its browser and your phone keeps the keys of its last 3 TVs in its browser;
+                when you use the same account on both, a random link key is also kept with your account. These keys say
+                nothing about you; the one kept with your account is deleted with it. With a Chromecast, Google's Cast service starts the
+                YogaVela TV page on your TV; the session data does not go through Google.</p>
             <p><strong>Your alignment history</strong> (Progress → <em>My alignment</em>). Each time you use the camera
                 coach (Align, Alignment Check-up or Practice), the app keeps a small summary of each pose you held: a score from 0 to 100
                 and, for each alignment point, the typical angle (for example "front knee 95°"), the share of time it
@@ -319,10 +323,16 @@
                 envoyés pour chaque posture du bilan. Aucune image ni vidéo n'est jamais envoyée. Nous ne gardons ni ces
                 nombres ni la réponse de l'IA : nous comptons seulement combien de bilans IA tu as faits ces dernières
                 24 heures (pour limiter l'usage).</p>
-            <p><strong>Ta télé (Relier une télé).</strong> Seulement si tu tapes un code de télé sur ton téléphone :
+            <p><strong>Ta télé (Relier une télé).</strong> Seulement si tu relies une télé (code, QR code, Chromecast, ou le même compte sur les deux écrans) :
                 tant que les deux sont reliés, ton téléphone envoie à la télé la posture, le texte de la séance, les
                 conseils, les phrases à dire et les points de ton squelette (seulement des nombres). Jamais d'image ni de
-                vidéo. Ces messages passent en direct par notre prestataire Supabase et ne sont pas enregistrés.</p>
+                vidéo. Ces messages passent en direct par notre prestataire Supabase et ne sont pas enregistrés. Pour
+                qu'ils se relient tout seuls la fois suivante, l'écran de la télé garde une clé tirée au hasard dans son
+                navigateur, et ton téléphone garde dans le sien les clés de ses 3 dernières télés ; quand tu utilises le
+                même compte sur les deux, une clé de liaison tirée au hasard est aussi gardée avec ton compte. Ces clés ne
+                disent rien sur toi ; celle de ton compte part avec lui.
+                Avec un Chromecast, le service Cast de Google ouvre la page YogaVela TV sur ta télé ; les données de la
+                séance ne passent pas par Google.</p>
             <p><strong>Ton historique d'alignement</strong> (Progrès → <em>Mon alignement</em>). Chaque fois que tu utilises le
                 coach caméra (Alignement, bilan d'alignement ou Pratique), l'appli garde un petit résumé de chaque posture
                 tenue : une note de 0 à 100 et, pour chaque point d'alignement, l'angle typique (par exemple « genou avant
@@ -428,6 +438,7 @@
     <!-- Le logo et les décorations (version 27) -->
     <script src="decor.js"></script>
     <script src="entete.js"></script>
+    <script src="installation.js"></script>
     <!-- Les crédits et Premium (version 22) -->
     <script src="credits.js"></script>
     <!-- Les listes déroulantes à nos couleurs (version 22) -->

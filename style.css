@@ -39,6 +39,9 @@
     --couleur-neutre-fond: #eef2f3;
     --couleur-voile: rgba(31, 52, 55, 0.45);   /* le fond grisé derrière les fenêtres */
     --couleur-ecran: #1f3437;                  /* le fond de la vidéo, avant d'allumer la caméra */
+    /* 30 décembre 2026 : le QR code reste noir sur blanc, même en mode sombre (lecture sûre) */
+    --qr-fond: #ffffff;
+    --qr-trait: #000000;
     --ombre: 0 2px 8px rgba(31, 52, 55, 0.08);
     --ombre-survol: 0 8px 20px rgba(31, 52, 55, 0.14);
     --arrondi: 14px;
@@ -8733,4 +8736,109 @@ body.mode-tele #zone-recap:not([hidden]) {
         -webkit-backdrop-filter: blur(6px);
         backdrop-filter: blur(6px);
     }
+}
+
+/* ----- 30 décembre 2026 : se relier sans rien taper -----
+   Le QR code de la page télé (qr-regles.js), le petit message du téléphone (« Connected to
+   your TV ») et le bouton « Install YogaVela ». */
+.tv-relier:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2vh 5vw;
+}
+
+.tv-qr {
+    width: clamp(180px, 36vh, 420px);
+    height: clamp(180px, 36vh, 420px);
+    padding: 0;
+    border-radius: 12px;
+    background-color: var(--qr-fond);
+    box-shadow: var(--ombre);
+}
+
+.tv-qr svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.tv-qr .qr-fond {
+    fill: var(--qr-fond);
+}
+
+.tv-qr .qr-trait {
+    fill: var(--qr-trait);
+}
+
+.tv-legende {
+    margin: 0;
+    font-size: clamp(0.95rem, 1.6vw, 1.6rem);
+}
+
+.tv-bloc-code {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1vh;
+    max-width: 44ch;
+}
+
+/* L'écran du code : le QR code prend la place du logo (tout tient sans défiler). */
+#tv-code .tv-logo {
+    display: none;
+}
+
+/* À côté du QR code, le code à 4 chiffres reste grand mais lui laisse la vedette. */
+.tv-relier .tv-chiffres {
+    font-size: clamp(3rem, 9vw, 11rem);
+    white-space: nowrap;
+}
+
+.tv-compte {
+    max-width: 60ch;
+    margin: 0;
+    font-size: clamp(0.95rem, 1.5vw, 1.5rem);
+}
+
+.annonce-tele {
+    position: fixed;
+    left: 50%;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    z-index: 30;
+    max-width: min(90vw, 420px);
+    margin: 0;
+    padding: 10px 16px;
+    border-radius: 12px;
+    transform: translateX(-50%);
+    background-color: var(--couleur-accent);
+    color: var(--couleur-sur-accent);
+    box-shadow: var(--ombre-survol);
+    text-align: center;
+    animation: apparition var(--entree) ease-out;
+}
+
+.annonce-tele.erreur {
+    background-color: var(--couleur-erreur-fond);
+    color: var(--couleur-erreur);
+}
+
+.annonce-tele[hidden] {
+    display: none;
+}
+
+.bouton-installer {
+    font: inherit;
+    color: var(--couleur-accent);
+    background: none;
+    border: 0;
+    padding: 0;
+    min-height: 44px;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.bouton-installer[hidden] {
+    display: none;
 }

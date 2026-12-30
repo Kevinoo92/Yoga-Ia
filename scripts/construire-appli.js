@@ -31,7 +31,7 @@ require("./construire.js");
 fs.rmSync(WWW, { recursive: true, force: true });
 fs.cpSync(SITE, WWW, { recursive: true });
 // La page publique (avec les prix du site) ne sert pas dans l'appli.
-for (const nom of ["sw.js", "manifest.webmanifest", "presentation.html", "presentation.js", "redirection.js"]) fs.rmSync(path.join(WWW, nom), { force: true });
+for (const nom of ["sw.js", "manifest.webmanifest", "manifest-tv.webmanifest", "presentation.html", "presentation.js", "redirection.js"]) fs.rmSync(path.join(WWW, nom), { force: true });
 // Dans l'appli, pas de page publique : on retire aussi le script qui y envoie (index.html).
 {
     const index = path.join(WWW, "index.html");

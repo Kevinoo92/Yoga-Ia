@@ -42,6 +42,18 @@
             "destination": "/terms.html"
         },
         {
+            "source": "/tv",
+            "destination": "/tv.html"
+        },
+        {
+            "source": "/respiration",
+            "destination": "/respiration.html"
+        },
+        {
+            "source": "/circuit",
+            "destination": "/circuit.html"
+        },
+        {
             "source": "/tests",
             "destination": "/tests.html"
         },

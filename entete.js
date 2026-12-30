@@ -97,6 +97,7 @@ function construireEntete() {
     document.body.append(construireOngletsMobile(pageActuelle));
     // Le pied de page : confidentialité, conditions et numéro de version.
     document.body.append(construirePiedDePage());
+    if (typeof mettreAJourBoutonsInstallation === "function") mettreAJourBoutonsInstallation();
     // Le lotus des en-têtes, les chakras et le Om des marges : decor.js.
     decorerEntetes();
     decorerPage();
@@ -128,10 +129,25 @@ function construirePiedDePage() {
     // Le numéro est écrit par hors-ligne.js (voir texteVersion).
     const contact = creerElement("a", "", "Contact us");
     contact.href = adresseContact();
+    // L'écran de la télé ou de l'ordinateur (tv.html), facile à trouver depuis un ordinateur ;
+    // pas dans l'appli du téléphone : c'est l'autre appareil qui l'ouvre.
+    const tele = [];
+    if (!(typeof dansAppli === "function" && dansAppli()) && !document.body.classList.contains("page-tv")) {
+        const lienTele = creerElement("a", "", "📺 TV screen");
+        lienTele.href = "tv.html";
+        tele.push(lienTele);
+    }
+    // 30 décembre 2026 : installer YogaVela sur l'ordinateur (installation.js montre le bouton
+    // seulement quand le navigateur le propose).
+    const installer = creerElement("button", "bouton-installer", "⬇️ Install YogaVela");
+    installer.type = "button";
+    installer.dataset.installer = "";
+    installer.hidden = true;
+    tele.push(installer);
     // Les sept chakras, en petit, ferment la page (decor.js).
     // Version 41 : la langue (traduction.js).
     const langue = typeof creerChoixLangue === "function" ? [creerChoixLangue()] : [];
-    pied.append(creerLigneChakras("ligne-chakras"), aide, confidentialite, conditions, mentions, contact, ...langue, creerElement("span", "version-appli"));
+    pied.append(creerLigneChakras("ligne-chakras"), aide, confidentialite, conditions, mentions, contact, ...tele, ...langue, creerElement("span", "version-appli"));
     return pied;
 }
 

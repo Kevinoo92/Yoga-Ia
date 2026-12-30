@@ -20,7 +20,8 @@ const INTERVALLE_SQUELETTE_TELE = 200;    // ms entre deux squelettes (5 par sec
 const PRESENCE_TELE = 5000;               // la télé dit « je suis là » toutes les 5 s
 const SILENCE_MAX_TELE = 16000;           // sans nouvelles depuis 16 s : la liaison est perdue
 const TAILLE_MAX_MESSAGE_TELE = 20000;    // caractères (un squelette en fait environ 1 000)
-const TYPES_MESSAGES_TELE = ["bonjour", "accepte", "etat", "squelette", "voix", "present", "au-revoir"];
+const TYPES_MESSAGES_TELE = ["bonjour", "accepte", "etat", "squelette", "voix", "present", "au-revoir", "prete"];
+const PARAMETRE_CODE_TELE = "tele";       // seance.html?tele=1234 : l'adresse du QR code
 
 // Un code à 4 chiffres (« 0427 »). hasard : un nombre de 0 à 1 (Math.random, ou un test).
 function codeTeleAleatoire(hasard = Math.random()) {
@@ -49,6 +50,48 @@ function canalSeanceTele(identifiant) {
 
 function identifiantSeanceValide(identifiant) {
     return typeof identifiant === "string" && /^[0-9a-f]{32}$/.test(identifiant);
+}
+
+// --- 30 décembre 2026 : sans rien taper ---
+// 1. Le QR code de la télé mène à Practice avec le code dans l'adresse (seance.html?tele=1234) :
+//    le téléphone qui le scanne se relie tout seul.
+function adresseQrTele(origine, code) {
+    if (!validerCodeTele(code)) return null;
+    return String(origine || "").replace(/\/+$/, "") + "/seance.html?" + PARAMETRE_CODE_TELE + "=" + code;
+}
+
+// Le code lu dans l'adresse de la page (« ?tele=1234 »), ou null.
+function codeTeleDansAdresse(recherche) {
+    const valeur = new URLSearchParams(String(recherche || "")).get(PARAMETRE_CODE_TELE);
+    return validerCodeTele(valeur);
+}
+
+// 2. Le même compte sur la télé et le téléphone : un secret de 128 bits, gardé avec le compte
+//    (user_metadata.tele de Supabase Auth, lisible seulement par ce compte), donne un canal
+//    que seuls ses appareils connaissent. La télé y dit « prete », le téléphone « bonjour »,
+//    et la suite est la même qu'avec le code.
+function secretTeleValide(secret) {
+    return identifiantSeanceValide(secret);
+}
+
+function canalCompteTele(secret) {
+    return secretTeleValide(secret) ? PREFIXE_CANAL_TELE + "c-" + secret : null;
+}
+
+// 3. Le téléphone se souvient de la télé, même sans compte : chaque télé a sa clé (128 bits,
+//    gardée dans son navigateur), qu'elle donne au téléphone avec « accepte ». Le téléphone
+//    garde les clés de ses 3 dernières télés (dans son navigateur) ; la fois suivante, il les
+//    attend sur leur canal, comme pour le compte.
+const TELES_CONNUES_MAX = 3;
+
+function canalMemoireTele(cle) {
+    return secretTeleValide(cle) ? PREFIXE_CANAL_TELE + "m-" + cle : null;
+}
+
+// La liste des télés connues, la dernière en premier, sans doublon ni clé abîmée.
+function ajouterTeleConnue(liste, cle) {
+    const propres = (Array.isArray(liste) ? liste : []).filter((c) => secretTeleValide(c) && c !== cle);
+    return (secretTeleValide(cle) ? [cle, ...propres] : propres).slice(0, TELES_CONNUES_MAX);
 }
 
 // Envoyer seulement si le dernier envoi est assez ancien (le temps est passé en paramètre).
@@ -100,6 +143,7 @@ function validerMessageTele(type, contenu) {
     }
     if (type === "voix" && (!contenu || typeof contenu.texte !== "string" || contenu.texte.length > 1500)) return false;
     if (type === "accepte" && !identifiantSeanceValide(contenu && contenu.seance)) return false;
+    if (type === "accepte" && contenu.cle !== undefined && !secretTeleValide(contenu.cle)) return false;
     return true;
 }
 

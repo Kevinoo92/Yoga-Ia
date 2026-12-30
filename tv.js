@@ -17,6 +17,7 @@ for (const logo of document.querySelectorAll(".tv-logo")) {
 }
 
 let canalCode = null;
+let canauxAuto = [];      // 30 décembre 2026 : les téléphones qui connaissent cet écran (compte, mémoire)
 let canalSeance = null;
 let presence = null;
 let surveillance = null;
@@ -31,34 +32,119 @@ window.personnageVoix = () => voixDemandee.personnage;
 window.tonVoixUtilise = () => voixDemandee.ton;
 
 function fermerCanaux() {
-    for (const canal of [canalCode, canalSeance]) if (canal) clientSupabase.removeChannel(canal);
+    for (const canal of [canalCode, ...canauxAuto, canalSeance]) if (canal) clientSupabase.removeChannel(canal);
     canalCode = null;
+    canauxAuto = [];
     canalSeance = null;
     clearInterval(presence);
     clearInterval(surveillance);
 }
 
+// Le QR code : l'adresse de Practice avec le code (seance.html?tele=1234), dessinée en SVG.
+function dessinerQr(code) {
+    const zone = trouver("tv-qr");
+    zone.textContent = "";
+    const modules = creerQr(adresseQrTele(window.location.origin + window.location.pathname.replace(/\/[^/]*$/, ""), code));
+    if (!modules) return;
+    const cote = modules.length + 8;
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 " + cote + " " + cote);
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("shape-rendering", "crispEdges");
+    const fond = document.createElementNS(ns, "rect");
+    fond.setAttribute("class", "qr-fond");
+    fond.setAttribute("width", cote);
+    fond.setAttribute("height", cote);
+    const trait = document.createElementNS(ns, "path");
+    trait.setAttribute("class", "qr-trait");
+    trait.setAttribute("d", cheminSvgQr(modules));
+    svg.append(fond, trait);
+    zone.append(svg);
+}
+
+// Un téléphone dit « bonjour » (par le code ou par le compte) : on lui donne une séance
+// secrète, et on n'écoute plus ni le code ni le compte (un seul téléphone à la fois).
+let enTrainDAccepter = false;
+function accepterTelephone(canal) {
+    if (enTrainDAccepter) return;
+    enTrainDAccepter = true;
+    const seance = identifiantSeanceTele(crypto.getRandomValues(new Uint8Array(16)));
+    // La clé de cet écran part avec : le téléphone s'en souviendra pour la prochaine fois.
+    canal.send({ type: "broadcast", event: "accepte", payload: { seance, cle: cleDeCetEcran() } }).then(() => {
+        // On garde les canaux une seconde et demie, le temps que le message parte.
+        for (const ancien of [canalCode, ...canauxAuto]) if (ancien) setTimeout(() => clientSupabase.removeChannel(ancien), 1500);
+        canalCode = null;
+        canauxAuto = [];
+        enTrainDAccepter = false;
+        ouvrirSeance(seance);
+    }).catch(() => { enTrainDAccepter = false; });
+}
+
+// La clé de cet écran (128 bits, gardée dans ce navigateur) : le téléphone qui s'est relié une
+// fois s'en souvient, et la fois suivante il se relie tout seul, même sans compte.
+const CLE_ECRAN_TELE = "iaYoga.teleCle";
+function cleDeCetEcran() {
+    try {
+        const actuelle = localStorage.getItem(CLE_ECRAN_TELE);
+        if (secretTeleValide(actuelle)) return actuelle;
+        const nouvelle = identifiantSeanceTele(crypto.getRandomValues(new Uint8Array(16)));
+        localStorage.setItem(CLE_ECRAN_TELE, nouvelle);
+        return nouvelle;
+    } catch (erreur) {
+        return undefined; // navigation privée : pas de mémoire, le code et le QR code suffisent
+    }
+}
+
+// Attendre un téléphone qui connaît cet écran : par sa clé, ou par le même compte.
+function attendreSur(nom, quandPret) {
+    const canalAuto = clientSupabase.channel(nom, { config: { broadcast: { self: false } } });
+    canalAuto.on("broadcast", { event: "bonjour" }, () => { if (canauxAuto.includes(canalAuto)) accepterTelephone(canalAuto); });
+    canalAuto.subscribe((statut) => {
+        if (statut === "SUBSCRIBED" && canauxAuto.includes(canalAuto)) {
+            canalAuto.send({ type: "broadcast", event: "prete", payload: {} }).catch(() => {});
+            if (quandPret) quandPret();
+        }
+    });
+    canauxAuto.push(canalAuto);
+}
+
+let attenteCompte = 0;   // un nouveau code annule l'attente précédente
+async function ecouterTelephonesConnus() {
+    const numero = ++attenteCompte;
+    const memoire = canalMemoireTele(cleDeCetEcran());
+    if (memoire) attendreSur(memoire);
+    const zone = trouver("tv-compte");
+    const profil = typeof utilisateurConnecte === "function" ? await utilisateurConnecte() : null;
+    if (!profil) {
+        zone.hidden = false;
+        zone.textContent = "Once connected, your phone remembers this screen: next time, it connects by itself. Signed in with the same account on both, even a new phone does.";
+        return;
+    }
+    const secret = await secretTeleDuCompte(true);
+    const nom = canalCompteTele(secret);
+    if (!nom || numero !== attenteCompte || canalSeance || trouver("tv-code").hidden) return;
+    attendreSur(nom, () => {
+        zone.hidden = false;
+        zone.textContent = "Signed in as " + profil.nom + ": your phone connects by itself when you open Practice, Align or the Check-up with the same account.";
+    });
+}
+
 function nouveauCode() {
     fermerCanaux();
+    enTrainDAccepter = false;
     montrer("tv-code");
     const code = codeTeleAleatoire(crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32);
     trouver("tv-chiffres").textContent = code.split("").join(" ");
     trouver("tv-chiffres").setAttribute("aria-label", "Code " + code);
+    dessinerQr(code);
     if (!clientSupabase) {
         trouver("tv-message-code").textContent = "No internet connection: this screen needs internet to connect to your phone.";
         return;
     }
     canalCode = clientSupabase.channel(canalCodeTele(code), { config: { broadcast: { self: false } } });
-    canalCode.on("broadcast", { event: "bonjour" }, () => {
-        const seance = identifiantSeanceTele(crypto.getRandomValues(new Uint8Array(16)));
-        canalCode.send({ type: "broadcast", event: "accepte", payload: { seance } }).then(() => {
-            // On garde le canal du code une seconde, le temps que le message parte.
-            const ancien = canalCode;
-            canalCode = null;
-            setTimeout(() => clientSupabase.removeChannel(ancien), 1500);
-            ouvrirSeance(seance);
-        });
-    });
+    canalCode.on("broadcast", { event: "bonjour" }, () => { if (canalCode) accepterTelephone(canalCode); });
+    ecouterTelephonesConnus();
     canalCode.subscribe((statut) => {
         if (statut === "CHANNEL_ERROR" || statut === "TIMED_OUT") {
             trouver("tv-message-code").textContent = "The connection isn't available right now. Check the internet connection, then tap “New code”.";
@@ -211,3 +297,33 @@ trouver("tv-nouveau-code").addEventListener("click", nouveauCode);
 window.addEventListener("pagehide", () => {
     if (canalSeance) canalSeance.send({ type: "broadcast", event: "au-revoir", payload: {} }).catch(() => {});
 });
+
+// --- 30 décembre 2026 : le Chromecast (préparé, voir cast.js et LISEZ-MOI-CHROMECAST.md) ---
+// Le Chromecast ouvre tv.html?cast=1. Pas de toucher possible : on montre tout de suite le
+// code (et le QR code), et on attend la séance secrète envoyée par le téléphone qui caste.
+const ESPACE_CAST_TV = "urn:x-cast:app.yogavela.tv";
+
+function demarrerRecepteurCast() {
+    const script = document.createElement("script");
+    script.src = "https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js";
+    script.addEventListener("load", () => {
+        if (!window.cast || !cast.framework) return;
+        const contexte = cast.framework.CastReceiverContext.getInstance();
+        contexte.addCustomMessageListener(ESPACE_CAST_TV, (evenement) => {
+            const message = evenement.data;
+            if (!message || message.type !== "relier" || !identifiantSeanceValide(message.seance)) return;
+            arreterVoix();
+            fermerCanaux();
+            ouvrirSeance(message.seance);
+        });
+        const options = new cast.framework.CastReceiverOptions();
+        options.disableIdleTimeout = true; // une séance de yoga dure plus que l'attente par défaut
+        options.customNamespaces = { [ESPACE_CAST_TV]: cast.framework.system.MessageType.JSON };
+        contexte.start(options);
+    });
+    document.head.append(script);
+    if (typeof changerVoix === "function") changerVoix(true);
+    nouveauCode();
+}
+
+if (new URLSearchParams(window.location.search).get("cast") === "1") demarrerRecepteurCast();

@@ -20,6 +20,11 @@ function dansAppli() {
 // ⚠️ Jamais la clé secrète (« sk_… ») : elle ne va nulle part dans le dépôt.
 const CLES_REVENUECAT = { ios: "", android: "" };
 
+// Le Chromecast (30 décembre 2026, préparé, pas encore allumé) : l'identifiant de l'appli
+// « YogaVela TV » enregistrée dans la Google Cast SDK Developer Console (étapes dans
+// LISEZ-MOI-CHROMECAST.md). Vide : aucun bouton Cast, rien n'est chargé de chez Google.
+const CHROMECAST_APP_ID = "";
+
 // L'adresse du site. Dans l'appli, les liens reçus par email s'ouvrent dans le navigateur
 // du téléphone : c'est donc sur le site qu'ils doivent mener.
 const ADRESSE_SITE = "https://yoga-ia-yvkl.netlify.app/";

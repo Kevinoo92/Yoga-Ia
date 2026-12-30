@@ -1,0 +1,18 @@
+{
+    "id": "tv.html",
+    "name": "YogaVela TV",
+    "short_name": "YogaVela TV",
+    "description": "Your YogaVela session in large on a TV or computer, connected to your phone.",
+    "lang": "en",
+    "start_url": "tv.html",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "landscape",
+    "background_color": "#f3f7f8",
+    "theme_color": "#f3f7f8",
+    "icons": [
+        { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

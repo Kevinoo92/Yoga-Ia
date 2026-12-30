@@ -16,6 +16,7 @@ const liaisonTele = (() => {
     let squeletteVide = false;
     let surveillance = null;
     let envoiRegulier = null;
+    let canauxAuto = [];         // 30 décembre 2026 : les télés connues (compte, mémoire), sans code
 
     function prevenirPage() {
         window.dispatchEvent(new CustomEvent("yogavela:tele", { detail: { actif } }));
@@ -50,18 +51,84 @@ const liaisonTele = (() => {
         } catch (erreur) { /* navigation privée : pas de reprise, ce n'est pas grave */ }
     }
 
-    function deconnecter(prevenir = true) {
+    // « Disconnect » touché par la personne : plus de liaison automatique dans cet onglet.
+    const CLE_REFUS = "iaYoga.teleRefus";
+    function refuseAuto() {
+        try {
+            return sessionStorage.getItem(CLE_REFUS) === "1";
+        } catch (erreur) {
+            return false;
+        }
+    }
+
+    function deconnecter(prevenir = true, parLaPersonne = false) {
         if (prevenir) envoyer("au-revoir", {});
         garderSeance(null);
         if (canal && clientSupabase) clientSupabase.removeChannel(canal);
         canal = null;
+        const etaitActif = actif;
         actif = false;
         clearInterval(surveillance);
         clearInterval(envoiRegulier);
         prevenirPage();
+        if (parLaPersonne) {
+            try { sessionStorage.setItem(CLE_REFUS, "1"); } catch (erreur) { /* rien */ }
+        } else if (etaitActif && !prevenir) {
+            // La télé est partie : on l'attendra de nouveau sur le canal du compte.
+            ecouterCompte();
+        }
+    }
+
+    // Les télés connues (30 décembre 2026) : celle du même compte, et les 3 dernières télés
+    // reliées sur ce téléphone (leurs clés, gardées dans ce navigateur).
+    const CLE_TELES_CONNUES = "iaYoga.telesConnues";
+    function telesConnues() {
+        try {
+            return ajouterTeleConnue(JSON.parse(localStorage.getItem(CLE_TELES_CONNUES) || "[]"), null);
+        } catch (erreur) {
+            return [];
+        }
+    }
+    function retenirTele(cle) {
+        if (!secretTeleValide(cle)) return;
+        try {
+            localStorage.setItem(CLE_TELES_CONNUES, JSON.stringify(ajouterTeleConnue(telesConnues(), cle)));
+        } catch (erreur) { /* navigation privée : on ne retient rien */ }
+    }
+
+    function fermerCanalCompte() {
+        if (clientSupabase) for (const c of canauxAuto) clientSupabase.removeChannel(c);
+        canauxAuto = [];
+    }
+
+    // On attend les télés connues sur leurs canaux tant que la page est ouverte et que rien
+    // n'est relié. Une télé répond « accepte » à notre « bonjour », ou dit « prete » en s'ouvrant.
+    let attenteAuto = 0;
+    async function ecouterCompte() {
+        if (!clientSupabase || actif || canauxAuto.length > 0 || refuseAuto()) return;
+        const numero = ++attenteAuto;
+        const secret = typeof secretTeleDuCompte === "function" ? await secretTeleDuCompte(false) : null;
+        const noms = [canalCompteTele(secret), ...telesConnues().map(canalMemoireTele)].filter(Boolean);
+        if (noms.length === 0 || numero !== attenteAuto || actif || canauxAuto.length > 0) return;
+        for (const nom of [...new Set(noms)]) {
+            const canalAuto = clientSupabase.channel(nom, { config: { broadcast: { self: false } } });
+            const direBonjour = () => canalAuto.send({ type: "broadcast", event: "bonjour", payload: {} }).catch(() => {});
+            canalAuto.on("broadcast", { event: "prete" }, direBonjour);
+            canalAuto.on("broadcast", { event: "accepte" }, ({ payload }) => {
+                if (actif || !validerMessageTele("accepte", payload)) return;
+                fermerCanalCompte();
+                retenirTele(payload.cle);
+                ouvrirSeance(payload.seance).then(() => annoncerTele("📺 Connected to your TV"));
+            });
+            canalAuto.subscribe((statut) => {
+                if (statut === "SUBSCRIBED") direBonjour();
+            });
+            canauxAuto.push(canalAuto);
+        }
     }
 
     async function ouvrirSeance(seance) {
+        fermerCanalCompte();
         canal = clientSupabase.channel(canalSeanceTele(seance), { config: { broadcast: { self: false } } });
         canal.on("broadcast", { event: "present" }, () => { derniereNouvelle = Date.now(); });
         canal.on("broadcast", { event: "au-revoir" }, () => deconnecter(false));
@@ -99,6 +166,7 @@ const liaisonTele = (() => {
             canalCode.on("broadcast", { event: "accepte" }, ({ payload }) => {
                 if (fini || !validerMessageTele("accepte", payload)) return;
                 clientSupabase.removeChannel(canalCode);
+                retenirTele(payload.cle);
                 ouvrirSeance(payload.seance).then(() => finir({ ok: true }));
             });
             canalCode.subscribe((statut) => {
@@ -124,6 +192,7 @@ const liaisonTele = (() => {
     // On quitte la page : on se tait sans dire « au revoir » (la page suivante reprend la
     // liaison ; sinon, la télé revient à son code après 16 s sans nouvelles).
     function quitterPage() {
+        fermerCanalCompte();
         if (canal && clientSupabase) clientSupabase.removeChannel(canal);
         clearInterval(surveillance);
         clearInterval(envoiRegulier);
@@ -135,6 +204,13 @@ const liaisonTele = (() => {
         quitterPage,
         connecter,
         deconnecter,
+        ecouterCompte,
+        // Le Chromecast (cast.js) apporte lui-même la séance secrète : pas de code.
+        relierSeance(seance) {
+            if (!identifiantSeanceValide(seance)) return Promise.reject(new Error("séance"));
+            if (actif) deconnecter();
+            return ouvrirSeance(seance);
+        },
         // Un changement important (nouvelle posture, pause…) : envoyé tout de suite.
         signaler() { envoyerEtat(true); },
         squelette(points, resultats, largeur, hauteur) {
@@ -175,11 +251,28 @@ function etatCameraPourTele() {
     };
 }
 
+// Un petit message en bas de l'écran (relié, ou ce qui n'a pas marché), qui part tout seul.
+let minuterieAnnonceTele = null;
+function annoncerTele(texte, erreur = false) {
+    let annonce = document.getElementById("annonce-tele");
+    if (!annonce) {
+        annonce = creerElement("p", "annonce-tele", "");
+        annonce.id = "annonce-tele";
+        annonce.setAttribute("role", "status");
+        document.body.append(annonce);
+    }
+    annonce.textContent = texte;
+    annonce.classList.toggle("erreur", erreur);
+    annonce.hidden = false;
+    clearTimeout(minuterieAnnonceTele);
+    minuterieAnnonceTele = setTimeout(() => { annonce.hidden = true; }, erreur ? 9000 : 4000);
+}
+
 // Le bouton et la fenêtre « Connect a TV ».
 function adresseTele() {
     const base = typeof ADRESSE_SITE === "string" && !(typeof dansAppli === "function" && !dansAppli()) ? ADRESSE_SITE
         : window.location.origin + "/";
-    return base.replace(/^https?:\/\//, "").replace(/\/?$/, "/") + "tv.html";
+    return base.replace(/^https?:\/\//, "").replace(/\/?$/, "/") + "tv";
 }
 
 function ouvrirConnexionTele() {
@@ -240,21 +333,45 @@ function ouvrirConnexionTele() {
     champ.focus();
 }
 
+// 30 décembre 2026 : d'autres boutons peuvent ouvrir la même fenêtre (data-connexion-tele),
+// par exemple avant le départ du Check-up, quand le plateau des options est encore caché.
 function brancherConnexionTele() {
-    const bouton = document.getElementById("bouton-connexion-tele");
-    if (!bouton) return;
-    const texteDepart = bouton.textContent;
+    const boutons = [document.getElementById("bouton-connexion-tele"), ...document.querySelectorAll("[data-connexion-tele]")]
+        .filter(Boolean);
+    if (boutons.length === 0) return;
+    const textesDepart = new Map(boutons.map((bouton) => [bouton, bouton.textContent]));
     const suivre = () => {
-        bouton.textContent = liaisonTele.actif ? "🔗 TV connected · Disconnect" : texteDepart;
-        bouton.setAttribute("aria-pressed", String(liaisonTele.actif));
+        for (const bouton of boutons) {
+            bouton.textContent = liaisonTele.actif ? "🔗 TV connected · Disconnect" : textesDepart.get(bouton);
+            bouton.setAttribute("aria-pressed", String(liaisonTele.actif));
+        }
     };
-    bouton.addEventListener("click", () => {
-        if (liaisonTele.actif) liaisonTele.deconnecter();
-        else ouvrirConnexionTele();
-    });
+    for (const bouton of boutons) {
+        bouton.addEventListener("click", () => {
+            if (liaisonTele.actif) liaisonTele.deconnecter(true, true);
+            else ouvrirConnexionTele();
+        });
+    }
     window.addEventListener("yogavela:tele", suivre);
-    window.addEventListener("pagehide", () => { if (liaisonTele.actif) liaisonTele.quitterPage(); });
+    window.addEventListener("pagehide", () => liaisonTele.quitterPage());
     liaisonTele.reprendre();
+    // 30 décembre 2026 : le QR code de la télé (seance.html?tele=1234) relie tout seul ;
+    // sinon, la télé du même compte, si elle attend.
+    const code = codeTeleDansAdresse(window.location.search);
+    if (code) {
+        const adresse = new URL(window.location.href);
+        adresse.searchParams.delete(PARAMETRE_CODE_TELE);
+        history.replaceState(history.state, "", adresse.pathname + adresse.search + adresse.hash);
+        annoncerTele("Connecting to your TV…");
+        liaisonTele.connecter(code).then((resultat) => {
+            annoncerTele(resultat.ok ? "📺 Connected to your TV" : resultat.erreur, !resultat.ok);
+            if (!resultat.ok) liaisonTele.ecouterCompte();
+        });
+    } else {
+        setTimeout(() => liaisonTele.ecouterCompte(), 800);
+    }
 }
 
-if (typeof document !== "undefined" && document.getElementById("bouton-connexion-tele")) brancherConnexionTele();
+if (typeof document !== "undefined" && (document.getElementById("bouton-connexion-tele") || document.querySelector("[data-connexion-tele]"))) {
+    brancherConnexionTele();
+}

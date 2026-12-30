@@ -2186,7 +2186,17 @@ async function testsAsynchrones() {
         supprime.ok && faux.appelsFonction.at(-1) === "supprimer-compte" &&
         localStorage.getItem("iaYoga.copie.flows.utilisateur-1") === null &&
         localStorage.getItem("iaYoga.fileAttente.utilisateur-1") === null);
+    // 30 décembre 2026 : le secret de la télé, gardé avec le compte (user_metadata.tele).
+    let metaTele = {};
+    faux.auth.getUser = async () => ({ data: { user: { id: "utilisateur-1", user_metadata: metaTele } }, error: null });
+    faux.auth.updateUser = async ({ data }) => { metaTele = { ...metaTele, ...data }; return { data: {}, error: null }; };
+    const sansCreer = await secretTeleDuCompte(false);
+    const cree = await secretTeleDuCompte(true);
+    const relu = await secretTeleDuCompte(false);
+    verifier("TV link: the account secret is only read by the phone, created once by the TV, then shared",
+        sansCreer === null && secretTeleValide(cree) && relu === cree && metaTele.tele === cree);
     definirClientPourTests(faux, null);
+    verifier("TV link: no account secret for a guest", (await secretTeleDuCompte(true)) === null);
     verifier("Delete my account: refused when nobody is logged in", (await supprimerMonCompte()).erreur === "Log in first.");
     if (compteAvant !== null) localStorage.setItem("iaYoga.compte", compteAvant);
 
@@ -3120,6 +3130,42 @@ verifier("TV link: 4-digit codes, secret session id, only numbers for the skelet
         && peutEnvoyerTele(0, 1000, 1000) && !peutEnvoyerTele(500, 1000, 1000)
         && secondesVoixTele("one two three four five six seven eight nine ten one two three") > 5
         && compacterResultatsTele([{ regle: { mesure: "genou", min: 80, max: 100 }, angle: 120.6, sommet: 25, statut: "a-corriger", message: "long text" }])[0].angle === 121;
+})());
+
+verifier("TV link without typing: QR address with the code, code read from the address, account channel", (() => {
+    const id = "ab".repeat(16);
+    return adresseQrTele("https://yogavela.app/", "0427") === "https://yogavela.app/seance.html?tele=0427"
+        && adresseQrTele("https://yogavela.app", "42") === null
+        && codeTeleDansAdresse("?tele=0427&flow=x") === "0427" && codeTeleDansAdresse("?tele=abcd") === null
+        && codeTeleDansAdresse("") === null
+        && canalCompteTele(id) === "yogavela-tv-c-" + id && canalCompteTele("court") === null
+        && canalCompteTele(id) !== canalSeanceTele(id)
+        && validerMessageTele("prete", {})
+        // Le téléphone se souvient des 3 dernières télés (la dernière en premier, sans doublon).
+        && canalMemoireTele(id) === "yogavela-tv-m-" + id && canalMemoireTele("x") === null
+        && JSON.stringify(ajouterTeleConnue(["1".repeat(32), "2".repeat(32), "3".repeat(32)], "2".repeat(32)))
+            === JSON.stringify(["2".repeat(32), "1".repeat(32), "3".repeat(32)])
+        && ajouterTeleConnue(["1".repeat(32), "2".repeat(32), "3".repeat(32)], "4".repeat(32)).length === 3
+        && ajouterTeleConnue(["abîmée", null], null).length === 0
+        && validerMessageTele("accepte", { seance: id, cle: id }) && !validerMessageTele("accepte", { seance: id, cle: "x" });
+})());
+
+verifier("QR codes: error correction, format and version bits match the standard, sizes grow with the text", (() => {
+    // Exemple connu (version 1-M, « HELLO WORLD ») : les 10 codes de correction attendus.
+    const correction = correctionQr([32, 91, 11, 120, 209, 114, 220, 77, 67, 64, 236, 17, 236, 17, 236, 17], 10);
+    const court = creerQr("https://yogavela.app/seance.html?tele=1234");
+    const long = creerQr("https://yogavela.app/" + "abc".repeat(55));
+    // Les trois grands carrés des coins : 7 modules noirs en haut de chacun.
+    const coin = (grille, x, y) => [0, 1, 2, 3, 4, 5, 6].every((i) => grille[y][x + i]);
+    return correction.join(",") === "196,35,39,119,235,215,231,226,93,23"
+        && bitsFormatQr(0).toString(2).padStart(15, "0") === "101010000010010"
+        && bitsVersionQr(7).toString(2).padStart(18, "0") === "000111110010010100"
+        && versionQrPour(10) === 1 && versionQrPour(300) === null
+        && court.length === 29 && long.length === 57
+        && coin(court, 0, 0) && coin(court, court.length - 7, 0) && coin(court, 0, court.length - 7)
+        && court[court.length - 8][8] === true
+        && creerQr("x".repeat(300)) === null
+        && cheminSvgQr([[true, false]]) === "M4 4h1v1h-1z";
 })());
 
 verifier("Align voice guide: where to stand, get ready with the description, hold, then the tips one by one", (() => {

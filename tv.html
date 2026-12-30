@@ -15,7 +15,7 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="style.css">
-    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="manifest" href="manifest-tv.webmanifest">
     <link rel="icon" href="icone.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta name="theme-color" content="#f3f7f8" media="(prefers-color-scheme: light)">
@@ -38,14 +38,26 @@
             <p class="tv-texte">Your phone films you and gives the tips. This screen shows your session in large, and speaks.</p>
             <button id="tv-commencer" class="bouton-principal tv-gros-bouton" type="button">Show my code</button>
             <p class="compteur">This also turns on the sound of this screen.</p>
+            <!-- 30 décembre 2026 : installer cette page comme une appli sur l'ordinateur (installation.js) -->
+            <button class="bouton-installer" type="button" data-installer hidden>⬇️ Install YogaVela TV on this computer</button>
         </section>
 
         <!-- 2. Le code à taper sur le téléphone -->
         <section id="tv-code" class="tv-accueil" hidden>
             <div class="tv-logo" aria-hidden="true"></div>
             <h2 class="tv-grand-titre">Connect your phone</h2>
-            <p class="tv-texte">On your phone, in Practice, Align or the Check-up, tap “🔗 Connect a TV” and type:</p>
-            <p id="tv-chiffres" class="tv-chiffres" aria-live="polite"></p>
+            <!-- 30 décembre 2026 : le QR code (scanné par l'appareil photo du téléphone) ou le code -->
+            <div class="tv-relier">
+                <div class="tv-bloc-code">
+                    <div id="tv-qr" class="tv-qr" role="img" aria-label="QR code to connect your phone"></div>
+                    <p class="tv-legende">Scan with your phone's camera</p>
+                </div>
+                <div class="tv-bloc-code">
+                    <p class="tv-legende">or tap “🔗 Connect a TV” in Practice, Align or the Check-up, and type:</p>
+                    <p id="tv-chiffres" class="tv-chiffres" aria-live="polite"></p>
+                </div>
+            </div>
+            <p id="tv-compte" class="tv-compte" hidden></p>
             <p id="tv-message-code" class="compteur">Only numbers and text travel from your phone to this screen: never the video.</p>
             <button id="tv-nouveau-code" class="bouton-secondaire" type="button">New code</button>
         </section>
@@ -98,6 +110,8 @@
     <script src="decor.js"></script>
     <script src="version.js"></script>
     <script src="ecran-tele-regles.js"></script>
+    <script src="qr-regles.js"></script>
+    <script src="installation.js"></script>
     <script type="module" src="tv.js"></script>
 </body>
 
